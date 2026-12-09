@@ -21,20 +21,29 @@ function polygonPoints(cx0: number, cy0: number, values: number[], maxR: number)
 
 /**
  * Interactive 6-axis Competency Hexagon (SOP, Коммуникация, Продажи, Скорость, Решение проблем, Эмпатия).
+ * Supports single mode, compact mini-radar, and overlaid dual-candidate comparison (`compareAxes`).
  */
 export function CompetencyHexagon({
   axes,
+  compareAxes,
+  primaryLabel = "Результат",
+  compareLabel,
   title = "Профиль компетенций",
   subtitle = "Ваши показатели против целевого стандарта роли",
   planText,
   compact,
+  bare,
   className,
 }: {
   axes: HexAxis[];
+  compareAxes?: HexAxis[];
+  primaryLabel?: string;
+  compareLabel?: string;
   title?: string;
   subtitle?: string;
   planText?: string;
   compact?: boolean;
+  bare?: boolean;
   className?: string;
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -69,7 +78,9 @@ export function CompetencyHexagon({
   const rings = [25, 50, 75, 100];
   const targetPts = polygonPoints(cx0, cy0, axes.map((a) => a.target), maxR);
   const scorePts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
+  const comparePts = compareAxes ? polygonPoints(cx0, cy0, compareAxes.map((a) => a.score), maxR) : null;
   const selected = active !== null ? axes[active] : null;
+  const selectedB = active !== null && compareAxes ? compareAxes[active] : null;
 
   const labelAnchor = (i: number): { x: number; y: number; anchor: "middle" | "start" | "end" } => {
     if (i === 0) return { x: cx0, y: cy0 - maxR - 22, anchor: "middle" };
@@ -81,20 +92,35 @@ export function CompetencyHexagon({
   };
 
   return (
-    <section className={cx("flex flex-col rounded-[20px] border border-line bg-surface p-6 shadow-card", className)} aria-label={title}>
+    <section
+      className={cx(
+        "flex flex-col",
+        !bare && "rounded-[20px] border border-line bg-surface p-6 shadow-card",
+        className,
+      )}
+      aria-label={title}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[18px] font-bold tracking-tight text-ink">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[13.5px] text-ink-muted">{subtitle}</p>}
-        </div>
-        <div className="flex items-center gap-3 text-[12px] font-medium text-ink-subtle">
+        {!bare && (
+          <div>
+            <h2 className="text-[18px] font-bold tracking-tight text-ink">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[13.5px] text-ink-muted">{subtitle}</p>}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] font-semibold text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-emerald-600" aria-hidden />
-            Результат
+            <span className="size-2.5 rounded-full bg-emerald-600" aria-hidden />
+            {primaryLabel}
           </span>
+          {compareAxes && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-brass" aria-hidden />
+              {compareLabel ?? "Кандидат 2"}
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block w-3 border-t-[1.5px] border-dashed border-ink-subtle" aria-hidden />
-            Стандарт
+            Стандарт (80)
           </span>
         </div>
       </div>
@@ -104,7 +130,11 @@ export function CompetencyHexagon({
           <defs>
             <radialGradient id="hex-emerald-fill" cx="50%" cy="50%" r="58%">
               <stop offset="0%" stopColor="#0F8A62" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#B8832E" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#0F8A62" stopOpacity="0.08" />
+            </radialGradient>
+            <radialGradient id="hex-brass-fill" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stopColor="#B8832E" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#B8832E" stopOpacity="0.06" />
             </radialGradient>
           </defs>
 
@@ -132,6 +162,36 @@ export function CompetencyHexagon({
             opacity="0.65"
           />
 
+          {/* Candidate B overlaid polygon (amber/brass) */}
+          {comparePts && compareAxes && (
+            <g className="radar-polygon">
+              <polygon
+                points={comparePts}
+                fill="url(#hex-brass-fill)"
+                stroke="var(--color-brass)"
+                strokeWidth="2.3"
+                strokeLinejoin="round"
+              />
+              {compareAxes.map((b, i) => {
+                const p = polar(cx0, cy0, (b.score / 100) * maxR, i);
+                const isAct = active === i;
+                return (
+                  <circle
+                    key={`b-${b.id}`}
+                    cx={p.x}
+                    cy={p.y}
+                    r={isAct ? 5.5 : 3.8}
+                    fill="var(--color-brass)"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                    className="pointer-events-none transition-all duration-150"
+                  />
+                );
+              })}
+            </g>
+          )}
+
+          {/* Candidate A / Primary polygon (botanical emerald) */}
           <g className="radar-polygon">
             <polygon
               points={scorePts}
@@ -143,12 +203,17 @@ export function CompetencyHexagon({
             {axes.map((a, i) => {
               const p = polar(cx0, cy0, (a.score / 100) * maxR, i);
               const isAct = active === i;
+              const b = compareAxes?.[i];
               return (
                 <g
                   key={a.id}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${a.label}: ${a.score} из 100, целевой стандарт ${a.target}`}
+                  aria-label={
+                    b
+                      ? `${a.label}: ${primaryLabel} ${a.score}, ${compareLabel ?? "Кандидат 2"} ${b.score}`
+                      : `${a.label}: ${a.score} из 100, целевой стандарт ${a.target}`
+                  }
                   onMouseEnter={() => setActive(i)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(i)}
@@ -161,7 +226,7 @@ export function CompetencyHexagon({
                     cx={p.x}
                     cy={p.y}
                     r={isAct ? 6 : 4.2}
-                    fill={a.score >= a.target ? "var(--color-emerald-600)" : "var(--color-ink)"}
+                    fill={compareAxes ? "var(--color-emerald-600)" : a.score >= a.target ? "var(--color-emerald-600)" : "var(--color-ink)"}
                     stroke="#FFFFFF"
                     strokeWidth="2"
                     className="transition-all duration-150"
@@ -171,9 +236,11 @@ export function CompetencyHexagon({
             })}
           </g>
 
+          {/* Axis labels + live scores (single or head-to-head) */}
           {axes.map((a, i) => {
             const pos = labelAnchor(i);
             const isAct = active === i;
+            const b = compareAxes?.[i];
             return (
               <g
                 key={a.id}
@@ -190,14 +257,22 @@ export function CompetencyHexagon({
                 >
                   {a.label}
                 </text>
-                <text
-                  x={pos.x}
-                  y={pos.y + 16}
-                  textAnchor={pos.anchor}
-                  className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-emerald-700" : "fill-ink-subtle")}
-                >
-                  {a.score} / {a.target}
-                </text>
+                {b ? (
+                  <text x={pos.x} y={pos.y + 16} textAnchor={pos.anchor} className="text-[12px] font-bold tabular">
+                    <tspan className="fill-emerald-700">{a.score}</tspan>
+                    <tspan className="fill-ink-subtle font-normal"> · </tspan>
+                    <tspan className="fill-brass-ink">{b.score}</tspan>
+                  </text>
+                ) : (
+                  <text
+                    x={pos.x}
+                    y={pos.y + 16}
+                    textAnchor={pos.anchor}
+                    className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-emerald-700" : "fill-ink-subtle")}
+                  >
+                    {a.score} / {a.target}
+                  </text>
+                )}
               </g>
             );
           })}
@@ -206,13 +281,32 @@ export function CompetencyHexagon({
 
       {selected && (
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-sunken px-4 py-2.5 text-[13px]" aria-live="polite">
-          <div>
-            <span className="font-bold text-ink">{selected.label}: </span>
-            <span className="text-ink-muted">{selected.detail}</span>
-          </div>
-          <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-emerald-700" : "text-ink")}>
-            {selected.score} / {selected.target}
-          </span>
+          {selectedB ? (
+            <>
+              <span className="font-bold text-ink">{selected.label}</span>
+              <span className="flex flex-wrap items-center gap-3 font-semibold tabular">
+                <span className="text-emerald-700">
+                  {primaryLabel}: {selected.score}
+                </span>
+                <span className="text-brass-ink">
+                  {compareLabel ?? "Кандидат 2"}: {selectedB.score}
+                </span>
+                <span className="text-ink-subtle">
+                  ({selected.score === selectedB.score ? "равно" : selected.score > selectedB.score ? `+${selected.score - selectedB.score} у первого` : `+${selectedB.score - selected.score} у второго`})
+                </span>
+              </span>
+            </>
+          ) : (
+            <>
+              <div>
+                <span className="font-bold text-ink">{selected.label}: </span>
+                <span className="text-ink-muted">{selected.detail}</span>
+              </div>
+              <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-emerald-700" : "text-ink")}>
+                {selected.score} / {selected.target}
+              </span>
+            </>
+          )}
         </div>
       )}
 

@@ -20,12 +20,18 @@ const cvText = await page.locator("main").innerText();
 if (!cvText.includes("Астана")) throw new Error("CV did not reflect updated city");
 if (!cvText.includes("ПРОФИЛЬ КОМПЕТЕНЦИЙ")) throw new Error("CV missing competency block");
 
-// 2. Verify learner appears live in Talent directory with updated city
+// 2. Verify learner appears live in Talent directory & test overlaid hexagon comparison
 await page.goto(`${BASE}/talent`, { waitUntil: "networkidle" });
 const talentText = await page.locator("main").innerText();
 if (!talentText.includes("Алия Муратова") || !talentText.includes("Ваш профиль")) {
   throw new Error("Current learner missing in /talent");
 }
+await page.getByRole("button", { name: "Сравнить гексагоны" }).click();
+const compareText = (await page.locator("main").innerText()).toLowerCase();
+if (!compareText.includes("сравнение по 6 осям") || !compareText.includes("по осям:")) {
+  throw new Error("Talent hexagon comparison panel did not render");
+}
+await page.getByRole("button", { name: "Поменять кандидатов местами" }).click();
 
 // 3. Open candidate profile, invite to interview, check Hexagon & Rating History tab
 await page.goto(`${BASE}/talent/cand-01`, { waitUntil: "networkidle" });

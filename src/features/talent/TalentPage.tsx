@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
-import { Award, Bookmark, Briefcase, ChevronRight, MapPin, Search, Users } from "lucide-react";
+import { Link, useSearchParams } from "react-router";
+import { Award, Bookmark, Briefcase, ChevronRight, MapPin, Scale, Search, Users } from "lucide-react";
 import { useApp } from "@/store/store";
 import { departments } from "@/data/org";
 import { talentSeed } from "@/data/talent";
@@ -9,6 +9,7 @@ import type { AvailabilityStatus, TalentCandidate } from "@/domain/types";
 import { Button, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
 import { CompetencyHexagon } from "../skills/CompetencyHexagon";
 import { AVAILABILITY_META } from "../skills/ProfileEditorAndCv";
+import { TalentComparePanel } from "./TalentComparePanel";
 
 const AVATAR_TONE: Record<TalentCandidate["avatarTone"], string> = {
   blue: "from-brand-900 to-sky-500",
@@ -33,6 +34,7 @@ export function TalentPage() {
   const shortlist = useApp((x) => x.shortlist);
   const invites = useApp((x) => x.invites);
   const toggleShortlist = useApp((x) => x.toggleShortlist);
+  const [params, setParams] = useSearchParams();
 
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
@@ -40,6 +42,48 @@ export function TalentPage() {
   const [avail, setAvail] = useState<AvailabilityStatus | "">("");
   const [minRating, setMinRating] = useState(0);
   const [onlyShortlist, setOnlyShortlist] = useState(false);
+
+  // Pick smart default pair (shortlist candidates first, then top-rated)
+  const ranked = useMemo(() => [...candidates].sort((a, b) => b.rating - a.rating), [candidates]);
+  const defaultPair = useMemo<[string, string]>(() => {
+    const ordered = [
+      ...ranked.filter((c) => shortlist.includes(c.id)),
+      ...ranked.filter((c) => !shortlist.includes(c.id)),
+    ];
+    return [ordered[0]?.id ?? "", ordered[1]?.id ?? ordered[0]?.id ?? ""];
+  }, [ranked, shortlist]);
+
+  const [compareOpen, setCompareOpen] = useState(() => params.get("compare") === "1");
+  const [comparePair, setComparePair] = useState<[string, string]>(defaultPair);
+
+  const openCompare = () => {
+    setCompareOpen((prev) => {
+      const next = !prev;
+      if (next && (!comparePair[0] || !comparePair[1] || comparePair[0] === comparePair[1])) {
+        setComparePair(defaultPair);
+      }
+      const nextParams = new URLSearchParams(params);
+      if (next) nextParams.set("compare", "1");
+      else nextParams.delete("compare");
+      setParams(nextParams, { replace: true });
+      return next;
+    });
+  };
+
+  const toggleInCompare = (id: string) => {
+    setComparePair(([a, b]) => {
+      if (a === id) return [b, defaultPair.find((x) => x !== b && x !== id) ?? b];
+      if (b === id) return [a, defaultPair.find((x) => x !== a && x !== id) ?? a];
+      return [a || defaultPair[0], id];
+    });
+    if (!compareOpen) {
+      setCompareOpen(true);
+      const nextParams = new URLSearchParams(params);
+      nextParams.set("compare", "1");
+      setParams(nextParams, { replace: true });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const cities = useMemo(() => [...new Set(candidates.map((c) => c.city))], [candidates]);
 
@@ -81,6 +125,11 @@ export function TalentPage() {
         description="Специалисты HoReCa с подтверждённым рейтингом, гексагоном компетенций, сертификатами и готовым CV."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            {candidates.length >= 2 && (
+              <Button variant={compareOpen ? "primary" : "secondary"} icon={Scale} onClick={openCompare}>
+                {compareOpen ? "Скрыть сравнение" : "Сравнить гексагоны"}
+              </Button>
+            )}
             <Button
               variant={onlyShortlist ? "primary" : "secondary"}
               icon={Bookmark}
@@ -91,6 +140,19 @@ export function TalentPage() {
           </div>
         }
       />
+
+      {compareOpen && candidates.length >= 2 && (
+        <TalentComparePanel
+          candidates={ranked}
+          shortlist={shortlist}
+          firstId={comparePair[0] || defaultPair[0]}
+          secondId={comparePair[1] || defaultPair[1]}
+          onChangeFirst={(id) => setComparePair(([, b]) => [id, b])}
+          onChangeSecond={(id) => setComparePair(([a]) => [a, id])}
+          onSwap={() => setComparePair(([a, b]) => [b, a])}
+          onClose={openCompare}
+        />
+      )}
 
       {/* Filter bar */}
       <div className="mb-6 rounded-[18px] border border-line bg-surface p-4 shadow-card">
@@ -200,19 +262,35 @@ export function TalentPage() {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => toggleShortlist(c.id)}
-                      aria-label={saved ? `Убрать ${c.name} из шорт-листа` : `Добавить ${c.name} в шорт-лист`}
-                      aria-pressed={saved}
-                      className={cx(
-                        "grid size-9 shrink-0 place-items-center rounded-xl border transition-colors",
-                        saved
-                          ? "border-brand-100 bg-brand-50 text-brand-900"
-                          : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
-                      )}
-                    >
-                      <Bookmark className={cx("size-4", saved && "fill-current")} aria-hidden />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        onClick={() => toggleInCompare(c.id)}
+                        aria-label={`Сравнить ${c.name}`}
+                        aria-pressed={compareOpen && comparePair.includes(c.id)}
+                        title="Сравнить гексагон компетенций"
+                        className={cx(
+                          "grid size-9 place-items-center rounded-xl border transition-colors",
+                          compareOpen && comparePair.includes(c.id)
+                            ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                            : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
+                        )}
+                      >
+                        <Scale className="size-4" aria-hidden />
+                      </button>
+                      <button
+                        onClick={() => toggleShortlist(c.id)}
+                        aria-label={saved ? `Убрать ${c.name} из шорт-листа` : `Добавить ${c.name} в шорт-лист`}
+                        aria-pressed={saved}
+                        className={cx(
+                          "grid size-9 place-items-center rounded-xl border transition-colors",
+                          saved
+                            ? "border-brand-100 bg-brand-50 text-brand-900"
+                            : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
+                        )}
+                      >
+                        <Bookmark className={cx("size-4", saved && "fill-current")} aria-hidden />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Mini Hexagon + Platform Rating & Stats */}
