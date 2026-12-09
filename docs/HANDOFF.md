@@ -42,6 +42,8 @@ Node 20, Windows + Git Bash.
 | `npm install` | Установить зависимости |
 | `npm run dev` | Dev-сервер на http://localhost:5173 (strict port). Для панели браузера: `.claude/launch.json` → `guestra-dev` |
 | `npm run typecheck` | Проверка типов, должна быть чистой |
+| `npm start` | Сервер статики `server.mjs` для `dist/` (так же запускается в Railway) |
+| `railway up --service guestra-academy` | Деплой в Railway (URL — в README) |
 | `npm test` | vitest: тесты движка в `src/engine/__tests__/` |
 | `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <label> / /learning …` | Скриншоты 1440/1024/768/390 в `qa-shots/<label>/` плюс проверки консоли, переполнения и битых картинок. `WIDTHS=…` меняет набор ширин, `ROLE=manager` — роль |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-a.mjs` | Сквозной сценарий A реальными кликами |

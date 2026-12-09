@@ -20,6 +20,16 @@ npm run dev        # http://localhost:5173
 | `npm run typecheck` | Проверка типов |
 | `npm test` | Тесты движка: оценки, CRM, механики, метрики (vitest) |
 
+## Деплой (Railway)
+
+Демо опубликовано на Railway: https://guestra-academy-production.up.railway.app (проект `guestra-academy`, сервис `guestra-academy`).
+
+- Сборка: Railpack сам определяет Node-проект, выполняет `npm run build`, затем `npm start` (`server.mjs`).
+- `server.mjs` — маленький сервер статики без зависимостей: отдаёт `dist/`, неизвестные пути возвращает как `index.html`, чтобы работали прямые ссылки на `/business`, `/learning/...`; `/healthz` — проверка живости; порт берётся из `PORT`.
+- **Переменных окружения нет**: бэкенда, ключей и внешних сервисов в V0 нет. Когда появится Mentingo, URL API добавляется как `VITE_*` и задаётся в Variables сервиса до сборки.
+- Повторный деплой из папки проекта: `railway up --service guestra-academy`.
+- Файл `railway.json` не используется: Config as Code в Railway объявлен устаревшим.
+
 ## Демо-роли и сценарии
 
 Переключатель ролей — в меню профиля (левый нижний угол) или в `/settings`. Это демонстрационное представление, а не граница безопасности.
