@@ -5,15 +5,18 @@ import type {
   DemoEvent,
   DemoRole,
   ExamAttempt,
+  LearnerProfile,
   Lesson,
   LessonProgress,
   Person,
   RubricResult,
   SimulationRun,
+  TalentInvite,
 } from "@/domain/types";
 import { CREATOR_ID, DEMO_TODAY, LEARNER_ID, MANAGER_ID, people as seedPeople } from "@/data/org";
 import { lessons as seedLessons } from "@/data/lessons";
 import { buildSeed, SEED_VERSION } from "@/data/seed";
+import { defaultLearnerProfile } from "@/data/talent";
 import { examById } from "@/data/exams";
 import { computeAttempt } from "@/engine/exam";
 
@@ -29,6 +32,9 @@ export interface DataState {
   runs: SimulationRun[];
   attempts: ExamAttempt[];
   events: DemoEvent[];
+  profile: LearnerProfile;
+  shortlist: string[];
+  invites: TalentInvite[];
   counter: number;
 }
 
@@ -53,6 +59,9 @@ export interface Actions {
   changeRoleProfile: (personId: string, roleProfileId: string) => void;
   saveLesson: (lesson: Lesson) => void;
   setLessonStatus: (lessonId: string, status: Lesson["status"]) => void;
+  updateProfile: (patch: Partial<LearnerProfile>) => void;
+  toggleShortlist: (candidateId: string) => void;
+  inviteCandidate: (input: { candidateId: string; format: "online" | "onsite"; proposedDate: string; note: string }) => void;
 }
 
 export type AppState = DataState & Actions;
@@ -78,6 +87,9 @@ export function initialData(): DataState {
     runs: seed.runs,
     attempts: seed.attempts,
     events: seed.events,
+    profile: structuredClone(defaultLearnerProfile),
+    shortlist: ["cand-01"],
+    invites: [],
     counter: 1,
   };
 }
@@ -310,6 +322,24 @@ export const useApp = create<AppState>()(
           if (status === "published") log({ type: "content.published", subjectId: CREATOR_ID, objectId: lessonId, actor: CREATOR_ID });
           if (status === "archived") log({ type: "content.archived", subjectId: CREATOR_ID, objectId: lessonId, actor: CREATOR_ID });
         },
+
+        updateProfile: (patch) =>
+          set((s) => ({ profile: { ...s.profile, ...patch } })),
+
+        toggleShortlist: (candidateId) =>
+          set((s) => ({
+            shortlist: s.shortlist.includes(candidateId)
+              ? s.shortlist.filter((id) => id !== candidateId)
+              : [...s.shortlist, candidateId],
+          })),
+
+        inviteCandidate: ({ candidateId, format, proposedDate, note }) =>
+          set((s) => ({
+            invites: [
+              ...s.invites.filter((x) => x.candidateId !== candidateId),
+              { candidateId, format, proposedDate, note, at: nowISO(), status: "invited" },
+            ],
+          })),
       };
     },
     {
@@ -318,8 +348,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => safeStorage),
       migrate: () => initialData() as unknown as AppState, // a new seed version restores the seed
       partialize: (s) => {
-        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, counter } = s;
-        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, counter } as AppState;
+        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, counter } = s;
+        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, counter } as AppState;
       },
     },
   ),

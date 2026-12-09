@@ -1,12 +1,12 @@
 import { Link, useSearchParams } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Award } from "lucide-react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { exams, examById } from "@/data/exams";
 import { activeAssignments, examAvailability, examStatusFor, programById } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
-import { EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives";
+import { EmptyState, PageHeader, Panel, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, fmtDateTime, plural } from "@/ui/format";
 
 export function AssessmentList() {
@@ -24,20 +24,25 @@ export function AssessmentList() {
     const st = examStatusFor(s, LEARNER_ID, id);
     return (
       <li>
-        <Link to={`/assessment/${id}`} className="group grid gap-2 px-4 py-4 hover:bg-canvas md:grid-cols-[minmax(0,1fr)_170px_150px_20px] md:items-center md:px-5">
+        <Link to={`/assessment/${id}`} className="group grid gap-2 px-4 py-4 transition-colors hover:bg-surface-sunken md:grid-cols-[minmax(0,1fr)_185px_150px_20px] md:items-center md:px-5">
           <span className="min-w-0">
-            <span className="text-[12.5px] font-semibold text-ink-muted tabular">
-              {e.id} · {e.parts.map((p) => p.title.replace(/ \(.+\)/, "")).join(" + ")}
+            <span className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-ink-muted tabular">
+              <span className="font-mono text-ink-subtle">{e.id}</span>
+              <span>{e.parts.map((p) => p.title.replace(/ \(.+\)/, "")).join(" + ")}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-700">
+                <Award className="size-3" aria-hidden />
+                +48…+65 к рейтингу
+              </span>
             </span>
-            <span className="mt-0.5 block text-[15.5px] font-bold">{e.title}</span>
+            <span className="mt-1 block text-[16px] font-bold text-ink group-hover:text-brand-900">{e.title}</span>
             <span className="block text-[13.5px] text-ink-muted">{e.summary}</span>
           </span>
           <span className="text-[13px] text-ink-muted">
-            Проходной {e.passScore} · {e.maxAttempts} {plural(e.maxAttempts, "попытка", "попытки", "попыток")}
-            {due && <span className="block">{dueLabel(due)}</span>}
+            <span className="font-semibold text-ink">Проходной {e.passScore}</span> · {e.maxAttempts} {plural(e.maxAttempts, "попытка", "попытки", "попыток")}
+            {due && <span className="block text-ink-subtle">{dueLabel(due)}</span>}
           </span>
-          <span className="md:text-right">{s.role === "learner" && (av.locked && st === "not_started" ? <StatusLabel status="locked" /> : <StatusLabel status={st as never} />)}</span>
-          <ArrowRight className="hidden size-4 text-ink-subtle md:block" aria-hidden />
+          <span className="md:text-right">{s.role === "learner" && (av.locked && st === "not_started" ? <StatusLabel status="locked" filled /> : <StatusLabel status={st as never} filled />)}</span>
+          <ArrowRight className="hidden size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-900 md:block" aria-hidden />
         </Link>
       </li>
     );
@@ -61,41 +66,47 @@ export function AssessmentList() {
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="available">
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-            {exams.map((e) => (
-              <ExamRow key={e.id} id={e.id} />
-            ))}
-          </ul>
+          <Panel className="overflow-hidden">
+            <ul className="divide-y divide-line">
+              {exams.map((e) => (
+                <ExamRow key={e.id} id={e.id} />
+              ))}
+            </ul>
+          </Panel>
         </Tabs.Content>
         <Tabs.Content value="assigned">
           {assignedExamIds.length === 0 ? (
             <EmptyState title="Назначенных экзаменов нет" text="Экзамены назначаются вместе с программами." />
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-              {assignedExamIds.map((x) => (
-                <ExamRow key={x.examId} id={x.examId} due={x.due} />
-              ))}
-            </ul>
+            <Panel className="overflow-hidden">
+              <ul className="divide-y divide-line">
+                {assignedExamIds.map((x) => (
+                  <ExamRow key={x.examId} id={x.examId} due={x.due} />
+                ))}
+              </ul>
+            </Panel>
           )}
         </Tabs.Content>
         <Tabs.Content value="history">
           {history.length === 0 ? (
             <EmptyState title="Попыток пока нет" text="Отправленные попытки появятся здесь вместе с баллом и статусом проверки." />
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-              {history.map((a) => (
-                <li key={a.id}>
-                  <Link to={`/assessment/${a.examId}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-canvas md:px-5">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold">{examById[a.examId].title}</span>
-                      <span className="block text-[13px] text-ink-muted">{fmtDateTime(a.submittedAt)}</span>
-                    </span>
-                    <span className={cx("text-[15px] font-bold tabular", a.score === null && "text-ink-subtle")}>{formatScore(a.score)}</span>
-                    <StatusLabel status={a.status as never} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Panel className="overflow-hidden">
+              <ul className="divide-y divide-line">
+                {history.map((a) => (
+                  <li key={a.id}>
+                    <Link to={`/assessment/${a.examId}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-surface-sunken md:px-5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-bold text-ink">{examById[a.examId].title}</span>
+                        <span className="block text-[13px] text-ink-muted">{fmtDateTime(a.submittedAt)}</span>
+                      </span>
+                      <span className={cx("text-[15px] font-extrabold tabular", a.score === null && "text-ink-subtle")}>{formatScore(a.score)}</span>
+                      <StatusLabel status={a.status as never} filled />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
           )}
         </Tabs.Content>
       </Tabs.Root>

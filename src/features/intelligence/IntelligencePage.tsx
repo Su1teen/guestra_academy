@@ -454,7 +454,16 @@ function StatusChart({ rows }: { rows: ReturnType<typeof statusByDepartment> }) 
   );
 }
 
-const heatBg = (v: number) => (v >= 80 ? "var(--color-brand-900)" : v >= 60 ? "var(--color-brand-700)" : v >= 40 ? "var(--color-brand-600)" : v >= 20 ? "var(--color-brand-100)" : "var(--color-brand-50)");
+const heatBg = (v: number) =>
+  v >= 80
+    ? "var(--color-emerald-700)"
+    : v >= 60
+      ? "var(--color-emerald-600)"
+      : v >= 40
+        ? "var(--color-emerald-500)"
+        : v >= 20
+          ? "var(--color-emerald-100)"
+          : "var(--color-emerald-50)";
 
 function Heatmap({ hm, onOpen }: { hm: ReturnType<typeof skillHeatmap>; onOpen: (c: HeatCell) => void }) {
   return (

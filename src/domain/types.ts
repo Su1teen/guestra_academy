@@ -322,3 +322,134 @@ export interface SkillState {
   sourceLabel?: string;
   sourceAttemptId?: ID;
 }
+
+// ── Profile, Rating & Talent ────────────────────────────────────────────────
+export type AvailabilityStatus = "actively_looking" | "open" | "not_looking";
+
+export interface WorkExperience {
+  id: ID;
+  role: string;
+  company: string;
+  city: string;
+  period: string;
+  highlights: string;
+}
+
+export interface EducationEntry {
+  id: ID;
+  institution: string;
+  degree: string;
+  year: string;
+}
+
+export interface LearnerProfile {
+  fullName: string;
+  headline: string;
+  city: string;
+  phone: string;
+  email: string;
+  telegram: string;
+  bio: string;
+  languages: string[];
+  availability: AvailabilityStatus;
+  relocationReady: boolean;
+  shiftPreference: string;
+  visibleInTalent: boolean;
+  desiredRole: string;
+  expectedSalary: string;
+  yearsExperience: number;
+  specializations: string[];
+  experience: WorkExperience[];
+  education: EducationEntry[];
+}
+
+export interface HexAxis {
+  id: string;
+  label: string;
+  score: number;
+  target: number;
+  skillIds: ID[];
+  detail: string;
+}
+
+export interface RatingEvent {
+  id: ID;
+  at: ISODate;
+  delta: number;
+  after: number;
+  category: "base" | "lesson" | "simulation" | "exam" | "penalty";
+  title: string;
+  detail: string;
+}
+
+export interface RatingSummary {
+  score: number;
+  maxScore: number;
+  level: string;
+  delta30d: number;
+  breakdown: {
+    base: number;
+    exams: number;
+    simulations: number;
+    lessons: number;
+    penalties: number;
+  };
+  history: RatingEvent[];
+}
+
+export interface TalentCertificate {
+  id: ID;
+  title: string;
+  issuer: string;
+  date: ISODate;
+  score: number;
+  code: string;
+  skills: string[];
+  attemptId?: ID;
+}
+
+export interface TalentCandidate {
+  id: ID;
+  name: string;
+  initials: string;
+  avatarTone: "blue" | "emerald" | "indigo" | "amber" | "teal" | "rose";
+  headline: string;
+  roleTitle: string;
+  departmentId: ID;
+  city: string;
+  availability: AvailabilityStatus;
+  relocationReady: boolean;
+  shiftPreference: string;
+  yearsExperience: number;
+  expectedSalary: string;
+  languages: string[];
+  bio: string;
+  specializations: string[];
+  experience: WorkExperience[];
+  education: EducationEntry[];
+  rating: number;
+  ratingDelta30d: number;
+  levelLabel: string;
+  axes: HexAxis[];
+  ratingHistory: RatingEvent[];
+  certificates: TalentCertificate[];
+  stats: {
+    lessons: number;
+    simulations: number;
+    examsPassed: number;
+    verifiedSkills: number;
+  };
+  phone?: string;
+  email?: string;
+  telegram?: string;
+  isCurrentLearner?: boolean;
+}
+
+export interface TalentInvite {
+  candidateId: ID;
+  at: ISODate;
+  format: "online" | "onsite";
+  proposedDate: string;
+  note: string;
+  status: "invited";
+}

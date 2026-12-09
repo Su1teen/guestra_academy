@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Briefcase,
   Building2,
   ClipboardCheck,
   Gamepad2,
@@ -23,34 +24,36 @@ export interface NavItem {
   mobile?: boolean; // shown in the bottom bar (max 4 + «Ещё»)
 }
 
-/** Role-specific navigation (PRD §3.2, §33.1). The six domain modules keep their English names. */
+/** Role-specific navigation. Clean, modern, Coursera × Apple structure. */
 export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }> = {
   learner: {
     primary: [
       { to: "/", label: "Главная", icon: Home, end: true, mobile: true },
-      { to: "/learning", label: "Learning", caption: "Программы и уроки", icon: PlayCircle, mobile: true },
-      { to: "/simulation", label: "Simulation", caption: "Практика", icon: Gamepad2, mobile: true },
+      { to: "/learning", label: "Learning", caption: "Курсы и программы", icon: PlayCircle, mobile: true },
+      { to: "/simulation", label: "Simulation", caption: "Тренажёры", icon: Gamepad2, mobile: true },
       { to: "/assessment", label: "Assessment", caption: "Экзамены", icon: ClipboardCheck },
-      { to: "/skills", label: "Skills Passport", caption: "Мои компетенции", icon: IdCard, mobile: true },
+      { to: "/skills", label: "Профиль и CV", caption: "Навыки, рейтинг, резюме", icon: IdCard, mobile: true },
     ],
     secondary: [
-      { to: "/intelligence", label: "Intelligence", caption: "Моя аналитика", icon: BarChart3 },
-      { to: "/settings", label: "Настройки демо", icon: Settings },
+      { to: "/talent", label: "Таланты", caption: "Каталог кандидатов", icon: Briefcase },
+      { to: "/intelligence", label: "Моя динамика", caption: "Детальная статистика", icon: BarChart3 },
+      { to: "/settings", label: "Настройки", icon: Settings },
     ],
   },
   manager: {
     primary: [
       { to: "/", label: "Обзор", icon: Home, end: true, mobile: true },
-      { to: "/business", label: "Business", caption: "Сотрудники и назначения", icon: Building2, mobile: true },
-      { to: "/business/review", label: "Проверки", caption: "Очередь наставника", icon: Inbox, mobile: true },
+      { to: "/business", label: "Business", caption: "Команда и назначения", icon: Building2, mobile: true },
+      { to: "/talent", label: "Таланты", caption: "Найм и CV", icon: Briefcase, mobile: true },
+      { to: "/business/review", label: "Проверки", caption: "Очередь наставника", icon: Inbox },
       { to: "/intelligence", label: "Intelligence", caption: "Аналитика", icon: BarChart3, mobile: true },
-      { to: "/learning", label: "Learning", caption: "Каталог", icon: PlayCircle },
     ],
     secondary: [
-      { to: "/simulation", label: "Simulation", caption: "Библиотека тренажёров", icon: Gamepad2 },
+      { to: "/learning", label: "Learning", caption: "Каталог курсов", icon: PlayCircle },
+      { to: "/simulation", label: "Simulation", caption: "Тренажёры", icon: Gamepad2 },
       { to: "/assessment", label: "Assessment", caption: "Экзамены", icon: ClipboardCheck },
       { to: "/business/content", label: "Content Studio", icon: PenSquare },
-      { to: "/settings", label: "Настройки демо", icon: Settings },
+      { to: "/settings", label: "Настройки", icon: Settings },
     ],
   },
   creator: {
@@ -61,15 +64,16 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/assessment", label: "Assessment", caption: "Экзамены", icon: ClipboardCheck, mobile: true },
     ],
     secondary: [
-      { to: "/skills", label: "Skills Passport", caption: "Модель компетенций", icon: IdCard },
-      { to: "/settings", label: "Настройки демо", icon: Settings },
+      { to: "/skills", label: "Профиль и CV", caption: "Модель компетенций", icon: IdCard },
+      { to: "/talent", label: "Таланты", caption: "Каталог найма", icon: Briefcase },
+      { to: "/settings", label: "Настройки", icon: Settings },
     ],
   },
 };
 
 export const ROLE_LABEL: Record<DemoRole, { short: string; long: string; hint: string }> = {
-  learner: { short: "Сотрудник", long: "Сотрудник", hint: "Обучение, практика, экзамены и паспорт" },
-  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Сотрудники, назначения, проверки, аналитика" },
+  learner: { short: "Сотрудник", long: "Сотрудник / Студент", hint: "Курсы, практика, рейтинг, CV и сертификаты" },
+  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Команда, найм талантов, проверки, аналитика" },
   creator: { short: "Методист", long: "Методист", hint: "Content Studio и каталог" },
 };
 

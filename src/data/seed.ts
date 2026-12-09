@@ -16,7 +16,7 @@ import { MANAGER_ID } from "./org";
  * 8 passed, 2 failed. Every metric in the app is DERIVED from these records; nothing is hardcoded.
  */
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 type Target = "completed" | "in_progress" | "not_started";
 const plan: Array<[string, string, Target, string, string]> = [

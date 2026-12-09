@@ -1,7 +1,8 @@
 import { Link } from "react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronRight } from "lucide-react";
 import { useApp } from "@/store/store";
 import { departments, MANAGER_ID, staff } from "@/data/org";
+import { talentSeed } from "@/data/talent";
 import { examById } from "@/data/exams";
 import { attentionQueue, kpis, skillHeatmap } from "@/engine/business";
 import { programProgress } from "@/engine/derive";
@@ -25,16 +26,27 @@ export function ManagerHome() {
     })
     .filter((x) => x.people > 0);
   const total = q.pending.length + q.overdue.length + q.onboarding.length + q.failed.length;
+  const talentCount = talentSeed.length + (s.profile.visibleInTalent ? 1 : 0);
 
   return (
     <div className="animate-in">
-      <div className="mb-6 md:mb-8">
-        <p className="text-[13px] font-semibold text-ink-muted">{me.title}</p>
-        <h1 className="mt-1 text-[26px] font-bold leading-tight md:text-[30px]">Добрый день, {me.name.split(" ")[0]}</h1>
-        <p className="mt-2 text-[15px] text-ink-muted">
-          {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."}
-        </p>
-      </div>
+      <section className="hero-aurora mb-7 flex flex-col gap-4 rounded-[22px] border border-line p-5 shadow-card md:flex-row md:items-center md:justify-between md:p-7">
+        <div>
+          <p className="text-[13px] font-bold text-brand-700">{me.title}</p>
+          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">Добрый день, {me.name.split(" ")[0]}</h1>
+          <p className="mt-1.5 text-[15px] text-ink-muted">
+            {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <ButtonLink to="/talent" variant="secondary" icon={Briefcase}>
+            Таланты и CV · {talentCount}
+          </ButtonLink>
+          <ButtonLink to="/business" iconRight={ArrowRight}>
+            Сотрудники
+          </ButtonLink>
+        </div>
+      </section>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
