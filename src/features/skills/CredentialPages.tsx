@@ -136,29 +136,29 @@ export function CredentialPage() {
         </div>
       )}
 
-      {/* Museum-grade Editorial Hospitality Certificate (no watermark) */}
+      {/* Crisp Modern Professional Certificate (sans-serif Manrope, zero watermark) */}
       <article
-        className="print-area diploma-paper relative mx-auto max-w-[920px] overflow-hidden rounded-[20px] border border-[#dfd2b7] p-3 shadow-[0_24px_60px_-24px_rgb(23_21_19_/_0.18)] md:p-5"
+        className="print-area diploma-paper relative mx-auto max-w-[920px] overflow-hidden rounded-[20px] border border-line bg-surface p-3 shadow-[0_24px_60px_-24px_rgb(17_24_39_/_0.14)] md:p-5"
         aria-label={`Сертификат Guestra Academy — ${program?.title ?? exam.title}`}
       >
-        {/* Subtle inner double-hairline frame */}
-        <div className="relative rounded-[14px] border border-[#d6be8a]/80 px-6 py-9 md:px-14 md:py-12">
-          <CornerOrnament className="absolute left-3 top-3" />
-          <CornerOrnament className="absolute right-3 top-3 rotate-90" />
-          <CornerOrnament className="absolute bottom-3 right-3 rotate-180" />
-          <CornerOrnament className="absolute bottom-3 left-3 -rotate-90" />
+        {/* Clean inner frame */}
+        <div className="relative rounded-[14px] border border-brand-100 px-6 py-9 md:px-14 md:py-12">
+          <CornerOrnament className="absolute left-3 top-3 text-brand-900/30" />
+          <CornerOrnament className="absolute right-3 top-3 rotate-90 text-brand-900/30" />
+          <CornerOrnament className="absolute bottom-3 right-3 rotate-180 text-brand-900/30" />
+          <CornerOrnament className="absolute bottom-3 left-3 -rotate-90 text-brand-900/30" />
 
           {/* Header crest & credential number */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e6dcc6] pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-[11px] bg-ink text-white">
+              <span className="grid size-10 place-items-center rounded-[11px] bg-brand-900 text-white shadow-sm">
                 <svg viewBox="0 0 32 32" className="size-6" aria-hidden>
-                  <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#e2c07a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
               <div>
-                <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-ink">Guestra Academy</p>
-                <p className="text-[11.5px] font-medium tracking-[0.06em] text-ink-subtle">Hospitality Standards &amp; Verified Skills</p>
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-ink">Guestra Academy</p>
+                <p className="text-[11.5px] font-medium tracking-[0.04em] text-ink-subtle">Hospitality Standards &amp; Verified Skills</p>
               </div>
             </div>
             <div className="text-right">
@@ -167,18 +167,18 @@ export function CredentialPage() {
             </div>
           </div>
 
-          {/* Center ceremonial typography */}
+          {/* Center clean sans-serif typography */}
           <div className="mx-auto max-w-[680px] py-9 text-center md:py-11">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.24em] text-brass-ink">Сертификат подтверждения компетенций</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-brand-900">Сертификат подтверждения компетенций</p>
 
             <p className="mt-6 text-[14px] text-ink-muted">Настоящим удостоверяется, что</p>
-            <h1 className="font-serif-display mt-2 text-[40px] font-semibold leading-[1.08] tracking-tight text-ink md:text-[54px]">
+            <h1 className="mt-2 text-[34px] font-extrabold leading-[1.1] tracking-tight text-ink md:text-[46px]">
               {fullName}
             </h1>
-            <div className="mx-auto mt-4 h-px w-28 bg-gradient-to-r from-transparent via-[#c5a15a] to-transparent" aria-hidden />
+            <div className="mx-auto mt-4 h-[2px] w-20 rounded-full bg-brand-900/25" aria-hidden />
 
             <p className="mt-6 text-[14.5px] text-ink-muted">успешно завершил(а) программу и подтвердил(а) стандарты квалификации</p>
-            <p className="font-serif-display mt-2 text-[26px] font-semibold leading-snug text-brand-900 md:text-[32px]">
+            <p className="mt-2 text-[22px] font-extrabold leading-snug tracking-tight text-brand-900 md:text-[28px]">
               {program?.title ?? exam.title}
             </p>
             <p className="mt-2 text-[13.5px] text-ink-muted">
@@ -192,9 +192,9 @@ export function CredentialPage() {
                 {skillsOk.map(([k, v]) => (
                   <span
                     key={k}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e3d7be] bg-white/85 px-3 py-1 text-[12.5px] font-semibold text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-sunken px-3 py-1 text-[12.5px] font-semibold text-ink"
                   >
-                    <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden />
+                    <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
                     {skillById[k].name}
                     <span className="text-ink-subtle tabular">{v}</span>
                   </span>
@@ -203,8 +203,8 @@ export function CredentialPage() {
             )}
           </div>
 
-          {/* Ceremonial footer: Signature · Gold Crest · Verification */}
-          <div className="grid items-end gap-6 border-t border-[#e6dcc6] pt-7 sm:grid-cols-[1fr_auto_1fr]">
+          {/* Footer: Signature · Gold Crest · Verification */}
+          <div className="grid items-end gap-6 border-t border-line pt-7 sm:grid-cols-[1fr_auto_1fr]">
             {/* Signature */}
             <div className="text-center sm:text-left">
               <svg viewBox="0 0 180 42" className="mx-auto h-9 w-36 text-ink/85 sm:mx-0" fill="none" aria-hidden>

@@ -11,12 +11,14 @@ import type {
   Person,
   RubricResult,
   SimulationRun,
+  SopDocument,
   TalentInvite,
 } from "@/domain/types";
 import { CREATOR_ID, DEMO_TODAY, LEARNER_ID, MANAGER_ID, people as seedPeople } from "@/data/org";
 import { lessons as seedLessons } from "@/data/lessons";
 import { buildSeed, SEED_VERSION } from "@/data/seed";
 import { defaultLearnerProfile } from "@/data/talent";
+import { seedSops } from "@/data/sops";
 import { examById } from "@/data/exams";
 import { computeAttempt } from "@/engine/exam";
 
@@ -35,6 +37,7 @@ export interface DataState {
   profile: LearnerProfile;
   shortlist: string[];
   invites: TalentInvite[];
+  sops: SopDocument[];
   counter: number;
 }
 
@@ -62,6 +65,8 @@ export interface Actions {
   updateProfile: (patch: Partial<LearnerProfile>) => void;
   toggleShortlist: (candidateId: string) => void;
   inviteCandidate: (input: { candidateId: string; format: "online" | "onsite"; proposedDate: string; note: string }) => void;
+  addSop: (sop: Omit<SopDocument, "id" | "updatedAt">) => string;
+  deleteSop: (id: string) => void;
 }
 
 export type AppState = DataState & Actions;
@@ -90,6 +95,7 @@ export function initialData(): DataState {
     profile: structuredClone(defaultLearnerProfile),
     shortlist: ["cand-01"],
     invites: [],
+    sops: structuredClone(seedSops),
     counter: 1,
   };
 }
@@ -340,6 +346,15 @@ export const useApp = create<AppState>()(
               { candidateId, format, proposedDate, note, at: nowISO(), status: "invited" },
             ],
           })),
+
+        addSop: (sop) => {
+          const id = nextId("sop");
+          set((s) => ({ sops: [{ ...sop, id, updatedAt: nowISO() }, ...s.sops] }));
+          return id;
+        },
+
+        deleteSop: (id) =>
+          set((s) => ({ sops: s.sops.filter((x) => x.id !== id) })),
       };
     },
     {
@@ -348,8 +363,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => safeStorage),
       migrate: () => initialData() as unknown as AppState, // a new seed version restores the seed
       partialize: (s) => {
-        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, counter } = s;
-        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, counter } as AppState;
+        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, sops, counter } = s;
+        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, sops, counter } as AppState;
       },
     },
   ),

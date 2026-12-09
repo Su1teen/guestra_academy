@@ -66,11 +66,21 @@ export function TalentProfilePage() {
           Все кандидаты
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" icon={Bookmark} onClick={() => toggleShortlist(candidate.id)}>
+          <button
+            type="button"
+            onClick={() => toggleShortlist(candidate.id)}
+            aria-pressed={saved}
+            className={
+              saved
+                ? "inline-flex h-10 items-center gap-2 rounded-[11px] border border-brand-900 bg-brand-900 px-4 text-sm font-semibold text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.45)] transition-colors hover:bg-brand-800"
+                : "inline-flex h-10 items-center gap-2 rounded-[11px] border border-line-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-900/40 hover:text-brand-900"
+            }
+          >
+            <Bookmark className={saved ? "size-4 fill-current" : "size-4"} aria-hidden />
             {saved ? "В шорт-листе" : "В шорт-лист"}
-          </Button>
+          </button>
           <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
-            Печать CV
+            Скачать PDF
           </Button>
           <Button variant={invite ? "emerald" : "primary"} icon={invite ? CalendarCheck : Send} onClick={() => setInviteOpen(true)}>
             {invite ? "Приглашение отправлено" : "Пригласить на интервью"}
@@ -103,7 +113,7 @@ export function TalentProfilePage() {
             Резюме (CV) и подтверждения
           </Tabs.Trigger>
           <Tabs.Trigger value="analytics" className={tabCls}>
-            Гексагон и история рейтинга
+            Компетенции и рейтинг
           </Tabs.Trigger>
         </Tabs.List>
 

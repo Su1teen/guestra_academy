@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Archive, ArrowLeft, Eye, FilePlus2, PenLine, RotateCcw, Send, Upload } from "lucide-react";
+import { Archive, ArrowLeft, Eye, FilePlus2, FileUp, LayoutTemplate, PenLine, RotateCcw, Send, Upload } from "lucide-react";
 import { useApp } from "@/store/store";
 import type { ArticleBlock, Lesson, Level, PublishStatus } from "@/domain/types";
 import { programs, simulations } from "@/data/programs";
 import { exams } from "@/data/exams";
 import { questions } from "@/data/questions";
 import { skills } from "@/data/skills";
+import { COURSE_TEMPLATES } from "@/data/sops";
 import { ConfirmDialog } from "@/ui/dialog";
 import { Button, ButtonLink, DemoNote, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
 import { fmtDateTime, formatLabel, levelLabel, plural } from "@/ui/format";
 import { ArticleBody } from "../learning/LessonPage";
 import { Notice, RoleGate } from "../business/shared";
+import { CourseTemplatesTab, SopLibraryTab } from "./SopAndTemplatesTabs";
 
 const STATUS: Record<PublishStatus, { label: string; tone: "neutral" | "warning" | "success" | "info" }> = {
   draft: { label: "Черновик", tone: "neutral" },
@@ -54,38 +56,60 @@ export function ContentStudio() {
 
 function StudioList() {
   const lessons = useApp((s) => s.lessons);
+  const sops = useApp((s) => s.sops);
+  const [params, setParams] = useSearchParams();
+  const activeTab = params.get("tab") ?? "lessons";
   const [filter, setFilter] = useState<PublishStatus | "">("");
   const counts = useMemo(() => Object.fromEntries((Object.keys(STATUS) as PublishStatus[]).map((k) => [k, lessons.filter((l) => l.status === k).length])), [lessons]);
   const rows = lessons
     .filter((l) => !filter || l.status === filter)
     .sort((a, b) => Number(b.createdBy === "studio") - Number(a.createdBy === "studio") || (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "") || a.id.localeCompare(b.id));
 
+  const setTab = (v: string) => setParams(v === "lessons" ? {} : { tab: v }, { replace: true });
+
   return (
     <div className="animate-in">
       <PageHeader
-        eyebrow="Методист · Guestra Demo Hospitality"
-        title="Content Studio"
-        description="Черновики, согласование и публикация материалов в учебный каталог организации. Изменения локальные: публикация видна только в этом браузере."
+        title="Курсы и база SOP"
+        description="Загружайте регламенты отеля, собирайте курсы по готовым шаблонам и публикуйте материалы в каталог обучения."
         actions={
-          <ButtonLink to="/business/content/new" icon={FilePlus2}>
-            Новая статья
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" icon={FileUp} onClick={() => setTab("sops")}>
+              Загрузить SOP
+            </Button>
+            <Button variant="secondary" icon={LayoutTemplate} onClick={() => setTab("templates")}>
+              По шаблону
+            </Button>
+            <ButtonLink to="/business/content/new" icon={FilePlus2}>
+              Новая статья
+            </ButtonLink>
+          </div>
         }
       />
-      <Tabs.Root defaultValue="lessons">
-        <Tabs.List aria-label="Типы материалов" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <Tabs.Root value={activeTab} onValueChange={setTab}>
+        <Tabs.List aria-label="Типы материалов" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
           {[
             ["lessons", `Уроки · ${lessons.length}`],
+            ["sops", `База SOP · ${sops.length}`],
+            ["templates", `Шаблоны курсов · ${COURSE_TEMPLATES.length}`],
             ["programs", `Программы · ${programs.length}`],
             ["sims", `Симуляции · ${simulations.length}`],
             ["exams", `Экзамены · ${exams.length}`],
             ["questions", `Банк вопросов · ${questions.length}`],
           ].map(([v, l]) => (
-            <Tabs.Trigger key={v} value={v} className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-[14px] font-semibold text-ink-muted data-[state=active]:border-brand-700 data-[state=active]:text-ink">
+            <Tabs.Trigger key={v} value={v} className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-[14px] font-semibold text-ink-muted data-[state=active]:border-brand-900 data-[state=active]:text-brand-900">
               {l}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
+
+        <Tabs.Content value="sops">
+          <SopLibraryTab />
+        </Tabs.Content>
+
+        <Tabs.Content value="templates">
+          <CourseTemplatesTab />
+        </Tabs.Content>
 
         <Tabs.Content value="lessons">
           <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Фильтр по статусу">
@@ -260,12 +284,60 @@ export function StudioEditor() {
 
 function Editor() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const nav = useNavigate();
   const lessons = useApp((s) => s.lessons);
+  const sops = useApp((s) => s.sops);
   const saveLesson = useApp((s) => s.saveLesson);
   const setLessonStatus = useApp((s) => s.setLessonStatus);
   const existing = id && id !== "new" ? lessons.find((l) => l.id === id) : undefined;
-  const [d, setD] = useState<Draft>(() => toDraft(existing));
+  const tplId = !existing ? searchParams.get("template") : null;
+  const sopId = !existing ? searchParams.get("sop") : null;
+
+  const [d, setD] = useState<Draft>(() => {
+    if (existing) return toDraft(existing);
+    if (tplId) {
+      const tpl = COURSE_TEMPLATES.find((t) => t.id === tplId);
+      if (tpl) {
+        return {
+          title: tpl.draftTitle,
+          summary: tpl.draftSummary,
+          section: tpl.section,
+          level: tpl.level,
+          minutes: tpl.minutes,
+          skillIds: tpl.skillIds,
+          cover: tpl.cover,
+          coverAlt: tpl.coverAlt,
+          format: "article",
+          paragraphs: tpl.paragraphs,
+          stepsTitle: tpl.stepsTitle,
+          steps: tpl.steps,
+          youtubeId: "",
+        };
+      }
+    }
+    if (sopId) {
+      const doc = sops.find((x) => x.id === sopId);
+      if (doc) {
+        return {
+          title: doc.title,
+          summary: doc.summary,
+          section: doc.section in SECTION_DEPT ? doc.section : "Front Office",
+          level: "base",
+          minutes: "5",
+          skillIds: ["K05", "K04"],
+          cover: COVERS[0][0],
+          coverAlt: COVERS[0][1],
+          format: "article",
+          paragraphs: doc.content,
+          stepsTitle: `Порядок по ${doc.code}`,
+          steps: doc.steps.join("\n"),
+          youtubeId: "",
+        };
+      }
+    }
+    return toDraft(undefined);
+  });
   const [dirty, setDirty] = useState(false);
   const [touched, setTouched] = useState(false);
   const [tab, setTab] = useState<"edit" | "preview">("edit");

@@ -453,3 +453,19 @@ export interface TalentInvite {
   note: string;
   status: "invited";
 }
+
+// ── SOP Library & Course Templates ──────────────────────────────────────────
+export interface SopDocument {
+  id: ID;
+  code: string;
+  title: string;
+  section: string;
+  version: string;
+  updatedAt: ISODate;
+  fileName: string;
+  fileSizeKb: number;
+  summary: string;
+  content: string;
+  steps: string[];
+  mandatory: boolean;
+}

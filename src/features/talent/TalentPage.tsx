@@ -122,12 +122,12 @@ export function TalentPage() {
     <div className="animate-in">
       <PageHeader
         title="Таланты и найм"
-        description="Специалисты HoReCa с подтверждённым рейтингом, гексагоном компетенций, сертификатами и готовым CV."
+        description="Специалисты HoReCa с подтверждённым рейтингом, профилем компетенций, сертификатами и готовым резюме."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {candidates.length >= 2 && (
               <Button variant={compareOpen ? "primary" : "secondary"} icon={Scale} onClick={openCompare}>
-                {compareOpen ? "Скрыть сравнение" : "Сравнить гексагоны"}
+                {compareOpen ? "Скрыть сравнение" : "Сравнить кандидатов"}
               </Button>
             )}
             <Button
@@ -149,6 +149,7 @@ export function TalentPage() {
           secondId={comparePair[1] || defaultPair[1]}
           onChangeFirst={(id) => setComparePair(([, b]) => [id, b])}
           onChangeSecond={(id) => setComparePair(([a]) => [a, id])}
+          onToggleShortlist={toggleShortlist}
           onSwap={() => setComparePair(([a, b]) => [b, a])}
           onClose={openCompare}
         />
@@ -267,11 +268,11 @@ export function TalentPage() {
                         onClick={() => toggleInCompare(c.id)}
                         aria-label={`Сравнить ${c.name}`}
                         aria-pressed={compareOpen && comparePair.includes(c.id)}
-                        title="Сравнить гексагон компетенций"
+                        title="Сравнить компетенции кандидата"
                         className={cx(
                           "grid size-9 place-items-center rounded-xl border transition-colors",
                           compareOpen && comparePair.includes(c.id)
-                            ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                            ? "border-violet-600 bg-violet-50 text-violet-700"
                             : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
                         )}
                       >
@@ -281,11 +282,12 @@ export function TalentPage() {
                         onClick={() => toggleShortlist(c.id)}
                         aria-label={saved ? `Убрать ${c.name} из шорт-листа` : `Добавить ${c.name} в шорт-лист`}
                         aria-pressed={saved}
+                        title={saved ? "В шорт-листе" : "Добавить в шорт-лист"}
                         className={cx(
-                          "grid size-9 place-items-center rounded-xl border transition-colors",
+                          "grid size-9 place-items-center rounded-xl border transition-all",
                           saved
-                            ? "border-brand-100 bg-brand-50 text-brand-900"
-                            : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
+                            ? "border-brand-900 bg-brand-900 text-white shadow-[0_2px_8px_-2px_rgb(41_82_255_/_0.5)] hover:bg-brand-800"
+                            : "border-line bg-surface text-ink-subtle hover:border-brand-900/40 hover:text-brand-900",
                         )}
                       >
                         <Bookmark className={cx("size-4", saved && "fill-current")} aria-hidden />
@@ -331,9 +333,9 @@ export function TalentPage() {
                   <span className="truncate text-[12.5px] text-ink-subtle">{c.languages.slice(0, 2).join(" · ")}</span>
                   <Link
                     to={`/talent/${c.id}`}
-                    className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-bold text-brand-900 hover:text-brand-700"
+                    className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-bold text-brand-900 hover:text-brand-800"
                   >
-                    Открыть CV и гексагон
+                    Открыть профиль
                     <ChevronRight className="size-4" aria-hidden />
                   </Link>
                 </div>

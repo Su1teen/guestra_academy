@@ -27,14 +27,14 @@ import { Drawer } from "./dialog";
 export function Logo() {
   return (
     <Link to="/" className="group flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-brand-900">
-      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-white shadow-[0_2px_8px_-2px_rgb(23_21_19_/_0.35)] transition-transform duration-200 group-hover:scale-[1.03]">
+      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand-900 text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.45)] transition-transform duration-200 group-hover:scale-[1.03]">
         <svg viewBox="0 0 32 32" className="size-5" aria-hidden>
-          <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#F9F7F3" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       <span className="flex items-baseline gap-1.5 leading-none">
         <span className="text-[16px] font-extrabold tracking-tight text-ink">Guestra</span>
-        <span className="text-[12px] font-semibold text-ink-subtle">Academy</span>
+        <span className="text-[12px] font-semibold text-brand-900">Academy</span>
       </span>
     </Link>
   );
@@ -67,11 +67,11 @@ function SearchButton() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Поиск по каталогу"
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink-muted shadow-[0_1px_2px_rgb(23_21_19_/_0.03)] transition-colors hover:border-line-strong hover:text-ink"
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface-sunken/70 px-3 text-[13px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:bg-surface hover:text-ink"
       >
         <Search className="size-3.5 text-ink-subtle" aria-hidden />
         <span className="hidden lg:inline">Поиск</span>
-        <kbd className="hidden rounded bg-surface-sunken px-1.5 py-0.5 font-sans text-[10.5px] font-semibold text-ink-subtle xl:inline">⌘K</kbd>
+        <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[10px] font-semibold text-ink-subtle xl:inline">⌘K</kbd>
       </button>
     );
   }
@@ -96,13 +96,13 @@ function SearchButton() {
         autoComplete="off"
         placeholder="Курс, навык или симуляция…"
         aria-label="Поиск по каталогу"
-        className="h-9 w-[200px] rounded-full border border-line-strong bg-surface pl-8 pr-8 text-[13.5px] text-ink placeholder:text-ink-subtle shadow-sm focus:border-ink focus-visible:outline-none sm:w-[260px]"
+        className="h-9 w-[200px] rounded-lg border border-brand-900 bg-surface pl-8 pr-8 text-[13.5px] text-ink placeholder:text-ink-subtle shadow-sm focus-visible:outline-none sm:w-[260px]"
       />
       <button
         type="button"
         onClick={() => setOpen(false)}
         aria-label="Закрыть поиск"
-        className="absolute right-2 rounded-full p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink"
+        className="absolute right-2 rounded p-1 text-ink-subtle hover:bg-surface-sunken hover:text-ink"
       >
         <X className="size-3.5" />
       </button>
@@ -117,16 +117,16 @@ function TopRatingBadge() {
   return (
     <Link
       to="/skills"
-      className="hidden items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50/85 px-2.5 py-1 text-[12.5px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100/70 sm:inline-flex"
+      className="hidden items-center gap-1.5 rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1.5 text-[12.5px] font-bold text-brand-900 transition-colors hover:bg-brand-100/70 sm:inline-flex"
       title="Рейтинг и профиль компетенций"
     >
-      <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden />
+      <span className="size-1.5 rounded-full bg-brand-900" aria-hidden />
       <span className="tabular">{rt.score}</span>
     </Link>
   );
 }
 
-/** Industry-standard top-right Account dropdown (Coursera / Airbnb / Linear pattern). */
+/** Crisp top-right Account dropdown menu. */
 function AccountMenu() {
   const s = useApp();
   const role = s.role;
@@ -156,10 +156,10 @@ function AccountMenu() {
     <DM.Root>
       <DM.Trigger
         aria-label={`Аккаунт: ${displayName} (${ROLE_LABEL[role].short})`}
-        className="group inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface p-1 pr-2.5 shadow-[0_1px_2px_rgb(23_21_19_/_0.04)] transition-colors hover:border-line-strong"
+        className="group inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface p-1 pr-2.5 transition-colors hover:border-line-strong"
       >
         <span
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-900 to-emerald-600 text-[11px] font-bold text-white"
+          className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-900 text-[11px] font-bold text-white"
           aria-hidden
         >
           {initials}
@@ -173,12 +173,11 @@ function AccountMenu() {
           side="bottom"
           align="end"
           sideOffset={8}
-          className="z-50 w-[296px] rounded-[18px] border border-line bg-surface p-1.5 shadow-pop data-[state=open]:animate-in"
+          className="z-50 w-[292px] rounded-[16px] border border-line bg-surface p-1.5 shadow-pop data-[state=open]:animate-in"
         >
-          {/* Account header */}
-          <div className="mb-1 rounded-[13px] bg-surface-sunken/80 px-3 py-2.5">
+          <div className="mb-1 rounded-[12px] bg-surface-sunken px-3 py-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-900 to-emerald-600 text-[12px] font-bold text-white">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-900 text-[12px] font-bold text-white">
                 {initials}
               </span>
               <div className="min-w-0 flex-1">
@@ -189,21 +188,20 @@ function AccountMenu() {
               </div>
             </div>
             {rating && (
-              <div className="mt-2 flex items-center justify-between border-t border-line/70 pt-2 text-[12px]">
+              <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[12px]">
                 <span className="text-ink-muted">Рейтинг Guestra</span>
-                <span className="font-bold text-emerald-700 tabular">
+                <span className="font-bold text-brand-900 tabular">
                   {rating.score} / 1000 · {rating.level}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Account shortcuts */}
           {role === "learner" ? (
             <>
               <DM.Item onSelect={() => navigate("/skills")} className={itemCls}>
                 <User className="size-4 text-ink-subtle" aria-hidden />
-                Мой профиль и гексагон
+                Мой профиль и навыки
               </DM.Item>
               <DM.Item onSelect={() => navigate("/skills?tab=certificates")} className={itemCls}>
                 <Award className="size-4 text-brass" aria-hidden />
@@ -211,7 +209,7 @@ function AccountMenu() {
               </DM.Item>
               <DM.Item onSelect={() => navigate("/skills?tab=cv")} className={itemCls}>
                 <FileText className="size-4 text-ink-subtle" aria-hidden />
-                Моё CV (Резюме)
+                Моё резюме (CV)
               </DM.Item>
               <DM.Item onSelect={() => navigate("/skills?tab=edit")} className={itemCls}>
                 <PenLine className="size-4 text-ink-subtle" aria-hidden />
@@ -234,14 +232,13 @@ function AccountMenu() {
               </DM.Item>
               <DM.Item onSelect={() => navigate("/skills")} className={itemCls}>
                 <User className="size-4 text-ink-subtle" aria-hidden />
-                Профиль и модель навыков
+                Модель компетенций
               </DM.Item>
             </>
           )}
 
           <DM.Separator className="my-1.5 h-px bg-line" />
 
-          {/* Role switcher inside account menu */}
           <DM.Label className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
             Режим роли
           </DM.Label>
@@ -252,7 +249,7 @@ function AccountMenu() {
               className="flex cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-sunken"
             >
               <span className={cx(r === role ? "font-bold text-ink" : "font-medium text-ink-muted")}>{ROLE_LABEL[r].long}</span>
-              {r === role && <Check className="size-3.5 text-emerald-600" aria-hidden />}
+              {r === role && <Check className="size-3.5 text-brand-900" aria-hidden />}
             </DM.Item>
           ))}
 
@@ -274,7 +271,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   return (
     <nav
       aria-label="Мобильная навигация"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/94 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map((item) => {
@@ -285,12 +282,12 @@ function BottomNav({ onMore }: { onMore: () => void }) {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  cx("flex h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors", isActive ? "text-ink" : "text-ink-subtle")
+                  cx("flex h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors", isActive ? "text-brand-900" : "text-ink-subtle")
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon className={cx("size-[19px]", isActive && "text-ink")} aria-hidden />
+                    <Icon className={cx("size-[19px]", isActive && "text-brand-900")} aria-hidden />
                     <span className="max-w-full truncate px-1">{item.label}</span>
                   </>
                 )}
@@ -330,12 +327,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         К основному содержимому
       </a>
 
-      {/* Clean Top Navigation Bar — no bulky permanent sidebar */}
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/88 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex h-[64px] max-w-[1160px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-          <div className="flex items-center gap-6 lg:gap-8">
+      {/* Crisp Vercel / Linear / Stripe Top Bar with active Cobalt underline */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-xl print:hidden">
+        <div className="mx-auto flex h-[62px] max-w-[1180px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
+          <div className="flex h-full items-center gap-7 lg:gap-9">
             <Logo />
-            <nav aria-label="Основная навигация" className="hidden items-center gap-1 lg:flex">
+            <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex">
               {primary.map((item) => (
                 <NavLink
                   key={item.to}
@@ -343,10 +340,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   end={item.end}
                   className={({ isActive }) =>
                     cx(
-                      "rounded-full px-3.5 py-1.5 text-[14px] transition-all duration-150",
+                      "relative inline-flex h-full items-center px-3 text-[14px] transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
                       isActive
-                        ? "bg-surface font-bold text-ink shadow-[0_1px_3px_rgb(23_21_19_/_0.07)] ring-1 ring-line"
-                        : "font-medium text-ink-muted hover:bg-surface-muted/65 hover:text-ink",
+                        ? "font-bold text-ink after:bg-brand-900 after:opacity-100"
+                        : "font-medium text-ink-muted hover:text-ink after:opacity-0",
                     )
                   }
                 >
@@ -370,11 +367,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main id="main" className="mx-auto max-w-[1160px] px-4 pb-28 pt-7 md:px-6 md:pb-20 md:pt-9 lg:px-8">
+      <main id="main" className="mx-auto max-w-[1180px] px-4 pb-28 pt-7 md:px-6 md:pb-20 md:pt-8 lg:px-8">
         {children}
       </main>
 
-      {/* Mobile bottom bar + sheet */}
       <BottomNav onMore={() => setMore(true)} />
       <Drawer open={more} onOpenChange={setMore} title="Меню" side="bottom">
         <div className="px-4 pb-6 pt-3">
@@ -394,7 +390,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onChange={(e) => setMobileQ(e.target.value)}
               type="search"
               placeholder="Найти курс или навык…"
-              className="h-10 w-full rounded-full border border-line bg-surface-sunken pl-10 pr-4 text-sm text-ink"
+              className="h-10 w-full rounded-lg border border-line bg-surface-sunken pl-10 pr-4 text-sm text-ink"
             />
           </form>
           <ul className="flex flex-col gap-0.5">
@@ -403,7 +399,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               return (
                 <li key={item.to}>
                   <NavLink to={item.to} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-semibold text-ink hover:bg-surface-sunken">
-                    <Icon className="size-5 text-ink-muted" aria-hidden />
+                    <Icon className="size-5 text-brand-900" aria-hidden />
                     <span>{item.label}</span>
                   </NavLink>
                 </li>

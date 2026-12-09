@@ -23,7 +23,7 @@ export interface NavItem {
   mobile?: boolean;
 }
 
-/** Concise top-bar navigation (Airbnb / Coursera / Linear pattern — account & profile live in top-right Account menu). */
+/** Crisp top-bar navigation (profile & settings live in top-right Account menu). */
 export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }> = {
   learner: {
     primary: [
@@ -42,11 +42,11 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
   manager: {
     primary: [
       { to: "/", label: "Обзор", icon: Home, end: true, mobile: true },
-      { to: "/business", label: "Команда", icon: Building2, mobile: true },
+      { to: "/business", label: "Команда", icon: Building2, end: true, mobile: true },
       { to: "/talent", label: "Таланты", icon: Briefcase, mobile: true },
       { to: "/business/review", label: "Проверки", icon: Inbox },
       { to: "/intelligence", label: "Аналитика", icon: BarChart3, mobile: true },
-      { to: "/business/content", label: "Студия", icon: PenSquare },
+      { to: "/business/content", label: "Курсы и SOP", icon: PenSquare },
     ],
     secondary: [
       { to: "/learning", label: "Каталог курсов", icon: PlayCircle },
@@ -57,13 +57,13 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
   },
   creator: {
     primary: [
-      { to: "/business/content", label: "Студия", icon: PenSquare, mobile: true },
+      { to: "/business/content", label: "Курсы и SOP", icon: PenSquare, mobile: true },
       { to: "/learning", label: "Обучение", icon: PlayCircle, mobile: true },
       { to: "/simulation", label: "Тренажёры", icon: Gamepad2, mobile: true },
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck, mobile: true },
     ],
     secondary: [
-      { to: "/skills", label: "Профиль и CV", icon: IdCard },
+      { to: "/skills", label: "Профиль и навыки", icon: IdCard },
       { to: "/talent", label: "Таланты", icon: Briefcase },
       { to: "/settings", label: "Настройки", icon: Settings },
     ],
@@ -71,9 +71,9 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
 };
 
 export const ROLE_LABEL: Record<DemoRole, { short: string; long: string; hint: string }> = {
-  learner: { short: "Сотрудник", long: "Сотрудник / Студент", hint: "Обучение, рейтинг, гексагон и CV" },
-  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Команда, найм, проверки и аналитика" },
-  creator: { short: "Методист", long: "Методист", hint: "Content Studio и каталог" },
+  learner: { short: "Сотрудник", long: "Сотрудник / Студент", hint: "Обучение, рейтинг, навыки и резюме" },
+  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Команда, найм, SOP, курсы и аналитика" },
+  creator: { short: "Методист", long: "Методист", hint: "Курсы, SOP и каталог" },
 };
 
 export const ROLE_HOME: Record<DemoRole, string> = { learner: "/", manager: "/", creator: "/business/content" };

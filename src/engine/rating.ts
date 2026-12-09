@@ -13,12 +13,12 @@ import { activeAssignments, assignmentState, programById, simulationById, skillS
 
 const AXIS_SPEC: Array<{ id: string; label: string; skillIds: string[]; target: number; detail: string; planHint: string }> = [
   {
-    id: "sop",
-    label: "SOP",
+    id: "standards",
+    label: "Стандарты сервиса",
     skillIds: ["K05", "K04", "K08", "K09"],
     target: 80,
-    detail: "Соблюдение стандартов, полномочий, точность CRM и контроль качества",
-    planHint: "стандартам SOP и точности операций в CRM",
+    detail: "Соблюдение стандартов обслуживания, точность CRM и контроль качества",
+    planHint: "стандартам сервиса и точности операций в CRM",
   },
   {
     id: "comm",

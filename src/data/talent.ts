@@ -91,7 +91,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 48,
     levelLabel: "Senior Ready",
     axes: [
-      { id: "sop", label: "SOP", score: 92, target: 80, skillIds: ["K05", "K04"], detail: "Высокое соблюдение регламентов и точность CRM" },
+      { id: "standards", label: "Стандарты сервиса", score: 92, target: 80, skillIds: ["K05", "K04"], detail: "Высокое соблюдение регламентов и точность CRM" },
       { id: "comm", label: "Коммуникация", score: 94, target: 80, skillIds: ["K01", "K07"], detail: "Спокойный, уверенный тон в сложных диалогах" },
       { id: "sales", label: "Продажи", score: 86, target: 80, skillIds: ["K03", "K06"], detail: "Уверенный апгрейд категорий и допродажи" },
       { id: "speed", label: "Скорость", score: 88, target: 80, skillIds: ["K10", "K11"], detail: "Быстрая приоритезация пиковых смен" },
@@ -159,7 +159,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 32,
     levelLabel: "Senior Ready",
     axes: [
-      { id: "sop", label: "SOP", score: 89, target: 80, skillIds: ["K05", "K06"], detail: "Чёткое соблюдение чек-листов готовности" },
+      { id: "standards", label: "Стандарты сервиса", score: 89, target: 80, skillIds: ["K05", "K06"], detail: "Чёткое соблюдение чек-листов готовности" },
       { id: "comm", label: "Коммуникация", score: 87, target: 80, skillIds: ["K07", "K01"], detail: "Уверенная встреча гостей и брифинг команды" },
       { id: "sales", label: "Продажи", score: 90, target: 80, skillIds: ["K06", "K03"], detail: "Сильное знание стоп-листа и рекомендаций" },
       { id: "speed", label: "Скорость", score: 85, target: 80, skillIds: ["K11", "K10"], detail: "Укладывается в бюджет времени в пиковые смены" },
@@ -217,7 +217,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 54,
     levelLabel: "Senior Ready",
     axes: [
-      { id: "sop", label: "SOP", score: 96, target: 80, skillIds: ["K04", "K05"], detail: "Безупречная фиксация операций и политики тарифов" },
+      { id: "standards", label: "Стандарты сервиса", score: 96, target: 80, skillIds: ["K04", "K05"], detail: "Безупречная фиксация операций и политики тарифов" },
       { id: "comm", label: "Коммуникация", score: 85, target: 80, skillIds: ["K01"], detail: "Чёткие письменные и устные подтверждения" },
       { id: "sales", label: "Продажи", score: 92, target: 80, skillIds: ["K03"], detail: "Предлагает альтернативные даты и тарифы без потерь" },
       { id: "speed", label: "Скорость", score: 82, target: 80, skillIds: ["K11", "K10"], detail: "Быстрая обработка очередей заявок" },
@@ -274,7 +274,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 26,
     levelLabel: "Senior Ready",
     axes: [
-      { id: "sop", label: "SOP", score: 95, target: 80, skillIds: ["K08", "K09"], detail: "Выявляет 100% критичных дефектов в инспекции" },
+      { id: "standards", label: "Стандарты сервиса", score: 95, target: 80, skillIds: ["K08", "K09"], detail: "Выявляет 100% критичных дефектов в инспекции" },
       { id: "comm", label: "Коммуникация", score: 78, target: 80, skillIds: ["K01"], detail: "Чёткая постановка задач команде" },
       { id: "sales", label: "Продажи", score: 66, target: 80, skillIds: ["K06"], detail: "Непрофильный блок для Housekeeping" },
       { id: "speed", label: "Скорость", score: 86, target: 80, skillIds: ["K10", "K11"], detail: "Быстрая подготовка приоритетных номеров" },
@@ -329,7 +329,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 61,
     levelLabel: "Эксперт сервиса",
     axes: [
-      { id: "sop", label: "SOP", score: 91, target: 80, skillIds: ["K05", "K04"], detail: "Строгое соблюдение полномочий и протоколов" },
+      { id: "standards", label: "Стандарты сервиса", score: 91, target: 80, skillIds: ["K05", "K04"], detail: "Строгое соблюдение полномочий и протоколов" },
       { id: "comm", label: "Коммуникация", score: 90, target: 80, skillIds: ["K01", "K07"], detail: "Уверенное общение с гостями и командой" },
       { id: "sales", label: "Продажи", score: 83, target: 80, skillIds: ["K03", "K06"], detail: "Грамотная работа с тарифами и удержанием" },
       { id: "speed", label: "Скорость", score: 95, target: 80, skillIds: ["K10", "K11"], detail: "Топ-1% по виртуальной смене S06" },
@@ -386,7 +386,7 @@ export const talentSeed: TalentCandidate[] = [
     ratingDelta30d: 44,
     levelLabel: "Уверенный профи",
     axes: [
-      { id: "sop", label: "SOP", score: 74, target: 80, skillIds: ["K05", "K04"], detail: "Базовые стандарты освоены, нужна практика CRM" },
+      { id: "standards", label: "Стандарты сервиса", score: 74, target: 80, skillIds: ["K05", "K04"], detail: "Базовые стандарты освоены, нужна практика CRM" },
       { id: "comm", label: "Коммуникация", score: 86, target: 80, skillIds: ["K01", "K07"], detail: "Очень доброжелательный и ясный стиль" },
       { id: "sales", label: "Продажи", score: 68, target: 80, skillIds: ["K03"], detail: "Зона роста: увереннее предлагать доп. опции" },
       { id: "speed", label: "Скорость", score: 72, target: 80, skillIds: ["K10", "K11"], detail: "Аккуратна, набирает темп в пиковые часы" },

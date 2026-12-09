@@ -26,11 +26,11 @@ type Size = "sm" | "md" | "lg";
 const btnBase =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.985] disabled:opacity-50 disabled:active:scale-100 select-none";
 const btnVariant: Record<Variant, string> = {
-  primary: "bg-ink text-white shadow-[0_2px_10px_-2px_rgb(23_21_19_/_0.32)] hover:bg-[#2c2925] hover:shadow-[0_6px_18px_-4px_rgb(23_21_19_/_0.36)]",
-  emerald: "bg-emerald-600 text-white shadow-[0_2px_10px_-2px_rgb(15_138_98_/_0.35)] hover:bg-emerald-700",
-  secondary: "bg-surface text-ink border border-line-strong/85 shadow-[0_1px_2px_rgb(23_21_19_/_0.03)] hover:border-ink/30 hover:bg-surface-sunken",
-  ghost: "text-ink-muted hover:text-ink hover:bg-surface-muted/70",
-  quiet: "text-ink-muted hover:text-ink underline-offset-4 hover:underline px-0!",
+  primary: "bg-brand-900 text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.42)] hover:bg-brand-800 hover:shadow-[0_6px_18px_-4px_rgb(41_82_255_/_0.45)]",
+  emerald: "bg-emerald-600 text-white shadow-[0_2px_10px_-2px_rgb(5_150_105_/_0.35)] hover:bg-emerald-700",
+  secondary: "bg-surface text-ink border border-line-strong shadow-[0_1px_2px_rgb(17_24_39_/_0.03)] hover:border-brand-900/35 hover:bg-brand-50/50 hover:text-brand-900",
+  ghost: "text-ink-muted hover:text-ink hover:bg-surface-sunken",
+  quiet: "text-brand-900 hover:text-brand-800 underline-offset-4 hover:underline px-0!",
   danger: "bg-surface text-danger border border-danger/35 hover:bg-danger-soft",
 };
 const btnSize: Record<Size, string> = {
@@ -181,7 +181,7 @@ export function ProgressBar({ value, label, className, tone = "brand" }: { value
         className={cx(
           "h-full rounded-full transition-[width] duration-500 ease-out",
           tone === "brand"
-            ? "bg-emerald-600"
+            ? "bg-gradient-to-r from-brand-900 to-emerald-500"
             : tone === "warning"
               ? "bg-warning"
               : "bg-danger",

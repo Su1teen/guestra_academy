@@ -45,7 +45,7 @@ export function AssessmentList() {
     );
   };
 
-  const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:after:bg-ink";
+  const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
 
   return (
     <div className="animate-in">

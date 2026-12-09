@@ -8,7 +8,7 @@ describe("competency hexagon and rating engine", () => {
     const s = initialData();
     const { axes, planText } = competencyHexagon(s, LEARNER_ID);
     expect(axes).toHaveLength(6);
-    expect(axes.map((a) => a.label)).toEqual(["SOP", "Коммуникация", "Продажи", "Скорость", "Решение проблем", "Эмпатия"]);
+    expect(axes.map((a) => a.label)).toEqual(["Стандарты сервиса", "Коммуникация", "Продажи", "Скорость", "Решение проблем", "Эмпатия"]);
     axes.forEach((a) => {
       expect(a.score).toBeGreaterThanOrEqual(0);
       expect(a.score).toBeLessThanOrEqual(100);

@@ -26,24 +26,37 @@ const talentText = await page.locator("main").innerText();
 if (!talentText.includes("Алия Муратова") || !talentText.includes("Ваш профиль")) {
   throw new Error("Current learner missing in /talent");
 }
-await page.getByRole("button", { name: "Сравнить гексагоны" }).click();
+await page.getByRole("button", { name: "Сравнить кандидатов" }).click();
 const compareText = (await page.locator("main").innerText()).toLowerCase();
-if (!compareText.includes("сравнение по 6 осям") || !compareText.includes("по осям:")) {
-  throw new Error("Talent hexagon comparison panel did not render");
+if (!compareText.includes("сравнение по 6 компетенциям") || !compareText.includes("сильнее в:")) {
+  throw new Error("Talent comparison panel did not render");
 }
 await page.getByRole("button", { name: "Поменять кандидатов местами" }).click();
 
-// 3. Open candidate profile, invite to interview, check Hexagon & Rating History tab
+// 3. Open candidate profile, invite to interview, check Competencies & Rating tab
 await page.goto(`${BASE}/talent/cand-01`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Пригласить на интервью" }).click();
 await page.getByRole("button", { name: "Отправить приглашение" }).click();
 await page.getByRole("status").waitFor({ timeout: 3000 });
 
-await page.getByRole("tab", { name: /Гексагон и история рейтинга/i }).click();
+await page.getByRole("tab", { name: /Компетенции и рейтинг/i }).click();
 const analyticsText = await page.locator("main").innerText();
 if (!analyticsText.includes("892") || !analyticsText.includes("Рейтинг и балльная система")) {
-  throw new Error("Candidate hexagon/rating tab missing expected content");
+  throw new Error("Candidate competency/rating tab missing expected content");
 }
+
+// 4. Switch to Manager → upload SOP → open template course editor
+await page.goto(`${BASE}/settings`, { waitUntil: "networkidle" });
+await page.getByRole("radio", { name: /Руководитель/ }).click();
+await page.goto(`${BASE}/business/content?tab=sops`, { waitUntil: "networkidle" });
+await page.getByPlaceholder("Например: Стандарт встречи VIP-гостя").fill("Стандарт ночного аудита смены");
+await page.getByRole("button", { name: "Загрузить SOP в базу" }).click();
+await page.getByRole("status").waitFor({ timeout: 3000 });
+await page.goto(`${BASE}/business/content?tab=templates`, { waitUntil: "networkidle" });
+await page.getByRole("link", { name: "Использовать шаблон" }).first().click();
+await page.waitForTimeout(300);
+const titleVal = await page.locator("#f1").inputValue();
+if (!titleVal || titleVal.length < 5) throw new Error("Course template did not prefill lesson editor");
 
 console.log("flow-profile-talent: OK · errors:", errors.length ? errors.join(" | ") : "none");
 await b.close();

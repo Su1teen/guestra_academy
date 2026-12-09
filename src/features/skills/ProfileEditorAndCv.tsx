@@ -4,7 +4,6 @@ import { useApp } from "@/store/store";
 import type { AvailabilityStatus, LearnerProfile, TalentCandidate } from "@/domain/types";
 import { Button, Panel, Pill, cx } from "@/ui/primitives";
 import { fmtDate } from "@/ui/format";
-import { CompetencyHexagon } from "./CompetencyHexagon";
 
 export const AVAILABILITY_META: Record<AvailabilityStatus, { label: string; tone: "emerald" | "brand" | "neutral" }> = {
   actively_looking: { label: "Активно ищу работу", tone: "emerald" },
@@ -171,7 +170,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
             />
             <span>
               <span className="font-bold text-ink">Показывать мой профиль в каталоге «Таланты»</span>
-              <span className="block text-[13px] text-ink-muted">Работодатели смогут видеть ваше CV, рейтинг, гексагон компетенций и сертификаты.</span>
+              <span className="block text-[13px] text-ink-muted">Работодатели смогут видеть ваше резюме, рейтинг, компетенции и сертификаты.</span>
             </span>
           </label>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[13.5px] font-semibold text-ink">
@@ -417,15 +416,14 @@ export function ResumeView({
               </div>
             </div>
 
-            {/* Verified Guestra Rating Seal */}
-            <div className="flex items-center gap-3 self-start rounded-2xl border border-emerald-100 bg-surface px-4 py-3 shadow-card md:self-center">
-              <CompetencyHexagon axes={candidate.axes} compact className="size-16" />
+            {/* Verified Guestra Rating Badge (clean text-first, no radar graphic in PDF/CV) */}
+            <div className="flex items-center gap-3 self-start rounded-2xl border border-brand-100 bg-surface px-4 py-3 shadow-card md:self-center">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Guestra Verified</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-900">Guestra Verified</p>
                 <p className="text-[24px] font-extrabold leading-tight text-ink tabular">
                   {candidate.rating} <span className="text-[13px] font-semibold text-ink-subtle">/ 1000</span>
                 </p>
-                <p className="text-[12px] font-semibold text-ink-muted">{candidate.levelLabel}</p>
+                <p className="text-[12px] font-semibold text-emerald-700">{candidate.levelLabel}</p>
               </div>
             </div>
           </div>

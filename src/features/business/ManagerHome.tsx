@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, Briefcase, ChevronRight } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronRight, FileUp } from "lucide-react";
 import { useApp } from "@/store/store";
 import { departments, MANAGER_ID, staff } from "@/data/org";
 import { talentSeed } from "@/data/talent";
@@ -38,6 +38,9 @@ export function ManagerHome() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/business/content?tab=sops" variant="secondary" icon={FileUp}>
+            SOP и курсы
+          </ButtonLink>
           <ButtonLink to="/talent" variant="secondary" icon={Briefcase}>
             Таланты · {talentCount}
           </ButtonLink>

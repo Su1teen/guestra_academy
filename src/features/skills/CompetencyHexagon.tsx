@@ -20,8 +20,8 @@ function polygonPoints(cx0: number, cy0: number, values: number[], maxR: number)
 }
 
 /**
- * Interactive 6-axis Competency Hexagon (SOP, Коммуникация, Продажи, Скорость, Решение проблем, Эмпатия).
- * Supports single mode, compact mini-radar, and overlaid dual-candidate comparison (`compareAxes`).
+ * Interactive 6-axis Competency Radar (Стандарты сервиса, Коммуникация, Продажи, Скорость, Решение проблем, Эмпатия).
+ * Single mode: Sapphire Cobalt. Comparison mode: Cobalt (Candidate A) vs Violet (Candidate B).
  */
 export function CompetencyHexagon({
   axes,
@@ -56,7 +56,7 @@ export function CompetencyHexagon({
     const targetPts = polygonPoints(cx0, cy0, axes.map((a) => a.target), maxR);
     const valPts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
     return (
-      <svg viewBox="0 0 128 128" className={cx("size-24 shrink-0", className)} aria-label="Мини-профиль компетенций">
+      <svg viewBox="0 0 128 128" className={cx("size-24 shrink-0", className)} aria-label="Диаграмма профиля компетенций">
         {rings.map((r) => (
           <polygon
             key={r}
@@ -67,14 +67,14 @@ export function CompetencyHexagon({
           />
         ))}
         <polygon points={targetPts} fill="none" stroke="var(--color-line-strong)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <polygon points={valPts} fill="rgb(15 138 98 / 0.18)" stroke="var(--color-emerald-600)" strokeWidth="2" strokeLinejoin="round" />
+        <polygon points={valPts} fill="rgb(41 82 255 / 0.16)" stroke="var(--color-brand-900)" strokeWidth="2" strokeLinejoin="round" />
       </svg>
     );
   }
 
   const cx0 = 230;
-  const cy0 = 178;
-  const maxR = 112;
+  const cy0 = 180;
+  const maxR = 110;
   const rings = [25, 50, 75, 100];
   const targetPts = polygonPoints(cx0, cy0, axes.map((a) => a.target), maxR);
   const scorePts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
@@ -83,7 +83,7 @@ export function CompetencyHexagon({
   const selectedB = active !== null && compareAxes ? compareAxes[active] : null;
 
   const labelAnchor = (i: number): { x: number; y: number; anchor: "middle" | "start" | "end" } => {
-    if (i === 0) return { x: cx0, y: cy0 - maxR - 22, anchor: "middle" };
+    if (i === 0) return { x: cx0, y: cy0 - maxR - 24, anchor: "middle" };
     if (i === 1) return { x: cx0 + maxR + 18, y: cy0 - maxR * 0.48, anchor: "start" };
     if (i === 2) return { x: cx0 + maxR + 18, y: cy0 + maxR * 0.54, anchor: "start" };
     if (i === 3) return { x: cx0, y: cy0 + maxR + 28, anchor: "middle" };
@@ -109,12 +109,12 @@ export function CompetencyHexagon({
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] font-semibold text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-emerald-600" aria-hidden />
+            <span className="size-2.5 rounded-full bg-brand-900" aria-hidden />
             {primaryLabel}
           </span>
           {compareAxes && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-brass" aria-hidden />
+              <span className="size-2.5 rounded-full bg-violet-600" aria-hidden />
               {compareLabel ?? "Кандидат 2"}
             </span>
           )}
@@ -126,15 +126,15 @@ export function CompetencyHexagon({
       </div>
 
       <div className="mt-3">
-        <svg viewBox="0 0 460 356" className="mx-auto w-full max-w-[460px] select-none overflow-visible" role="img" aria-label="Гексагон компетенций по 6 осям">
+        <svg viewBox="0 0 460 360" className="mx-auto w-full max-w-[460px] select-none overflow-visible" role="img" aria-label="Диаграмма компетенций по 6 направлениям">
           <defs>
-            <radialGradient id="hex-emerald-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#0F8A62" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#0F8A62" stopOpacity="0.08" />
+            <radialGradient id="radar-cobalt-fill" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stopColor="#2952FF" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#2952FF" stopOpacity="0.07" />
             </radialGradient>
-            <radialGradient id="hex-brass-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#B8832E" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#B8832E" stopOpacity="0.06" />
+            <radialGradient id="radar-violet-fill" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.06" />
             </radialGradient>
           </defs>
 
@@ -162,13 +162,13 @@ export function CompetencyHexagon({
             opacity="0.65"
           />
 
-          {/* Candidate B overlaid polygon (amber/brass) */}
+          {/* Candidate B overlaid polygon (Violet) */}
           {comparePts && compareAxes && (
             <g className="radar-polygon">
               <polygon
                 points={comparePts}
-                fill="url(#hex-brass-fill)"
-                stroke="var(--color-brass)"
+                fill="url(#radar-violet-fill)"
+                stroke="var(--color-violet-600)"
                 strokeWidth="2.3"
                 strokeLinejoin="round"
               />
@@ -181,7 +181,7 @@ export function CompetencyHexagon({
                     cx={p.x}
                     cy={p.y}
                     r={isAct ? 5.5 : 3.8}
-                    fill="var(--color-brass)"
+                    fill="var(--color-violet-600)"
                     stroke="#FFFFFF"
                     strokeWidth="2"
                     className="pointer-events-none transition-all duration-150"
@@ -191,12 +191,12 @@ export function CompetencyHexagon({
             </g>
           )}
 
-          {/* Candidate A / Primary polygon (botanical emerald) */}
+          {/* Candidate A / Primary polygon (Sapphire Cobalt) */}
           <g className="radar-polygon">
             <polygon
               points={scorePts}
-              fill="url(#hex-emerald-fill)"
-              stroke="var(--color-emerald-600)"
+              fill="url(#radar-cobalt-fill)"
+              stroke="var(--color-brand-900)"
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
@@ -226,7 +226,7 @@ export function CompetencyHexagon({
                     cx={p.x}
                     cy={p.y}
                     r={isAct ? 6 : 4.2}
-                    fill={compareAxes ? "var(--color-emerald-600)" : a.score >= a.target ? "var(--color-emerald-600)" : "var(--color-ink)"}
+                    fill={compareAxes ? "var(--color-brand-900)" : a.score >= a.target ? "var(--color-brand-900)" : "var(--color-ink-muted)"}
                     stroke="#FFFFFF"
                     strokeWidth="2"
                     className="transition-all duration-150"
@@ -236,7 +236,7 @@ export function CompetencyHexagon({
             })}
           </g>
 
-          {/* Axis labels + live scores (single or head-to-head) */}
+          {/* Axis labels + live scores */}
           {axes.map((a, i) => {
             const pos = labelAnchor(i);
             const isAct = active === i;
@@ -253,22 +253,22 @@ export function CompetencyHexagon({
                   x={pos.x}
                   y={pos.y}
                   textAnchor={pos.anchor}
-                  className={cx("text-[13px] font-bold transition-colors", isAct ? "fill-emerald-700" : "fill-ink")}
+                  className={cx("text-[13px] font-bold transition-colors", isAct ? "fill-brand-900" : "fill-ink")}
                 >
                   {a.label}
                 </text>
                 {b ? (
                   <text x={pos.x} y={pos.y + 16} textAnchor={pos.anchor} className="text-[12px] font-bold tabular">
-                    <tspan className="fill-emerald-700">{a.score}</tspan>
+                    <tspan className="fill-brand-900">{a.score}</tspan>
                     <tspan className="fill-ink-subtle font-normal"> · </tspan>
-                    <tspan className="fill-brass-ink">{b.score}</tspan>
+                    <tspan className="fill-violet-700">{b.score}</tspan>
                   </text>
                 ) : (
                   <text
                     x={pos.x}
                     y={pos.y + 16}
                     textAnchor={pos.anchor}
-                    className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-emerald-700" : "fill-ink-subtle")}
+                    className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-brand-900" : "fill-ink-subtle")}
                   >
                     {a.score} / {a.target}
                   </text>
@@ -285,10 +285,10 @@ export function CompetencyHexagon({
             <>
               <span className="font-bold text-ink">{selected.label}</span>
               <span className="flex flex-wrap items-center gap-3 font-semibold tabular">
-                <span className="text-emerald-700">
+                <span className="text-brand-900">
                   {primaryLabel}: {selected.score}
                 </span>
-                <span className="text-brass-ink">
+                <span className="text-violet-700">
                   {compareLabel ?? "Кандидат 2"}: {selectedB.score}
                 </span>
                 <span className="text-ink-subtle">
@@ -302,7 +302,7 @@ export function CompetencyHexagon({
                 <span className="font-bold text-ink">{selected.label}: </span>
                 <span className="text-ink-muted">{selected.detail}</span>
               </div>
-              <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-emerald-700" : "text-ink")}>
+              <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-brand-900" : "text-ink")}>
                 {selected.score} / {selected.target}
               </span>
             </>

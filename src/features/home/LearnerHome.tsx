@@ -240,7 +240,7 @@ export function LearnerHome() {
               to="/skills?tab=cv"
               className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[13.5px] font-semibold text-ink hover:text-brand-700"
             >
-              <span>Гексагон, рейтинг и CV</span>
+              <span>Профиль, рейтинг и резюме</span>
               <ArrowRight className="size-4 text-ink-subtle" aria-hidden />
             </Link>
           </Panel>
