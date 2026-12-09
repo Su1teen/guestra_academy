@@ -28,7 +28,7 @@ export function CredentialList() {
             return (
               <li key={a.id}>
                 <Link to={`/skills/credential/${a.id}`} className="flex items-start gap-3 rounded-lg border border-line p-3 hover:border-brand-600">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brass-soft text-[#6d5a3a]" aria-hidden>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brass-soft text-brass-ink" aria-hidden>
                     <Award className="size-[18px]" />
                   </span>
                   <span className="min-w-0">

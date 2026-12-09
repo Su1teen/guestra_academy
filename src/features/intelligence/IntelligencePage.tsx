@@ -335,7 +335,16 @@ function TrendChart({ data }: { data: { from: string; to: string; count: number 
         <div className="relative">
           <div className="flex h-40 items-end gap-2 border-b border-line-strong" onMouseLeave={() => setHover(null)}>
             {data.map((d, i) => (
-              <div key={d.from} className="relative flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)}>
+              <div
+                key={d.from}
+                tabIndex={0}
+                role="img"
+                aria-label={`${fmtDate(d.from)} – ${fmtDate(d.to)}: ${d.count} ${plural(d.count, "урок", "урока", "уроков")}`}
+                className="relative flex h-full flex-1 items-end focus-visible:outline-2 focus-visible:outline-brand-600"
+                onMouseEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover((h) => (h === i ? null : h))}
+              >
                 <div
                   className={cx("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-brand-800" : "bg-brand-600")}
                   style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, minHeight: d.count ? 4 : 0 }}
@@ -417,10 +426,15 @@ function StatusChart({ rows }: { rows: ReturnType<typeof statusByDepartment> }) 
                   return (
                     <div
                       key={x.key}
-                      className="relative h-full first:rounded-l-[4px] last:rounded-r-[4px]"
+                      tabIndex={0}
+                      role="img"
+                      aria-label={`${r.department.name}, ${x.label}: ${r[x.key]} из ${r.total}`}
+                      className="relative h-full first:rounded-l-[4px] last:rounded-r-[4px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600"
                       style={{ width: `${(r[x.key] / r.total) * 100}%`, background: x.color }}
                       onMouseEnter={() => setHover(id)}
                       onMouseLeave={() => setHover(null)}
+                      onFocus={() => setHover(id)}
+                      onBlur={() => setHover((h) => (h === id ? null : h))}
                     >
                       {hover === id && (
                         <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-white shadow-pop">

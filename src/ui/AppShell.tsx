@@ -13,8 +13,8 @@ export function Logo({ inverted }: { inverted?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="8" fill={inverted ? "#E9EEEA" : "#20392F"} />
-        <path d="M21.5 11.2A7 7 0 1 0 23 16h-6.5" fill="none" stroke={inverted ? "#20392F" : "#E9EEEA"} strokeWidth="2.6" strokeLinecap="round" />
+        <rect width="32" height="32" rx="8" fill={inverted ? "var(--color-surface-muted)" : "var(--color-sidebar)"} />
+        <path d="M21.5 11.2A7 7 0 1 0 23 16h-6.5" fill="none" stroke={inverted ? "var(--color-sidebar)" : "var(--color-surface-muted)"} strokeWidth="2.6" strokeLinecap="round" />
       </svg>
       <span className="leading-none">
         <span className={cx("block text-[15px] font-bold tracking-tight", inverted ? "text-sidebar-text-strong" : "text-ink")}>Guestra</span>
@@ -175,12 +175,14 @@ function GlobalSearch({ className }: { className?: string }) {
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
       <input
+        name="q"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         type="search"
-        placeholder="Поиск по урокам и статьям"
+        autoComplete="off"
+        placeholder="Поиск по урокам и статьям…"
         aria-label="Поиск по каталогу"
-        className="h-10 w-full rounded-[9px] border border-line bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle hover:border-line-strong focus:border-brand-600 focus:outline-none"
+        className="h-10 w-full rounded-[9px] border border-line bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle hover:border-line-strong focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-600"
       />
     </form>
   );

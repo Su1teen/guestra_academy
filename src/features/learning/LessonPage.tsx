@@ -20,7 +20,7 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
       : `https://drive.google.com/file/d/${v.id}/preview`;
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-[#101a16]">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-video-bg">
         {loaded ? (
           <iframe
             src={src}
@@ -176,7 +176,7 @@ export function LessonPage() {
             ) : (
               <figure className="overflow-hidden rounded-xl bg-surface-muted">
                 <div className="aspect-[16/7]">
-                  <Cover src={lesson.cover} alt={lesson.coverAlt} position={lesson.coverPosition} />
+                  <Cover src={lesson.cover} alt={lesson.coverAlt} position={lesson.coverPosition} priority />
                 </div>
                 <figcaption className="sr-only">{lesson.coverAlt}</figcaption>
               </figure>

@@ -12,7 +12,7 @@ const STATUS: Record<CrmState["status"], { label: string; tone: "brand" | "warni
   cancel_requested: { label: "Запрошен возврат", tone: "warning" },
 };
 
-const fieldCls = "w-full rounded-[9px] border border-line-strong bg-surface px-3 py-2.5 text-[14.5px] text-ink focus:border-brand-600 focus:outline-none";
+const fieldCls = "w-full rounded-[9px] border border-line-strong bg-surface px-3 py-2.5 text-[14.5px] text-ink focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-600";
 const tabCls =
   "relative h-10 shrink-0 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:after:bg-brand-600";
 

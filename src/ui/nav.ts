@@ -35,7 +35,6 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
     ],
     secondary: [
       { to: "/intelligence", label: "Intelligence", caption: "Моя аналитика", icon: BarChart3 },
-      { to: "/business", label: "Business", caption: "Для руководителей", icon: Building2 },
       { to: "/settings", label: "Настройки демо", icon: Settings },
     ],
   },

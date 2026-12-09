@@ -33,7 +33,7 @@ export function ProgramPage() {
         <div className="min-w-0">
           <div className="overflow-hidden rounded-xl bg-surface-muted">
             <div className="aspect-[16/6]">
-              <Cover src={program.cover} alt="" />
+              <Cover src={program.cover} alt="" priority />
             </div>
           </div>
           <h1 className="mt-6 text-[26px] font-bold leading-tight md:text-[30px]">{program.title}</h1>
@@ -61,6 +61,11 @@ export function ProgramPage() {
                         <span className="block text-[13px] text-ink-muted">
                           {info.meta} · {a.kind === "exam" ? "итоговая проверка" : "обязательно"}
                         </span>
+                        {isLearner && (
+                          <span className="mt-1.5 block sm:hidden">
+                            {locked && a.status === "not_started" ? <StatusLabel status="locked" className="text-[12px]" /> : <StatusLabel status={a.status as never} className="text-[12px]" />}
+                          </span>
+                        )}
                       </span>
                       {isLearner && (
                         <span className="hidden shrink-0 sm:block">

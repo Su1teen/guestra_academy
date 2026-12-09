@@ -19,7 +19,7 @@ function Bubble({ m, guestInitials }: { m: ChatMessage; guestInitials: string })
   return (
     <li className={cx("flex items-end gap-2.5", mine ? "justify-end" : "justify-start")}>
       {!mine && (
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brass-soft text-[12px] font-bold text-[#6d5a3a]" aria-hidden>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brass-soft text-[12px] font-bold text-brass-ink" aria-hidden>
           {guestInitials}
         </span>
       )}
@@ -172,7 +172,7 @@ export function RoleplaySession({
       {/* Chat */}
       <section aria-label="Учебный диалог" className={cx("flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-line bg-surface lg:min-h-[492px]", hasCrm ? "lg:h-[calc(100dvh-238px)]" : "lg:h-[calc(100dvh-190px)] lg:min-h-[540px]", view === "crm" && "hidden")}>
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass-soft text-[13px] font-bold text-[#6d5a3a]" aria-hidden>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass-soft text-[13px] font-bold text-brass-ink" aria-hidden>
             {sc.guest.initials}
           </span>
           <div className="min-w-0 flex-1">
@@ -197,7 +197,7 @@ export function RoleplaySession({
           ))}
           {typing && (
             <li className="flex items-end gap-2.5" aria-label="Гость печатает">
-              <span className="grid size-8 place-items-center rounded-full bg-brass-soft text-[12px] font-bold text-[#6d5a3a]" aria-hidden>
+              <span className="grid size-8 place-items-center rounded-full bg-brass-soft text-[12px] font-bold text-brass-ink" aria-hidden>
                 {sc.guest.initials}
               </span>
               <span className="rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-3">
@@ -212,7 +212,7 @@ export function RoleplaySession({
         </ol>
 
         {hint && (
-          <div role="status" className="flex items-start gap-2 border-t border-warning/30 bg-warning-soft px-4 py-2.5 text-[13.5px] text-[#5e3f08]">
+          <div role="status" className="flex items-start gap-2 border-t border-warning/30 bg-warning-soft px-4 py-2.5 text-[13.5px] text-warning-ink">
             <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               <strong className="font-semibold">Подсказка:</strong> {hint}

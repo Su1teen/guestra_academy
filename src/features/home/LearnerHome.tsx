@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, BookOpen, ChevronRight } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, ChevronRight } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people, sites } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -11,7 +11,7 @@ import {
   roleCoverage,
 } from "@/engine/derive";
 import { ButtonLink, EmptyState, Panel, ProgressBar, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
-import { dueLabel } from "@/ui/format";
+import { dueLabel, plural } from "@/ui/format";
 import { activityInfo, Cover } from "../common";
 import { NAV } from "@/ui/nav";
 
@@ -59,7 +59,7 @@ export function LearnerHome() {
             <section aria-labelledby="next-title" className="overflow-hidden rounded-xl border border-line bg-surface">
               <div className="grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
                 <div className="relative aspect-[16/10] bg-surface-muted md:aspect-auto md:min-h-[260px]">
-                  {cover && <Cover src={cover} alt={nextLesson?.coverAlt ?? ""} />}
+                  {cover && <Cover src={cover} alt={nextLesson?.coverAlt ?? ""} priority />}
                 </div>
                 <div className="flex flex-col p-5 md:p-6">
                   <p className="text-[13px] font-semibold text-brand-700">Продолжить обучение</p>
@@ -96,7 +96,7 @@ export function LearnerHome() {
 
           {/* Today */}
           <section aria-labelledby="today-title">
-            <SectionTitle id="today-title" action={<span className="text-[13px] text-ink-muted tabular">{today.length} {today.length === 1 ? "задача" : "задачи"}</span>}>
+            <SectionTitle id="today-title" action={<span className="text-[13px] text-ink-muted tabular">{today.length} {plural(today.length, "задача", "задачи", "задач")}</span>}>
               Сегодня
             </SectionTitle>
             {today.length === 0 ? (
@@ -109,7 +109,7 @@ export function LearnerHome() {
                   const locked = row.act.kind === "exam" ? examAvailability(s, LEARNER_ID, row.act.id).locked : null;
                   return (
                     <li key={row.key}>
-                      <Link to={info.to} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-canvas md:px-5">
+                      <Link to={info.to} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-canvas md:gap-4 md:px-5">
                         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700" aria-hidden>
                           <Icon className="size-[18px]" />
                         </span>
@@ -117,6 +117,16 @@ export function LearnerHome() {
                           <span className="block truncate text-[14.5px] font-semibold text-ink">{info.title}</span>
                           <span className="block truncate text-[13px] text-ink-muted">
                             {info.kindLabel} · {row.program}
+                          </span>
+                          <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:hidden">
+                            {locked ? (
+                              <StatusLabel status="locked" className="text-[12px]" />
+                            ) : (
+                              <StatusLabel status={row.act.status === "not_started" ? "not_started" : (row.act.status as never)} className="text-[12px]" />
+                            )}
+                            {row.act.kind === "exam" && (
+                              <span className={cx("text-[12px]", row.overdue ? "font-semibold text-danger" : "text-ink-subtle")}>{dueLabel(row.due)}</span>
+                            )}
                           </span>
                         </span>
                         <span className="hidden shrink-0 text-right sm:block">
@@ -141,7 +151,7 @@ export function LearnerHome() {
           {recs.length > 0 && (
             <section aria-labelledby="recs-title">
               <SectionTitle id="recs-title">Рекомендовано по вашим навыкам</SectionTitle>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className={cx("grid gap-3", recs.length > 1 && "sm:grid-cols-2")}>
                 {recs.map((r) => (
                   <li key={r.id}>
                     <Link to={r.to} className="block h-full rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand-600">
@@ -205,7 +215,11 @@ export function LearnerHome() {
           Разделы Academy
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[...NAV.learner.primary.slice(1), NAV.learner.secondary[0], NAV.learner.secondary[1]].map((m) => {
+          {[
+            ...NAV.learner.primary.slice(1),
+            NAV.learner.secondary[0],
+            { to: "/business", label: "Business", caption: "Для руководителей", icon: Building2 },
+          ].map((m) => {
             const Icon = m.icon;
             return (
               <li key={m.to}>

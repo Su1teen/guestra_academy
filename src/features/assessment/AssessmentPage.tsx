@@ -11,7 +11,7 @@ import { scoreQuestion } from "@/engine/exam";
 import { formatScore } from "@/engine/rubric";
 import type { ExamAttempt } from "@/domain/types";
 import { Button, ButtonLink, DemoNote, EmptyState, Panel, cx } from "@/ui/primitives";
-import { fmtDateTime } from "@/ui/format";
+import { fmtDateTime, plural } from "@/ui/format";
 import { AttemptShell } from "./AttemptShell";
 import { CriteriaBars } from "../simulation/RubricResultView";
 
@@ -216,7 +216,7 @@ export function AssessmentPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14.5px] font-semibold">{p.title}</span>
                         <span className="block text-[13px] text-ink-muted">
-                          {p.kind === "questions" ? `${p.questionIds.length} вопросов` : simulationById[p.simulationId].mechanicLabel}
+                          {p.kind === "questions" ? `${p.questionIds.length} ${plural(p.questionIds.length, "вопрос", "вопроса", "вопросов")}` : simulationById[p.simulationId].mechanicLabel}
                         </span>
                       </span>
                       <span className="text-[13.5px] font-semibold tabular text-ink-muted">{p.weight}%</span>

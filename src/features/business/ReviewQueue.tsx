@@ -205,7 +205,7 @@ function ReviewPanel({ a, onDone }: { a: ExamAttempt; onDone: (m: string) => voi
         )}
         <label className="mt-4 flex flex-col gap-1.5 text-[14px]">
           <span className="font-semibold">Комментарий для сотрудника</span>
-          <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={400} className="rounded-lg border border-line-strong bg-surface px-3 py-2" placeholder="Что получилось, что доработать, на что опираться в следующий раз" />
+          <textarea name="review-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={400} className="rounded-lg border border-line-strong bg-surface px-3 py-2" placeholder="Что получилось, что доработать, на что опираться в следующий раз…" />
         </label>
         <p className="mt-3 text-[13.5px] text-ink-muted" aria-live="polite">
           {preview !== null ? (

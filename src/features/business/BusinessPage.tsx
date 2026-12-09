@@ -118,7 +118,7 @@ function People() {
         <label className="relative">
           <span className="sr-only">Поиск по имени</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-          <input value={q} onChange={(e) => set("q", e.target.value)} placeholder="Поиск по имени" className={cx(field, "w-full pl-9")} />
+          <input name="person-q" type="search" autoComplete="off" value={q} onChange={(e) => set("q", e.target.value)} placeholder="Поиск по имени…" className={cx(field, "w-full pl-9")} />
         </label>
         <select aria-label="Объект" value={site} onChange={(e) => set("site", e.target.value)} className={field}>
           <option value="">Все объекты</option>

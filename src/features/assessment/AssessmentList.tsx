@@ -7,7 +7,7 @@ import { exams, examById } from "@/data/exams";
 import { activeAssignments, examAvailability, examStatusFor, programById } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
 import { EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives";
-import { dueLabel, fmtDateTime } from "@/ui/format";
+import { dueLabel, fmtDateTime, plural } from "@/ui/format";
 
 export function AssessmentList() {
   const s = useApp();
@@ -33,7 +33,7 @@ export function AssessmentList() {
             <span className="block text-[13.5px] text-ink-muted">{e.summary}</span>
           </span>
           <span className="text-[13px] text-ink-muted">
-            Проходной {e.passScore} · {e.maxAttempts} попытки
+            Проходной {e.passScore} · {e.maxAttempts} {plural(e.maxAttempts, "попытка", "попытки", "попыток")}
             {due && <span className="block">{dueLabel(due)}</span>}
           </span>
           <span className="md:text-right">{s.role === "learner" && (av.locked && st === "not_started" ? <StatusLabel status="locked" /> : <StatusLabel status={st as never} />)}</span>

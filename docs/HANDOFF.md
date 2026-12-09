@@ -8,7 +8,8 @@
 |---|---|---|
 | 1. Фундамент + вертикальный срез Home → L07 → S01 → E03 → Passport | ✅ принята | [handoff/PHASE-1.md](handoff/PHASE-1.md) |
 | 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ✅ принята | [handoff/PHASE-2.md](handoff/PHASE-2.md) |
-| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ✅ готова | [handoff/PHASE-3.md](handoff/PHASE-3.md) |
+| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ✅ принята | [handoff/PHASE-3.md](handoff/PHASE-3.md) |
+| Референсы (PRD §32.3): Opus Training, Hosco и отраслевые системы | ✅ зафиксированы | [references/BENCHMARK_NOTES.md](references/BENCHMARK_NOTES.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 

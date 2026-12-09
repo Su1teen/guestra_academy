@@ -42,11 +42,11 @@ export function Modal({
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-[#14231d]/45 data-[state=open]:animate-in" />
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in" />
         <D.Content
           onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
-            "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-6 shadow-pop focus:outline-none data-[state=open]:animate-in",
+            "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-6 shadow-pop focus:outline-none data-[state=open]:animate-in",
             wide ? "max-w-[640px]" : "max-w-[460px]",
           )}
         >
@@ -131,11 +131,11 @@ export function Drawer({
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-[#14231d]/45" />
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <D.Content
           onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
-            "fixed z-50 flex flex-col overflow-y-auto shadow-pop focus:outline-none",
+            "fixed z-50 flex flex-col overflow-y-auto overscroll-contain shadow-pop focus:outline-none",
             side === "left" && "inset-y-0 left-0 w-[284px] max-w-[85vw]",
             side === "right" && "inset-y-0 right-0 w-[420px] max-w-[92vw] bg-surface",
             side === "bottom" && "inset-x-0 bottom-0 max-h-[85vh] rounded-t-2xl bg-surface",

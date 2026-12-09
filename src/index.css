@@ -30,16 +30,21 @@
 
   --color-brass: #b49a70;
   --color-brass-soft: #f3ede2;
+  --color-brass-ink: #6d5a3a;
 
   /* Semantic — always paired with label + icon */
   --color-success: #2f6b3f;
   --color-success-soft: #e5f0e6;
   --color-warning: #8a5a0b;
+  --color-warning-ink: #5e3f08;
   --color-warning-soft: #f8edd6;
   --color-danger: #a4372b;
   --color-danger-soft: #f7e3df;
   --color-info: #2b5a7a;
   --color-info-soft: #e2edf4;
+
+  --color-video-bg: #101a16;
+  --color-overlay: rgb(20 35 29 / 0.45);
 
   /* Chart status series — validated with the dataviz validator (light surface): CVD ΔE ≥ 16 */
   --color-chart-done: #2e7a48;
@@ -61,12 +66,14 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-size: 15px;
     line-height: 1.55;
     font-feature-settings: "cv11", "ss01";
+    caret-color: var(--color-brand-700);
   }
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
@@ -82,6 +89,22 @@
   h4 {
     letter-spacing: -0.015em;
     text-wrap: balance;
+    scroll-margin-top: 84px;
+  }
+  [id] {
+    scroll-margin-top: 84px;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(52 123 105 / 0.14);
+  }
+  a {
+    text-underline-offset: 3px;
   }
   button {
     cursor: pointer;

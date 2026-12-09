@@ -32,12 +32,27 @@ export function activityInfo(a: Pick<ProgramActivity, "kind" | "id">, lessons: L
   return { title: e.title, meta: `Экзамен · ~${e.minutes} мин · проходной ${e.passScore}`, to: `/assessment/${e.id}`, icon: ClipboardCheck, kindLabel: "Экзамен", cover: undefined, coverAlt: "" };
 }
 
-export function Cover({ src, alt, className, position }: { src: string; alt: string; className?: string; position?: string }) {
+export function Cover({
+  src,
+  alt,
+  className,
+  position,
+  priority,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  position?: string;
+  priority?: boolean;
+}) {
   return (
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      width={800}
+      height={500}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       className={"h-full w-full object-cover " + (className ?? "")}
       style={position ? { objectPosition: position } : undefined}

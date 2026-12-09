@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Archive, ArrowLeft, Eye, FilePlus2, PenLine, RotateCcw, Send, Upload } from "lucide-react";
@@ -10,7 +10,7 @@ import { questions } from "@/data/questions";
 import { skills } from "@/data/skills";
 import { ConfirmDialog } from "@/ui/dialog";
 import { Button, ButtonLink, DemoNote, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
-import { fmtDateTime, formatLabel, levelLabel } from "@/ui/format";
+import { fmtDateTime, formatLabel, levelLabel, plural } from "@/ui/format";
 import { ArticleBody } from "../learning/LessonPage";
 import { Notice, RoleGate } from "../business/shared";
 
@@ -138,7 +138,7 @@ function StudioList() {
           )}
         </Tabs.Content>
 
-        <ReadOnlyTab value="programs" rows={programs.map((p) => ({ id: p.id, title: p.title, meta: `${p.lessonIds.length} урока · ${p.practiceIds.length} практики · экзамен ${p.examId}` }))} />
+        <ReadOnlyTab value="programs" rows={programs.map((p) => ({ id: p.id, title: p.title, meta: `${p.lessonIds.length} ${plural(p.lessonIds.length, "урок", "урока", "уроков")} · ${p.practiceIds.length} ${plural(p.practiceIds.length, "практика", "практики", "практик")} · экзамен ${p.examId}` }))} />
         <ReadOnlyTab value="sims" rows={simulations.map((x) => ({ id: x.id, title: x.title, meta: `${x.mechanicLabel} · ~${x.minutes} мин` }))} />
         <ReadOnlyTab value="exams" rows={exams.map((e) => ({ id: e.id, title: e.title, meta: `версия ${e.version} · проходной ${e.passScore} · ${e.status === "ready" ? "готов" : "в разработке"}` }))} />
         <ReadOnlyTab value="questions" rows={questions.map((q) => ({ id: q.id, title: q.prompt, meta: q.type === "multi" ? "несколько ответов" : q.type === "truefalse" ? "верно / неверно" : "один ответ" }))} />
@@ -266,6 +266,7 @@ function Editor() {
   const setLessonStatus = useApp((s) => s.setLessonStatus);
   const existing = id && id !== "new" ? lessons.find((l) => l.id === id) : undefined;
   const [d, setD] = useState<Draft>(() => toDraft(existing));
+  const [dirty, setDirty] = useState(false);
   const [touched, setTouched] = useState(false);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [msg, setMsg] = useState<string | null>(null);
@@ -273,7 +274,19 @@ function Editor() {
   const errors = validate(d);
   const valid = Object.keys(errors).length === 0;
   const editable = !existing || existing.createdBy === "studio";
-  const up = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const up = (patch: Partial<Draft>) => {
+    setDirty(true);
+    setD((x) => ({ ...x, ...patch }));
+  };
+
+  useEffect(() => {
+    if (!dirty || !editable) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty, editable]);
 
   if (id && id !== "new" && !existing) return <EmptyState title="Материал не найден" text="Возможно, демо было сброшено." action={<ButtonLink to="/business/content">В Content Studio</ButtonLink>} />;
 
@@ -308,11 +321,26 @@ function Editor() {
     } as Lesson;
   };
 
+  const FIELD_ID: Partial<Record<keyof Draft, string>> = {
+    title: "f1",
+    summary: "f2",
+    minutes: "f4",
+    coverAlt: "f6",
+    youtubeId: "f7",
+    paragraphs: "f8",
+    steps: "f10",
+  };
+
   const save = () => {
     setTouched(true);
-    if (!valid) return null;
+    if (!valid) {
+      const firstKey = (Object.keys(errors) as (keyof Draft)[]).find((k) => FIELD_ID[k]);
+      if (firstKey) document.getElementById(FIELD_ID[firstKey]!)?.focus();
+      return null;
+    }
     const l = compose();
     saveLesson(l);
+    setDirty(false);
     return l;
   };
 
@@ -570,7 +598,7 @@ function Editor() {
               {d.format === "youtube" && (
                 <div className="flex flex-col gap-1.5 lg:col-span-2">
                   <label htmlFor="f7" className="text-[14px] font-semibold">ID видео YouTube</label>
-                  <input id="f7" value={d.youtubeId} onChange={(e) => up({ youtubeId: e.target.value })} placeholder="11 символов из ссылки" className={cx(field, "h-10 max-w-xs font-mono")} {...aria("youtubeId")} />
+                  <input id="f7" name="youtubeId" autoComplete="off" spellCheck={false} value={d.youtubeId} onChange={(e) => up({ youtubeId: e.target.value })} placeholder="11 символов из ссылки…" className={cx(field, "h-10 max-w-xs font-mono")} {...aria("youtubeId")} />
                   {err("youtubeId")}
                   <span className="text-[12.5px] text-ink-subtle">Видео не загружается на сервер: в уроке откроется youtube-nocookie по нажатию.</span>
                 </div>
@@ -585,7 +613,7 @@ function Editor() {
                 <div className="grid gap-3 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="f9" className="text-[14px] font-semibold">Блок шагов · заголовок</label>
-                    <input id="f9" value={d.stepsTitle} onChange={(e) => up({ stepsTitle: e.target.value })} placeholder="Порядок действий" className={cx(field, "h-10")} />
+                    <input id="f9" value={d.stepsTitle} onChange={(e) => up({ stepsTitle: e.target.value })} placeholder="Порядок действий…" className={cx(field, "h-10")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="f10" className="text-[14px] font-semibold">Шаги · по одному в строке</label>

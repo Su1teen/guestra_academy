@@ -88,7 +88,7 @@ export function CredentialPage() {
               <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-brass">Guestra Academy</p>
               <p className="text-[12.5px] text-ink-muted">Учебная среда · частный учебный результат</p>
             </div>
-            <p className="rounded-md border border-brass/50 px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-[#6d5a3a]">Образец</p>
+            <p className="rounded-md border border-brass/50 px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-brass-ink">Образец</p>
           </div>
 
           <p className="mt-10 text-[14px] text-ink-muted">Настоящим подтверждается, что</p>

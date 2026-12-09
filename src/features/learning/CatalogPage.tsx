@@ -8,7 +8,7 @@ import { programs } from "@/data/programs";
 import { activeAssignments, lessonStatus, programProgress } from "@/engine/derive";
 import type { Lesson } from "@/domain/types";
 import { Button, EmptyState, PageHeader, ProgressBar, StatusLabel, cx } from "@/ui/primitives";
-import { dueLabel, formatLabel, levelLabel } from "@/ui/format";
+import { dueLabel, formatLabel, levelLabel, plural } from "@/ui/format";
 import { Cover } from "../common";
 
 const SECTIONS = ["F&B", "Reservations", "Front Office", "Housekeeping", "Hotel Operations"];
@@ -159,11 +159,13 @@ export function CatalogPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
               <input
                 type="search"
+                name="catalog-q"
+                autoComplete="off"
                 value={q}
                 onChange={(e) => set("q", e.target.value || null)}
-                placeholder="Название, тема, раздел"
+                placeholder="Название, тема, раздел…"
                 aria-label="Поиск в каталоге"
-                className="h-10 w-full rounded-[9px] border border-line bg-surface pl-9 pr-3 text-sm focus:border-brand-600 focus:outline-none"
+                className="h-10 w-full rounded-[9px] border border-line bg-surface pl-9 pr-3 text-sm focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-600"
               />
             </div>
             <label className="sr-only" htmlFor="sort">
@@ -173,7 +175,7 @@ export function CatalogPage() {
               id="sort"
               value={sort}
               onChange={(e) => set("sort", e.target.value === "default" ? null : e.target.value)}
-              className="h-10 rounded-[9px] border border-line bg-surface px-3 text-sm font-semibold text-ink focus:border-brand-600 focus:outline-none"
+              className="h-10 rounded-[9px] border border-line bg-surface px-3 text-sm font-semibold text-ink focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-600"
             >
               <option value="default">Рекомендуемый порядок</option>
               <option value="section">По разделу</option>
@@ -262,7 +264,7 @@ export function CatalogPage() {
                   <span className="block truncate text-[13px] text-ink-muted">{p.summary}</span>
                 </span>
                 <span className="hidden shrink-0 text-[13px] text-ink-muted sm:block tabular">
-                  {p.lessonIds.length} урока · {p.practiceIds.length} практ. · экзамен
+                  {p.lessonIds.length} {plural(p.lessonIds.length, "урок", "урока", "уроков")} · {p.practiceIds.length} практ. · экзамен
                 </span>
                 <ArrowUpRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
               </Link>

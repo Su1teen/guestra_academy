@@ -1,6 +1,6 @@
 # Фаза 3 — руководитель, Business, Intelligence, Content Studio, финальная приёмка
 
-Статус: ✅ готова. Дата: 9 декабря 2026. Предыдущая фаза: [PHASE-2.md](PHASE-2.md).
+Статус: ✅ принята. Дата: 9 декабря 2026. Предыдущая фаза: [PHASE-2.md](PHASE-2.md).
 
 ## Что сделано
 
@@ -159,4 +159,19 @@
 - Full-page скриншоты показывают sticky-шапку посреди страницы — это артефакт склейки Playwright.
 
 ## Регресс
-Последний прогон всех шести сценариев реальными кликами (`flow-a`, `flow-b`, `flow-mechanics`, `flow-exams`, `flow-c`, `flow-d`) на 1440 и 390 px: 12 из 12 — `errors: none` (ошибок консоли и горизонтального переполнения нет). После исправлений диалогов и Studio `flow-c` и `flow-d` на 1440 перепрогнаны — чисто. `npm test` 48/48, `npm run build` без предупреждений.
+Последний прогон всех шести сценариев реальными кликами (`flow-a`, `flow-b`, `flow-mechanics`, `flow-exams`, `flow-c`, `flow-d`) на 1440 и 390 px: `errors: none` (ошибок консоли и горизонтального переполнения нет). `npm run typecheck`, `npm test` (48/48), `npm run build` и детектор Impeccable (`[]`) — чисто.
+
+## Финальная приёмка: референсы (PRD §32.3) + независимый аудит `web-design-guidelines`
+Доделано после первичной сборки фазы 3:
+- **Референс-библиотека (`docs/references/BENCHMARK_NOTES.md`):** зафиксирован разбор публичных страниц **Opus Training** (`/platform/training`, `/platform/checklists`, с явной пометкой маркетинговых рендеров), **Hosco** (честно зафиксирован HTTP 403 Cloudflare security check на `www.hosco.com` + разбор экосистемы Campus/Talent по публичным источникам и PRD) и всех вторичных систем из PRD §32 (Typsy, Attensi, Mapal/Flow, SafetyCulture, hotelkit, Axonify, Credly, AHLEI, 365Talents, Mentingo).
+- **Навигация сотрудника по PRD §3.2 / §33.1 (`src/ui/nav.ts`, `src/features/home/LearnerHome.tsx`):** пункт `Business` («Для руководителей») скрыт из боковой навигации роли «Сотрудник» (остаётся в обзоре 6 модулей ниже первого экрана и доступен через переключатель ролей; прямой переход на `/business` по-прежнему показывает `RoleGate`).
+- **Мобильная читаемость в стиле Opus (`LearnerHome.tsx`, `ProgramPage.tsx`):** статусы и сроки задач в списке «Сегодня» и шагах программы больше не скрываются на узких экранах (`390/360 px`); одиночная карточка в блоке рекомендаций не оставляет пустую половину сетки; исправлены русские склонения счётчиков через `plural()` (`LearnerHome`, `CatalogPage`, `AssessmentList`, `AssessmentPage`, `ContentStudio`).
+- **Аудит `web-design-guidelines` + токены `DESIGN.md`:**
+  - добавлены семантические токены `--color-brass-ink`, `--color-warning-ink`, `--color-video-bg`, `--color-overlay` в `src/index.css`; убран хардкод hex-цветов из экранов (`AppShell`, `dialog`, `LessonPage`, `RoleplaySession`, `CredentialPages`, `SkillsExtras`);
+  - добавлены `scroll-margin-top: 84px`, `touch-action: manipulation`, `-webkit-tap-highlight-color`, `caret-color`, `scrollbar-color`, `text-underline-offset` в `src/index.css`;
+  - добавлен `overscroll-contain` в `Modal` и `Drawer` (`src/ui/dialog.tsx`);
+  - убран `focus:outline-none` без замены кольца фокуса в полях поиска, селектах и учебной CRM (`AppShell`, `CatalogPage`, `CrmSandbox`);
+  - `Cover` получил явные `width`/`height` и `priority` (`fetchPriority="high"`, `loading="eager"`) для обложек первого экрана (`LearnerHome`, `ProgramPage`, `LessonPage`);
+  - в `ContentStudio` добавлены предупреждение `beforeunload` при несохранённых правках, перевод фокуса на первое поле с ошибкой при сохранении, `spellCheck={false}` для YouTube ID и многоточие `…` в плейсхолдерах;
+  - в графиках `Intelligence` (`TrendChart`, `StatusChart`) столбцы и сегменты стали доступны с клавиатуры (`tabIndex={0}`, `onFocus`/`onBlur`, `aria-label`).
+- **Повторная проверка:** `shots.mjs` на 1440/1024/768/390/360 px (`qa-shots/phase3-polish-learner`, `qa-shots/phase3-polish-manager`) — `no console errors, no horizontal overflow`, визуально проверены снимки desktop и mobile.
