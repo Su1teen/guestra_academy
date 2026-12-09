@@ -22,7 +22,7 @@ npm run dev        # http://localhost:5173
 
 ## Деплой (Railway)
 
-Демо опубликовано на Railway: https://guestra-academy-production.up.railway.app (проект `guestra-academy`, сервис `guestra-academy`).
+Демо опубликовано на Railway: https://guestra-academy-production-4dd5762a.up.railway.app (проект `guestra(AI + PMS + CRM)`, сервис `guestra-academy`; рядом лежат AI Studio, CRM, PMS и их базы — сервис Academy от них не зависит).
 
 - Сборка: Railpack сам определяет Node-проект, выполняет `npm run build`, затем `npm start` (`server.mjs`).
 - `server.mjs` — маленький сервер статики без зависимостей: отдаёт `dist/`, неизвестные пути возвращает как `index.html`, чтобы работали прямые ссылки на `/business`, `/learning/...`; `/healthz` — проверка живости; порт берётся из `PORT`.
