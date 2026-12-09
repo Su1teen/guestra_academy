@@ -73,7 +73,7 @@ export function TalentPage() {
   };
 
   const fieldCls =
-    "h-10 rounded-[11px] border border-line bg-surface px-3 text-[13.5px] font-medium text-ink shadow-sm transition-colors hover:border-line-strong focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+    "h-10 w-full min-w-0 rounded-[11px] border border-line bg-surface px-3 text-[13.5px] font-medium text-ink shadow-sm transition-colors hover:border-line-strong focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
 
   return (
     <div className="animate-in">
@@ -178,7 +178,7 @@ export function TalentPage() {
             const saved = shortlist.includes(c.id);
             const invited = invites.some((inv) => inv.candidateId === c.id);
             return (
-              <li key={c.id} className="card-interactive flex flex-col justify-between p-5">
+              <li key={c.id} className="card-interactive flex min-w-0 flex-col justify-between p-4 sm:p-5">
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3.5">

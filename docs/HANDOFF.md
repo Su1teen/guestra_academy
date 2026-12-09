@@ -10,6 +10,7 @@
 | 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ✅ принята | [handoff/PHASE-2.md](handoff/PHASE-2.md) |
 | 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ✅ принята | [handoff/PHASE-3.md](handoff/PHASE-3.md) |
 | Референсы (PRD §32.3): Opus Training, Hosco и отраслевые системы | ✅ зафиксированы | [references/BENCHMARK_NOTES.md](references/BENCHMARK_NOTES.md) |
+| 4. Редизайн Coursera/Apple Light + Профиль, Гексагон, Рейтинг, CV и Таланты | ✅ принята | [handoff/PHASE-4.md](handoff/PHASE-4.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -60,12 +61,12 @@ Node 20, Windows + Git Bash.
 
 ## Карта кода
 ```
-src/domain/types.ts      все сущности
-src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, seed
-src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive, business (метрики руководителя)
-src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio для фазы 3)
-src/ui/                  AppShell, primitives (Button, StatusLabel, Panel…), dialog (Modal/Confirm/Drawer), nav, format
-src/features/            экраны по модулям; business/ (главная руководителя, люди, назначения, проверка), intelligence/, studio/ (Content Studio)
+src/domain/types.ts      все сущности (включая LearnerProfile, HexAxis, RatingEvent, TalentCandidate)
+src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, talent (6 кандидатов + профиль), seed (SEED_VERSION = 5)
+src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive, business, rating (гексагон + рейтинг 0–1000 + живой кандидат)
+src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio/profile/shortlist/invites)
+src/ui/                  AppShell (светлый сайдбар + матовая шапка), primitives (Button, StatusLabel, Panel, ProgressBar…), dialog (Modal/Confirm/Drawer), nav, format
+src/features/            экраны по модулям; skills/ (Coursera-профиль, гексагон, рейтинг, сертификаты, редактор профиля и CV), talent/ (каталог кандидатов и найм), business/, intelligence/, studio/
 scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs (Playwright)
 .claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
 ```

@@ -97,7 +97,7 @@ export function TalentProfilePage() {
       </div>
 
       <Tabs.Root value={tab} onValueChange={(v) => setTab(v as "cv" | "analytics")}>
-        <Tabs.List aria-label="Разделы карточки кандидата" className="mb-6 flex gap-6 border-b border-line print:hidden">
+        <Tabs.List aria-label="Разделы карточки кандидата" className="mb-6 flex gap-6 overflow-x-auto border-b border-line print:hidden">
           <Tabs.Trigger value="cv" className={tabCls}>
             <FileText className="size-4" aria-hidden />
             Резюме (CV) и подтверждения
