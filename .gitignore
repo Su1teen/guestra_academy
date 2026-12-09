@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Owner videos (~230 MB) are served from public Google Drive links, never committed
+/videos/
+/qa-shots/
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/bin/
+*.log
+.DS_Store

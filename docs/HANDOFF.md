@@ -1,0 +1,71 @@
+# Guestra Academy — начните здесь (передача между сессиями и моделями)
+
+Этот файл — точка входа для любой новой сессии или модели. Он короткий; подробности — по ссылкам.
+
+## Текущее состояние
+
+| Фаза | Статус | Отчёт |
+|---|---|---|
+| 1. Фундамент + вертикальный срез Home → L07 → S01 → E03 → Passport | ✅ принята | [handoff/PHASE-1.md](handoff/PHASE-1.md) |
+| 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ⏳ следующая | — |
+| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ⏳ | — |
+
+**Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
+
+## Порядок чтения
+1. `CLAUDE.md` — правила проекта (обязательны).
+2. `PRODUCT.md`, `DESIGN.md` — продукт и дизайн-система.
+3. `Guestra_Academy_PRD_v2.1.md` — полный PRD. Scope: §§14, 24; UX и приёмка: §§32–36.
+4. `docs/IMPLEMENTATION_PLAN.md` — три фазы и архитектура.
+5. Последний `docs/handoff/PHASE-N.md`.
+
+Исходники от владельца лежат в `docs/source/`: README пакета v2.1 и PRD v1.0. PRD v1.0 заменён версией v2.1 и хранится только для истории.
+
+## Решения владельца (не пересматривать без него)
+- **Сейчас строим только фронтенд Visual MVP (V0)** на fixtures и localStorage. Без бэкенда, авторизации, реального AI и оплат.
+- **Бэкенд позже — Mentingo (MIT) в headless-режиме.** Свой хостинг Mentingo на Railway владелец считает пока слишком дорогим. Поэтому доменные типы названы по сущностям Mentingo, а данные идут через seed и store, чтобы потом подключить адаптер.
+  - В Mentingo нет русской локали.
+  - Компетенции в Mentingo — внешний платный плагин, поэтому Skills Passport делаем сами.
+  - Mentingo выходит еженедельно, глубокий форк будет болезненным.
+- **Видео не храним в git.** Ролики владельца (`videos/`, ~230 МБ, в .gitignore) раздаются по публичным ссылкам Google Drive. Сопоставление:
+  - `1H3QhR7XY5CBr7yYi54OraWXZYW0soD53` → **L01** (ресторан);
+  - `1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci` → **L04** (CRM: возврат и перенос).
+  - Внешние учебные видео — YouTube через `youtube-nocookie`: L03, L06, L08.
+- Репозиторий **только локальный**: GitHub-репо не создан. Без явной просьбы владельца не пушить и не создавать удалённый репозиторий.
+- Без проверки источника и scope ничего не устанавливать (зависимости, хуки). Хук Impeccable намеренно не установлен.
+
+## Команды
+Node 20, Windows + Git Bash.
+
+| Команда | Что делает |
+|---|---|
+| `npm install` | Установить зависимости |
+| `npm run dev` | Dev-сервер на http://localhost:5173 (strict port). Для панели браузера: `.claude/launch.json` → `guestra-dev` |
+| `npm run typecheck` | Проверка типов, должна быть чистой |
+| `npm test` | vitest: тесты движка в `src/engine/__tests__/` |
+| `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <label> / /learning …` | Скриншоты 1440/1024/768/390 в `qa-shots/<label>/` плюс проверки консоли, переполнения и битых картинок. `WIDTHS=…` меняет набор ширин, `ROLE=manager` — роль |
+| `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-a.mjs` | Сквозной сценарий A реальными кликами |
+| `.claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов |
+
+Сброс демо: `/settings` → «Сбросить демо» (или очистить localStorage-ключ `guestra-academy-demo`).
+
+## Карта кода
+```
+src/domain/types.ts      все сущности
+src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, seed
+src/engine/              детерминированная логика: intents, roleplayS01, rubric, exam, derive (все метрики вычисляются)
+src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio для фазы 3)
+src/ui/                  AppShell, primitives (Button, StatusLabel, Panel…), dialog (Modal/Confirm/Drawer), nav, format
+src/features/            экраны по модулям; Upcoming.tsx — временная заглушка, удаляется в фазе 3
+scripts/                 shots.mjs, flow-a.mjs (Playwright)
+.claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
+```
+
+## Инварианты (ломать нельзя)
+- `completed ≠ passed ≠ подтверждён`. «Нет оценки» ≠ 0. Любой неопределённый критерий → «Требуется проверка», а не ноль. Критический флаг блокирует сдачу.
+- Метрики только вычисляются из записей; никаких захардкоженных чисел и фейковой активности.
+- Честные пометки: «Сценарная оценка, не AI», «Образец, не государственная квалификация», ручная отметка видео подписана как ручная.
+- Не менять бизнес-логику ради красоты UI. Каждое изменение движка — с тестом.
+
+## Процесс на каждой фазе
+Реализация → typecheck и тесты → Playwright-сценарий и скриншоты на 1440/1024/768/390/360 → детектор Impeccable и чеклист guestra-ui-review → исправления и повторные скриншоты → `docs/handoff/PHASE-N.md` → обновить таблицу выше → локальный коммит.
