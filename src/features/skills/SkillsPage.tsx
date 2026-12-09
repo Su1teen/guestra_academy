@@ -3,19 +3,13 @@ import { Link, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   Award,
-  BookOpen,
   Briefcase,
-  CheckCircle2,
   ChevronRight,
-  ExternalLink,
   FileText,
-  Gamepad2,
   MapPin,
   PenLine,
   Printer,
   Share2,
-  Sparkles,
-  TrendingUp,
 } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people, sites } from "@/data/org";
@@ -24,7 +18,7 @@ import { examById } from "@/data/exams";
 import { finishedRuns, programById, roleCoverage, simulationById, skillStates } from "@/engine/derive";
 import { competencyHexagon, learnerAsTalentCandidate, ratingSummary } from "@/engine/rating";
 import type { SkillState } from "@/domain/types";
-import { Button, ButtonLink, Panel, Pill, SkillStatusLabel, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Panel, SkillStatusLabel, cx } from "@/ui/primitives";
 import { Drawer } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
 import { CareerPath } from "./SkillsExtras";
@@ -139,127 +133,99 @@ export function SkillsPage() {
 
   const setTab = (v: string) => setParams(v === "overview" ? {} : { tab: v }, { replace: true });
   const tabCls =
-    "relative inline-flex h-11 shrink-0 items-center gap-2 px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
+    "relative inline-flex h-11 shrink-0 items-center gap-2 px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full data-[state=active]:after:bg-ink";
 
   return (
     <div className="animate-in">
-      {/* Coursera-style Profile Hero */}
-      <section className="hero-aurora overflow-hidden rounded-[22px] border border-line p-6 shadow-card md:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="relative shrink-0 self-start">
-              <span className="grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-brand-900 to-emerald-500 text-[24px] font-extrabold text-white shadow-[0_10px_24px_-8px_rgb(0_86_210_/_0.45)]">
-                {candidate.initials}
-              </span>
-              {s.profile.availability !== "not_looking" && (
-                <span
-                  title={av.label}
-                  className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-surface bg-emerald-500 text-white"
-                >
-                  <Sparkles className="size-3" aria-hidden />
-                </span>
-              )}
-            </div>
+      {/* Calm, editorial Coursera × Airbnb Profile Header */}
+      <section className="rounded-[22px] border border-line bg-surface p-6 shadow-card md:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-4">
+            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-900 to-emerald-600 text-[20px] font-extrabold text-white shadow-sm md:size-18">
+              {candidate.initials}
+            </span>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{s.profile.fullName}</h1>
-                <Pill tone={av.tone}>{av.label}</Pill>
-                {s.profile.visibleInTalent && (
-                  <Link
-                    to="/talent/cand-learner"
-                    className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-brand-900 shadow-sm ring-1 ring-line transition-colors hover:bg-brand-50"
-                  >
-                    Виден в «Талантах»
-                    <ExternalLink className="size-3" aria-hidden />
-                  </Link>
-                )}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink md:text-[30px]">{s.profile.fullName}</h1>
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-700">
+                  <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden />
+                  {av.label}
+                </span>
               </div>
-              <p className="mt-1 text-[15px] font-semibold text-ink-muted">{s.profile.headline}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-subtle">
+              <p className="mt-0.5 text-[14.5px] text-ink-muted">{s.profile.headline}</p>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-subtle">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-3.5" aria-hidden />
                   {s.profile.city} · {site.name}
                 </span>
+                <span>·</span>
                 <span className="inline-flex items-center gap-1">
                   <Briefcase className="size-3.5" aria-hidden />
                   Опыт {s.profile.yearsExperience} г. · {s.profile.expectedSalary}
                 </span>
-                <span>В компании с {fmtDate(me.joinedAt, true)}</span>
-              </div>
+                {s.profile.visibleInTalent && (
+                  <>
+                    <span>·</span>
+                    <Link to="/talent/cand-learner" className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                      Виден в «Талантах»
+                    </Link>
+                  </>
+                )}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" icon={PenLine} onClick={() => setTab("edit")}>
-              Редактировать профиль
+              Редактировать
             </Button>
             <Button icon={FileText} onClick={() => setTab("cv")}>
               Моё CV
             </Button>
-            <Link
-              to="/skills/public"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[11px] px-3 text-[13.5px] font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-            >
-              Публичный вид
-              <ExternalLink className="size-3.5" aria-hidden />
-            </Link>
           </div>
         </div>
 
-        {/* Embedded Student Stats Strip (moved directly into Profile) */}
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-line/80 pt-6 lg:grid-cols-5">
-          <div className="rounded-2xl border border-emerald-100 bg-surface p-3.5 shadow-sm">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-emerald-700">
-              <span>Рейтинг Guestra</span>
-              <TrendingUp className="size-4" aria-hidden />
-            </div>
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none text-ink tabular">
-              {rating.score}
-              <span className="ml-1 text-[12.5px] font-semibold text-ink-subtle">/1000</span>
-            </p>
-            <p className="mt-1 text-[12px] font-semibold text-emerald-600">{rating.level}</p>
+        {/* Flat hairline-divided Student Stats Bar (no nested boxes) */}
+        <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-line pt-6 sm:grid-cols-5 sm:divide-x sm:divide-line">
+          <div className="sm:pr-4">
+            <dt className="text-[12px] font-medium text-ink-subtle">Рейтинг Guestra</dt>
+            <dd className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{rating.score}</span>
+              <span className="text-[12px] font-semibold text-emerald-700">{rating.level}</span>
+            </dd>
           </div>
-
-          <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-ink-muted">
-              <span>Покрытие роли</span>
-              <CheckCircle2 className="size-4 text-brand-900" aria-hidden />
-            </div>
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none text-ink tabular">
-              {Math.round((cov.confirmed / Math.max(1, cov.total)) * 100)}%
-            </p>
-            <p className="mt-1 text-[12px] text-ink-subtle">
-              {cov.confirmed} из {cov.total} навыков
-            </p>
+          <div className="sm:px-5">
+            <dt className="text-[12px] font-medium text-ink-subtle">Покрытие роли</dt>
+            <dd className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-[24px] font-extrabold leading-none text-ink tabular">
+                {Math.round((cov.confirmed / Math.max(1, cov.total)) * 100)}%
+              </span>
+              <span className="text-[12px] text-ink-subtle">
+                {cov.confirmed}/{cov.total}
+              </span>
+            </dd>
           </div>
-
-          <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-ink-muted">
-              <span>Уроки пройдены</span>
-              <BookOpen className="size-4 text-brand-700" aria-hidden />
-            </div>
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.lessons}</p>
-            <p className="mt-1 text-[12px] text-ink-subtle">из {s.lessons.filter((l) => l.status === "published").length} в каталоге</p>
+          <div className="sm:px-5">
+            <dt className="text-[12px] font-medium text-ink-subtle">Уроки</dt>
+            <dd className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.lessons}</span>
+              <span className="text-[12px] text-ink-subtle">из {s.lessons.filter((l) => l.status === "published").length}</span>
+            </dd>
           </div>
-
-          <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-ink-muted">
-              <span>Симуляции</span>
-              <Gamepad2 className="size-4 text-info" aria-hidden />
-            </div>
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.simulations}</p>
-            <p className="mt-1 text-[12px] text-ink-subtle">практических сессий</p>
+          <div className="sm:px-5">
+            <dt className="text-[12px] font-medium text-ink-subtle">Симуляции</dt>
+            <dd className="mt-1 text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.simulations}</dd>
           </div>
-
-          <div className="col-span-2 rounded-2xl border border-line bg-surface p-3.5 shadow-sm lg:col-span-1">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-ink-muted">
-              <span>Сертификаты</span>
-              <Award className="size-4 text-brass" aria-hidden />
-            </div>
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none text-ink tabular">{passedAttempts.length}</p>
-            <p className="mt-1 text-[12px] text-ink-subtle">подтверждённых экзаменов</p>
+          <div className="col-span-2 sm:col-span-1 sm:pl-5">
+            <dt className="text-[12px] font-medium text-ink-subtle">Сертификаты</dt>
+            <dd className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{passedAttempts.length}</span>
+              <Link to="/skills/public" className="ml-auto text-[12px] font-semibold text-ink-muted hover:text-ink sm:ml-1">
+                Публичный →
+              </Link>
+            </dd>
           </div>
-        </div>
+        </dl>
       </section>
 
       {/* Profile Navigation Tabs */}

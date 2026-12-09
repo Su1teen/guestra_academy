@@ -1,79 +1,81 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
 
-/* Design tokens — Guestra Academy 2026 Light Coursera × Apple System */
+/* Design tokens — Guestra Academy Warm Editorial Hospitality System */
 @theme {
   --font-sans: "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif-display: "Cormorant Garamond", Georgia, "Palatino Linotype", "Times New Roman", serif;
 
-  /* Fresh Coursera Blue + Emerald Mastery */
-  --color-brand-900: #0056d2;
-  --color-brand-800: #0047b0;
-  --color-brand-700: #0b63e5;
-  --color-brand-600: #10b981;
-  --color-brand-100: #dbeafe;
-  --color-brand-50: #eff6ff;
+  /* Refined Hospitality Navy & Deep Slate (replaces clinical blue) */
+  --color-brand-900: #1c2b45;
+  --color-brand-800: #142034;
+  --color-brand-700: #2e4369;
+  --color-brand-600: #0f8a62;
+  --color-brand-100: #e3e8f1;
+  --color-brand-50: #f2f4f8;
 
-  --color-emerald-700: #047857;
-  --color-emerald-600: #059669;
-  --color-emerald-500: #10b981;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-50: #ecfdf5;
+  /* Botanical Emerald — verified skills, hexagon & rating growth */
+  --color-emerald-700: #0a6b4c;
+  --color-emerald-600: #0f8a62;
+  --color-emerald-500: #16a374;
+  --color-emerald-100: #d5efe5;
+  --color-emerald-50: #eef8f4;
 
-  /* Airy Apple Light Surfaces */
-  --color-canvas: #f8fafc;
+  /* Warm Sunlit Alabaster & Stone Surfaces (anti-sterile) */
+  --color-canvas: #f9f7f3;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-surface-sunken: #f4f7fb;
+  --color-surface-muted: #efeae1;
+  --color-surface-sunken: #f4f0e8;
 
-  /* Light Airy Sidebar */
+  /* Navigation Surface */
   --color-sidebar: #ffffff;
-  --color-sidebar-hover: #f1f5f9;
-  --color-sidebar-active: #eff6ff;
-  --color-sidebar-text: #475569;
-  --color-sidebar-text-strong: #0f172a;
+  --color-sidebar-hover: #f4f0e8;
+  --color-sidebar-active: #efeae1;
+  --color-sidebar-text: #5b554c;
+  --color-sidebar-text-strong: #171513;
 
-  /* Crisp Slate Typography & Lines */
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #64748b;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  /* Warm Espresso Charcoal Typography & Stone Hairlines */
+  --color-ink: #171513;
+  --color-ink-muted: #5c564e;
+  --color-ink-subtle: #8a8278;
+  --color-line: #e8e2d7;
+  --color-line-strong: #d5ccbe;
 
-  /* Warm Gold for Certificates & Badges */
-  --color-brass: #d97706;
-  --color-brass-soft: #fef3c7;
-  --color-brass-ink: #92400e;
+  /* Champagne Gold — certificates, seals & hospitality warmth */
+  --color-brass: #b8832e;
+  --color-brass-soft: #faf2e1;
+  --color-brass-ink: #7d5617;
 
-  /* Semantic — paired with icon + label */
-  --color-success: #047857;
-  --color-success-soft: #ecfdf5;
-  --color-warning: #b45309;
-  --color-warning-ink: #78350f;
-  --color-warning-soft: #fffbeb;
-  --color-danger: #dc2626;
-  --color-danger-soft: #fef2f2;
-  --color-info: #0369a1;
-  --color-info-soft: #f0f9ff;
+  /* Semantic — restrained, never screaming */
+  --color-success: #0a6b4c;
+  --color-success-soft: #eef8f4;
+  --color-warning: #a66014;
+  --color-warning-ink: #734009;
+  --color-warning-soft: #fdf5e7;
+  --color-danger: #b83227;
+  --color-danger-soft: #fdf0ee;
+  --color-info: #25587a;
+  --color-info-soft: #eef5fa;
 
   /* Media & Overlay */
-  --color-video-bg: #0f172a;
-  --color-overlay: rgb(15 23 42 / 0.36);
+  --color-video-bg: #171513;
+  --color-overlay: rgb(23 21 19 / 0.4);
 
-  /* Chart status series — accessible, CVD-safe on light surface */
-  --color-chart-done: #10b981;
-  --color-chart-progress: #0056d2;
-  --color-chart-overdue: #e11d48;
-  --color-chart-idle: #cbd5e1;
+  /* Chart status series */
+  --color-chart-done: #0f8a62;
+  --color-chart-progress: #2e4369;
+  --color-chart-overdue: #c54035;
+  --color-chart-idle: #d5ccbe;
 
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 18px;
-  --radius-2xl: 22px;
+  --radius-2xl: 24px;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.05);
-  --shadow-card-hover: 0 6px 18px -4px rgb(15 23 42 / 0.08), 0 14px 32px -10px rgb(0 86 210 / 0.14);
-  --shadow-pop: 0 20px 44px -12px rgb(15 23 42 / 0.16), 0 4px 14px -2px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 1px 2px rgb(23 21 19 / 0.03), 0 6px 20px -8px rgb(23 21 19 / 0.05);
+  --shadow-card-hover: 0 8px 24px -8px rgb(23 21 19 / 0.09), 0 2px 6px -1px rgb(23 21 19 / 0.04);
+  --shadow-pop: 0 24px 48px -14px rgb(23 21 19 / 0.16), 0 4px 14px -2px rgb(23 21 19 / 0.06);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -87,9 +89,9 @@
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.56;
     font-feature-settings: "cv11", "ss01";
-    caret-color: var(--color-brand-900);
+    caret-color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-brand-900);
@@ -97,14 +99,14 @@
     border-radius: 6px;
   }
   ::selection {
-    background: var(--color-brand-100);
+    background: var(--color-brass-soft);
     color: var(--color-ink);
   }
   h1,
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
     text-wrap: balance;
     scroll-margin-top: 84px;
   }
@@ -118,7 +120,7 @@
   textarea,
   summary {
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgb(0 86 210 / 0.1);
+    -webkit-tap-highlight-color: rgb(23 21 19 / 0.08);
   }
   a {
     text-underline-offset: 3px;
@@ -131,15 +133,19 @@
   }
 }
 
+@utility font-serif-display {
+  font-family: var(--font-serif-display);
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
 @utility prose-lesson {
   font-size: 17px;
-  line-height: 1.72;
+  line-height: 1.74;
   & p + p {
-    margin-top: 1.05em;
+    margin-top: 1.08em;
   }
 }
 
@@ -163,18 +169,25 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
-  transition: border-color 200ms var(--ease-out), box-shadow 220ms var(--ease-out), transform 220ms var(--ease-out);
+  transition: border-color 220ms var(--ease-out), box-shadow 240ms var(--ease-out), transform 240ms var(--ease-out);
   &:hover {
-    border-color: var(--color-brand-100);
+    border-color: var(--color-line-strong);
     box-shadow: var(--shadow-card-hover);
   }
 }
 
 @utility hero-aurora {
   background:
-    radial-gradient(640px 260px at 92% -10%, rgb(16 185 129 / 0.14), transparent 65%),
-    radial-gradient(560px 240px at 8% -20%, rgb(0 86 210 / 0.1), transparent 65%),
+    radial-gradient(620px 260px at 95% -15%, rgb(184 131 46 / 0.09), transparent 65%),
+    radial-gradient(540px 240px at 5% -25%, rgb(15 138 98 / 0.07), transparent 65%),
     #ffffff;
+}
+
+/* Archival warm diploma paper surface */
+@utility diploma-paper {
+  background:
+    radial-gradient(900px 420px at 50% -10%, rgb(184 131 46 / 0.07), transparent 60%),
+    linear-gradient(180deg, #fdfcf9 0%, #f9f6ef 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,7 +202,7 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -200,7 +213,7 @@
 @keyframes radar-reveal {
   from {
     opacity: 0;
-    transform: scale(0.76);
+    transform: scale(0.78);
   }
   to {
     opacity: 1;
@@ -218,15 +231,17 @@
   animation: radar-reveal 520ms var(--ease-out) both;
 }
 
-/* Print: certificate sample or CV document */
+/* Print: certificate or CV document */
 @media print {
+  body {
+    background: #ffffff !important;
+  }
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
   .print-area {
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
-    border: 0 !important;
     box-shadow: none !important;
   }
 }

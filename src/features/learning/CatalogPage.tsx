@@ -22,21 +22,21 @@ function LessonCard({ l, status }: { l: Lesson; status: string }) {
             src={l.cover}
             alt={l.coverAlt}
             position={l.coverPosition}
-            className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-surface/92 px-2.5 py-1 text-[11.5px] font-bold text-ink shadow-sm backdrop-blur-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-sm">
             {formatLabel[l.format]}
           </span>
         </div>
-        <div className="flex flex-1 flex-col p-4 md:p-5">
-          <p className="text-[12px] font-bold text-brand-700">
+        <div className="flex flex-1 flex-col p-5">
+          <p className="text-[12px] font-medium text-ink-subtle">
             {l.section} · {levelLabel[l.level]}
           </p>
-          <h3 className="mt-1.5 text-[16.5px] font-bold leading-snug text-ink group-hover:text-brand-900">{l.title}</h3>
+          <h3 className="mt-1.5 text-[16px] font-bold leading-snug text-ink">{l.title}</h3>
           <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-ink-muted">{l.summary}</p>
           <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-[12.5px]">
-            <span className="font-medium text-ink-subtle">{l.format === "article" ? `${l.minutes} мин чтения` : "Видео"}</span>
-            <StatusLabel status={status as never} filled />
+            <span className="text-ink-subtle">{l.format === "article" ? `${l.minutes} мин` : "Видео"}</span>
+            <StatusLabel status={status as never} />
           </div>
         </div>
       </Link>
@@ -95,9 +95,8 @@ export function CatalogPage() {
   return (
     <div className="animate-in">
       <PageHeader
-        eyebrow="Библиотека курсов и программ"
-        title="Learning"
-        description="Короткие уроки, видео и практические треки по стандартам современного гостеприимства."
+        title="Обучение"
+        description="Короткие уроки, видео и практические треки по стандартам гостеприимства."
       />
 
       {isLearner && myPrograms.length > 0 && (
@@ -139,7 +138,7 @@ export function CatalogPage() {
                 aria-pressed={!section}
                 className={cx(
                   "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                  !section ? "bg-brand-900 text-white shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-muted hover:text-ink",
+                  !section ? "bg-ink text-white" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
                 )}
               >
                 Все
@@ -151,7 +150,7 @@ export function CatalogPage() {
                   aria-pressed={section === x}
                   className={cx(
                     "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                    section === x ? "bg-brand-900 text-white shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-muted hover:text-ink",
+                    section === x ? "bg-ink text-white" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
                   )}
                 >
                   {x}

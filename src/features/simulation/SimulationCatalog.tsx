@@ -1,12 +1,12 @@
 import { Link } from "react-router";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { simulations } from "@/data/programs";
 import { skillById } from "@/data/skills";
 import { finishedRuns } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
-import { PageHeader, Panel, Pill } from "@/ui/primitives";
+import { PageHeader, Panel } from "@/ui/primitives";
 import { levelLabel } from "@/ui/format";
 
 export function SimulationCatalog() {
@@ -25,15 +25,12 @@ export function SimulationCatalog() {
           className="group grid gap-3 px-4 py-4 transition-colors hover:bg-surface-sunken md:grid-cols-[minmax(0,1fr)_220px_130px_20px] md:items-center md:px-5"
         >
           <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-ink-muted">
-              <span className="font-mono text-ink-subtle">{sim.id}</span>
-              <Pill tone="brand">{sim.mechanicLabel}</Pill>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-700">
-                <Sparkles className="size-3" aria-hidden />
-                до +24 к рейтингу
-              </span>
+            <span className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-subtle">
+              <span className="font-mono">{sim.id}</span>
+              <span>·</span>
+              <span>{sim.mechanicLabel}</span>
             </span>
-            <span className="mt-1.5 block text-[16px] font-bold leading-snug text-ink group-hover:text-brand-900">{sim.title}</span>
+            <span className="mt-1 block text-[16px] font-bold leading-snug text-ink">{sim.title}</span>
             <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-muted">{sim.situation}</span>
           </span>
           <span className="text-[13px] text-ink-muted">
@@ -61,9 +58,8 @@ export function SimulationCatalog() {
   return (
     <div className="animate-in">
       <PageHeader
-        eyebrow="Интерактивные тренажёры"
-        title="Simulation"
-        description="Отработайте реальные диалоги с гостями, операции в учебной CRM, аудит номеров и управление сменой в безопасной среде."
+        title="Тренажёры"
+        description="Отработайте диалоги с гостями, работу в учебной CRM, аудит номеров и управление сменой."
       />
       <section aria-labelledby="dialogs">
         <h2 id="dialogs" className="mb-3.5 text-[19px] font-bold tracking-tight text-ink">

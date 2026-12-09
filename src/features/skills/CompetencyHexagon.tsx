@@ -21,12 +21,11 @@ function polygonPoints(cx0: number, cy0: number, values: number[], maxR: number)
 
 /**
  * Interactive 6-axis Competency Hexagon (SOP, Коммуникация, Продажи, Скорость, Решение проблем, Эмпатия).
- * Supports both full interactive profile showcase and compact mini-radar for candidate cards.
  */
 export function CompetencyHexagon({
   axes,
   title = "Профиль компетенций",
-  subtitle = "Сравнение подтверждённых и практических баллов с целевым стандартом",
+  subtitle = "Ваши показатели против целевого стандарта роли",
   planText,
   compact,
   className,
@@ -59,7 +58,7 @@ export function CompetencyHexagon({
           />
         ))}
         <polygon points={targetPts} fill="none" stroke="var(--color-line-strong)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <polygon points={valPts} fill="rgb(16 185 129 / 0.2)" stroke="var(--color-emerald-500)" strokeWidth="2" strokeLinejoin="round" />
+        <polygon points={valPts} fill="rgb(15 138 98 / 0.18)" stroke="var(--color-emerald-600)" strokeWidth="2" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -72,31 +71,30 @@ export function CompetencyHexagon({
   const scorePts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
   const selected = active !== null ? axes[active] : null;
 
-  // Label coordinates with generous safe padding so Russian text never clips
   const labelAnchor = (i: number): { x: number; y: number; anchor: "middle" | "start" | "end" } => {
-    if (i === 0) return { x: cx0, y: cy0 - maxR - 22, anchor: "middle" }; // SOP (top)
-    if (i === 1) return { x: cx0 + maxR + 18, y: cy0 - maxR * 0.48, anchor: "start" }; // Коммуникация (top-right)
-    if (i === 2) return { x: cx0 + maxR + 18, y: cy0 + maxR * 0.54, anchor: "start" }; // Продажи (bottom-right)
-    if (i === 3) return { x: cx0, y: cy0 + maxR + 28, anchor: "middle" }; // Скорость (bottom)
-    if (i === 4) return { x: cx0 - maxR - 18, y: cy0 + maxR * 0.54, anchor: "end" }; // Решение проблем (bottom-left)
-    return { x: cx0 - maxR - 18, y: cy0 - maxR * 0.48, anchor: "end" }; // Эмпатия (top-left)
+    if (i === 0) return { x: cx0, y: cy0 - maxR - 22, anchor: "middle" };
+    if (i === 1) return { x: cx0 + maxR + 18, y: cy0 - maxR * 0.48, anchor: "start" };
+    if (i === 2) return { x: cx0 + maxR + 18, y: cy0 + maxR * 0.54, anchor: "start" };
+    if (i === 3) return { x: cx0, y: cy0 + maxR + 28, anchor: "middle" };
+    if (i === 4) return { x: cx0 - maxR - 18, y: cy0 + maxR * 0.54, anchor: "end" };
+    return { x: cx0 - maxR - 18, y: cy0 - maxR * 0.48, anchor: "end" };
   };
 
   return (
-    <section className={cx("rounded-[20px] border border-line bg-surface p-5 shadow-card md:p-6", className)} aria-label={title}>
+    <section className={cx("flex flex-col rounded-[20px] border border-line bg-surface p-6 shadow-card", className)} aria-label={title}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-bold tracking-tight text-ink">{title}</h2>
           {subtitle && <p className="mt-0.5 text-[13.5px] text-ink-muted">{subtitle}</p>}
         </div>
-        <div className="flex items-center gap-3 text-[12px] font-semibold text-ink-muted">
+        <div className="flex items-center gap-3 text-[12px] font-medium text-ink-subtle">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="size-2 rounded-full bg-emerald-600" aria-hidden />
             Результат
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block w-3.5 border-t-2 border-dashed border-ink-subtle" aria-hidden />
-            Стандарт (80)
+            <span className="inline-block w-3 border-t-[1.5px] border-dashed border-ink-subtle" aria-hidden />
+            Стандарт
           </span>
         </div>
       </div>
@@ -104,46 +102,42 @@ export function CompetencyHexagon({
       <div className="mt-3">
         <svg viewBox="0 0 460 356" className="mx-auto w-full max-w-[460px] select-none overflow-visible" role="img" aria-label="Гексагон компетенций по 6 осям">
           <defs>
-            <radialGradient id="hex-emerald-fill" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#0056D2" stopOpacity="0.12" />
+            <radialGradient id="hex-emerald-fill" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stopColor="#0F8A62" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#B8832E" stopOpacity="0.08" />
             </radialGradient>
           </defs>
 
-          {/* Concentric rings */}
           {rings.map((pct) => (
             <polygon
               key={pct}
               points={polygonPoints(cx0, cy0, axes.map(() => pct), maxR)}
               fill={pct === 100 ? "var(--color-surface-sunken)" : "none"}
               stroke="var(--color-line)"
-              strokeWidth={pct === 100 ? "1.3" : "1"}
+              strokeWidth={pct === 100 ? "1.2" : "0.9"}
             />
           ))}
 
-          {/* Radial spokes */}
           {axes.map((a, i) => {
             const p = polar(cx0, cy0, maxR, i);
-            return <line key={a.id} x1={cx0} y1={cy0} x2={p.x} y2={p.y} stroke="var(--color-line)" strokeWidth="1" />;
+            return <line key={a.id} x1={cx0} y1={cy0} x2={p.x} y2={p.y} stroke="var(--color-line)" strokeWidth="0.9" />;
           })}
 
-          {/* Target benchmark polygon */}
           <polygon
             points={targetPts}
             fill="none"
             stroke="var(--color-ink-subtle)"
-            strokeWidth="1.6"
+            strokeWidth="1.5"
             strokeDasharray="5 5"
-            opacity="0.7"
+            opacity="0.65"
           />
 
-          {/* Employee result polygon */}
           <g className="radar-polygon">
             <polygon
               points={scorePts}
               fill="url(#hex-emerald-fill)"
-              stroke="var(--color-emerald-500)"
-              strokeWidth="2.6"
+              stroke="var(--color-emerald-600)"
+              strokeWidth="2.4"
               strokeLinejoin="round"
             />
             {axes.map((a, i) => {
@@ -166,10 +160,10 @@ export function CompetencyHexagon({
                   <circle
                     cx={p.x}
                     cy={p.y}
-                    r={isAct ? 6.5 : 4.5}
-                    fill={a.score >= a.target ? "var(--color-emerald-500)" : "var(--color-brand-900)"}
+                    r={isAct ? 6 : 4.2}
+                    fill={a.score >= a.target ? "var(--color-emerald-600)" : "var(--color-ink)"}
                     stroke="#FFFFFF"
-                    strokeWidth="2.2"
+                    strokeWidth="2"
                     className="transition-all duration-150"
                   />
                 </g>
@@ -177,7 +171,6 @@ export function CompetencyHexagon({
             })}
           </g>
 
-          {/* Axis labels + live numeric scores */}
           {axes.map((a, i) => {
             const pos = labelAnchor(i);
             const isAct = active === i;
@@ -193,7 +186,7 @@ export function CompetencyHexagon({
                   x={pos.x}
                   y={pos.y}
                   textAnchor={pos.anchor}
-                  className={cx("text-[13px] font-bold transition-colors", isAct ? "fill-brand-900" : "fill-ink")}
+                  className={cx("text-[13px] font-bold transition-colors", isAct ? "fill-emerald-700" : "fill-ink")}
                 >
                   {a.label}
                 </text>
@@ -201,7 +194,7 @@ export function CompetencyHexagon({
                   x={pos.x}
                   y={pos.y + 16}
                   textAnchor={pos.anchor}
-                  className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-emerald-600" : "fill-ink-muted")}
+                  className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-emerald-700" : "fill-ink-subtle")}
                 >
                   {a.score} / {a.target}
                 </text>
@@ -211,27 +204,22 @@ export function CompetencyHexagon({
         </svg>
       </div>
 
-      {/* Selected axis callout or 6-axis summary strip */}
-      <div className="mt-2 rounded-xl bg-surface-sunken px-4 py-3 text-[13.5px] transition-colors" aria-live="polite">
-        {selected ? (
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <span className="font-bold text-ink">{selected.label}: </span>
-              <span className="text-ink-muted">{selected.detail}</span>
-            </div>
-            <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-emerald-700" : "text-brand-900")}>
-              {selected.score} из 100 (цель {selected.target})
-            </span>
+      {selected && (
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-surface-sunken px-4 py-2.5 text-[13px]" aria-live="polite">
+          <div>
+            <span className="font-bold text-ink">{selected.label}: </span>
+            <span className="text-ink-muted">{selected.detail}</span>
           </div>
-        ) : (
-          <p className="text-ink-muted">Наведите или нажмите на любую вершину гексагона, чтобы увидеть расшифровку балла.</p>
-        )}
-      </div>
+          <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-emerald-700" : "text-ink")}>
+            {selected.score} / {selected.target}
+          </span>
+        </div>
+      )}
 
       {planText && (
-        <div className="mt-4 border-t border-line pt-4">
-          <p className="text-[13px] font-bold text-ink">Персональный план обучения</p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">{planText}</p>
+        <div className="mt-auto border-t border-line pt-4">
+          <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">Персональный план обучения</p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">{planText}</p>
         </div>
       )}
     </section>

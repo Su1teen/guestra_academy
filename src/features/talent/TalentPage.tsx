@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Award, Bookmark, Briefcase, ChevronRight, MapPin, Search, Sparkles, TrendingUp, Users } from "lucide-react";
+import { Award, Bookmark, Briefcase, ChevronRight, MapPin, Search, Users } from "lucide-react";
 import { useApp } from "@/store/store";
 import { departments } from "@/data/org";
 import { talentSeed } from "@/data/talent";
@@ -29,7 +29,6 @@ export function useAllCandidates() {
 }
 
 export function TalentPage() {
-  const s = useApp();
   const candidates = useAllCandidates();
   const shortlist = useApp((x) => x.shortlist);
   const invites = useApp((x) => x.invites);
@@ -78,9 +77,8 @@ export function TalentPage() {
   return (
     <div className="animate-in">
       <PageHeader
-        eyebrow="Guestra Talent · Подтверждённые специалисты HoReCa"
-        title="Кандидаты и найм"
-        description="Специалисты с проверенным рейтингом, гексагоном компетенций, сертификатами и готовым CV. Данные обновляются автоматически по результатам обучения."
+        title="Таланты и найм"
+        description="Специалисты HoReCa с подтверждённым рейтингом, гексагоном компетенций, сертификатами и готовым CV."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -90,15 +88,6 @@ export function TalentPage() {
             >
               Шорт-лист · {shortlist.length}
             </Button>
-            {s.role === "learner" && (
-              <Link
-                to="/skills?tab=edit"
-                className="inline-flex h-10 items-center gap-1.5 rounded-[11px] border border-emerald-100 bg-emerald-50 px-3.5 text-[13.5px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100/70"
-              >
-                <Sparkles className="size-4" aria-hidden />
-                {s.profile.visibleInTalent ? "Ваш профиль опубликован" : "Опубликовать своё CV"}
-              </Link>
-            )}
           </div>
         }
       />
@@ -227,20 +216,15 @@ export function TalentPage() {
                   </div>
 
                   {/* Mini Hexagon + Platform Rating & Stats */}
-                  <div className="mt-4 flex items-center gap-4 rounded-2xl bg-surface-sunken p-3.5">
-                    <CompetencyHexagon axes={c.axes} compact className="size-20" />
+                  <div className="mt-4 flex items-center gap-4 border-y border-line py-4">
+                    <CompetencyHexagon axes={c.axes} compact className="size-18" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-[20px] font-extrabold text-ink tabular">
-                          <TrendingUp className="size-4 text-emerald-600" aria-hidden />
-                          {c.rating}
-                        </span>
-                        <span className="text-[12px] font-semibold text-ink-subtle">/ 1000</span>
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-700">
-                          {c.levelLabel}
-                        </span>
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-[22px] font-extrabold text-ink tabular">{c.rating}</span>
+                        <span className="text-[12px] text-ink-subtle">/ 1000</span>
+                        <span className="text-[12.5px] font-semibold text-emerald-700">· {c.levelLabel}</span>
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-muted">
+                      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[12.5px] text-ink-muted">
                         <span className="inline-flex items-center gap-1">
                           <Award className="size-3.5 text-brass" aria-hidden />
                           {c.certificates.length} серт.
@@ -248,17 +232,17 @@ export function TalentPage() {
                         <span>{c.stats.simulations} симуляций</span>
                         <span>{c.stats.verifiedSkills} подтв. навыков</span>
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        <Pill tone={av.tone}>{av.label}</Pill>
-                        {invited && <Pill tone="emerald">Приглашён на интервью</Pill>}
-                      </div>
+                      <p className="mt-1.5 text-[12px] font-semibold text-ink-subtle">
+                        {av.label}
+                        {invited && <span className="ml-2 text-emerald-700">· Приглашён на интервью</span>}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Specializations */}
+                  {/* Top 3 Specializations */}
                   <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {c.specializations.slice(0, 4).map((sp) => (
-                      <span key={sp} className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted">
+                    {c.specializations.slice(0, 3).map((sp) => (
+                      <span key={sp} className="rounded-full bg-surface-sunken px-2.5 py-0.5 text-[12px] font-medium text-ink-muted">
                         {sp}
                       </span>
                     ))}

@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import { ArrowRight, Award } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
@@ -26,33 +26,30 @@ export function AssessmentList() {
       <li>
         <Link to={`/assessment/${id}`} className="group grid gap-2 px-4 py-4 transition-colors hover:bg-surface-sunken md:grid-cols-[minmax(0,1fr)_185px_150px_20px] md:items-center md:px-5">
           <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-ink-muted tabular">
-              <span className="font-mono text-ink-subtle">{e.id}</span>
+            <span className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-subtle tabular">
+              <span className="font-mono">{e.id}</span>
+              <span>·</span>
               <span>{e.parts.map((p) => p.title.replace(/ \(.+\)/, "")).join(" + ")}</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-700">
-                <Award className="size-3" aria-hidden />
-                +48…+65 к рейтингу
-              </span>
             </span>
-            <span className="mt-1 block text-[16px] font-bold text-ink group-hover:text-brand-900">{e.title}</span>
+            <span className="mt-1 block text-[16px] font-bold text-ink">{e.title}</span>
             <span className="block text-[13.5px] text-ink-muted">{e.summary}</span>
           </span>
           <span className="text-[13px] text-ink-muted">
             <span className="font-semibold text-ink">Проходной {e.passScore}</span> · {e.maxAttempts} {plural(e.maxAttempts, "попытка", "попытки", "попыток")}
             {due && <span className="block text-ink-subtle">{dueLabel(due)}</span>}
           </span>
-          <span className="md:text-right">{s.role === "learner" && (av.locked && st === "not_started" ? <StatusLabel status="locked" filled /> : <StatusLabel status={st as never} filled />)}</span>
-          <ArrowRight className="hidden size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-900 md:block" aria-hidden />
+          <span className="md:text-right">{s.role === "learner" && (av.locked && st === "not_started" ? <StatusLabel status="locked" /> : <StatusLabel status={st as never} />)}</span>
+          <ArrowRight className="hidden size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-ink md:block" aria-hidden />
         </Link>
       </li>
     );
   };
 
-  const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:after:bg-brand-600";
+  const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:after:bg-ink";
 
   return (
     <div className="animate-in">
-      <PageHeader title="Assessment" description="Проверка знаний, практические экзамены и комплексная аттестация. Баллы рассчитываются только по фактическим ответам." />
+      <PageHeader title="Экзамены" description="Проверка знаний, практические экзамены и аттестация для получения сертификатов." />
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <Tabs.List className="mb-5 flex gap-6 border-b border-line" aria-label="Экзамены">
           <Tabs.Trigger value="available" className={tabCls}>

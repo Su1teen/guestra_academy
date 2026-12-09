@@ -30,23 +30,22 @@ export function ManagerHome() {
 
   return (
     <div className="animate-in">
-      <section className="hero-aurora mb-7 flex flex-col gap-4 rounded-[22px] border border-line p-5 shadow-card md:flex-row md:items-center md:justify-between md:p-7">
+      <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[13px] font-bold text-brand-700">{me.title}</p>
-          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">Добрый день, {me.name.split(" ")[0]}</h1>
-          <p className="mt-1.5 text-[15px] text-ink-muted">
-            {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."}
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink md:text-[34px]">Добрый день, {me.name.split(" ")[0]}</h1>
+          <p className="mt-1 text-[15px] text-ink-muted">
+            {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."} · {me.title}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2">
           <ButtonLink to="/talent" variant="secondary" icon={Briefcase}>
-            Таланты и CV · {talentCount}
+            Таланты · {talentCount}
           </ButtonLink>
           <ButtonLink to="/business" iconRight={ArrowRight}>
             Сотрудники
           </ButtonLink>
         </div>
-      </section>
+      </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
