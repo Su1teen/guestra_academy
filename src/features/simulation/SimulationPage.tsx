@@ -25,6 +25,7 @@ export function useStartRun(simId: string, mode: "practice" | "exam", attemptId?
         {
           messages: [{ id: "m-0", from: "guest", text: sc.opening, at: 0 }],
           payload: { scenario: sc.initial(), scenarioVersion: sc.version },
+          crm: sc.crm?.(),
         },
         attemptId,
       );
@@ -35,7 +36,7 @@ export function useStartRun(simId: string, mode: "practice" | "exam", attemptId?
 
 export function finishRoleplay(run: SimulationRun) {
   const sc = roleplays[run.simulationId];
-  const result = sc.evaluate(run.messages, run.payload?.scenario ?? sc.initial());
+  const result = sc.evaluate(run.messages, run.payload?.scenario ?? sc.initial(), run.crm);
   useApp.getState().finishRun(run.id, result);
 }
 
@@ -156,7 +157,7 @@ export function SimulationPage() {
             <Panel className="p-5 md:p-6">
               <FeedbackLists result={r} />
             </Panel>
-            <DemoNote>Сценарная оценка; не AI-семантический анализ. Цитаты — только из ваших реплик. Тренировка не подтверждает квалификацию.</DemoNote>
+            <DemoNote>Сценарная оценка; не AI-семантический анализ. Доказательства — только ваши реплики и действия. Тренировка не подтверждает квалификацию.</DemoNote>
           </div>
           <aside className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -240,6 +241,7 @@ export function SimulationPage() {
                 <li>Гость реагирует на ваши действия: уточнение, проверку, предложение, обещания.</li>
                 <li>Оценка по пяти критериям появится в конце, а не после каждой фразы.</li>
                 <li>В тренировке доступна подсказка; она учитывается при анализе. В экзамене подсказок нет.</li>
+                {roleplay.crm && <li>Изменения выполняются во вкладке «Учебная CRM»; при оценке договорённость в диалоге сверяется с сохранённой бронью.</li>}
               </ul>
             </div>
           )}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Flag, Lightbulb, PanelRightOpen, SendHorizontal } from "lucide-react";
+import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2 } from "lucide-react";
 import { useApp } from "@/store/store";
 import type { ChatMessage, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
 import { Button, DemoNote, cx } from "@/ui/primitives";
 import { ConfirmDialog, Drawer } from "@/ui/dialog";
 import { roleplays } from "./registry";
+import { CrmSandbox } from "./CrmSandbox";
 
 const MAX_LEN = 600;
 
@@ -55,6 +56,7 @@ export function RoleplaySession({
   const [confirm, setConfirm] = useState(false);
   const [details, setDetails] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [view, setView] = useState<"chat" | "crm">("chat");
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const exam = run.mode === "exam";
@@ -77,7 +79,7 @@ export function RoleplaySession({
     }
     setError(null);
     setHint(null);
-    const { state: next, reply, intents } = sc.reply(state, value);
+    const { state: next, reply, intents, system } = sc.reply(state, value);
     const turn = run.messages.length;
     const mine: ChatMessage = { id: `m-${turn}`, from: "learner", text: value, at: turn, intents };
     updateRun(run.id, { messages: [...run.messages, mine], payload: { ...run.payload, scenario: next } });
@@ -87,7 +89,8 @@ export function RoleplaySession({
       const latest = useApp.getState().runs.find((r) => r.id === run.id);
       if (!latest) return;
       const g: ChatMessage = { id: `m-${turn + 1}`, from: "guest", text: reply, at: turn + 1 };
-      updateRun(run.id, { messages: [...latest.messages, g], state: (next as { stage?: string }).stage ?? latest.state });
+      const extra: ChatMessage[] = system ? [{ id: `m-${turn + 2}`, from: "system", text: system, at: turn + 2 }] : [];
+      updateRun(run.id, { messages: [...latest.messages, g, ...extra], state: (next as { stage?: string }).stage ?? latest.state });
       setTyping(false);
       inputRef.current?.focus();
     }, 550);
@@ -101,23 +104,25 @@ export function RoleplaySession({
   };
 
   const useHint = () => {
-    setHint(sc.hint(state));
+    setHint(sc.hint(state, run.crm));
     updateRun(run.id, { hintsUsed: run.hintsUsed + 1 });
   };
 
   const closed = (state as { stage?: string }).stage === sc.closingStage;
+  const hasCrm = !!run.crm;
+  const crmPending = hasCrm && run.messages.some((m) => m.from === "system") && run.crm!.log.length === 1;
 
   const facts = (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="facts-title">
         <h3 id="facts-title" className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">
-          Карточка брони
+          {run.crm ? "Исходные данные сценария" : "Карточка брони"}
         </h3>
         <dl className="mt-3 divide-y divide-line rounded-lg border border-line">
           {sc.facts.map((f) => (
-            <div key={f.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-3 py-2.5 text-[13.5px]">
+            <div key={f.label} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 px-3 py-2.5 text-[13.5px]">
               <dt className="text-ink-muted">{f.label}</dt>
-              <dd className="font-semibold text-ink">{f.value}</dd>
+              <dd className="font-semibold text-ink">{f.value.replace(/(\d) (\d{3})/g, "$1\u00a0$2")}</dd>
             </div>
           ))}
         </dl>
@@ -135,8 +140,37 @@ export function RoleplaySession({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex min-w-0 flex-col gap-3">
+      {hasCrm && (
+        <div role="tablist" aria-label="Рабочее окно" className="inline-flex self-start rounded-[10px] border border-line bg-surface p-1">
+          {([
+            ["chat", "Диалог", MessagesSquare],
+            ["crm", "Учебная CRM", Table2],
+          ] as const).map(([v, label, Icon]) => (
+            <button
+              key={v}
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => setView(v)}
+              className={cx(
+                "relative inline-flex h-9 items-center gap-1.5 rounded-[7px] px-3.5 text-[14px] font-semibold transition-colors",
+                view === v ? "bg-brand-900 text-white" : "text-ink-muted hover:text-ink",
+              )}
+            >
+              <Icon className="size-4" aria-hidden />
+              {label}
+              {v === "crm" && crmPending && view !== "crm" && <span className="size-2 rounded-full bg-brass" aria-label="есть незавершённое действие" />}
+            </button>
+          ))}
+        </div>
+      )}
+      {hasCrm && view === "crm" && (
+        <section aria-label="Учебная CRM" className="overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-238px)] lg:min-h-[492px] lg:overflow-y-auto">
+          <CrmSandbox run={run} guestName={sc.guest.name} />
+        </section>
+      )}
       {/* Chat */}
-      <section aria-label="Учебный диалог" className="flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-190px)] lg:min-h-[540px]">
+      <section aria-label="Учебный диалог" className={cx("flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-line bg-surface lg:min-h-[492px]", hasCrm ? "lg:h-[calc(100dvh-238px)]" : "lg:h-[calc(100dvh-190px)] lg:min-h-[540px]", view === "crm" && "hidden")}>
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass-soft text-[13px] font-bold text-[#6d5a3a]" aria-hidden>
             {sc.guest.initials}
@@ -228,11 +262,15 @@ export function RoleplaySession({
           </div>
         </div>
       </section>
+      </div>
 
       {/* Details */}
-      <aside className="hidden flex-col gap-4 lg:flex" aria-label="Детали ситуации">
-        <div className="rounded-xl border border-line bg-surface p-5">{facts}</div>
-        <div className="flex flex-col gap-2">
+      <aside
+        className={cx("hidden flex-col gap-4 lg:sticky lg:top-[84px] lg:flex lg:self-start", "lg:max-h-[calc(100dvh-110px)]")}
+        aria-label="Детали ситуации"
+      >
+        <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-line bg-surface p-5">{facts}</div>
+        <div className="flex shrink-0 flex-col gap-2">
           {!exam && (
             <Button variant="secondary" icon={Lightbulb} onClick={useHint}>
               Подсказка{run.hintsUsed ? ` · использовано ${run.hintsUsed}` : ""}
@@ -243,7 +281,7 @@ export function RoleplaySession({
           </Button>
           {learnerTurns === 0 && <p className="text-center text-[12.5px] text-ink-subtle">Отправьте хотя бы один ответ, чтобы завершить.</p>}
         </div>
-        <DemoNote>Гость отвечает по подготовленным веткам сценария. Оценка — сценарная эвристика, не AI-семантический анализ.</DemoNote>
+        <DemoNote className="shrink-0">Гость отвечает по подготовленным веткам сценария. Оценка — сценарная эвристика, не AI-семантический анализ.</DemoNote>
       </aside>
 
       {/* Mobile action bar */}

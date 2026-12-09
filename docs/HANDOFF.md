@@ -7,8 +7,8 @@
 | Фаза | Статус | Отчёт |
 |---|---|---|
 | 1. Фундамент + вертикальный срез Home → L07 → S01 → E03 → Passport | ✅ принята | [handoff/PHASE-1.md](handoff/PHASE-1.md) |
-| 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ⏳ следующая | — |
-| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ⏳ | — |
+| 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ✅ готова | [handoff/PHASE-2.md](handoff/PHASE-2.md) |
+| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ⏳ следующая | — |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -31,7 +31,7 @@
   - `1H3QhR7XY5CBr7yYi54OraWXZYW0soD53` → **L01** (ресторан);
   - `1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci` → **L04** (CRM: возврат и перенос).
   - Внешние учебные видео — YouTube через `youtube-nocookie`: L03, L06, L08.
-- Репозиторий **только локальный**: GitHub-репо не создан. Без явной просьбы владельца не пушить и не создавать удалённый репозиторий.
+- Репозиторий: приватный GitHub `Su1teen/guestra_academy`, ветка `main` (по просьбе владельца). После каждой фазы — коммит и push в `main`.
 - Без проверки источника и scope ничего не устанавливать (зависимости, хуки). Хук Impeccable намеренно не установлен.
 
 ## Команды
@@ -45,6 +45,9 @@ Node 20, Windows + Git Bash.
 | `npm test` | vitest: тесты движка в `src/engine/__tests__/` |
 | `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <label> / /learning …` | Скриншоты 1440/1024/768/390 в `qa-shots/<label>/` плюс проверки консоли, переполнения и битых картинок. `WIDTHS=…` меняет набор ширин, `ROLE=manager` — роль |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-a.mjs` | Сквозной сценарий A реальными кликами |
+| `MSYS_NO_PATHCONV=1 node scripts/flow-b.mjs` | S02: диалог + учебная CRM |
+| `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-mechanics.mjs` | S03–S07 реальными кликами |
+| `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-exams.mjs` | E01–E05, паспорт, сертификат, публичный профиль |
 | `.claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов |
 
 Сброс демо: `/settings` → «Сбросить демо» (или очистить localStorage-ключ `guestra-academy-demo`).
@@ -53,11 +56,11 @@ Node 20, Windows + Git Bash.
 ```
 src/domain/types.ts      все сущности
 src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, seed
-src/engine/              детерминированная логика: intents, roleplayS01, rubric, exam, derive (все метрики вычисляются)
+src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive
 src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio для фазы 3)
 src/ui/                  AppShell, primitives (Button, StatusLabel, Panel…), dialog (Modal/Confirm/Drawer), nav, format
 src/features/            экраны по модулям; Upcoming.tsx — временная заглушка, удаляется в фазе 3
-scripts/                 shots.mjs, flow-a.mjs (Playwright)
+scripts/                 shots.mjs, flow-a/b/mechanics/exams.mjs (Playwright)
 .claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
 ```
 
@@ -68,4 +71,4 @@ scripts/                 shots.mjs, flow-a.mjs (Playwright)
 - Не менять бизнес-логику ради красоты UI. Каждое изменение движка — с тестом.
 
 ## Процесс на каждой фазе
-Реализация → typecheck и тесты → Playwright-сценарий и скриншоты на 1440/1024/768/390/360 → детектор Impeccable и чеклист guestra-ui-review → исправления и повторные скриншоты → `docs/handoff/PHASE-N.md` → обновить таблицу выше → локальный коммит.
+Реализация → typecheck и тесты → Playwright-сценарий и скриншоты на 1440/1024/768/390/360 → детектор Impeccable и чеклист guestra-ui-review → исправления и повторные скриншоты → `docs/handoff/PHASE-N.md` → обновить таблицу выше → коммит и push в `main`.

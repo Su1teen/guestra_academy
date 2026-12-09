@@ -12,6 +12,7 @@ import { SimulationPage } from "@/features/simulation/SimulationPage";
 import { AssessmentList } from "@/features/assessment/AssessmentList";
 import { AssessmentPage } from "@/features/assessment/AssessmentPage";
 import { SkillsPage } from "@/features/skills/SkillsPage";
+import { CredentialPage, PublicProfilePreview } from "@/features/skills/CredentialPages";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { Upcoming } from "@/features/Upcoming";
 
@@ -68,8 +69,8 @@ const router = createBrowserRouter([
       { path: "/assessment", element: <AssessmentList /> },
       { path: "/assessment/:id", element: <AssessmentPage /> },
       { path: "/skills", element: <SkillsPage /> },
-      { path: "/skills/credential/:id", element: <Upcoming title="Сертификат" /> },
-      { path: "/skills/public", element: <Upcoming title="Публичный профиль" /> },
+      { path: "/skills/credential/:id", element: <CredentialPage /> },
+      { path: "/skills/public", element: <PublicProfilePreview /> },
       { path: "/business", element: <Upcoming title="Business" /> },
       { path: "/business/review", element: <Upcoming title="Проверки" /> },
       { path: "/business/people/:id", element: <Upcoming title="Сотрудник" /> },

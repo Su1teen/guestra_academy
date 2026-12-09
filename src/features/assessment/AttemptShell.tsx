@@ -132,7 +132,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
         <nav aria-label="Задания" className="mx-auto max-w-[1180px] overflow-x-auto px-4 pb-3 md:px-6">
           <ol className="flex min-w-max gap-1.5">
             {steps.map((st, i) => {
-              const label = st.kind === "q" ? String(steps.slice(0, i + 1).filter((x) => x.kind === "q").length) : st.kind === "sim" ? "Практика" : "Обзор";
+              const label = st.kind === "q" ? String(steps.slice(0, i + 1).filter((x) => x.kind === "q").length) : st.kind === "sim" ? (steps.filter((x) => x.kind === "sim").length > 1 ? `Практика ${st.simId}` : "Практика") : "Обзор";
               const done = isDone(st);
               return (
                 <li key={i}>
