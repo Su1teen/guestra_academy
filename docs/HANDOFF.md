@@ -7,8 +7,8 @@
 | Фаза | Статус | Отчёт |
 |---|---|---|
 | 1. Фундамент + вертикальный срез Home → L07 → S01 → E03 → Passport | ✅ принята | [handoff/PHASE-1.md](handoff/PHASE-1.md) |
-| 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ✅ готова | [handoff/PHASE-2.md](handoff/PHASE-2.md) |
-| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ⏳ следующая | — |
+| 2. Каталог целиком, S02–S07, E01/E02/E04/E05, сертификат, публичный профиль | ✅ принята | [handoff/PHASE-2.md](handoff/PHASE-2.md) |
+| 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ✅ готова | [handoff/PHASE-3.md](handoff/PHASE-3.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -48,6 +48,9 @@ Node 20, Windows + Git Bash.
 | `MSYS_NO_PATHCONV=1 node scripts/flow-b.mjs` | S02: диалог + учебная CRM |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-mechanics.mjs` | S03–S07 реальными кликами |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-exams.mjs` | E01–E05, паспорт, сертификат, публичный профиль |
+| `MSYS_NO_PATHCONV=1 node scripts/flow-c.mjs` | Сценарий C: руководитель, назначения, проверка, Intelligence |
+| `MSYS_NO_PATHCONV=1 node scripts/flow-d.mjs` | Сценарий D: Content Studio → публикация → каталог → архив |
+| `MSYS_NO_PATHCONV=1 ROLE=manager WIDTHS=1440,390 node scripts/shots.mjs label /intelligence` | Скриншоты от имени роли (learner/manager/creator) |
 | `.claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов |
 
 Сброс демо: `/settings` → «Сбросить демо» (или очистить localStorage-ключ `guestra-academy-demo`).
@@ -56,11 +59,11 @@ Node 20, Windows + Git Bash.
 ```
 src/domain/types.ts      все сущности
 src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, seed
-src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive
+src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive, business (метрики руководителя)
 src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio для фазы 3)
 src/ui/                  AppShell, primitives (Button, StatusLabel, Panel…), dialog (Modal/Confirm/Drawer), nav, format
-src/features/            экраны по модулям; Upcoming.tsx — временная заглушка, удаляется в фазе 3
-scripts/                 shots.mjs, flow-a/b/mechanics/exams.mjs (Playwright)
+src/features/            экраны по модулям; business/ (главная руководителя, люди, назначения, проверка), intelligence/, studio/ (Content Studio)
+scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs (Playwright)
 .claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
 ```
 

@@ -1,6 +1,24 @@
 import * as D from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+
+/**
+ * Dialogs here are opened from state, not from a Radix Trigger, so Radix cannot return focus
+ * on close. Remember the element that had focus when the dialog opened and restore it.
+ */
+function useReturnFocus(open: boolean) {
+  const last = useRef<HTMLElement | null>(null);
+  const was = useRef(false);
+  if (open && !was.current && typeof document !== "undefined") last.current = document.activeElement as HTMLElement | null;
+  was.current = open;
+  return (e: Event) => {
+    const el = last.current;
+    if (el && el.isConnected && el !== document.body) {
+      e.preventDefault();
+      el.focus();
+    }
+  };
+}
 import { Button, cx } from "./primitives";
 
 export function Modal({
@@ -20,11 +38,13 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
+  const onCloseAutoFocus = useReturnFocus(open);
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-[#14231d]/45 data-[state=open]:animate-in" />
         <D.Content
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
             "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-6 shadow-pop focus:outline-none data-[state=open]:animate-in",
             wide ? "max-w-[640px]" : "max-w-[460px]",
@@ -107,11 +127,13 @@ export function Drawer({
   children: ReactNode;
   side?: "left" | "right" | "bottom";
 }) {
+  const onCloseAutoFocus = useReturnFocus(open);
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-[#14231d]/45" />
         <D.Content
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
             "fixed z-50 flex flex-col overflow-y-auto shadow-pop focus:outline-none",
             side === "left" && "inset-y-0 left-0 w-[284px] max-w-[85vw]",

@@ -66,7 +66,7 @@ export function nowISO() {
   return `${DEMO_TODAY}T${hh}:${mm}:${ss}`;
 }
 
-function initialData(): DataState {
+export function initialData(): DataState {
   const seed = buildSeed();
   return {
     seedVersion: SEED_VERSION,

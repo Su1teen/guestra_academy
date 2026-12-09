@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError, Link } from "react-router";
 import { AppShell } from "@/ui/AppShell";
 import { useApp } from "@/store/store";
@@ -7,14 +7,20 @@ import { LearnerHome } from "@/features/home/LearnerHome";
 import { CatalogPage } from "@/features/learning/CatalogPage";
 import { LessonPage } from "@/features/learning/LessonPage";
 import { ProgramPage } from "@/features/learning/ProgramPage";
-import { SimulationCatalog } from "@/features/simulation/SimulationCatalog";
-import { SimulationPage } from "@/features/simulation/SimulationPage";
-import { AssessmentList } from "@/features/assessment/AssessmentList";
-import { AssessmentPage } from "@/features/assessment/AssessmentPage";
-import { SkillsPage } from "@/features/skills/SkillsPage";
-import { CredentialPage, PublicProfilePreview } from "@/features/skills/CredentialPages";
-import { SettingsPage } from "@/features/settings/SettingsPage";
-import { Upcoming } from "@/features/Upcoming";
+
+const ManagerHome = lazy(() => import("@/features/business/ManagerHome").then((m) => ({ default: m.ManagerHome })));
+
+/** Route-level code splitting: each module loads on first visit (react-router `lazy`). */
+const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => async () => ({ Component: (await load())[name] });
+
+function PageFallback() {
+  return (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Загрузка раздела">
+      <div className="h-8 w-64 animate-pulse rounded-md bg-surface-muted" />
+      <div className="h-40 animate-pulse rounded-xl bg-surface-muted" />
+    </div>
+  );
+}
 
 function Layout() {
   return (
@@ -27,7 +33,12 @@ function Layout() {
 function Home() {
   const role = useApp((s) => s.role);
   if (role === "creator") return <Navigate to="/business/content" replace />;
-  if (role === "manager") return <Upcoming title="Обзор руководителя" />;
+  if (role === "manager")
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <ManagerHome />
+      </Suspense>
+    );
   return <LearnerHome />;
 }
 
@@ -54,6 +65,11 @@ function RouteError() {
 const router = createBrowserRouter([
   {
     element: <Layout />,
+    hydrateFallbackElement: (
+      <AppShell>
+        <PageFallback />
+      </AppShell>
+    ),
     errorElement: (
       <AppShell>
         <RouteError />
@@ -64,19 +80,20 @@ const router = createBrowserRouter([
       { path: "/learning", element: <CatalogPage /> },
       { path: "/learning/program/:id", element: <ProgramPage /> },
       { path: "/learning/lesson/:id", element: <LessonPage /> },
-      { path: "/simulation", element: <SimulationCatalog /> },
-      { path: "/simulation/:id", element: <SimulationPage /> },
-      { path: "/assessment", element: <AssessmentList /> },
-      { path: "/assessment/:id", element: <AssessmentPage /> },
-      { path: "/skills", element: <SkillsPage /> },
-      { path: "/skills/credential/:id", element: <CredentialPage /> },
-      { path: "/skills/public", element: <PublicProfilePreview /> },
-      { path: "/business", element: <Upcoming title="Business" /> },
-      { path: "/business/review", element: <Upcoming title="Проверки" /> },
-      { path: "/business/people/:id", element: <Upcoming title="Сотрудник" /> },
-      { path: "/business/content", element: <Upcoming title="Content Studio" /> },
-      { path: "/intelligence", element: <Upcoming title="Intelligence" /> },
-      { path: "/settings", element: <SettingsPage /> },
+      { path: "/simulation", lazy: page(() => import("@/features/simulation/SimulationCatalog"), "SimulationCatalog") },
+      { path: "/simulation/:id", lazy: page(() => import("@/features/simulation/SimulationPage"), "SimulationPage") },
+      { path: "/assessment", lazy: page(() => import("@/features/assessment/AssessmentList"), "AssessmentList") },
+      { path: "/assessment/:id", lazy: page(() => import("@/features/assessment/AssessmentPage"), "AssessmentPage") },
+      { path: "/skills", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },
+      { path: "/skills/credential/:id", lazy: page(() => import("@/features/skills/CredentialPages"), "CredentialPage") },
+      { path: "/skills/public", lazy: page(() => import("@/features/skills/CredentialPages"), "PublicProfilePreview") },
+      { path: "/business", lazy: page(() => import("@/features/business/BusinessPage"), "BusinessPage") },
+      { path: "/business/review", lazy: page(() => import("@/features/business/ReviewQueue"), "ReviewQueue") },
+      { path: "/business/people/:id", lazy: page(() => import("@/features/business/PersonPage"), "PersonPage") },
+      { path: "/business/content", lazy: page(() => import("@/features/studio/ContentStudio"), "ContentStudio") },
+      { path: "/business/content/:id", lazy: page(() => import("@/features/studio/ContentStudio"), "StudioEditor") },
+      { path: "/intelligence", lazy: page(() => import("@/features/intelligence/IntelligencePage"), "IntelligencePage") },
+      { path: "/settings", lazy: page(() => import("@/features/settings/SettingsPage"), "SettingsPage") },
       {
         path: "*",
         element: (

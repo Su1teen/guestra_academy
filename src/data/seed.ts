@@ -6,6 +6,7 @@ import type {
   LessonProgress,
   SimulationRun,
 } from "@/domain/types";
+import { evaluateS01, initialS01, replyS01 } from "@/engine/roleplayS01";
 import { programs } from "./programs";
 import { MANAGER_ID } from "./org";
 
@@ -15,7 +16,7 @@ import { MANAGER_ID } from "./org";
  * 8 passed, 2 failed. Every metric in the app is DERIVED from these records; nothing is hardcoded.
  */
 
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 type Target = "completed" | "in_progress" | "not_started";
 const plan: Array<[string, string, Target, string, string]> = [
@@ -70,6 +71,21 @@ const practiceLevels: Record<string, Record<string, 0 | 1 | 2 | 3 | 4>> = {
   S05: { K03: 4, K04: 3 },
   S06: { K10: 3, K11: 3, K12: 3 },
 };
+
+function replayS01(id: string, personId: string, at: string, lines: string[]): SimulationRun {
+  let st = initialS01();
+  const messages: SimulationRun["messages"] = [];
+  lines.forEach((text, i) => {
+    const r = replyS01(st, text);
+    st = r.state;
+    messages.push({ id: `${id}-l${i}`, from: "learner", text, at: i, intents: r.intents });
+    messages.push({ id: `${id}-g${i}`, from: "guest", text: r.reply, at: i });
+  });
+  return {
+    id, personId, simulationId: "S01", mode: "exam", attemptId: "at-11", startedAt: at, finishedAt: at, messages, state: st.stage, hintsUsed: 0, manualSteps: 0,
+    payload: { seeded: true }, result: evaluateS01(messages, st),
+  } as SimulationRun;
+}
 
 export function buildSeed() {
   const assignments: Assignment[] = [];
@@ -169,6 +185,13 @@ export function buildSeed() {
         : undefined,
   });
 
+  // The pending attempt carries a real transcript, replayed through the same deterministic S01 engine.
+  const pendingRun = replayS01("run-seed-p10-E03", "p10", "2026-12-08T10:12:00", [
+    "Добрый день, Ольга. Извините, что так получилось. Подскажите номер брони?",
+    "Спасибо, проверяю бронирование.",
+    "Вижу, вид на озеро действительно оплачен. Уточняю, какие номера с видом на озеро освобождаются сегодня.",
+  ]);
+
   const attempts: ExamAttempt[] = [
     attempt("at-01", "p01", "E02", "2026-11-12", { theory: 75, practice: 93 }, 86, "passed", { K03: 88, K04: 95, K05: 76, K12: 78 }),
     attempt("at-02", "p02", "E02", "2026-10-20", { theory: 100, practice: 85 }, 91, "passed", { K03: 92, K04: 90, K05: 88, K12: 86 }),
@@ -183,9 +206,11 @@ export function buildSeed() {
     // Not reviewed yet → in the mentor review queue, excluded from pass rate.
     {
       ...attempt("at-11", "p10", "E03", "2026-12-08", { theory: 100, practice: null }, null, "pending_review", {}),
-      pendingReason: "Критерий «Завершение и follow-up»: недостаточно данных в репликах — нужна проверка наставником.",
+      partRunIds: { practice: pendingRun.id },
+      pendingReason: "Критерий «Завершение и follow-up»: диалог закончился до решения, оценить его по репликам нельзя — нужна проверка наставником.",
     },
   ];
+  runs.push(pendingRun);
   attempts.forEach((a) => {
     ev({ type: "exam.submitted", subjectId: a.personId, objectId: a.examId, at: a.submittedAt!, actor: a.personId });
     if (a.review) ev({ type: "exam.reviewed", subjectId: a.personId, objectId: a.examId, at: a.review.at, actor: MANAGER_ID });

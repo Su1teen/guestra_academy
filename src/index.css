@@ -41,6 +41,12 @@
   --color-info: #2b5a7a;
   --color-info-soft: #e2edf4;
 
+  /* Chart status series — validated with the dataviz validator (light surface): CVD ΔE ≥ 16 */
+  --color-chart-done: #2e7a48;
+  --color-chart-progress: #4a86c0;
+  --color-chart-overdue: #c2453a;
+  --color-chart-idle: #c3ccc6;
+
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;

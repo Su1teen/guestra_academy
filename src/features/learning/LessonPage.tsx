@@ -64,7 +64,7 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
   );
 }
 
-function ArticleBody({ lesson }: { lesson: Lesson }) {
+export function ArticleBody({ lesson }: { lesson: Lesson }) {
   return (
     <div className="prose-lesson text-ink">
       {lesson.body?.map((b, i) => {
@@ -109,6 +109,17 @@ export function LessonPage() {
   if (!lesson)
     return <EmptyState title="Урок не найден" text="Возможно, материал был архивирован или ссылка устарела." action={<ButtonLink to="/learning">В каталог</ButtonLink>} />;
 
+  if (isLearner && lesson.status !== "published") {
+    const kept = s.progress[LEARNER_ID]?.[lesson.id]?.status === "completed";
+    return (
+      <EmptyState
+        title={lesson.status === "archived" ? "Материал в архиве" : "Материал ещё не опубликован"}
+        text={lesson.status === "archived" ? `Методист убрал его из каталога.${kept ? " Ваше прохождение сохранено в истории." : ""}` : "Он появится в каталоге после публикации."}
+        action={<ButtonLink to="/learning">В каталог</ButtonLink>}
+      />
+    );
+  }
+
   const status = lessonStatus(s, LEARNER_ID, lesson.id);
   const done = status === "completed";
   const manual = s.progress[LEARNER_ID]?.[lesson.id]?.manual;
@@ -137,6 +148,14 @@ export function LessonPage() {
         )}
       </nav>
 
+      {lesson.status !== "published" && (
+        <p role="note" className="mb-5 rounded-lg bg-warning-soft px-4 py-3 text-[14px] font-semibold text-warning">
+          {lesson.status === "archived" ? "В архиве" : lesson.status === "review" ? "На согласовании" : "Черновик"}: сотрудники этот материал не видят.{" "}
+          <Link to={`/business/content/${lesson.id}`} className="underline underline-offset-2">
+            Открыть в Content Studio
+          </Link>
+        </p>
+      )}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,760px)_minmax(240px,1fr)] lg:gap-12">
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-ink-muted">

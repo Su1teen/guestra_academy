@@ -19,15 +19,10 @@ for (const w of widths) {
   page.on("console", (m) => m.type() === "error" && problems.push(`[${w}] console: ${m.text()}`));
   page.on("pageerror", (e) => problems.push(`[${w}] pageerror: ${e.message}`));
   if (role) {
-    await page.goto(BASE + "/");
-    await page.evaluate((r) => {
-      const raw = localStorage.getItem("guestra-academy-demo");
-      if (raw) {
-        const j = JSON.parse(raw);
-        j.state.role = r;
-        localStorage.setItem("guestra-academy-demo", JSON.stringify(j));
-      }
-    }, role);
+    // switch the demo role the way a user does (a fresh context has no stored state yet)
+    const label = { learner: /Сотрудник/, manager: /Руководитель/, creator: /Методист/ }[role];
+    await page.goto(BASE + "/settings", { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: label }).click();
   }
   for (const r of routes) {
     await page.goto(BASE + r, { waitUntil: "networkidle" });
