@@ -327,9 +327,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         К основному содержимому
       </a>
 
-      {/* Crisp Vercel / Linear / Stripe Top Bar with active Cobalt underline */}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex h-[62px] max-w-[1180px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
+      {/* Crisp Coursera / Linear Top Bar with full desktop width */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/94 backdrop-blur-xl print:hidden">
+        <div className="mx-auto flex h-[62px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
           <div className="flex h-full items-center gap-7 lg:gap-9">
             <Logo />
             <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex">
@@ -367,7 +367,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main id="main" className="mx-auto max-w-[1180px] px-4 pb-28 pt-7 md:px-6 md:pb-20 md:pt-8 lg:px-8">
+      <main id="main" className="mx-auto max-w-[1440px] px-4 pb-28 pt-6 md:px-6 md:pb-20 md:pt-7 lg:px-8">
         {children}
       </main>
 

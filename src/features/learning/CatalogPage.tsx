@@ -230,7 +230,7 @@ export function CatalogPage() {
             }
           />
         ) : (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.map((l) => (
               <LessonCard key={l.id} l={l} status={isLearner ? lessonStatus(s, LEARNER_ID, l.id) : "not_started"} />
             ))}

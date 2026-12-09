@@ -67,7 +67,7 @@ export function CompetencyHexagon({
           />
         ))}
         <polygon points={targetPts} fill="none" stroke="var(--color-line-strong)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <polygon points={valPts} fill="rgb(41 82 255 / 0.16)" stroke="var(--color-brand-900)" strokeWidth="2" strokeLinejoin="round" />
+        <polygon points={valPts} fill="rgb(0 86 210 / 0.16)" stroke="var(--color-brand-900)" strokeWidth="2" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -129,12 +129,12 @@ export function CompetencyHexagon({
         <svg viewBox="0 0 460 360" className="mx-auto w-full max-w-[460px] select-none overflow-visible" role="img" aria-label="Диаграмма компетенций по 6 направлениям">
           <defs>
             <radialGradient id="radar-cobalt-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#2952FF" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#2952FF" stopOpacity="0.07" />
+              <stop offset="0%" stopColor="#0056D2" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#0056D2" stopOpacity="0.06" />
             </radialGradient>
             <radialGradient id="radar-violet-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.06" />
+              <stop offset="0%" stopColor="#6E3FF3" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#6E3FF3" stopOpacity="0.06" />
             </radialGradient>
           </defs>
 

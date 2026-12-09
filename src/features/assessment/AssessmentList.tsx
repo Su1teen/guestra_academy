@@ -48,7 +48,7 @@ export function AssessmentList() {
   const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
 
   return (
-    <div className="animate-in">
+    <div className="animate-in mx-auto max-w-[1180px]">
       <PageHeader title="Экзамены" description="Проверка знаний, практические экзамены и аттестация для получения сертификатов." />
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <Tabs.List className="mb-5 flex gap-6 border-b border-line" aria-label="Экзамены">

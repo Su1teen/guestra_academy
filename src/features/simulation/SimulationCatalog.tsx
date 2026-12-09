@@ -56,7 +56,7 @@ export function SimulationCatalog() {
   };
 
   return (
-    <div className="animate-in">
+    <div className="animate-in mx-auto max-w-[1180px]">
       <PageHeader
         title="Тренажёры"
         description="Отработайте диалоги с гостями, работу в учебной CRM, аудит номеров и управление сменой."

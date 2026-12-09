@@ -1,86 +1,86 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
 
-/* Design tokens — Guestra Academy Modern Sapphire-Cobalt × Opus System */
+/* Design tokens — Guestra Academy × Official Coursera Palette */
 @theme {
   --font-sans: "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
-  /* Modern Electric Sapphire-Cobalt (Linear / Stripe / Intercom grade) */
-  --color-brand-900: #2952ff;
-  --color-brand-800: #1d42e0;
-  --color-brand-700: #3b63ff;
-  --color-brand-600: #10b981;
-  --color-brand-100: #e0e7ff;
-  --color-brand-50: #eef2ff;
+  /* Official Coursera Blue Scale */
+  --color-brand-900: #0056d2;
+  --color-brand-800: #003e9a;
+  --color-brand-700: #0048b0;
+  --color-brand-600: #16825d;
+  --color-brand-100: #d9e7ff;
+  --color-brand-50: #f0f6ff;
 
-  /* Fresh Opus-Energy Emerald — verified skills & growth */
-  --color-emerald-700: #047857;
-  --color-emerald-600: #059669;
-  --color-emerald-500: #10b981;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-50: #ecfdf5;
+  /* Coursera Verified / Progress Green */
+  --color-emerald-700: #0f6d4d;
+  --color-emerald-600: #16825d;
+  --color-emerald-500: #1e966c;
+  --color-emerald-100: #d2f0e4;
+  --color-emerald-50: #ebf8f3;
 
-  /* Crisp Violet — secondary candidate comparison series */
-  --color-violet-700: #6d28d9;
-  --color-violet-600: #7c3aed;
-  --color-violet-100: #ede9fe;
-  --color-violet-50: #f5f3ff;
+  /* Coursera Secondary Purple — Candidate B comparison series */
+  --color-violet-700: #5b2fd4;
+  --color-violet-600: #6e3ff3;
+  --color-violet-100: #ebe4ff;
+  --color-violet-50: #f6f2ff;
 
-  /* Pure Crisp Neutral Surfaces (zero beige, zero murky gray) */
-  --color-canvas: #f7f8fa;
+  /* Coursera Crisp White & Soft Ice Canvas */
+  --color-canvas: #f5f7fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #eaecf0;
-  --color-surface-sunken: #f3f4f6;
+  --color-surface-muted: #ebeff5;
+  --color-surface-sunken: #f5f8ff;
 
   /* Navigation */
   --color-sidebar: #ffffff;
-  --color-sidebar-hover: #f3f4f6;
-  --color-sidebar-active: #eef2ff;
-  --color-sidebar-text: #4b5563;
-  --color-sidebar-text-strong: #111827;
+  --color-sidebar-hover: #f5f8ff;
+  --color-sidebar-active: #ebf3ff;
+  --color-sidebar-text: #4a5160;
+  --color-sidebar-text-strong: #1f1f1f;
 
-  /* High-Contrast Neutral Graphite Ink & Crisp Hairlines */
-  --color-ink: #111827;
-  --color-ink-muted: #4b5563;
+  /* Coursera Charcoal Typography & Soft Blue-Gray Borders */
+  --color-ink: #1f1f1f;
+  --color-ink-muted: #525866;
   --color-ink-subtle: #6b7280;
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
+  --color-line: #e1e7f0;
+  --color-line-strong: #c8d3e3;
 
-  /* Refined Gold — strictly for certificate seal & awards */
-  --color-brass: #d97706;
-  --color-brass-soft: #fef3c7;
-  --color-brass-ink: #92400e;
+  /* Certificate Gold Seal */
+  --color-brass: #c98212;
+  --color-brass-soft: #fef5e4;
+  --color-brass-ink: #8a5607;
 
-  /* Semantic — clear, unmistakable */
-  --color-success: #047857;
-  --color-success-soft: #ecfdf5;
+  /* Semantic */
+  --color-success: #16825d;
+  --color-success-soft: #ebf8f3;
   --color-warning: #b45309;
   --color-warning-ink: #78350f;
   --color-warning-soft: #fffbeb;
-  --color-danger: #dc2626;
+  --color-danger: #d1242f;
   --color-danger-soft: #fef2f2;
-  --color-info: #2952ff;
-  --color-info-soft: #eef2ff;
+  --color-info: #0056d2;
+  --color-info-soft: #f0f6ff;
 
   /* Media & Overlay */
   --color-video-bg: #111827;
   --color-overlay: rgb(17 24 39 / 0.42);
 
   /* Chart series */
-  --color-chart-done: #10b981;
-  --color-chart-progress: #2952ff;
-  --color-chart-overdue: #e11d48;
-  --color-chart-idle: #d1d5db;
+  --color-chart-done: #16825d;
+  --color-chart-progress: #0056d2;
+  --color-chart-overdue: #d1242f;
+  --color-chart-idle: #c8d3e3;
 
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 22px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
 
-  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 4px 12px -4px rgb(17 24 39 / 0.04);
-  --shadow-card-hover: 0 8px 22px -6px rgb(17 24 39 / 0.08), 0 2px 6px -1px rgb(41 82 255 / 0.08);
-  --shadow-pop: 0 20px 44px -12px rgb(17 24 39 / 0.16), 0 4px 14px -2px rgb(17 24 39 / 0.06);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 3px 10px -3px rgb(0 86 210 / 0.05);
+  --shadow-card-hover: 0 8px 22px -6px rgb(15 23 42 / 0.09), 0 2px 8px -1px rgb(0 86 210 / 0.12);
+  --shadow-pop: 0 20px 44px -12px rgb(15 23 42 / 0.16), 0 4px 14px -2px rgb(15 23 42 / 0.06);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -111,7 +111,7 @@
   h2,
   h3,
   h4 {
-    letter-spacing: -0.022em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
     scroll-margin-top: 84px;
   }
@@ -125,7 +125,7 @@
   textarea,
   summary {
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgb(41 82 255 / 0.1);
+    -webkit-tap-highlight-color: rgb(0 86 210 / 0.1);
   }
   a {
     text-underline-offset: 3px;
@@ -179,15 +179,14 @@
 
 @utility hero-aurora {
   background:
-    radial-gradient(620px 260px at 94% -15%, rgb(41 82 255 / 0.08), transparent 65%),
-    radial-gradient(500px 220px at 6% -20%, rgb(16 185 129 / 0.07), transparent 65%),
+    radial-gradient(640px 260px at 94% -15%, rgb(0 86 210 / 0.08), transparent 65%),
+    radial-gradient(500px 220px at 6% -20%, rgb(22 130 93 / 0.06), transparent 65%),
     #ffffff;
 }
 
-/* Crisp modern certificate surface */
 @utility diploma-paper {
   background:
-    radial-gradient(760px 320px at 50% -12%, rgb(41 82 255 / 0.06), transparent 62%),
+    radial-gradient(760px 320px at 50% -12%, rgb(0 86 210 / 0.06), transparent 62%),
     #ffffff;
 }
 

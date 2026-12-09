@@ -16,9 +16,9 @@ await page.getByRole("button", { name: "Сохранить профиль и о�
 await page.getByRole("status").waitFor({ timeout: 3000 });
 
 await page.getByRole("tab", { name: /Моё CV/i }).click();
+await page.getByText("Профиль компетенций (Guestra)").waitFor({ timeout: 3000 });
 const cvText = await page.locator("main").innerText();
 if (!cvText.includes("Астана")) throw new Error("CV did not reflect updated city");
-if (!cvText.includes("ПРОФИЛЬ КОМПЕТЕНЦИЙ")) throw new Error("CV missing competency block");
 
 // 2. Verify learner appears live in Talent directory & test overlaid hexagon comparison
 await page.goto(`${BASE}/talent`, { waitUntil: "networkidle" });

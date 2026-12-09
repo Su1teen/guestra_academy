@@ -156,7 +156,7 @@ export function LessonPage() {
           </Link>
         </p>
       )}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,760px)_minmax(240px,1fr)] lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-ink-muted">
             <Pill tone="brand">{formatLabel[lesson.format]}</Pill>
@@ -168,7 +168,7 @@ export function LessonPage() {
             {isLearner && <StatusLabel status={done ? "completed" : status === "in_progress" ? "in_progress" : "not_started"} />}
           </div>
           <h1 className="mt-3 text-[26px] font-bold leading-[1.2] md:text-[32px]">{lesson.title}</h1>
-          <p className="mt-3 max-w-[64ch] text-[16px] text-ink-muted">{lesson.summary}</p>
+          <p className="mt-3 max-w-[78ch] text-[16px] text-ink-muted">{lesson.summary}</p>
 
           <div className="mt-6">
             {lesson.video ? (
