@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestra стили v3</title>
+<meta name="claude:search" content="Третья версия концепт-борда студенческой части Guestra Academy: брейншторм шести современных стилистик (Хром, Микстейп, Ретро-ОС, Аэро, Тактильный, Швейцарский) на экранах профиля, анонимной маски, колоды вакансий и взаимного интереса, плюс идеи механик, сравнение и источники. Похоже на мудборд или стайлскейп с прототипами телефонов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@700;800&family=Onest:wght@400;600;800&family=Tektur:wght@600;800&family=Rubik+Mono+One&family=Caveat:wght@700&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@800;900&family=Dela+Gothic+One&family=Inter+Tight:wght@500;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: брейншторм для владельца — стили громкие, рамка страницы тихая, как в v2
+   IDEA та же витрина образцов: одни экраны, шесть «прошивок»
+   PICTURE ряд из шести профилей наверху, ниже полоса на каждый стиль с маской, колодой и мэтчем
+   COLOUR рамка — белый/ночной и чернила; цвет несут стили
+   TYPE Unbounded + Manrope для рамки; в телефонах — шрифты стилей
+   LAYOUT заголовок, сетка профилей лентой; полосы стилей во всю ширину; на телефоне — ленты со скроллом */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1016);--ink:light-dark(#14121a,#f1eff8);--mute:light-dark(#5d5a6a,#aeaac0);--card:light-dark(#f5f4f8,#191a24);--line:light-dark(#e6e4ee,#2a2b38);--cob:#2f5bff;--lime:#c8f03c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,36px);font-weight:800;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:18px;color:var(--mute);margin-top:12px}
+.nav{display:flex;gap:6px;overflow-x:auto;margin-top:16px}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--card)}
+.nav a:hover{background:var(--lime);color:#14121a}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px}
+.row>figure{flex:none;scroll-snap-align:start;margin:0;width:276px}
+figcaption{margin-top:10px;font-weight:800;font-size:15px}
+figcaption a{color:inherit}
+figcaption span{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.ph{width:276px;height:580px;border-radius:44px;background:#0b0b10;padding:9px}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;font-size:13.5px;background:var(--b);color:var(--f);font-family:var(--fb)}
+.sb{position:absolute;top:0;left:0;right:0;height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:700 12.5px Manrope,sans-serif;z-index:9}
+.sb i{width:17px;height:9px;border:1.5px solid currentColor;border-radius:3px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tb{position:absolute;bottom:0;left:0;right:0;height:56px;display:flex;justify-content:space-around;align-items:center;z-index:8;background:var(--tbb);color:var(--f)}
+.tb b{display:grid;place-items:center;font-size:10px;font-weight:700;gap:1px;opacity:.55}
+.tb b.on{opacity:1}
+.pad{position:absolute;inset:0;padding:42px 14px 66px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.av{flex:none;overflow:hidden}
+.av svg{width:100%;height:100%;display:block}
+.who{display:flex;gap:12px;align-items:center;margin-top:8px}
+.who .av{width:72px;height:72px;border-radius:50%}
+.nm{font-family:var(--fd);font-size:23px;line-height:1.02;font-weight:800}
+.stt{font-weight:700;font-size:12.5px;margin-top:5px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--chb);color:var(--chf);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.chip svg{width:12px;height:12px}
+.pr{padding:12px;border-radius:18px;background:var(--pb);color:var(--pf)}
+.pr small{display:block;font-size:11px;font-weight:700;opacity:.7;margin-bottom:3px}
+.pr div{font-weight:800;font-size:14.5px;line-height:1.3}
+.bds{display:flex;gap:6px;flex-wrap:wrap}
+.bd{font-size:11px;font-weight:800;padding:8px 10px;border-radius:14px;background:var(--bdb);color:var(--bdf)}
+.bd.b3{opacity:.6}
+.mk{text-align:center;align-items:stretch}
+.mc{padding:16px;border-radius:24px;background:var(--pb);color:var(--pf)}
+.mc .av{width:96px;height:96px;border-radius:50%;margin:0 auto 10px}
+.mc .chips{justify-content:center;margin-top:10px}
+.ttl{font-family:var(--fd);font-size:20px;font-weight:800;margin-top:8px;text-align:left}
+.note{font-size:12px;opacity:.8}
+.btn{display:block;text-align:center;font-weight:800;font-size:14px;padding:13px;border-radius:var(--rb);background:var(--ab);color:var(--af)}
+.vcard{position:absolute;left:12px;right:12px;top:76px;height:350px;border-radius:var(--rc);background:#555 center/cover;overflow:hidden;color:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.vcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.78))}
+.vcard .in{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
+.vcard h5{margin:6px 0 4px;font:800 21px/1.08 var(--fd)}
+.vcard .tag{position:absolute;top:12px;left:12px;z-index:3}
+.vcard.gone{transform:translateX(130%) rotate(16deg)}.vcard.gone-l{transform:translateX(-130%) rotate(-16deg)}
+.dt{position:absolute;top:42px;left:16px;font:800 20px var(--fd);z-index:4}
+.acts{position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;gap:14px;align-items:center;z-index:5}
+.rb{border:0;display:grid;place-items:center;cursor:pointer;width:52px;height:52px;border-radius:50%;background:var(--rbb);color:var(--rbf)}
+.rb.s{width:44px;height:44px}
+.rb.big{width:62px;height:62px;background:var(--ab);color:var(--af)}
+.rb svg{width:24px;height:24px}
+.mt{align-items:center;justify-content:center;text-align:center}
+.duo{display:flex;justify-content:center}
+.duo>div{width:100px;height:100px;border-radius:50%;overflow:hidden}
+.duo .co{display:grid;place-items:center;background:var(--pb);color:var(--pf);font:800 28px var(--fd);margin-left:-14px}
+.mt .nm{font-size:30px;margin-top:12px}
+.mt p{font-size:13px;opacity:.85;margin:0}
+.qr{width:100%;text-align:left;font-weight:600;font-size:13px;padding:10px 12px;border-radius:16px;background:var(--pb);color:var(--pf)}
+.mt .btn{width:100%}
+
+/* 1 CHROME */
+.s-chr{--b:#0a0b10;--f:#e9edf7;--fd:Tektur,Onest,sans-serif;--fb:Onest,Manrope,sans-serif;--chb:#1d2029;--chf:#cfd5e4;--pb:linear-gradient(150deg,#2b2f3b,#12141b);--pf:#e9edf7;--bdb:linear-gradient(180deg,#f4f6fb,#9aa3b5 48%,#e5e9f2 52%,#7b8396);--bdf:#0a0b10;--ab:linear-gradient(180deg,#ffffff,#b9c1d2 48%,#eef1f7 52%,#8d95a8);--af:#0a0b10;--rb:99px;--rc:26px;--rbb:#1d2029;--rbf:#e9edf7;--tbb:#0a0b10;
+ background:radial-gradient(80% 50% at 80% 0%,#3a3f52,transparent 70%),radial-gradient(60% 40% at 0% 100%,#2a1f45,transparent 70%),#0a0b10}
+.s-chr .nm{background:linear-gradient(180deg,#fff 0,#aab2c4 46%,#fff 52%,#6c7488 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-chr .pr,.s-chr .mc,.s-chr .qr{border:1px solid #5d6477;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.s-chr .who .av,.s-chr .mc .av,.s-chr .duo>div{box-shadow:0 0 0 3px #c9d0de,0 0 24px rgba(185,243,255,.35)}
+.s-chr .vcard{border:2px solid #c9d0de}
+.s-chr .btn{position:relative;overflow:hidden}
+.s-chr .tb{border-top:1px solid #2a2e3a}
+@media(prefers-reduced-motion:no-preference){.s-chr .btn:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:sweep 3s ease-in-out infinite}}
+@keyframes sweep{to{left:120%}}
+/* 2 MIXTAPE */
+.s-mix{--b:#fff;--f:#000;--fd:"Rubik Mono One",Unbounded,sans-serif;--fb:Onest,Manrope,sans-serif;--chb:#000;--chf:#fff;--pb:#fff;--pf:#000;--bdb:#c8f03c;--bdf:#000;--ab:#ff3ea5;--af:#fff;--rb:0;--rc:0;--rbb:#fff;--rbf:#000;--tbb:#fff}
+.s-mix .nm{font-weight:400;font-size:21px}
+.s-mix .pr,.s-mix .mc,.s-mix .qr{border:2px solid #000;border-radius:0}
+.s-mix .chip{border-radius:0}
+.s-mix .bd{border-radius:0;transform:rotate(-2deg)}
+.s-mix .hl{background:linear-gradient(transparent 55%,#c8f03c 55%)}
+.s-mix .doodle{font:700 20px Caveat,cursive;color:#ff3ea5;transform:rotate(-6deg);line-height:1}
+.s-mix .vcard{filter:grayscale(1) contrast(1.15);border-radius:0}
+.s-mix .vcard .tag{filter:grayscale(0)}
+.s-mix .rb{border:2px solid #000;border-radius:0}
+.s-mix .tb{border-top:2px solid #000}
+.s-mix .who .av{border-radius:0;transform:rotate(-3deg);border:2px solid #000}
+/* 3 RETRO OS */
+.s-os{--b:#008080;--f:#000;--fd:"Pixelify Sans",monospace;--fb:Onest,Manrope,sans-serif;--chb:#c0c0c0;--chf:#000;--pb:#c0c0c0;--pf:#000;--bdb:#ffffe1;--bdf:#000;--ab:#c0c0c0;--af:#000;--rb:0;--rc:0;--rbb:#c0c0c0;--rbf:#000;--tbb:#c0c0c0}
+.s-os .win{background:#c0c0c0;box-shadow:inset -2px -2px #404040,inset 2px 2px #fff;padding:4px 4px 8px;color:#000}
+.s-os .win:before{content:attr(data-t);display:block;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:700 12px "Pixelify Sans",monospace;padding:3px 6px;margin-bottom:6px}
+.s-os .win>*{margin-inline:4px}
+.s-os .nm{font-weight:700;font-size:22px;color:#fff}
+.s-os .win .nm{color:#000}
+.s-os .stt{color:#fff}
+.s-os .chip,.s-os .btn,.s-os .rb{border-radius:0;box-shadow:inset -2px -2px #404040,inset 2px 2px #fff}
+.s-os .bd{border-radius:0;border:1px solid #000}
+.s-os .pr,.s-os .mc,.s-os .qr{border-radius:0}
+.s-os .who .av{border-radius:0;box-shadow:inset -2px -2px #404040,inset 2px 2px #fff;padding:3px;background:#c0c0c0}
+.s-os .ttl{color:#fff}
+.s-os .note{color:#fff}
+.s-os .vcard{border-radius:0;box-shadow:0 0 0 4px #c0c0c0,0 0 0 5px #404040}
+.s-os .tb{box-shadow:inset 0 2px #fff;justify-content:flex-start;gap:6px;padding:0 6px}
+.s-os .tb b{opacity:1;font:700 11px "Pixelify Sans",monospace;box-shadow:inset -2px -2px #404040,inset 2px 2px #fff;padding:6px 8px;display:flex;gap:4px}
+.s-os .tb b svg{width:14px;height:14px}
+.s-os .tb b.on{box-shadow:inset 2px 2px #404040,inset -2px -2px #fff;background:#dcdcdc}
+.s-os .dt{color:#fff}
+/* 4 AERO */
+.s-aero{--b:#bfeaff;--f:#06324a;--fd:Nunito,Manrope,sans-serif;--fb:Nunito,Manrope,sans-serif;--chb:rgba(255,255,255,.7);--chf:#06324a;--pb:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6));--pf:#06324a;--bdb:linear-gradient(180deg,#b6f07a,#4cbf2a);--bdf:#06324a;--ab:linear-gradient(180deg,#8fe2ff 0,#33b5f0 50%,#0d8fd8 51%,#3bc0ff);--af:#fff;--rb:99px;--rc:28px;--rbb:linear-gradient(180deg,#fff,#d9f2ff);--rbf:#06324a;--tbb:rgba(255,255,255,.75);
+ background:radial-gradient(circle at 20% 70%,rgba(255,255,255,.7) 0 8px,transparent 9px),radial-gradient(circle at 80% 40%,rgba(255,255,255,.6) 0 14px,transparent 15px),radial-gradient(circle at 60% 85%,rgba(255,255,255,.6) 0 6px,transparent 7px),linear-gradient(180deg,#5cc8ff 0,#c9f0ff 62%,#8ee05a 62%,#46b51f 100%)}
+.s-aero .pr,.s-aero .mc,.s-aero .qr{border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(6,50,74,.18)}
+.s-aero .btn,.s-aero .rb.big{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 10px rgba(13,143,216,.4);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.s-aero .rb{box-shadow:0 4px 10px rgba(6,50,74,.2)}
+.s-aero .who .av,.s-aero .mc .av{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(6,50,74,.25)}
+.s-aero .vcard{box-shadow:0 0 0 4px rgba(255,255,255,.9),0 10px 24px rgba(6,50,74,.3)}
+.s-aero .nm{color:#06324a;font-weight:900}
+/* 5 TACTILE */
+.s-tac{--b:#ff5a1f;--f:#2a0e05;--fd:"Dela Gothic One",Unbounded,sans-serif;--fb:Onest,Manrope,sans-serif;--chb:#ffe08a;--chf:#2a0e05;--pb:#ffe08a;--pf:#2a0e05;--bdb:#2a0e05;--bdf:#ffe08a;--ab:radial-gradient(120% 120% at 30% 20%,#9df3c4,#18a36a 60%,#0d7a4d);--af:#fff;--rb:22px;--rc:30px;--rbb:#ffe08a;--rbf:#2a0e05;--tbb:#ffe08a}
+.s-tac:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.s-tac .nm{font-weight:400;font-size:24px}
+.s-tac .pr,.s-tac .mc,.s-tac .qr{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(0,0,0,.12),0 8px 0 #c23d0c}
+.s-tac .chip{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.s-tac .btn,.s-tac .rb.big{box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.25),0 6px 0 #0b5c3a}
+.s-tac .rb{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #c23d0c}
+.s-tac .vcard{box-shadow:0 10px 0 #c23d0c}
+.s-tac .who .av,.s-tac .mc .av{box-shadow:0 6px 0 #c23d0c}
+/* 6 SWISS */
+.s-swi{--b:#fff;--f:#000;--fd:"Inter Tight",Manrope,sans-serif;--fb:"Inter Tight",Manrope,sans-serif;--chb:#fff;--chf:#000;--pb:#fff;--pf:#000;--bdb:#ff4d00;--bdf:#fff;--ab:#000;--af:#fff;--rb:0;--rc:0;--rbb:#fff;--rbf:#000;--tbb:#fff}
+.s-swi .nm{font-size:44px;font-weight:900;letter-spacing:-.05em;line-height:.88}
+.s-swi .mono{font:500 10.5px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.s-swi .chip{border:1px solid #000;border-radius:0}
+.s-swi .pr,.s-swi .mc,.s-swi .qr{border-top:2px solid #000;border-radius:0;padding:10px 0}
+.s-swi .bd{border-radius:0}
+.s-swi .who .av{border-radius:0}
+.s-swi .rb{border:1.5px solid #000;border-radius:0}
+.s-swi .rb.big{background:#ff4d00}
+.s-swi .tb{border-top:2px solid #000}
+.s-swi .duo>div{border-radius:0}
+.s-swi .mt .nm{font-size:46px}
+@media(prefers-reduced-motion:reduce){.vcard{transition:none}}
+/* page */
+.style{border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:18px}
+.mood{font-size:18px;font-weight:700}
+.sw{display:flex;gap:6px;margin-top:10px}.sw i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc div{background:var(--card);border-radius:18px;padding:14px;font-size:14.5px}
+.pc b{display:block;margin-bottom:4px}
+.pc ul{margin:0;padding-left:18px}
+.refl{font-size:14px;color:var(--mute);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.grid div{background:var(--card);border-radius:18px;padding:16px;font-size:14.5px}
+.grid b{display:block;font-size:16px;margin-bottom:4px}
+.grid i{display:block;font-style:normal;color:var(--mute);margin-top:6px;font-size:13.5px}
+.grid a{color:var(--cob);font-weight:700;font-size:13px}
+.flag{display:inline-block;font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;margin-top:8px}
+.f0{background:color-mix(in srgb,var(--lime) 45%,var(--bg))}.f1{background:color-mix(in srgb,#ff6a4d 30%,var(--bg))}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:13px;color:var(--mute)}
+.dots{white-space:nowrap;letter-spacing:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media(max-width:820px){.shead{grid-template-columns:1fr}.pc{grid-template-columns:1fr}}
+@media(max-width:600px){th,td{padding:7px 4px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:18px">
+ <div class="wrap">
+  <h1>Брейншторм: ещё шесть стилей</h1>
+  <p class="lead">Те же экраны, что в v1 и v2, но стили свежее — из трендов 2025–2026: хром, микстейп в духе Wrapped, ретро-ОС, аэро, тактильный и швейцарский. Фото другие. В конце — идеи механик.</p>
+  <nav class="nav" aria-label="Разделы"><a href="#all">Рядом</a><a href="#chr">Хром</a><a href="#mix">Микстейп</a><a href="#os">Ретро-ОС</a><a href="#aero">Аэро</a><a href="#tac">Тактильный</a><a href="#swi">Швейцарский</a><a href="#cmp">Сравнение</a><a href="#ideas">Механики</a><a href="#refs">Источники</a></nav>
+ </div>
+</header>
+<section class="band" id="all" style="padding-top:8px"><div class="wrap"><div class="row" id="allrow"></div></div></section>
+<div id="styles"></div>
+<section class="band" id="cmp" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Сравнение — моя оценка</h2>
+  <p>Три точки — сильнее всего. Это суждение, а не замер.</p>
+  <div class="scroll"><table id="cmpt"></table></div>
+  <p class="refl" style="margin-top:14px">Мой фаворит из v3 — «Микстейп»: он выглядит как сделанное человеком, работает с любыми фото (чёрно-белые плюс один яркий цвет) и подходит и 17-летним, и работодателю. Вторым идёт «Швейцарский» для ПК и публичного профиля.</p>
+ </div>
+</section>
+<section class="band" id="ideas">
+ <div class="wrap">
+  <h2>Механики из брейншторма</h2>
+  <p>Стиль — половина дела. Вот что ещё может сделать продукт «своим». Зелёная метка — только подача, бизнес-логика не меняется. Красная — нужна новая логика и решение владельца.</p>
+  <div class="grid" id="ideagrid"></div>
+ </div>
+</section>
+<section class="band" id="refs" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Источники стилей</h2>
+  <div class="grid" id="refgrid"></div>
+ </div>
+</section>
+<script>
+{
+const ico={x:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>',mark:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',cards:'<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="3"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',me:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+const sb='<div class="sb"><span>9:41</span><i></i></div>';
+const tb=on=>`<div class="tb">${[['cards','Для тебя'],['book','Учёба'],['chat','Чаты'],['me','Я']].map(([k,l])=>`<b class="${k===on?'on':''}">${ico[k]}${l}</b>`).join('')}</div>`;
+const V=[
+ {n:'Guestra Hospitality',t:'Официант / хостес',p:'300–360 тыс. ₸',m:'Бурабай · сервисный сбор',img:'img/01-restaurant-readiness.webp',pos:'62% 30%'},
+ {n:'Altyn Dala Hotel',t:'Специалист по бронированию',p:'330–380 тыс. ₸',m:'Астана · 5/2',img:'img/02-reservation-change.webp',pos:'35% 50%'},
+ {n:'Burabay Pines Resort',t:'Администратор службы приёма',p:'320–380 тыс. ₸',m:'Бурабай · 15/15 · жильё',img:'img/shift-briefing.webp',pos:'66% 50%'},
+ {n:'Guestra Hospitality',t:'Housekeeping, стажировка',p:'по итогам собеседования',m:'Астана · с наставником',img:'img/room-check.webp',pos:'48% 40%'}
+];
+const berry=(fill,leaf,bg,extra='')=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${extra}<path d="M50 32c4-12 16-15 24-12-6 9-13 12-24 12z" fill="${leaf}"/><circle cx="37" cy="58" r="15" fill="${fill}"/><circle cx="62" cy="55" r="15" fill="${fill}"/><circle cx="50" cy="76" r="15" fill="${fill}"/></svg>`;
+const AV={
+ chr:`<svg viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9f3ff"/><stop offset=".5" stop-color="#e6c7ff"/><stop offset="1" stop-color="#ffd9b9"/></linearGradient></defs><rect width="100" height="100" fill="#14161d"/><g fill="url(#cg)"><circle cx="37" cy="58" r="15"/><circle cx="62" cy="55" r="15"/><circle cx="50" cy="76" r="15"/></g><circle cx="32" cy="53" r="4" fill="#fff"/><circle cx="57" cy="50" r="4" fill="#fff"/><path d="M50 32c4-12 16-15 24-12-6 9-13 12-24 12z" fill="#cfd5e4"/></svg>`,
+ mix:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><circle cx="37" cy="58" r="14"/><circle cx="62" cy="55" r="14"/><circle cx="50" cy="76" r="14"/><path d="M50 40c2-12 14-18 24-14"/></g><path d="M30 56l8 6M56 52l8 6M44 74l8 6" stroke="#ff3ea5" stroke-width="4" stroke-linecap="round"/></svg>`,
+ os:`<svg viewBox="0 0 100 100" shape-rendering="crispEdges"><rect width="100" height="100" fill="#ffffe1"/><g fill="#c00000"><rect x="26" y="48" width="20" height="20"/><rect x="54" y="44" width="20" height="20"/><rect x="40" y="66" width="20" height="20"/></g><g fill="#fff"><rect x="30" y="52" width="5" height="5"/><rect x="58" y="48" width="5" height="5"/><rect x="44" y="70" width="5" height="5"/></g><rect x="50" y="26" width="16" height="8" fill="#008000"/><rect x="46" y="34" width="6" height="10" fill="#008000"/></svg>`,
+ aero:`<svg viewBox="0 0 100 100"><defs><radialGradient id="ag" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff7aa0"/><stop offset="1" stop-color="#b5174a"/></radialGradient><linearGradient id="as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe2ff"/><stop offset="1" stop-color="#e9fbff"/></linearGradient></defs><rect width="100" height="100" fill="url(#as)"/><path d="M50 32c4-12 16-15 24-12-6 9-13 12-24 12z" fill="#4cbf2a"/><g fill="url(#ag)"><circle cx="37" cy="58" r="15"/><circle cx="62" cy="55" r="15"/><circle cx="50" cy="76" r="15"/></g></svg>`,
+ tac:berry('#ff5a1f','#18a36a','#ffe08a','<circle cx="80" cy="20" r="10" fill="#2a0e05" opacity=".12"/>'),
+ swi:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff4d00"/><text x="8" y="88" font-family="Inter Tight,sans-serif" font-weight="900" font-size="86" fill="#fff" letter-spacing="-6">Б</text></svg>`
+};
+const lock=x=>`<span class="chip">${ico.lock}${x}</span>`;
+const prompt='Запоминаю имя с первого раза и объясняю, что будет дальше.';
+const S={
+chr:{name:'Хром',mood:'Y2K-металл: зеркальные буквы, переливающийся аватар, блик пробегает по кнопке.',sw:['#0a0b10','#c9d0de','#b9f3ff','#e6c7ff'],refs:'Тренд chrome / liquid metal (AIGA Eye on Design, daisyUI), обложки музыкальных релизов.',
+ pros:['Самый «модный» вид из всех','Тёмная тема из коробки','Блик — одна понятная анимация'],cons:['Хромовые подписи легко сделать нечитаемыми','Стареет быстрее остальных','Фото вакансий спорят с металлом']},
+mix:{name:'Микстейп',mood:'Как Wrapped 2025: чёрно-белые фото, рукописные пометки, маркер-выделения, один яркий розовый.',sw:['#ffffff','#000000','#ff3ea5','#c8f03c'],refs:'Spotify Wrapped 2025 («визуальный микстейп», вырезки, дудлы), скрапбук-тренд, Lemon8.',
+ pros:['Выглядит сделанным человеком, а не шаблоном','Любые фото становятся единым стилем','Юмор и пометки снимают серьёзность'],cons:['Рукописный шрифт — только для коротких пометок','Нужна дисциплина, иначе превращается в шум','Ч/б фото менее «вкусные» для ресторанов']},
+os:{name:'Ретро-ОС',mood:'Рабочий стол 98-го: окна, кнопки с фаской, пиксельные заголовки. Ирония и ностальгия.',sw:['#008080','#c0c0c0','#000080','#ffffe1'],refs:'Ретро-ОС и брутализм 2026 (Set Product), 98.css, ностальгия Gen Z по эпохе, которую они не застали.',
+ pros:['Мгновенно запоминается и смешно','Мэтч как системное окно — мем, который шерят','Очень дёшево в сборке'],cons:['Шутка надоедает за неделю','Работодатель может не понять иронию','Мелкий пиксельный шрифт плохо читается']},
+aero:{name:'Аэро',mood:'Frutiger Aero: небо, трава, пузыри, глянцевые кнопки-пилюли. Оптимизм нулевых.',sw:['#5cc8ff','#8ee05a','#ffffff','#0d8fd8'],refs:'Эстетика Frutiger Aero (хештег на сотни миллионов просмотров в TikTok), скевоморфизм 2025.',
+ pros:['Светло и оптимистично — против тревоги','Глянец даёт тактильность','Узнаваемый тренд у 16–20'],cons:['Легко выглядеть как старый Windows Vista','Небо и трава плохо сочетаются с фото интерьеров','Много градиентов — сложнее поддерживать']},
+tac:{name:'Тактильный',mood:'Тактильный максимализм: зерно, плотный цвет, кнопки-желе, которые хочется нажать.',sw:['#ff5a1f','#ffe08a','#18a36a','#2a0e05'],refs:'Tactile maximalism и «зерно» в трендах 2026, объёмные интерфейсы Airbnb 2025.',
+ pros:['Очень тёплый и «вкусный», как ресторан','Кнопки сами зовут нажать','Зерно делает экран живым без анимации'],cons:['Оранжевый фон утомляет на длинных экранах','Зерно и тени нагружают слабые телефоны','Для учёбы с длинным текстом — слишком громко']},
+swi:{name:'Швейцарский',mood:'Огромный шрифт, сетка, моно-подписи, один сигнальный оранжевый. Как Read.cv и современные портфолио.',sw:['#ffffff','#000000','#ff4d00','#eeeeee'],refs:'Швейцарская типографика, брутализм 2026, портфолио-сайты дизайнеров.',
+ pros:['Самый «взрослый» и современный','Лучше всех на ПК и в публичном профиле','Ничего лишнего — против перегруженности'],cons:['Меньше всего «игры»','Держится только на идеальной вёрстке','Огромные заголовки не влезают с длинными именами']}
+};
+function prof(k){
+ if(k==='os')return `<div class="pad"><div class="win" data-t="профиль.exe"><div class="who"><div class="av">${AV.os}</div><div><div class="nm">Дамир О.</div><div class="stt" style="color:#000">● Ищу стажировку</div></div></div></div><div class="chips"><span class="chip">Астана</span><span class="chip">3 курс</span><span class="chip">EN B2</span></div><div class="win" data-t="о_себе.txt"><div style="font-size:11px;font-weight:700">Гость доволен, когда я…</div><div style="font-weight:800;line-height:1.3">${prompt}</div></div><div class="win" data-t="награды"><div class="bds"><span class="bd">Общение с гостем ✓</span><span class="bd">EN B2</span><span class="bd" style="opacity:.6">Жалобы…</span></div></div></div>`+tb('me');
+ if(k==='swi')return `<div class="pad"><div class="mono" style="margin-top:8px;display:flex;justify-content:space-between"><span>Студент</span><span>Астана</span></div><div class="nm">Дамир<br>Оспа&shy;нов</div><div style="display:flex;gap:10px;align-items:center"><div class="av" style="width:56px;height:56px">${AV.swi}</div><div style="font-weight:800;font-size:15px">Ищу стажировку<div class="mono" style="font-weight:500">3 курс · EN B2 · переезд</div></div></div><div class="pr"><div class="mono">Гость доволен, когда я</div><div style="font-size:16px;margin-top:4px">${prompt}</div></div><div class="bds"><span class="bd">Общение с гостем ✓</span><span class="bd" style="background:#000">EN B2</span><span class="bd b3" style="background:#eee;color:#000">Жалобы — практика</span></div></div>`+tb('me');
+ const mixDoodle=k==='mix'?'<div class="doodle" style="position:absolute;left:20px;top:118px">↑ это я</div>':'';
+ return `<div class="pad">${mixDoodle}<div class="who"><div class="av">${AV[k]}</div><div><div class="nm">Дамир О.</div><div class="stt">${k==='mix'?'<span class="hl">Ищу стажировку</span>':'Ищу стажировку'}</div></div></div><div class="chips"><span class="chip">Астана</span><span class="chip">3 курс</span><span class="chip">EN B2</span><span class="chip">Переезд ок</span></div><div class="pr"><small>Гость доволен, когда я…</small><div>${prompt}</div></div><div class="bds"><span class="bd">Общение с гостем ✓</span><span class="bd b2">EN B2</span><span class="bd b3">Жалобы · практика</span></div>${k==='mix'?'<div class="doodle" style="align-self:flex-end;color:#000">сдал на 82!</div>':''}</div>`+tb('me')}
+function mask(k){
+ const card=`<div class="av">${AV[k]}</div><div class="nm" style="font-size:${k==='swi'?34:24}px">Барбарис</div><div style="font-weight:700;opacity:.8;font-size:12.5px">Стажёр службы приёма · Астана</div><div class="chips">${['Имя','Фото','Контакты'].map(lock).join('')}</div>`;
+ if(k==='os')return `<div class="pad mk"><div class="ttl">Так тебя видят</div><div class="win" data-t="маска — Барбарис"><div class="av" style="width:90px;height:90px;margin:6px auto">${AV.os}</div><div class="nm" style="text-align:center">Барбарис</div><div style="font-size:12px;text-align:center">Стажёр службы приёма · Астана</div><div class="chips" style="justify-content:center;margin-top:8px">${['Имя','Фото','Контакты'].map(lock).join('')}</div></div><div class="note">Имя откроешь сам — одной компании.</div></div>`+tb('me');
+ return `<div class="pad mk"><div class="ttl">Так тебя видят</div><div class="mc">${card}</div><div class="note">Имя видит только та компания, которой откроешься.</div>${k==='mix'?'<div class="doodle" style="align-self:center">никто не узнает :)</div>':''}</div>`+tb('me')}
+const di={chr:0,mix:1,os:2,aero:3,tac:0,swi:2};
+const tags={chr:'<span class="chip tag" style="background:var(--bdb);color:#0a0b10">Ты им интересен</span>',mix:'<span class="chip tag" style="background:#ff3ea5">учат с нуля</span>',os:'<span class="chip tag">Новая вакансия!</span>',aero:'<span class="chip tag">Под твои условия</span>',tac:'<span class="chip tag">Учат с нуля</span>',swi:'<span class="chip tag" style="background:#ff4d00;color:#fff;border:0">Новая</span>'};
+function deck(k){let c='';for(let j=2;j>=0;j--){const v=V[(di[k]+j)%V.length];c+=`<div class="vcard${j?'':' top'}" style="background-image:url('${v.img}');background-position:${v.pos};${j?`transform:translateY(${-10*j}px) scale(${1-.05*j});opacity:${1-.25*j}`:''}">${j?'':tags[k]}<div class="in"><div style="font-weight:700;font-size:12.5px">${v.n}</div><h5>${v.t}</h5><div style="font-weight:800">${v.p}</div><div style="font-size:12px;opacity:.9">${v.m}</div></div></div>`}
+ return `<div class="dt">Для тебя</div>${c}<div class="acts"><button class="rb" data-a="l" data-k="${k}" aria-label="Пропустить">${ico.x}</button><button class="rb s" data-a="s" data-k="${k}" aria-label="Сохранить">${ico.mark}</button><button class="rb big" data-a="r" data-k="${k}" aria-label="Интересно">${ico.heart}</button></div>`+tb('cards')}
+function match(k){
+ const txt='Altyn Dala тоже отметили тебя. Это ещё не оффер — это начало разговора.';
+ if(k==='os')return `<div class="pad mt"><div class="win" data-t="Guestra" style="width:100%;text-align:left"><div style="display:flex;gap:10px;align-items:center;padding:6px 2px"><div class="av" style="width:48px;height:48px">${AV.os}</div><div><div class="nm" style="font-size:18px">Это взаимно!</div><div style="font-size:12px">${txt}</div></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><span class="btn" style="padding:7px 14px;font-size:12px">Позже</span><span class="btn" style="padding:7px 14px;font-size:12px;outline:1px dotted #000;outline-offset:-5px">Написать</span></div></div></div>`;
+ if(k==='swi')return `<div class="pad" style="justify-content:flex-end;padding-bottom:22px"><div class="mono">Взаимный интерес · Altyn Dala</div><div class="nm" style="font-size:58px">Это<br>вза&shy;имно.</div><div style="font-size:13px;border-top:2px solid #000;padding-top:8px">Это ещё не оффер — это начало разговора.</div><div class="qr">Привет! Как проходит первая неделя?</div><span class="btn" style="background:#ff4d00">Написать</span></div>`;
+ return `<div class="pad mt"><div class="duo"><div>${AV[k]}</div><div class="co">AD</div></div><div class="nm">Это взаимно${k==='mix'?'':'!'}</div>${k==='mix'?'<div class="doodle">ура!!</div>':''}<p>${txt}</p><div class="qr">Привет! Как проходит первая неделя?</div><span class="btn">Написать</span></div>`}
+const phone=(k,html,id)=>`<div class="ph"><div class="scr s-${k}"${id?` id="d-${k}"`:''}>${sb}${html}</div></div>`;
+document.getElementById('allrow').innerHTML=Object.entries(S).map(([k,s])=>`<figure>${phone(k,prof(k))}<figcaption><a href="#${k}">${s.name}</a><span>${s.mood.split(':')[0].split('.')[0]}</span></figcaption></figure>`).join('');
+document.getElementById('styles').innerHTML=Object.entries(S).map(([k,s],i)=>`<section class="band style" id="${k}"${i%2?' style="background:var(--card)"':''}><div class="wrap"><div class="shead"><div><h2>${i+1}. ${s.name}</h2><div class="mood">${s.mood}</div><div class="sw">${s.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><p class="refl">Опора: ${s.refs}</p></div><div class="pc"><div><b>Сильные стороны</b><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b>Риски</b><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div><div class="row"><figure>${phone(k,mask(k))}<figcaption>Маска</figcaption></figure><figure>${phone(k,deck(k),1)}<figcaption>Колода<span>Нажми ✕ или ♥</span></figcaption></figure><figure>${phone(k,match(k))}<figcaption>Это взаимно</figcaption></figure></div></div></section>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('.rb[data-k]');if(!b)return;const k=b.dataset.k,scr=document.getElementById('d-'+k),top=scr.querySelector('.vcard.top');
+ const next=()=>{di[k]=(di[k]+1)%V.length;scr.innerHTML=sb+deck(k)};
+ if(b.dataset.a==='s'||matchMedia('(prefers-reduced-motion: reduce)').matches){next();return}
+ top.classList.add(b.dataset.a==='l'?'gone-l':'gone');setTimeout(next,330)});
+const H=['Хром','Микстейп','Ретро-ОС','Аэро','Тактильный','Швейцарский'];
+const C=[['Цепляет 16–19',[3,3,3,3,2,1]],['Цепляет 20–25',[2,3,2,1,2,3]],['Доверие работодателя',[2,2,1,1,2,3]],['Читаемость',[1,3,1,2,2,3]],['Меньше тревоги',[1,3,2,3,3,2]],['Проживёт 2+ года',[1,2,1,1,2,3]],['Хорошо с фото вакансий',[1,3,2,1,3,3]]];
+document.getElementById('cmpt').innerHTML=`<thead><tr><th>Критерий</th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${C.map(([n,v])=>`<tr><td>${n}</td>${v.map(x=>`<td class="dots" aria-label="${x} из 3">${'●'.repeat(x)}<span style="opacity:.25">${'●'.repeat(3-x)}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+const I=[
+ ['Режимы поиска','Переключатель сверху колоды: Стажировка, Подработка, Работа. Как Modes в Tinder 2025.',0],
+ ['Голос за 15 секунд','Вместо текста «о себе» — короткое голосовое приветствие. В маске голос можно не показывать до раскрытия.',1],
+ ['Месяц в Guestra','Итоги в формате сторис, как Wrapped: что прошёл, какие наклейки получил. Шеринг одной кнопкой.',0],
+ ['Образ на собеседование','Подборка «как прийти в отель / ресторан»: дресс-код и первые фразы. Pinterest и Lemon8 показывают, что Gen Z это ищет.',0],
+ ['Тихий режим','Пауза поиска одной кнопкой: профиль скрыт, мэтчи и чаты сохранены. Снимает давление.',0],
+ ['Вместе с другом','Откликнуться вдвоём на одну компанию, как Double Date. Сильно для стажировок и сезона.',1],
+ ['Наклейка недели','Каждую неделю новая наклейка за маленькое действие: урок, практика, ответ в чате. На найм не влияет.',0],
+ ['Статус без тревоги','Отклики как «посылки в пути»: отправлено, посмотрели, ответили. Без «отказано» капсом: «в этот раз не совпало».',0]
+];
+document.getElementById('ideagrid').innerHTML=I.map(([n,t,f])=>`<div><b>${n}</b>${t}<span class="flag ${f?'f1':'f0'}">${f?'новая логика':'только подача'}</span></div>`).join('');
+const R=[
+ ['Spotify Wrapped 2025','«Визуальный микстейп»: вырезки, дудлы, текстуры, ч/б плюс яркие акценты в ключевые моменты.','https://newsroom.spotify.com/2025-12-03/2025-wrapped-user-experience/'],
+ ['Fast Company о Wrapped','Аналоговый поворот после критики «ИИ-эстетики» прошлого года.','https://fastcompany.com/91650768/spotify-wrapped-2026-inside-the-design'],
+ ['Хром и жидкий металл','Почему блеск металла повсюду и как он меняется.','https://eyeondesign.aiga.org/the-futuristic-gleam-of-liquid-metal-is-everywhere-right-now-heres-why/'],
+ ['Ретро и брутализм 2026','Грубые рамки, пиксельные шрифты, окна в духе 1998 года.','https://www.setproduct.com/blog/retro-brutalist-ui-design-2026'],
+ ['Ностальгия Gen Z','Возвращение ретро-техники и стилей у молодой аудитории.','https://fortune.com/2025/10/17/gen-z-fashion-nostalgia-retro-tech-backlash-millennials/'],
+ ['Тактильный максимализм','Зерно, глубина и «физичность» вместо плоского дизайна.','https://inkbotdesign.com/tactile-maximalism/'],
+ ['Скрапбук-эстетика','Почему вырезки и наклейки держатся: ответ на ИИ, «сделано человеком».','https://www.skillshare.com/en/blog/cut-paste-post-why-the-scrapbook-aesthetic-is-sticking-around/'],
+ ['Каталог трендов 2026','Scrapbook, Y2K, хром, ретро — с примерами интерфейсов.','https://trends.daisyui.com/ui-design-trends-2026/']
+];
+document.getElementById('refgrid').innerHTML=R.map(([n,t,u])=>`<div><b>${n}</b>${t}<i><a href="${u}">Открыть</a></i></div>`).join('');
+}
+</script>
+</body>
+</html>
