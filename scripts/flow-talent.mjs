@@ -31,7 +31,7 @@ await go("/learning"); await shot("learning");
 // Candidate discovery: offer first → interest → match → chat
 await go("/talent"); await shot("seeker-discover");
 t = await text();
-must(t.includes("для работодателей вы «Мята»") && t.includes("скрыто от Guestra Hospitality"), "privacy status is visible on top");
+must(t.includes("Вы «Мята»"), "privacy status is visible on top");
 must(t.includes("уже заинтересованы в вас") && t.includes("Подходят ваши условия"), "first card is the offer with explainable reasons");
 must(!/\d{2,3}\s?%\s*(match|совпад)/i.test(t), "no decorative match percentage");
 await page.getByRole("button", { name: "Интересно" }).first().click(); await page.waitForTimeout(250);

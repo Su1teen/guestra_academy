@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, BadgeCheck, EyeOff, Heart, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  EyeOff,
+  Heart,
+  MessageCircle,
+} from "lucide-react";
 import { useApp } from "@/store/store";
 import { DEMO_TODAY } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -41,10 +47,24 @@ function Candidate() {
 
   const candidate = candidates.find((c) => c.id === id);
   const own = s.vacancies.filter((v) => v.employerId === "emp-gh");
-  const vac = own.find((v) => v.id === params.get("vacancy")) ?? own.find((v) => s.applications.some((a) => a.vacancyId === v.id && a.candidateId === id)) ?? own[0];
-  const app = s.applications.find((a) => a.candidateId === id && a.vacancyId === vac.id);
+  const vac =
+    own.find((v) => v.id === params.get("vacancy")) ??
+    own.find((v) =>
+      s.applications.some((a) => a.vacancyId === v.id && a.candidateId === id),
+    ) ??
+    own[0];
+  const app = s.applications.find(
+    (a) => a.candidateId === id && a.vacancyId === vac.id,
+  );
   if (!candidate || (!app && !visibleToEmployer(candidate, vac.employerId)))
-    return <EmptyState icon={EyeOff} title="Профиль недоступен" text="Кандидат скрыл профиль или не участвует в подборе." action={<ButtonLink to="/talent">К подбору</ButtonLink>} />;
+    return (
+      <EmptyState
+        icon={EyeOff}
+        title="Профиль недоступен"
+        text="Кандидат скрыл профиль или не участвует в подборе."
+        action={<ButtonLink to="/talent">К подбору</ButtonLink>}
+      />
+    );
 
   const card = candidateCard(vac, candidate, s.applications);
   const { view, req: m, state } = card;
@@ -56,20 +76,30 @@ function Candidate() {
   const interest = () => {
     const r = act("employer", vac.id, candidate.id, "interested");
     if (r.matched) setMatch(r.appId);
-    else setMsg(`Интерес отправлен. ${display} увидит предложение по вакансии «${vac.title}».`);
+    else
+      setMsg(
+        `Интерес отправлен. ${display} увидит предложение по вакансии «${vac.title}».`,
+      );
   };
 
   const advance = () => {
     if (!app || !next) return;
     if (next === "interview") return setInterviewOpen(true);
     if (next === "hired") return setHireOpen(true);
-    move(app.id, next, next === "training" ? { trainingProgramIds: progIds } : undefined);
+    move(
+      app.id,
+      next,
+      next === "training" ? { trainingProgramIds: progIds } : undefined,
+    );
     setMsg(`${display}: этап «${STAGE_LABEL[next]}».`);
   };
 
   return (
     <div className="animate-in">
-      <Link to={`/talent?vacancy=${vac.id}`} className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+      <Link
+        to={`/talent?vacancy=${vac.id}`}
+        className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink"
+      >
         <ArrowLeft className="size-4" aria-hidden />
         {vac.title}
       </Link>
@@ -77,9 +107,15 @@ function Candidate() {
 
       <section className="mb-7 flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-5 shadow-card md:flex-row md:items-center md:justify-between md:p-7">
         <div className="flex items-center gap-4">
-          <PersonMark mark={view.mark} anonymous={view.anonymous} className="size-16 text-[22px]" />
+          <PersonMark
+            mark={view.mark}
+            anonymous={view.anonymous}
+            className="size-16 text-[22px]"
+          />
           <div className="min-w-0">
-            <h1 className="text-[24px] font-extrabold tracking-tight text-ink md:text-[30px]">{display}</h1>
+            <h1 className="text-[24px] font-extrabold tracking-tight text-ink md:text-[30px]">
+              {display}
+            </h1>
             <p className="text-[14.5px] text-ink-muted">
               {view.headline} · {view.city}
               {candidate.relocationReady ? ", готов к переезду" : ""}
@@ -92,7 +128,11 @@ function Candidate() {
                   Имя, места работы и контакты скрыты до решения кандидата
                 </span>
               )}
-              {candidate.isCurrentLearner && !view.anonymous && <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-[12px] font-bold text-info">Сотрудник сети</span>}
+              {candidate.isCurrentLearner && !view.anonymous && (
+                <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-[12px] font-bold text-info">
+                  Сотрудник сети
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -107,7 +147,10 @@ function Candidate() {
                 Проявить интерес
               </Button>
               {state !== "saved" && (
-                <Button variant="secondary" onClick={() => act("employer", vac.id, candidate.id, "saved")}>
+                <Button
+                  variant="secondary"
+                  onClick={() => act("employer", vac.id, candidate.id, "saved")}
+                >
                   В подборку
                 </Button>
               )}
@@ -117,7 +160,12 @@ function Candidate() {
               <Button icon={Heart} onClick={interest}>
                 Ответить интересом
               </Button>
-              <Button variant="ghost" onClick={() => act("employer", vac.id, candidate.id, "declined")}>
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  act("employer", vac.id, candidate.id, "declined")
+                }
+              >
                 Не подходит
               </Button>
             </>
@@ -138,14 +186,22 @@ function Candidate() {
             </div>
             <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {m.rows.map((r) => (
-                <li key={r.skillId} className="flex items-center justify-between gap-3 border-b border-line/70 py-1.5 text-[13.5px]">
-                  <span className="min-w-0 text-ink">{skillById[r.skillId].name}</span>
+                <li
+                  key={r.skillId}
+                  className="flex items-center justify-between gap-3 border-b border-line/70 py-1.5 text-[13.5px]"
+                >
+                  <span className="min-w-0 text-ink">
+                    {skillById[r.skillId].name}
+                  </span>
                   <EvidenceMark level={r.level} />
                 </li>
               ))}
             </ul>
             {m.gaps.length > 0 && m.programs.length > 0 && (
-              <p className="mt-4 text-[13.5px] text-ink-muted">Можно предложить подготовку: {m.programs.map((p) => p.title).join(", ")}.</p>
+              <p className="mt-4 text-[13.5px] text-ink-muted">
+                Можно предложить подготовку:{" "}
+                {m.programs.map((p) => p.title).join(", ")}.
+              </p>
             )}
           </Panel>
 
@@ -154,7 +210,10 @@ function Candidate() {
               Опыт и образование
             </h2>
             {view.experience.length === 0 ? (
-              <p className="mt-2 text-[14px] text-ink-muted">Опыта работы пока нет — это нормально для студента или начинающего специалиста.</p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                Опыта работы пока нет — это нормально для студента или
+                начинающего специалиста.
+              </p>
             ) : (
               <ol className="mt-3 flex flex-col gap-4">
                 {view.experience.map((x, i) => (
@@ -164,7 +223,9 @@ function Candidate() {
                       {x.where}
                       {x.when ? ` · ${x.when}` : ""}
                     </p>
-                    {x.text && <p className="mt-1 text-[14px] text-ink">{x.text}</p>}
+                    {x.text && (
+                      <p className="mt-1 text-[14px] text-ink">{x.text}</p>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -173,7 +234,9 @@ function Candidate() {
               {view.education.map((x, i) => (
                 <li key={i}>
                   <span className="font-semibold text-ink">{x.title}</span>
-                  {x.detail && <span className="text-ink-muted"> · {x.detail}</span>}
+                  {x.detail && (
+                    <span className="text-ink-muted"> · {x.detail}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -184,7 +247,9 @@ function Candidate() {
               Рекомендации и подтверждения
             </h2>
             {view.endorsements.length === 0 ? (
-              <p className="mt-2 text-[14px] text-ink-muted">Пока нет. Отсутствие рекомендаций не говорит о качестве работы.</p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                Пока нет. Отсутствие рекомендаций не говорит о качестве работы.
+              </p>
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
                 {view.endorsements.map((e, i) => (
@@ -200,11 +265,17 @@ function Candidate() {
                     </p>
                     {e.text ? (
                       <>
-                        <p className="mt-1.5 text-[14.5px] text-ink">«{e.text}»</p>
-                        <p className="mt-1 text-[12.5px] text-ink-muted">{e.author}</p>
+                        <p className="mt-1.5 text-[14.5px] text-ink">
+                          «{e.text}»
+                        </p>
+                        <p className="mt-1 text-[12.5px] text-ink-muted">
+                          {e.author}
+                        </p>
                       </>
                     ) : (
-                      <p className="mt-1.5 text-[13.5px] text-ink-muted">Текст и автор откроются, если кандидат раскроет профиль.</p>
+                      <p className="mt-1.5 text-[13.5px] text-ink-muted">
+                        Текст и автор откроются, если кандидат раскроет профиль.
+                      </p>
                     )}
                   </li>
                 ))}
@@ -221,24 +292,42 @@ function Candidate() {
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
               <dt className="text-ink-subtle">Оплата</dt>
               <dd className="font-semibold text-ink tabular">
-                от {Math.round(candidate.talent.salaryMin / 1000)} тыс. ₸{candidate.talent.salaryFlexible ? ", обсуждаемо" : ""}
+                от {Math.round(candidate.talent.salaryMin / 1000)} тыс. ₸
+                {candidate.talent.salaryFlexible ? ", обсуждаемо" : ""}
               </dd>
               <dt className="text-ink-subtle">График</dt>
-              <dd className="text-ink">{candidate.talent.schedules.join(", ")}</dd>
+              <dd className="text-ink">
+                {candidate.talent.schedules.join(", ")}
+              </dd>
               <dt className="text-ink-subtle">Выход</dt>
               <dd className="text-ink">{candidate.talent.startWhen}</dd>
               <dt className="text-ink-subtle">Важно</dt>
-              <dd className="text-ink">{candidate.talent.mustHave.map((p) => PERK_LABEL[p]).join(", ") || "—"}</dd>
+              <dd className="text-ink">
+                {candidate.talent.mustHave
+                  .map((p) => PERK_LABEL[p])
+                  .join(", ") || "—"}
+              </dd>
               <dt className="text-ink-subtle">Среда</dt>
-              <dd className="text-ink">{candidate.talent.workStyle.join(", ") || "—"}</dd>
+              <dd className="text-ink">
+                {candidate.talent.workStyle.join(", ") || "—"}
+              </dd>
               <dt className="text-ink-subtle">Системы</dt>
-              <dd className="text-ink">{candidate.talent.tools.join(", ") || "—"}</dd>
+              <dd className="text-ink">
+                {candidate.talent.tools.join(", ") || "—"}
+              </dd>
             </dl>
-            {card.cond.misses.length > 0 && <p className="mt-3 text-[13px] text-brass-ink">Не совпадает с вакансией: {card.cond.misses.map((x) => x.label.toLowerCase()).join("; ")}</p>}
+            {card.cond.misses.length > 0 && (
+              <p className="mt-3 text-[13px] text-brass-ink">
+                Не совпадает с вакансией:{" "}
+                {card.cond.misses.map((x) => x.label.toLowerCase()).join("; ")}
+              </p>
+            )}
           </Panel>
 
           <Panel className="p-5">
-            <h2 className="text-[16px] font-bold text-ink">Сертификаты · {view.certificates.length}</h2>
+            <h2 className="text-[16px] font-bold text-ink">
+              Сертификаты · {view.certificates.length}
+            </h2>
             <ul className="mt-2 flex flex-col gap-1.5 text-[13.5px]">
               {view.certificates.map((c, i) => (
                 <li key={i}>
@@ -254,7 +343,15 @@ function Candidate() {
             {view.contacts && (
               <div className="mt-4 border-t border-line pt-4 text-[13.5px]">
                 <p className="font-semibold text-ink">Контакты</p>
-                <p className="text-ink-muted">{[view.contacts.phone, view.contacts.email, view.contacts.telegram].filter(Boolean).join(" · ")}</p>
+                <p className="text-ink-muted">
+                  {[
+                    view.contacts.phone,
+                    view.contacts.email,
+                    view.contacts.telegram,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               </div>
             )}
           </Panel>
@@ -264,30 +361,60 @@ function Candidate() {
               <h2 id="stage-title" className="text-[16px] font-bold text-ink">
                 Отбор
               </h2>
-              <p className="mt-1 text-[13px] text-ink-muted">Отмечайте этапы, только если они действительно состоялись.</p>
-              <ol className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[12.5px]" aria-label="Этапы">
+              <p className="mt-1 text-[13px] text-ink-muted">
+                Отмечайте этапы, только если они действительно состоялись.
+              </p>
+              <ol
+                className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[12.5px]"
+                aria-label="Этапы"
+              >
                 {STAGE_ORDER.map((st) => {
                   const idx = STAGE_ORDER.indexOf(st);
                   const cur = STAGE_ORDER.indexOf(app.stage);
                   return (
-                    <li key={st} aria-current={st === app.stage ? "step" : undefined} className={idx < cur ? "text-ink-subtle line-through" : st === app.stage ? "font-bold text-brand-900" : "text-ink-subtle"}>
+                    <li
+                      key={st}
+                      aria-current={st === app.stage ? "step" : undefined}
+                      className={
+                        idx < cur
+                          ? "text-ink-subtle line-through"
+                          : st === app.stage
+                            ? "font-bold text-brand-900"
+                            : "text-ink-subtle"
+                      }
+                    >
                       {STAGE_LABEL[st]}
-                      {st !== "hired" && <span aria-hidden className="ml-2 text-line-strong">›</span>}
+                      {st !== "hired" && (
+                        <span aria-hidden className="ml-2 text-line-strong">
+                          ›
+                        </span>
+                      )}
                     </li>
                   );
                 })}
               </ol>
-              {app.stage === "rejected" && <p className="mt-3 text-[13.5px] font-semibold text-danger">Отказ</p>}
+              {app.stage === "rejected" && (
+                <p className="mt-3 text-[13.5px] font-semibold text-danger">
+                  Отказ
+                </p>
+              )}
               {app.interview && (
                 <p className="mt-3 text-[13.5px] text-ink-muted">
-                  Интервью {app.interview.format === "online" ? "онлайн" : "в отеле"}, {fmtDate(app.interview.date, true)}
+                  Интервью{" "}
+                  {app.interview.format === "online" ? "онлайн" : "в отеле"},{" "}
+                  {fmtDate(app.interview.date, true)}
                 </p>
               )}
               {!closed && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {next && (
-                    <Button onClick={advance} disabled={next === "hired" && view.anonymous}>
-                      {next === "hired" ? "Оформить приём" : `Этап «${STAGE_LABEL[next]}»`}
+                    <Button
+                      onClick={advance}
+                      disabled={next === "hired" && view.anonymous}
+                    >
+                      {next === "hired"
+                        ? "Оформить приём"
+                        : `Этап «${STAGE_LABEL[next]}»`}
                     </Button>
                   )}
                   <Button
@@ -301,9 +428,17 @@ function Candidate() {
                   </Button>
                 </div>
               )}
-              {next === "hired" && view.anonymous && <p className="mt-2 text-[12.5px] text-ink-subtle">Оформить приём можно после того, как кандидат откроет профиль.</p>}
+              {next === "hired" && view.anonymous && (
+                <p className="mt-2 text-[12.5px] text-ink-subtle">
+                  Оформить приём можно после того, как кандидат откроет профиль.
+                </p>
+              )}
               {app.stage === "hired" && app.hiredPersonId && (
-                <ButtonLink to={`/business/people/${app.hiredPersonId}`} variant="secondary" className="mt-4 self-start">
+                <ButtonLink
+                  to={`/business/people/${app.hiredPersonId}`}
+                  variant="secondary"
+                  className="mt-4 self-start"
+                >
                   Карточка сотрудника
                 </ButtonLink>
               )}
@@ -312,7 +447,16 @@ function Candidate() {
         </aside>
       </div>
 
-      {match && <MatchDialog open onOpenChange={(o) => !o && setMatch(null)} appId={match} title={`${display} и Guestra Hospitality`} subtitle={vac.title} anonymous={view.anonymous} />}
+      {match && (
+        <MatchDialog
+          open
+          onOpenChange={(o) => !o && setMatch(null)}
+          appId={match}
+          title={`${display} и Guestra Hospitality`}
+          subtitle={vac.title}
+          anonymous={view.anonymous}
+        />
+      )}
 
       <Modal
         open={interviewOpen}
@@ -326,7 +470,8 @@ function Candidate() {
             </Button>
             <Button
               onClick={() => {
-                if (app) move(app.id, "interview", { interview: { format, date } });
+                if (app)
+                  move(app.id, "interview", { interview: { format, date } });
                 setInterviewOpen(false);
                 setMsg(`Интервью отмечено: ${fmtDate(date, true)}.`);
               }}
@@ -339,14 +484,24 @@ function Candidate() {
         <div className="grid gap-3 text-[14px] sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="font-semibold">Формат</span>
-            <select value={format} onChange={(e) => setFormat(e.target.value as "online" | "onsite")} className="h-10 rounded-[11px] border border-line-strong bg-surface px-3">
+            <select
+              value={format}
+              onChange={(e) => setFormat(e.target.value as "online" | "onsite")}
+              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+            >
               <option value="onsite">В отеле</option>
               <option value="online">Онлайн</option>
             </select>
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="font-semibold">Дата</span>
-            <input type="date" min={DEMO_TODAY} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-[11px] border border-line-strong bg-surface px-3" />
+            <input
+              type="date"
+              min={DEMO_TODAY}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+            />
           </label>
         </div>
       </Modal>
@@ -379,22 +534,36 @@ function Candidate() {
         }
       >
         {m.programs.length === 0 ? (
-          <p className="text-[14px] text-ink-muted">Все требования роли подтверждены — обучение не требуется.</p>
+          <p className="text-[14px] text-ink-muted">
+            Все требования роли подтверждены — обучение не требуется.
+          </p>
         ) : (
           <fieldset className="flex flex-col gap-2 text-[14px]">
-            <legend className="mb-1 font-semibold">Программы адаптации по пробелам (срок — 2 недели)</legend>
+            <legend className="mb-1 font-semibold">
+              Программы адаптации по пробелам (срок — 2 недели)
+            </legend>
             {m.programs.map((p) => (
               <label key={p.id} className="flex items-start gap-2.5">
                 <input
                   type="checkbox"
                   className="mt-0.5 size-4 accent-[var(--color-brand-900)]"
                   checked={progIds.includes(p.id)}
-                  onChange={() => setPicked(progIds.includes(p.id) ? progIds.filter((x) => x !== p.id) : [...progIds, p.id])}
+                  onChange={() =>
+                    setPicked(
+                      progIds.includes(p.id)
+                        ? progIds.filter((x) => x !== p.id)
+                        : [...progIds, p.id],
+                    )
+                  }
                 />
                 <span>
                   <span className="font-semibold">{p.title}</span>
                   <span className="block text-[12.5px] text-ink-muted">
-                    закрывает: {p.skillIds.filter((k) => m.gaps.some((g) => g.skillId === k)).map((k) => skillById[k].name.toLowerCase()).join(", ")}
+                    закрывает:{" "}
+                    {p.skillIds
+                      .filter((k) => m.gaps.some((g) => g.skillId === k))
+                      .map((k) => skillById[k].name.toLowerCase())
+                      .join(", ")}
                   </span>
                 </span>
               </label>

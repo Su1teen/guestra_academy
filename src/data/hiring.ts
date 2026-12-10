@@ -213,7 +213,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Заселение семей и гостей выходного дня, трансферы из Астаны, работа со спа-записью.",
     status: "open",
-    photo: "/assets/photos/service-mosaic.webp",
+    photo: "/assets/articles/02-reservation-change.webp",
   },
   {
     id: "v-103",
@@ -305,7 +305,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Стажировка для студентов и начинающих: наставник на стойке, обучение PMS, без требований к опыту.",
     status: "open",
-    photo: "/assets/photos/hotel-team-mosaic.webp",
+    photo: "/assets/articles/05-shift-handover.webp",
   },
   {
     id: "v-107",
