@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestra для студентов</title>
+<meta name="claude:search" content="Концепт-борд редизайна студенческой части приложения Guestra Academy: диагноз текущего интерфейса, референсы конкурентов и что у них взять, новый визуальный язык и интерактивные макеты профиля, анонимной карточки, колоды вакансий и экрана взаимного интереса для телефона и ПК. Похоже на дизайн-исследование или мудборд с прототипами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=Comfortaa:wght@700&family=Montserrat+Alternates:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-to-occasion: дизайн-исследование для владельца, но про молодую аудиторию — смело, коротко
+   IDEA лист стикеров и пропусков: профиль как карточка-пропуск, навыки как наклейки, анонимность как маска-фрукт
+   PICTURE ряд живых телефонов (профиль, маска, колода, мэтч, онбординг) + десктоп-профиль сеткой плиток
+   COLOUR белый фон, кобальт Guestra как главный, лайм как акцент, коралл/лаванда/мята — темы профиля
+   TYPE Unbounded 700/800 для заголовков и имён + Manrope для текста
+   LAYOUT заголовок сверху, под ним полоса кобальта с телефонами во всю ширину; на телефоне — горизонтальная лента */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1020);--ink:light-dark(#14121a,#f3f1fa);--mute:light-dark(#5b5868,#b4b0c6);
+--line:light-dark(#e7e4ef,#2a2a40);--card:light-dark(#f6f4fb,#181a2e);
+--cob:#2f5bff;--cobd:#1b3fd6;--lime:#c8f03c;--coral:#ff6a4d;--lav:#c9b8ff;--mint:#7fe3c4;--butter:#ffd84d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-bottom:12px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin-top:14px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-top:18px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--card)}
+.nav a:hover{background:var(--lime);color:#14121a}
+.stage{background:var(--cob);color:#fff}
+.stage .hint{color:#dfe5ff;font-size:14px;margin-top:14px}
+.reel{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 22px;align-items:flex-start}
+.reel>figure{flex:none;scroll-snap-align:center;margin:0}
+figcaption{font-weight:700;font-size:14px;margin-top:12px;color:#fff;max-width:300px}
+figcaption span{display:block;font-weight:500;color:#dfe5ff}
+.phone{width:300px;height:620px;border-radius:46px;background:#0c0c12;padding:10px;box-shadow:0 0 0 2px #0c0c12}
+.scr{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#fff;color:#14121a;font-size:14px}
+.sb{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-weight:700;font-size:13px;z-index:5}
+.sb i{width:18px;height:9px;border:1.6px solid currentColor;border-radius:3px;display:inline-block}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:62px;display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid #eee;z-index:6}
+.tabs b{display:grid;place-items:center;gap:2px;font-size:10.5px;font-weight:700;color:#9a97a6}
+.tabs b.on{color:#14121a}
+.tabs svg{width:22px;height:22px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* profile phone */
+.ban{height:150px;position:relative}
+.ban svg{position:absolute;inset:0;width:100%;height:100%}
+.ava{position:absolute;left:18px;top:108px;width:84px;height:84px;border-radius:50%;border:4px solid #fff;overflow:hidden;background:#ddd}
+.ava svg{width:100%;height:100%}
+.edit{position:absolute;right:14px;top:160px;height:34px;padding:0 12px;border-radius:99px;border:2px solid #14121a;background:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #14121a}
+.pbody{padding:58px 18px 80px}
+.pname{font-size:25px;font-weight:800;line-height:1.05}
+.pstat{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;margin-top:8px;padding:5px 10px;border-radius:99px}
+.pstat:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#f1eff6;white-space:nowrap}
+.prompt{margin-top:14px;border-radius:20px;padding:14px;color:#14121a}
+.prompt small{display:block;font-weight:700;font-size:11.5px;opacity:.7;margin-bottom:4px}
+.prompt div{font-weight:800;font-size:15px;line-height:1.3}
+.stk{display:flex;gap:8px;margin-top:14px;overflow:hidden}
+.st{flex:none;width:74px;height:74px;border-radius:22px;border:2px solid #14121a;display:grid;place-items:center;text-align:center;font-size:10px;font-weight:800;line-height:1.1;padding:4px;transform:rotate(-4deg)}
+.st:nth-child(2){transform:rotate(3deg)}
+.st.dash{border-style:dashed;background:#fff!important;color:#6b6878;transform:none}
+/* anon */
+.anon{padding:46px 16px 80px;height:100%;background:#fff4f1}
+.seg{display:flex;background:#fff;border:2px solid #14121a;border-radius:99px;padding:3px;margin:6px 0 14px}
+.seg button{flex:1;border:0;background:none;font:800 12px Manrope,sans-serif;padding:8px 4px;border-radius:99px;cursor:pointer;color:#14121a;min-height:34px}
+.seg button[aria-pressed=true]{background:#14121a;color:#fff}
+.mask{border-radius:28px;background:#fff;border:2px solid #14121a;padding:16px;box-shadow:0 5px 0 #14121a}
+.mask .top{display:flex;gap:12px;align-items:center}
+.mask .av{width:64px;height:64px;border-radius:50%;overflow:hidden;flex:none}
+.mask .av svg{width:100%;height:100%}
+.mask h4{font:800 20px Unbounded,Manrope,sans-serif;margin:0}
+.lockrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:#f1eff6;color:#6b6878}
+.lk svg{width:13px;height:13px}
+.ok{background:#e6fbe0;color:#1e6b14}
+.rev{margin-top:14px;text-align:center;font-size:12.5px;color:#6b6878}
+/* deck */
+.deck{position:absolute;inset:0;background:#f4f2fa}
+.dhead{position:absolute;top:40px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.dhead b{font:800 20px Unbounded,Manrope,sans-serif}
+.me{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid #14121a}
+.me svg{width:100%;height:100%}
+.card{position:absolute;left:12px;right:12px;top:86px;height:390px;border-radius:30px;background:#333 center/cover;color:#fff;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
+.card .in{position:absolute;left:16px;right:16px;bottom:16px;z-index:2}
+.card .emp{font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px}
+.card .emp i{width:28px;height:28px;border-radius:9px;background:#fff;color:#14121a;font-style:normal;display:grid;place-items:center;font-size:11px}
+.card h5{font:800 24px/1.05 Unbounded,Manrope,sans-serif;margin:8px 0 6px}
+.card .pay{font-weight:800;font-size:16px}
+.card .tag{position:absolute;top:14px;left:14px;z-index:2;background:var(--lime);color:#14121a;font-weight:800;font-size:12px;padding:6px 10px;border-radius:99px}
+.card.b1{transform:translateY(-10px) scale(.95) rotate(2deg);opacity:.9}
+.card.b2{transform:translateY(-20px) scale(.9) rotate(-3deg);opacity:.7}
+.card.out-l{transform:translateX(-140%) rotate(-18deg)}
+.card.out-r{transform:translateX(140%) rotate(18deg)}
+.acts{position:absolute;left:0;right:0;bottom:78px;display:flex;justify-content:center;gap:16px;align-items:center;z-index:4}
+.rb{border:2px solid #14121a;background:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 #14121a;color:#14121a}
+.rb:active{transform:translateY(3px);box-shadow:0 1px 0 #14121a}
+.rb.s{width:48px;height:48px}.rb.l{width:62px;height:62px}
+.rb.like{background:var(--coral);color:#fff}
+.rb svg{width:24px;height:24px}
+/* match */
+.match{position:absolute;inset:0;background:#14121a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.duo{position:relative;width:200px;height:120px;margin-bottom:22px}
+.duo>div{position:absolute;top:0;width:110px;height:110px;border-radius:50%;border:4px solid #14121a;overflow:hidden}
+.duo .a{left:0;transform:rotate(-8deg)}
+.duo .b{right:0;background:#fff;color:#14121a;display:grid;place-items:center;font:800 26px Unbounded,Manrope,sans-serif;transform:rotate(8deg)}
+.duo svg{width:100%;height:100%}
+.match h4{font:800 30px/1.05 Unbounded,Manrope,sans-serif;margin:0 0 8px;color:var(--lime)}
+.match p{font-size:13.5px;color:#cfcbe0;margin:0 0 18px}
+.qr{display:flex;flex-direction:column;gap:8px;width:100%}
+.qr span{border:1.5px solid #4a4760;border-radius:16px;padding:9px 12px;font-size:13px;font-weight:600;text-align:left}
+.cta{display:block;width:100%;margin-top:14px;border:2px solid #14121a;background:var(--lime);color:#14121a;font:800 15px Manrope,sans-serif;padding:14px;border-radius:99px;box-shadow:0 4px 0 #000}
+/* onboarding */
+.onb{position:absolute;inset:0;background:var(--butter);padding:50px 20px 24px;display:flex;flex-direction:column}
+.prog{display:flex;gap:5px}.prog i{flex:1;height:5px;border-radius:9px;background:rgba(20,18,26,.18)}.prog i.f{background:#14121a}
+.onb h4{font:800 26px/1.08 Unbounded,Manrope,sans-serif;margin:26px 0 8px}
+.big{font:800 44px Unbounded,Manrope,sans-serif;margin:26px 0 6px;white-space:nowrap}
+.onb input[type=range]{width:100%;accent-color:#14121a;height:30px}
+.onb .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.onb .opts span{border:2px solid #14121a;border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px;background:#fff}
+.onb .opts span.on{background:#14121a;color:#fff}
+.onb .cta{margin-top:auto}
+/* picker */
+.picker{background:#fff;color:#14121a;border-radius:24px;padding:16px;margin-top:14px;width:300px;border:2px solid #14121a}
+.picker h6{font:800 12px Manrope,sans-serif;margin:0 0 8px}
+.sw{display:flex;gap:8px;margin-bottom:12px}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid #14121a;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--cob);outline-offset:2px}
+.fonts{display:flex;flex-wrap:wrap;gap:6px}
+.fonts button{border:2px solid #14121a;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;font-size:14px;color:#14121a;min-height:38px}
+.fonts button[aria-pressed=true]{background:#14121a;color:#fff}
+/* sections */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+.diag div{background:var(--card);border-radius:22px;padding:18px}
+.diag b{display:block;font-family:Unbounded;font-size:16px;margin-bottom:6px;line-height:1.2}
+.diag q{display:block;font-size:13.5px;color:var(--mute);margin-top:8px;quotes:"«" "»"}
+.good{background:color-mix(in srgb,var(--lime) 35%,var(--bg))!important}
+.rules{counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+.rules div{border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 4px 0 var(--ink)}
+.rules b{font-family:Unbounded;font-size:16px;display:block;margin-bottom:6px;line-height:1.2}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:22px}
+.ref{border-radius:22px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.ref .nm{display:flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:700;font-size:17px}
+.ref .nm i{width:30px;height:30px;border-radius:10px;flex:none}
+.ref .take{font-weight:700}
+.ref .where{font-size:13.5px;color:var(--mute)}
+.ref .where:before{content:"В Guestra: ";font-weight:800;color:var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}
+.pal div{border-radius:18px;height:110px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:12.5px;font-weight:700;color:#14121a;border:1px solid rgba(0,0,0,.08)}
+.pal div b{font-size:14px}
+.spec{border-radius:22px;background:var(--card);padding:20px}
+.spec .u{font-family:Unbounded;font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1}
+.copy{width:100%;border-collapse:collapse;margin-top:16px}
+.copy th,.copy td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.copy th{font-size:13px;color:var(--mute)}
+.copy td:first-child{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--coral)}
+.copy td:last-child{font-weight:700}
+/* desktop */
+.browser{border:2px solid var(--ink);border-radius:22px;overflow:hidden;background:#f4f2fa;color:#14121a;margin-top:22px}
+.bbar{height:40px;background:#fff;border-bottom:2px solid #14121a;display:flex;align-items:center;gap:7px;padding:0 14px}
+.bbar i{width:11px;height:11px;border-radius:50%;background:#e2dfea}
+.bbar span{margin-left:12px;font-size:12px;font-weight:700;color:#6b6878}
+.dtop{display:flex;align-items:center;gap:18px;padding:14px 22px;background:#fff;border-bottom:1px solid #eee;flex-wrap:wrap}
+.dtop b{font:800 18px Unbounded,Manrope,sans-serif}
+.dtop a{font-weight:800;font-size:14px;color:#6b6878;text-decoration:none}
+.dtop a.on{color:#14121a;border-bottom:3px solid var(--cob);padding-bottom:3px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px;gap:14px;padding:22px}
+.tile{border-radius:26px;padding:16px;overflow:hidden;position:relative;background:#fff}
+.t-hero{grid-column:span 2;grid-row:span 2;padding:0}
+.t-hero .ban{height:150px}
+.t-hero .ava{top:104px}
+.t-hero .pbody{padding:52px 18px 18px}
+.t-q{grid-column:span 2}
+.t-pass{background:#14121a;color:#fff}
+.t-pass small{color:#cfcbe0;font-weight:700;font-size:11.5px}
+.t-pass .code{position:absolute;bottom:14px;left:16px;right:16px;height:26px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 5px,#fff 5px 6px,transparent 6px 9px)}
+.t-want{background:var(--butter)}
+.t-skill{grid-column:span 2;background:var(--lav)}
+.t-skill .stk{margin-top:8px}
+.t-ref{background:var(--mint)}
+.tile h6{font:800 15px Unbounded,Manrope,sans-serif;margin:0 0 6px}
+.tile p{font-size:13.5px;margin:0}
+.path{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.node{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:800;font-size:12px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:#14121a;padding:6px;line-height:1.15}
+.dash2{width:28px;border-top:3px dotted var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.steps div{border-radius:22px;padding:16px;background:var(--card)}
+.steps b{font-family:Unbounded;display:block;font-size:15px;margin-bottom:6px}
+.keep{border-left:5px solid var(--lime);padding:8px 0 8px 16px;margin-top:18px}
+.src a{color:var(--cob)}
+.src li{margin-bottom:4px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.bento{grid-template-columns:1fr;grid-auto-rows:auto}.t-hero,.t-q,.t-skill{grid-column:auto;grid-row:auto}.tile{min-height:130px}.copy thead{display:none}.copy tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.copy td{border:0;padding:4px 0}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:28px">
+ <div class="wrap">
+  <h1>Guestra для студентов: меньше анкеты, больше себя</h1>
+  <p class="lead">Функционал уже правильный. Проблема в подаче: интерфейс говорит языком HR-отчёта. Предлагаю сохранить всю бизнес-логику и пересобрать студенческую часть вокруг трёх вещей: профиль как витрина, анонимность как маска, вакансии как колода.</p>
+  <nav class="nav" aria-label="Разделы">
+   <a href="#mock">Макеты</a><a href="#diag">Что не так</a><a href="#rules">Принципы</a><a href="#refs">Референсы</a><a href="#look">Визуальный язык</a><a href="#desk">ПК</a><a href="#copy">Тексты</a><a href="#learn">Обучение</a><a href="#plan">План</a>
+  </nav>
+ </div>
+</header>
+
+<section class="band stage" id="mock">
+ <div class="wrap">
+  <h2>Пять экранов студента</h2>
+  <p style="color:#dfe5ff">Всё живое: поменяй тему и шрифт профиля, переключи «как тебя видят», полистай вакансии. Персонаж — студент из текущих данных, Дамир, псевдоним «Барбарис».</p>
+  <div class="reel" id="reel">
+   <figure>
+    <div class="phone"><div class="scr" id="prof"></div></div>
+    <div class="picker" id="picker">
+     <h6>Тема профиля</h6><div class="sw" id="sw"></div>
+     <h6>Шрифт имени</h6><div class="fonts" id="fonts"></div>
+    </div>
+    <figcaption>Я: профиль-витрина<span>Баннер, цвет и шрифт выбираешь сам. Вопросы вместо «о себе», навыки как наклейки.</span></figcaption>
+   </figure>
+   <figure>
+    <div class="phone"><div class="scr" id="anon"></div></div>
+    <figcaption>Маска: так тебя видят<span>Анонимность — это персонаж, а не настройка приватности.</span></figcaption>
+   </figure>
+   <figure>
+    <div class="phone"><div class="scr" id="deck"></div></div>
+    <figcaption>Для тебя: колода вакансий<span>Одна карточка, три кнопки, ноль подписей. Нажми ✕ или ♥.</span></figcaption>
+   </figure>
+   <figure>
+    <div class="phone"><div class="scr" id="match"></div></div>
+    <figcaption>Это взаимно<span>Момент радости на весь экран и готовые первые фразы.</span></figcaption>
+   </figure>
+   <figure>
+    <div class="phone"><div class="scr" id="onb"></div></div>
+    <figcaption>Анкета за минуту<span>Условия поиска — 5 вопросов по одному на экран, вместо формы из 7 блоков.</span></figcaption>
+   </figure>
+  </div>
+  <p class="hint">Листай вбок. Названия работодателей и вакансии — из текущих fixtures проекта.</p>
+ </div>
+</section>
+
+<section class="band" id="diag">
+ <div class="wrap">
+  <h2>Что я увидел в приложении глазами 19-летнего</h2>
+  <p>Прошёл Главную, Профиль, вкладку «Для работодателей», Talent, Обучение и Практику на 1440 px и на телефоне.</p>
+  <div class="diag">
+   <div><b>Профиль начинается с отчёта</b>Под именем пять KPI подряд: учебная активность, покрытие роли, материалы, тренировки, сертификаты. Потом гексагон и таблица из 8 навыков с полосками. Это язык Power BI.<q>Покрытие роли 25% · 2/8</q></div>
+   <div><b>«Для работодателей» — это анкета</b>Семь блоков-форм, у каждого заголовка поясняющая строка. Глаза бегают по чипам, чекбоксам и подсказкам, зацепиться не за что.<q>Нажатие: желательно → обязательно → не важно.</q></div>
+   <div><b>Анонимность звучит как риск</b>Лучшая фича продукта — псевдонимы Мята, Барбарис, Латте — подана как раздел «Приватность» с предупреждением об узнавании.<q>Это снижает риск, но не исключает узнавания по косвенным деталям.</q></div>
+   <div><b>Палитра корпоративного LMS</b>Синий Coursera на серо-голубом, одинаковые белые карточки с тонкой рамкой. Всё правильно и всё одинаково, ничего не хочется трогать.</div>
+   <div><b>Герой по умолчанию — не студент</b>Первый экран говорит с сотрудником отеля с двумя годами опыта. Студент Дамир есть только в данных для работодателя.<q>Готовность к роли: подтверждено 2 из 8 навыков.</q></div>
+   <div><b>Обучение и практика разведены</b>Два раздела, два каталога карточек в стиле Coursera. Студенту непонятно, что делать сегодня, и нет ощущения пути.</div>
+   <div class="good"><b>Что уже хорошо</b>Колода вакансий с фото и круглыми кнопками на телефоне, взаимный интерес, раскрытие одной компании, честные условия без «% совпадения». Это фундамент, его надо просто сделать главным.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="rules" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Шесть правил для каждого экрана</h2>
+  <div class="rules">
+   <div><b>Одно действие</b>На экране одна главная кнопка. Всё остальное — иконки или «ещё».</div>
+   <div><b>Подпись — только если без неё ошибёшься</b>Остальное уходит в «?» рядом с заголовком.</div>
+   <div><b>Сначала «кто я», потом цифры</b>Профиль открывается баннером, именем и ответами на вопросы. Статистика — на отдельном экране.</div>
+   <div><b>Маска, а не приватность</b>Псевдоним с аватаром и цветом. «Раскрыть себя» — радостный момент, а не настройка.</div>
+   <div><b>Прогресс — вещами</b>Наклейки навыков, пропуск-сертификат, серия. Проценты — только по запросу.</div>
+   <div><b>Говорим на «ты» и поддерживаем</b>Коротко, тепло, без оценок. «Ошибаться тут можно» в Практике уже звучит правильно.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="refs">
+ <div class="wrap">
+  <h2>Что у кого забрать</h2>
+  <p>Берём механику и ощущение, не внешний вид один в один.</p>
+  <div class="refs" id="refgrid"></div>
+ </div>
+</section>
+
+<section class="band" id="look" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Визуальный язык: «наклейки и пропуска»</h2>
+  <p>Белый фон, чёрный контур 2 px и плотная тень вниз у кнопок и наклеек — интерфейс ощущается как вещи, которые можно нажать и собрать. Кобальт остаётся цветом бренда. Лайм отмечает главное. Пять тем профиля названы как псевдонимы: тема и маска — одна система.</p>
+  <div class="pal" id="pal"></div>
+  <div class="grid2" style="margin-top:22px">
+   <div class="spec"><div class="u">Барбарис</div><p style="margin-top:10px"><b>Unbounded 700–800</b> — имена, заголовки, псевдонимы, суммы. Широкий, круглый, есть кириллица. Только крупно.</p><p style="font-size:17px;margin-top:14px"><b>Manrope 400–800</b> — весь остальной текст. Уже стоит в проекте, менять не надо.</p></div>
+   <div class="spec"><h3>Форма и движение</h3><p>Скругления 22–32 px, кнопки-пилюли, круглые действия 48 и 62 px. Карточки без рамок на цветном фоне. Наклейки слегка повёрнуты.</p><p>Движение только там, где есть смысл: карточка улетает при свайпе, наклейка «прилипает» при получении навыка, вспышка на экране взаимного интереса. Всё выключается при «уменьшить движение».</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="desk">
+ <div class="wrap">
+  <h2>На ПК профиль — сетка плиток</h2>
+  <p>Как в Bento и Linktree: каждая плитка — одна мысль. Широкий экран не растягивает форму на 1440 px, а раскладывает студента по кусочкам, которые хочется досмотреть. Вкладки «Навыки / Сертификаты / Для работодателей / Резюме / Личные данные» исчезают: всё это плитки, а детали открываются по нажатию.</p>
+  <div class="browser">
+   <div class="bbar"><i></i><i></i><i></i><span>guestra · я</span></div>
+   <div class="dtop"><b>guestra</b><a href="#desk">Для тебя</a><a href="#desk">Учёба</a><a href="#desk">Чаты</a><a href="#desk" class="on">Я</a></div>
+   <div class="bento" id="bento"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="copy" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Тексты: вычёркиваем половину</h2>
+  <p>Реальные строки из приложения и на что их заменить.</p>
+  <table class="copy">
+   <thead><tr><th>Сейчас</th><th>Станет</th></tr></thead>
+   <tbody id="copyrows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band" id="learn">
+ <div class="wrap">
+  <h2>Обучение и практика — один путь</h2>
+  <p>Как путь в Duolingo: вместо двух каталогов одна дорожка по программе. Урок, сразу за ним тренажёр, в конце экзамен и наклейка. Каталог остаётся, но вторым экраном. Это следующий этап, после профиля и вакансий.</p>
+  <div class="path" id="path"></div>
+  <p style="margin-top:18px;color:var(--mute)">Мягкая серия: пропуск дня не обнуляет прогресс, а «замораживает» его. XP по-прежнему не влияет на найм.</p>
+ </div>
+</section>
+
+<section class="band" id="plan" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Порядок работ</h2>
+  <div class="steps" id="steps"></div>
+  <div class="keep"><b>Не меняется:</b> движок Talent и его тесты, мэтч только при взаимном интересе, приватность «сохранить / пропустить», раскрытие для одной компании, условия отдельно от требований, «нет данных» вместо нуля, XP не квалификация. Меняются только подача, тексты и навигация студента.</div>
+  <div class="keep" style="border-color:var(--coral)"><b>Решить владельцу:</b> «ты» вместо «вы» для студентов; нижняя навигация из 4 пунктов (Для тебя, Учёба, Чаты, Я) вместо Главной; отдельная студенческая роль или режим поверх сотрудника.</div>
+ </div>
+</section>
+
+<footer class="band src">
+ <div class="wrap">
+  <h3>Источники</h3>
+  <ul>
+   <li><a href="https://onrec.com/news/launch/candid-hospitality-revolutionising-recruitment-with-anonymous-matchmaking">Candid Hospitality: анонимный мэтчинг в гостеприимстве</a></li>
+   <li><a href="https://hinge.co/newsroom/convo-starters">Hinge: Convo Starters и комментарии к промптам</a></li>
+   <li><a href="https://hinge.co/newsroom/about-prompt-feedback">Hinge: отбор промптов</a></li>
+   <li><a href="https://discord.com/blog/how-to-customize-your-discord-profile">Discord: кастомизация профиля</a></li>
+   <li><a href="https://support.discord.com/hc/en-us/articles/30408457944215">Discord: nameplates</a></li>
+   <li><a href="https://blog.duolingo.com/core-tabs-redesign">Duolingo: редизайн основных вкладок</a></li>
+   <li><a href="https://developer.apple.com/news/?id=jhkvppla">Apple: Behind the Design — Duolingo</a></li>
+   <li><a href="https://updates.joinhandshake.com/board/feed-on-web">Handshake: лента</a></li>
+   <li><a href="https://www.gend.co/blog/interview-garrett-lord-handshake-ceo-insights">Интервью CEO Handshake о Gen Z</a></li>
+   <li><a href="https://ixd.prattsi.org/2025/02/design-critique-partiful/">Разбор дизайна Partiful</a></li>
+   <li><a href="https://pulsar.swmansion.com/case-studies/partiful/">Partiful: кейс разработки</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const T={
+ mint:{n:'Мята',bg:'#7fe3c4',d:'#0e6e52',s:'#d9fff1',p:'#ffd84d'},
+ barb:{n:'Барбарис',bg:'#ff5a6e',d:'#9e1230',s:'#ffe1e5',p:'#c8f03c'},
+ lav:{n:'Лаванда',bg:'#c9b8ff',d:'#4a2fd6',s:'#efe9ff',p:'#ff6a4d'},
+ esp:{n:'Эспрессо',bg:'#3a2a22',d:'#d9a066',s:'#f6ebe1',p:'#c8f03c'},
+ man:{n:'Мандарин',bg:'#ffb238',d:'#d8481b',s:'#fff0d6',p:'#2f5bff'}
+};
+const F=[['Unbounded','Unbounded'],['Manrope','Manrope'],['Comfortaa','Comfortaa'],['Montserrat Alternates','Alternates']];
+let st={t:'barb',f:'Unbounded',seen:'before',i:0};
+const ico={
+ x:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>',
+ mark:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" class="ic"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ brush:'<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M14 4l6 6-9 9H5v-6z"/></svg>',
+ cards:'<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="3"/></svg>',
+ book:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',
+ chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ me:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+const sb=(c)=>`<div class="sb" style="color:${c||'#14121a'}"><span>9:41</span><i></i></div>`;
+const tabs=(on)=>`<div class="tabs">${[['cards','Для тебя'],['book','Учёба'],['chat','Чаты'],['me','Я']].map(([k,l])=>`<b class="${k===on?'on':''}">${ico[k]}${l}</b>`).join('')}</div>`;
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function banner(t,seed){const r=rnd(seed),c=[t.d,t.s,t.p];let g='';
+ for(let i=0;i<9;i++){const x=r()*320,y=r()*160,z=14+r()*46,col=c[i%3];
+  g+= i%3===0?`<circle cx="${x}" cy="${y}" r="${z}" fill="${col}"/>`:i%3===1?`<rect x="${x}" y="${y}" width="${z*1.3}" height="${z*1.3}" rx="${z*.4}" fill="${col}" transform="rotate(${r()*60-30} ${x} ${y})"/>`:`<path d="M${x} ${y} q12 -18 24 0 t24 0 t24 0" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/>`}
+ return `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><rect width="320" height="160" fill="${t.bg}"/>${g}</svg>`}
+function avatar(t){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${t.bg}"/><path d="M52 30c4-14 18-18 26-14-6 10-14 14-26 14z" fill="${t.d}"/><path d="M52 32c-2 8-8 14-14 20" stroke="${t.d}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="60" r="15" fill="${t.d}"/><circle cx="60" cy="56" r="15" fill="${t.d}"/><circle cx="50" cy="76" r="15" fill="${t.d}"/><circle cx="31" cy="55" r="4" fill="#fff" opacity=".7"/><circle cx="55" cy="51" r="4" fill="#fff" opacity=".7"/><circle cx="45" cy="71" r="4" fill="#fff" opacity=".7"/></svg>`}
+const stickers=(t)=>`<div class="st" style="background:${t.p}">Общение с гостем<br>экзамен ✓</div><div class="st" style="background:${t.s}">Английский B2</div><div class="st dash">Жалобы<br>в практике</div>`;
+function prof(){const t=T[st.t];const dark=st.t==='esp';
+ document.getElementById('prof').innerHTML=sb(dark?'#fff':'#14121a')+`<div class="ban">${banner(t,7)}</div><div class="ava">${avatar(t)}</div><div class="edit">${ico.brush}Оформить</div>
+ <div class="pbody"><div class="pname" style="font-family:'${st.f}',Manrope">Дамир О.</div>
+ <div class="pstat" style="background:${t.s};color:${t.d==='#d9a066'?'#7a4a1c':t.d}">Ищу стажировку</div>
+ <div class="chips"><span class="chip">Астана</span><span class="chip">3 курс</span><span class="chip">EN B2</span><span class="chip">Готов к переезду</span></div>
+ <div class="prompt" style="background:${t.s}"><small>Гость доволен, когда я…</small><div>Запоминаю имя с первого раза и всегда объясняю, что будет дальше.</div></div>
+ <div class="stk">${stickers(t)}</div></div>`+tabs('me')}
+function picker(){document.getElementById('sw').innerHTML=Object.entries(T).map(([k,t])=>`<button aria-label="Тема ${t.n}" aria-pressed="${k===st.t}" data-t="${k}" style="background:${t.bg}"></button>`).join('');
+ document.getElementById('fonts').innerHTML=F.map(([f,l])=>`<button aria-pressed="${f===st.f}" data-f="${f}" style="font-family:'${f}'">${l}</button>`).join('')}
+document.getElementById('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)st.t=b.dataset.t;if(b.dataset.f)st.f=b.dataset.f;picker();prof();anon();deck();match()});
+function anon(){const t=T[st.t],b=st.seen==='before';
+ document.getElementById('anon').innerHTML=sb()+`<div class="anon"><div style="font:800 21px Unbounded,Manrope,sans-serif;margin-top:4px">Так тебя видят</div>
+ <div class="seg" role="group" aria-label="Режим"><button data-s="before" aria-pressed="${b}">Все компании</button><button data-s="after" aria-pressed="${!b}">Altyn Dala</button></div>
+ <div class="mask"><div class="top"><div class="av">${b?avatar(t):'<div style="width:100%;height:100%;display:grid;place-items:center;background:#14121a;color:#fff;font:800 22px Unbounded,Manrope,sans-serif">ДО</div>'}</div>
+ <div><h4>${b?'Барбарис':'Дамир Оспанов'}</h4><div style="font-weight:700;font-size:13px;color:#6b6878">Стажёр службы приёма · Астана</div></div></div>
+ <div class="lockrow"><span class="lk ok">Общение с гостем ✓</span><span class="lk ok">EN B2</span><span class="lk">Колледж, 3 курс</span></div>
+ <div class="lockrow">${b?['Имя','Фото','Колледж','Контакты'].map(x=>`<span class="lk">${ico.lock}${x}</span>`).join(''):'<span class="lk ok">Имя</span><span class="lk ok">Фото</span><span class="lk ok">Контакты</span>'}</div></div>
+ <div class="rev">${b?'Имя увидит только та компания,<br>которой ты откроешься в чате.':'Открыто только для Altyn Dala.<br>Остальные видят Барбариса.'}</div></div>`+tabs('me')}
+document.getElementById('anon').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;st.seen=b.dataset.s;anon()});
+const V=[
+ {e:'BP',n:'Burabay Pines Resort',t:'Официант / хостес',p:'300–360 тыс. ₸',m:'Бурабай · 15/15 · жильё',img:'img/restaurant-welcome.webp',tag:'Учат с нуля'},
+ {e:'AD',n:'Altyn Dala Hotel',t:'Администратор Front Office',p:'350–420 тыс. ₸',m:'Астана · 2/2',img:'img/front-desk-talk.webp',tag:'Ты им интересен'},
+ {e:'DG',n:'Dastarkhan Group',t:'Хостес',p:'280–320 тыс. ₸ + чаевые',m:'Астана · вечерние смены',img:'img/restaurant-astana.webp',tag:'Учат с нуля'},
+ {e:'SB',n:'Saksaul Boutique Hotel',t:'Guest Relations',p:'450–520 тыс. ₸',m:'Алматы · 5/2',img:'img/dining-evening.webp',tag:'Под твои условия'}
+];
+function deck(){const t=T[st.t];let cards='';
+ for(let k=2;k>=0;k--){const v=V[(st.i+k)%V.length];cards+=`<div class="card ${k?'b'+k:'top'}" style="background-image:url('${v.img}')"><span class="tag">${v.tag}</span><div class="in"><div class="emp"><i>${v.e}</i>${v.n}</div><h5>${v.t}</h5><div class="pay">${v.p}</div><div style="font-size:13px;opacity:.9">${v.m}</div></div></div>`}
+ document.getElementById('deck').innerHTML=`<div class="deck">${sb()}<div class="dhead"><b>Для тебя</b><div class="me">${avatar(t)}</div></div>${cards}
+ <div class="acts"><button class="rb l" data-a="l" aria-label="Пропустить">${ico.x}</button><button class="rb s" data-a="s" aria-label="Сохранить">${ico.mark}</button><button class="rb l like" data-a="r" aria-label="Интересно">${ico.heart}</button></div></div>`+tabs('cards')}
+document.getElementById('deck').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=document.querySelector('#deck .card.top');
+ const go=()=>{st.i=(st.i+1)%V.length;deck()};
+ if(b.dataset.a==='s'||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
+ c.classList.add(b.dataset.a==='l'?'out-l':'out-r');setTimeout(go,330)});
+function match(){const t=T[st.t];
+ document.getElementById('match').innerHTML=`<div class="match">${sb('#fff')}<div class="duo"><div class="a">${avatar(t)}</div><div class="b">AD</div></div>
+ <h4>Это взаимно!</h4><p>Altyn Dala тоже отметили тебя.<br>Это ещё не оффер — это начало разговора.</p>
+ <div class="qr"><span>Привет! Расскажете, как проходит первая неделя?</span><span>Можно узнать про график 2/2 подробнее?</span></div>
+ <span class="cta">Написать</span></div>`}
+function onb(){document.getElementById('onb').innerHTML=`<div class="onb">${sb()}<div class="prog"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+ <h4>Сколько хочешь получать?</h4><div style="font-weight:600">На руки, в месяц. Можно поменять потом.</div>
+ <div class="big" id="sal">220 000 ₸</div><input type="range" id="sl" min="150000" max="500000" step="10000" value="220000" aria-label="Зарплата от">
+ <div class="opts"><span class="on">Готов обсуждать</span><span>Важно жильё</span><span>Важно питание</span></div>
+ <span class="cta">Дальше</span></div>`;
+ document.getElementById('sl').addEventListener('input',e=>{document.getElementById('sal').textContent=(+e.target.value).toLocaleString('ru-RU')+' ₸'})}
+function bento(){const t=T.barb;
+ document.getElementById('bento').innerHTML=`
+ <div class="tile t-hero"><div class="ban">${banner(t,11)}</div><div class="ava">${avatar(t)}</div><div class="pbody"><div class="pname" style="font-family:Unbounded">Дамир О.</div><div class="pstat" style="background:${t.s};color:${t.d}">Ищу стажировку</div><div class="chips"><span class="chip">Астана</span><span class="chip">3 курс</span><span class="chip">EN B2</span><span class="chip">Готов к переезду</span></div></div></div>
+ <div class="tile t-q" style="background:${t.s}"><h6>Гость доволен, когда я…</h6><p style="font-weight:700;font-size:16px">Запоминаю имя с первого раза и всегда объясняю, что будет дальше.</p></div>
+ <div class="tile t-pass"><small>Сертификат</small><h6 style="margin-top:4px">Guest Experience</h6><small>Guestra Academy · 82/100</small><div class="code"></div></div>
+ <div class="tile t-want"><h6>Ищу</h6><p>от 220 тыс. ₸<br>2/2 или 15/15<br>Астана, Бурабай</p></div>
+ <div class="tile t-skill"><h6>Наклейки навыков</h6><div class="stk">${stickers(t)}</div></div>
+ <div class="tile t-ref"><h6>Обо мне говорят</h6><p>«Ответственно относился к передаче смены» — руководитель практики</p></div>
+ <div class="tile" style="background:#14121a;color:#fff"><h6 style="color:var(--lime)">Маска</h6><p>Для компаний ты Барбарис. Имя открыто: 1 компании.</p></div>`}
+const R=[
+ ['Candid Hospitality','#ff6a4d','Анонимный профиль, раскрытие по выбору кандидата, «кандидаты выбирают».','анонимная карточка, маска, раскрытие в чате.'],
+ ['Tinder','#ff5a6e','Одна карточка на экран, жест вместо формы, полноэкранный момент мэтча.','колода «Для тебя» и экран «Это взаимно».'],
+ ['Hinge','#14121a','Профиль из коротких вопросов-промптов. Лайк ставят конкретному ответу и сразу пишут.','3 вопроса вместо «о себе»; работодатель отмечает понравившийся ответ.'],
+ ['Discord','#5865f2','Баннер, цвет профиля, оформление ника, эффекты. Профиль — способ сказать «это я».','тема профиля, баннер, шрифт имени, рамка аватара за достижения.'],
+ ['Bento, Linktree','#c8f03c','Страница человека как сетка плиток разного размера, которую собираешь сам.','профиль на ПК и публичная ссылка на профиль.'],
+ ['Duolingo','#58cc02','Путь вместо каталога, маленькие шаги, серия с заморозкой, эмоции персонажа.','Обучение и Практика как один путь, мягкая серия.'],
+ ['Spotify Wrapped','#1ed760','Итоги в формате сторис, которыми хочется поделиться.','«Твой месяц в Guestra» и карточка сертификата для сторис.'],
+ ['Apple Wallet','#2f5bff','Документ как плотная карточка-пропуск с кодом.','сертификаты как пропуска в кошельке профиля.'],
+ ['Partiful','#ffd84d','Темы оформления, смелые акценты, юмор в текстах при простом создании.','темы профиля и тон текстов.'],
+ ['Handshake','#c9b8ff','Лента от сверстников: «студенты твоего колледжа» и курса.','позже: лента колледжа и групп по программам.'],
+ ['Finch, Headspace','#7fe3c4','Мягкие формулировки без наказаний, снижение тревоги.','пустые состояния, отказы и ожидание ответа без стресса.'],
+ ['Strava','#fc4c02','Kudos: короткая поддержка за усилие.','наставник ставит «респект» за практику; не влияет на оценки.']
+];
+document.getElementById('refgrid').innerHTML=R.map(([n,c,t,w])=>`<div class="ref"><div class="nm"><i style="background:${c}"></i>${n}</div><div class="take">${t}</div><div class="where">${w}</div></div>`).join('');
+document.getElementById('pal').innerHTML=[['Кобальт','#2f5bff','бренд, ссылки'],['Лайм','#c8f03c','главное действие'],['Чернила','#14121a','текст, контуры'],['Коралл','#ff6a4d','«интересно»'],['Лаванда','#c9b8ff','тема'],['Мята','#7fe3c4','тема'],['Масло','#ffd84d','онбординг']].map(([n,c,u])=>`<div style="background:${c};color:${c==='#14121a'||c==='#2f5bff'?'#fff':'#14121a'}"><b>${n}</b>${c}<br>${u}</div>`).join('');
+document.getElementById('copyrows').innerHTML=[
+ ['Анонимность — по умолчанию. Профиль открывается только той компании, которой вы сами разрешите.','Ты — Барбарис. Имя видит только тот, кому откроешься.'],
+ ['Можно поменять в любой момент. Обучение и навыки от этого не зависят.','убрать'],
+ ['Нажатие: желательно → обязательно → не важно.','Тапни ещё раз — «очень важно».'],
+ ['Это ваши предпочтения, а не оценка личности. Работодатель видит их, чтобы честно описать условия.','убрать в «?»'],
+ ['Готовность к роли: подтверждено 2 из 8 навыков. В плане 3 шага.','Сегодня: 6 минут практики.'],
+ ['Учебная активность 120 XP · Покрытие роли 25% · Материалы 3 из 10 · Тренировки 3 · Сертификаты 1','3 наклейки и 1 пропуск. Цифры — на экране «Статистика».'],
+ ['Подходят ваши условия: 4 из 4','Под твои условия'],
+ ['Профиль компетенций сотрудника. Результаты экзаменов и практики против целевого уровня','Наклейки навыков']
+].map(([a,b])=>`<tr><td data-l="Сейчас">${a}</td><td data-l="Станет">${b}</td></tr>`).join('');
+document.getElementById('path').innerHTML=[['Урок<br>5 мин','#c9b8ff'],['Тренажёр<br>жалоба','#7fe3c4'],['Урок<br>CRM','#c9b8ff'],['Тренажёр<br>бронь','#7fe3c4'],['Экзамен','#ffd84d'],['Наклейка','#c8f03c']].map(([l,c],i)=>(i?'<span class="dash2"></span>':'')+`<div class="node" style="background:${c}">${l}</div>`).join('');
+document.getElementById('steps').innerHTML=[
+ ['Основа','Токены: палитра, Unbounded для заголовков, скругления, кнопки с контуром. Студенческая навигация: Для тебя, Учёба, Чаты, Я.'],
+ ['Профиль «Я»','Баннер, тема, шрифт имени, 3 вопроса, наклейки навыков, пропуска сертификатов. KPI и гексагон — на экран «Статистика». На ПК — сетка плиток.'],
+ ['Маска','Аватар-персонаж из псевдонима, экран «Так тебя видят», раскрытие как момент в чате.'],
+ ['Колода и мэтч','«Для тебя» первым экраном, одна плашка на карточке, полноэкранное «Это взаимно» с готовыми фразами.'],
+ ['Анкета за минуту','Условия поиска — 5 экранов по одному вопросу. Тот же объект TalentPrefs, другая подача.'],
+ ['Учёба','Обучение и Практика как один путь по программе, мягкая серия.']
+].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+picker();prof();anon();deck();match();onb();bento();
+}
+</script>
+</body>
+</html>
