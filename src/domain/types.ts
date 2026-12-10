@@ -310,7 +310,11 @@ export interface DemoEvent {
     | "quality.finding.closed"
     | "application.created"
     | "application.moved"
-    | "candidate.hired";
+    | "candidate.hired"
+    | "talent.interest"
+    | "talent.match"
+    | "talent.reveal"
+    | "talent.message";
   subjectId: ID;
   objectId: ID;
   at: ISODate;
@@ -342,6 +346,10 @@ export interface WorkExperience {
   city: string;
   period: string;
   highlights: string;
+  /** Generalised description shown before the candidate reveals their identity, e.g. «Городской отель 4★». */
+  companyType?: string;
+  /** Rounded duration for the anonymous view, e.g. «1,5 года». */
+  duration?: string;
 }
 
 export interface EducationEntry {
@@ -349,6 +357,8 @@ export interface EducationEntry {
   institution: string;
   degree: string;
   year: string;
+  /** Generalised label for the anonymous view, e.g. «Колледж · гостиничный сервис». */
+  levelLabel?: string;
 }
 
 export interface LearnerProfile {
@@ -363,7 +373,8 @@ export interface LearnerProfile {
   availability: AvailabilityStatus;
   relocationReady: boolean;
   shiftPreference: string;
-  visibleInTalent: boolean;
+  talent: TalentPrefs;
+  endorsements: Endorsement[];
   desiredRole: string;
   /** Career goal: a role profile of the organisation the employee is preparing for. */
   targetRoleId?: string;
@@ -447,6 +458,81 @@ export interface TalentCandidate {
   email?: string;
   telegram?: string;
   isCurrentLearner?: boolean;
+  talent: TalentPrefs;
+  endorsements: Endorsement[];
+}
+
+// ── Guestra Talent: two-sided marketplace ───────────────────────────────────
+export type PerkKey = "housing" | "meals" | "transfer" | "official" | "training" | "tips" | "bonus" | "uniform";
+
+/** Candidate side of the marketplace: search status, privacy and conditions. Editable at any time. */
+export interface TalentPrefs {
+  /** anonymous: alias + generalised facts until the candidate reveals the profile to a specific employer. */
+  visibility: "anonymous" | "named";
+  alias: string;
+  /** Employers that never see the profile in discovery (e.g. the current employer). */
+  excludedEmployerIds: ID[];
+  salaryMin: number;
+  /** Ready to discuss pay below salaryMin. */
+  salaryFlexible: boolean;
+  schedules: string[];
+  cities: string[];
+  mustHave: PerkKey[];
+  niceToHave: PerkKey[];
+  startWhen: string;
+  workStyle: string[];
+  tools: string[];
+  wishlistEmployerIds: ID[];
+}
+
+export type EndorsementKind = "work" | "skill" | "recommendation" | "achievement" | "training";
+
+/** Voluntary professional confirmation from someone the specialist actually worked with. Never a rating. */
+export interface Endorsement {
+  id: ID;
+  kind: EndorsementKind;
+  text: string;
+  author: string;
+  authorRole: string;
+  /** Named organisation (shown only after reveal) and its generalised type. */
+  org: string;
+  orgType: string;
+  date: ISODate;
+  /** The author's employment at the organisation is confirmed by that organisation. */
+  verified: boolean;
+  skillId?: ID;
+  status: "published" | "requested";
+}
+
+export interface Employer {
+  id: ID;
+  name: string;
+  kind: string;
+  city: string;
+  about: string;
+  team: string;
+  growth: string;
+  perks: PerkKey[];
+  places: { name: string; city: string; format: string }[];
+  photo: string;
+  /** Uses Guestra Academy for onboarding and corporate training. */
+  usesAcademy?: boolean;
+  /** The organisation of the signed-in manager. */
+  own?: boolean;
+}
+
+export type TalentAction = "interested" | "saved" | "skipped" | "declined";
+
+export interface TalentMessage {
+  id: ID;
+  appId: ID;
+  from: "candidate" | "employer" | "system";
+  kind: "text" | "call" | "meeting" | "reveal" | "closed";
+  text: string;
+  url?: string;
+  when?: string;
+  place?: string;
+  at: ISODate;
 }
 
 
@@ -499,9 +585,22 @@ export interface Vacancy {
   shift: string;
   salary: string;
   summary: string;
-  status: "open" | "closed";
+  status: "open" | "paused" | "closed";
   /** Internal vacancy: visible to employees of the organisation as a career step. */
   internal?: boolean;
+  employerId: ID;
+  place: string;
+  city: string;
+  salaryMin: number;
+  salaryMax: number;
+  /** Key schedule used for matching, e.g. "2/2", "5/2", "15/15". */
+  schedule: string;
+  perks: PerkKey[];
+  /** The employer is ready to train missing skills. */
+  trains: boolean;
+  employment: "full" | "seasonal" | "internship";
+  startWhen: string;
+  photo: string;
 }
 
 export type ApplicationStage = "new" | "screening" | "training" | "interview" | "offer" | "hired" | "rejected";
@@ -519,6 +618,16 @@ export interface Application {
   /** Train-to-hire: programs offered to close the gap before the interview. */
   trainingProgramIds?: ID[];
   hiredPersonId?: ID;
+  /** Marketplace intent of each side. A match exists only when both are "interested". */
+  candidateAction?: TalentAction;
+  employerAction?: TalentAction;
+  candidateAt?: ISODate;
+  employerAt?: ISODate;
+  matchedAt?: ISODate;
+  /** The candidate opened their identity to this employer only. */
+  revealed?: boolean;
+  closedBy?: "candidate" | "employer";
+  readAt?: { candidate?: ISODate; employer?: ISODate };
 }
 
 // ── Quality ─────────────────────────────────────────────────────────────────

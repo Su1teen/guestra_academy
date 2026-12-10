@@ -14,6 +14,10 @@ import type {
   Person,
   FindingCause,
   QualityFinding,
+  TalentMessage,
+  Endorsement,
+  TalentAction,
+  Vacancy,
   RubricResult,
   SimulationRun,
   SopAck,
@@ -27,7 +31,7 @@ import { seedSops } from "@/data/sops";
 import { examById } from "@/data/exams";
 import { computeAttempt } from "@/engine/exam";
 import { rubricScore } from "@/engine/rubric";
-import { seedAcks, seedApplications, vacancyById } from "@/data/hiring";
+import { seedAcks, seedApplications, seedMessages, seedVacancies } from "@/data/hiring";
 import { seedFindings } from "@/data/quality";
 import { talentSeed } from "@/data/talent";
 
@@ -49,6 +53,8 @@ export interface DataState {
   acks: SopAck[];
   applications: Application[];
   findings: QualityFinding[];
+  vacancies: Vacancy[];
+  messages: TalentMessage[];
   counter: number;
 }
 
@@ -91,6 +97,16 @@ export interface Actions {
   decideFinding: (id: string, input: { cause: FindingCause; ownerPersonId: string; dueDate: string; action: string; programId?: string }) => void;
   completeFindingAction: (id: string) => void;
   recheckFinding: (id: string, passed: boolean, note: string) => void;
+  /** Marketplace intent of one side for (vacancy, candidate). Returns the record id and whether it became a match. */
+  talentAct: (side: "candidate" | "employer", vacancyId: string, candidateId: string, action: TalentAction | "undo") => { appId: string; matched: boolean };
+  revealProfile: (appId: string) => void;
+  sendMessage: (appId: string, from: "candidate" | "employer", msg: Pick<TalentMessage, "kind" | "text" | "url" | "when" | "place">) => void;
+  markRead: (appId: string, side: "candidate" | "employer") => void;
+  closeConversation: (appId: string, by: "candidate" | "employer") => void;
+  toggleWishlist: (employerId: string) => void;
+  setVacancyStatus: (id: string, status: Vacancy["status"]) => void;
+  createVacancy: (v: Omit<Vacancy, "id" | "openedAt" | "status">) => string;
+  requestEndorsement: (e: Pick<Endorsement, "author" | "authorRole" | "org" | "orgType" | "kind">) => void;
 }
 
 /** Assignment due date two weeks after the virtual today. */
@@ -125,6 +141,8 @@ export function initialData(): DataState {
     acks: structuredClone(seedAcks),
     applications: structuredClone(seedApplications),
     findings: structuredClone(seedFindings),
+    vacancies: structuredClone(seedVacancies),
+    messages: structuredClone(seedMessages),
     counter: 1,
   };
 }
@@ -404,23 +422,112 @@ export const useApp = create<AppState>()(
         },
 
         applyToVacancy: (vacancyId) => {
-          const existing = get().applications.find((a) => a.vacancyId === vacancyId && a.candidateId === "cand-learner");
-          if (existing) return existing.id;
-          const id = nextId("app");
+          // Applying inside one's own company always happens under the employee's name.
+          const { appId } = get().talentAct("candidate", vacancyId, "cand-learner", "interested");
+          set((s) => ({ applications: s.applications.map((a) => (a.id === appId ? { ...a, revealed: true } : a)) }));
+          return appId;
+        },
+
+        inviteToVacancy: (vacancyId, candidateId) => get().talentAct("employer", vacancyId, candidateId, "interested").appId,
+
+        talentAct: (side, vacancyId, candidateId, action) => {
+          const st = get();
+          const v = st.vacancies.find((x) => x.id === vacancyId);
           const at = nowISO();
-          set((s) => ({ applications: [...s.applications, { id, vacancyId, candidateId: "cand-learner", stage: "new", source: "applied", createdAt: at, updatedAt: at }] }));
-          log({ type: "application.created", subjectId: LEARNER_ID, objectId: vacancyId, actor: LEARNER_ID });
+          let app = st.applications.find((a) => a.vacancyId === vacancyId && a.candidateId === candidateId);
+          const wasMatch = app?.candidateAction === "interested" && app?.employerAction === "interested";
+          const value = action === "undo" ? undefined : action;
+          if (!app) {
+            if (!value) return { appId: "", matched: false };
+            app = {
+              id: nextId("app"),
+              vacancyId,
+              candidateId,
+              stage: "new",
+              source: side === "candidate" ? "applied" : "invited",
+              createdAt: at,
+              updatedAt: at,
+              // Internal vacancies: the employee applies under their own name.
+              revealed: v?.internal ? true : undefined,
+            };
+          }
+          const next = { ...app, updatedAt: at } as Application;
+          if (side === "candidate") Object.assign(next, { candidateAction: value, candidateAt: at });
+          else Object.assign(next, { employerAction: value, employerAt: at });
+          const matched = !wasMatch && next.candidateAction === "interested" && next.employerAction === "interested";
+          if (matched) next.matchedAt = at;
+          set((s) => ({
+            applications: s.applications.some((a) => a.id === next.id) ? s.applications.map((a) => (a.id === next.id ? next : a)) : [...s.applications, next],
+            messages: matched
+              ? [
+                  ...s.messages,
+                  {
+                    id: `msg-${s.counter}-${s.messages.length}`,
+                    appId: next.id,
+                    from: "system" as const,
+                    kind: "text" as const,
+                    text: next.revealed ? "Взаимный интерес: можно общаться." : "Взаимный интерес: можно общаться. Профиль кандидата остаётся анонимным, пока он сам его не откроет.",
+                    at,
+                  },
+                ]
+              : s.messages,
+          }));
+          if (value === "interested") log({ type: "talent.interest", subjectId: candidateId, objectId: vacancyId, actor: side === "candidate" ? LEARNER_ID : MANAGER_ID });
+          if (matched) log({ type: "talent.match", subjectId: candidateId, objectId: vacancyId });
+          return { appId: next.id, matched };
+        },
+
+        revealProfile: (appId) => {
+          const at = nowISO();
+          set((s) => ({
+            applications: s.applications.map((a) => (a.id === appId ? { ...a, revealed: true, updatedAt: at } : a)),
+            messages: [...s.messages, { id: `msg-${s.counter}-${s.messages.length}`, appId, from: "system", kind: "reveal", text: "Кандидат открыл профиль этой компании: имя, места работы, документы и контакты.", at }],
+          }));
+          log({ type: "talent.reveal", subjectId: appId, objectId: appId, actor: LEARNER_ID });
+        },
+
+        sendMessage: (appId, from, msg) => {
+          const at = nowISO();
+          set((s) => ({
+            messages: [...s.messages, { id: `msg-${s.counter}-${s.messages.length}`, appId, from, at, ...msg }],
+            applications: s.applications.map((a) => (a.id === appId ? { ...a, updatedAt: at, readAt: { ...a.readAt, [from]: at } } : a)),
+          }));
+          log({ type: "talent.message", subjectId: appId, objectId: msg.kind, actor: from === "candidate" ? LEARNER_ID : MANAGER_ID });
+        },
+
+        markRead: (appId, side) =>
+          set((s) => ({ applications: s.applications.map((a) => (a.id === appId ? { ...a, readAt: { ...a.readAt, [side]: nowISO() } } : a)) })),
+
+        closeConversation: (appId, by) => {
+          const at = nowISO();
+          set((s) => ({
+            applications: s.applications.map((a) => (a.id === appId ? { ...a, closedBy: by, updatedAt: at } : a)),
+            messages: [
+              ...s.messages,
+              { id: `msg-${s.counter}-${s.messages.length}`, appId, from: "system", kind: "closed", text: by === "candidate" ? "Кандидат завершил общение." : "Работодатель завершил общение.", at },
+            ],
+          }));
+        },
+
+        toggleWishlist: (employerId) =>
+          set((s) => {
+            const w = s.profile.talent.wishlistEmployerIds;
+            return { profile: { ...s.profile, talent: { ...s.profile.talent, wishlistEmployerIds: w.includes(employerId) ? w.filter((x) => x !== employerId) : [...w, employerId] } } };
+          }),
+
+        setVacancyStatus: (id, status) => set((s) => ({ vacancies: s.vacancies.map((v) => (v.id === id ? { ...v, status } : v)) })),
+
+        createVacancy: (v) => {
+          const id = nextId("vac");
+          set((s) => ({ vacancies: [{ ...v, id, openedAt: DEMO_TODAY, status: "open" }, ...s.vacancies] }));
           return id;
         },
 
-        inviteToVacancy: (vacancyId, candidateId) => {
-          const existing = get().applications.find((a) => a.vacancyId === vacancyId && a.candidateId === candidateId);
-          if (existing) return existing.id;
-          const id = nextId("app");
-          const at = nowISO();
-          set((s) => ({ applications: [...s.applications, { id, vacancyId, candidateId, stage: "screening", source: "invited", createdAt: at, updatedAt: at }] }));
-          log({ type: "application.created", subjectId: candidateId, objectId: vacancyId, actor: MANAGER_ID });
-          return id;
+        requestEndorsement: (e) => {
+          const id = nextId("end");
+          set((s) => ({
+            profile: { ...s.profile, endorsements: [...s.profile.endorsements, { ...e, id, text: "", date: DEMO_TODAY, verified: false, status: "requested" }] },
+          }));
         },
 
         moveApplication: (id, stage, patch) => {
@@ -432,7 +539,7 @@ export const useApp = create<AppState>()(
           const st = get();
           const app = st.applications.find((a) => a.id === id);
           if (!app || app.stage === "hired") return null;
-          const vacancy = vacancyById[app.vacancyId];
+          const vacancy = st.vacancies.find((v) => v.id === app.vacancyId)!;
           if (app.candidateId === "cand-learner") {
             // Internal move: the employee changes role, no new person is created.
             st.changeRoleProfile(LEARNER_ID, vacancy.roleProfileId, programIds);
@@ -513,8 +620,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => safeStorage),
       migrate: () => initialData() as unknown as AppState, // a new seed version restores the seed
       partialize: (s) => {
-        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, counter } = s;
-        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, counter } as AppState;
+        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, counter } = s;
+        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, counter } as AppState;
       },
     },
   ),

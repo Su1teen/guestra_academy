@@ -32,12 +32,12 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/", label: "Главная", icon: Home, end: true, mobile: true },
       { to: "/learning", label: "Обучение", icon: PlayCircle, mobile: true },
       { to: "/simulation", label: "Практика", icon: Gamepad2, mobile: true },
-      { to: "/standards", label: "Стандарты", icon: BookMarked, mobile: true },
-      { to: "/careers", label: "Карьера", icon: Briefcase },
+      { to: "/talent", label: "Talent", icon: Briefcase, mobile: true },
+      { to: "/skills", label: "Профиль", icon: IdCard },
     ],
     secondary: [
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck },
-      { to: "/skills", label: "Профиль и навыки", icon: IdCard },
+      { to: "/standards", label: "Стандарты", icon: BookMarked },
       { to: "/intelligence", label: "Моя динамика", icon: BarChart3 },
       { to: "/settings", label: "Настройки", icon: Settings },
     ],
@@ -48,7 +48,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/business", label: "Команда", icon: Building2, end: true, mobile: true },
       { to: "/business/review", label: "Проверки", icon: Inbox, mobile: true },
       { to: "/quality", label: "Качество", icon: ShieldCheck },
-      { to: "/talent", label: "Найм", icon: Briefcase, mobile: true },
+      { to: "/talent", label: "Talent", icon: Briefcase, mobile: true },
       { to: "/business/content", label: "Контент", icon: PenSquare },
       { to: "/intelligence", label: "Аналитика", icon: BarChart3 },
     ],
@@ -76,8 +76,8 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
 };
 
 export const ROLE_LABEL: Record<DemoRole, { short: string; long: string; hint: string }> = {
-  learner: { short: "Сотрудник", long: "Сотрудник", hint: "План, обучение, стандарты и карьера" },
-  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Команда, проверки, качество и найм" },
+  learner: { short: "Сотрудник", long: "Сотрудник", hint: "Обучение, практика, работа и профиль" },
+  manager: { short: "Руководитель", long: "Руководитель / HR", hint: "Команда, проверки, качество и Talent" },
   creator: { short: "Методист", long: "Методист", hint: "Стандарты, курсы и экзамены" },
 };
 

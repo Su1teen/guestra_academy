@@ -248,5 +248,7 @@ export function learnerAsTalentCandidate(s: DataState): TalentCandidate {
     email: prof.email,
     telegram: prof.telegram,
     isCurrentLearner: true,
+    talent: prof.talent,
+    endorsements: prof.endorsements,
   };
 }

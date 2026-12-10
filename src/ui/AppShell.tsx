@@ -19,6 +19,7 @@ import {
 import { useApp, storageIsPersistent } from "@/store/store";
 import { staff } from "@/data/org";
 import type { DemoRole } from "@/domain/types";
+import { talentBadge } from "@/engine/talent";
 import { NAV, ROLE_HOME, ROLE_LABEL } from "./nav";
 import { cx } from "./primitives";
 import { Drawer } from "./dialog";
@@ -241,6 +242,7 @@ function AccountMenu() {
 
 function BottomNav({ onMore }: { onMore: () => void }) {
   const role = useApp((s) => s.role);
+  const badge = useApp(talentBadge);
   const items = NAV[role].primary.filter((i) => i.mobile).slice(0, 4);
   return (
     <nav
@@ -261,7 +263,10 @@ function BottomNav({ onMore }: { onMore: () => void }) {
               >
                 {({ isActive }) => (
                   <>
-                    <Icon className={cx("size-[19px]", isActive && "text-brand-900")} aria-hidden />
+                    <span className="relative">
+                      <Icon className={cx("size-[19px]", isActive && "text-brand-900")} aria-hidden />
+                      {item.to === "/talent" && badge > 0 && <span className="absolute -right-2 -top-1 size-2.5 rounded-full bg-brass ring-2 ring-surface" aria-label={`новых: ${badge}`} />}
+                    </span>
                     <span className="max-w-full truncate px-1">{item.label}</span>
                   </>
                 )}
@@ -293,6 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   const primary = NAV[role].primary;
+  const badge = useApp(talentBadge);
   const allMobileHidden = [...NAV[role].primary.filter((i) => !i.mobile), ...NAV[role].secondary];
 
   return (
@@ -304,7 +310,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Crisp Coursera / Linear Top Bar with full desktop width */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/94 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-[62px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-          <div className="flex h-full items-center gap-6 xl:gap-9">
+          <div className="flex h-full min-w-0 items-center gap-4 xl:gap-9">
             <Logo />
             <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex">
               {primary.map((item) => (
@@ -314,7 +320,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   end={item.end}
                   className={({ isActive }) =>
                     cx(
-                      "relative inline-flex h-full items-center px-2.5 text-[14px] transition-colors xl:px-3 after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
+                      "relative inline-flex h-full items-center whitespace-nowrap px-2 text-[13.5px] transition-colors xl:px-3 xl:text-[14px] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
                       isActive
                         ? "font-bold text-ink after:bg-brand-900 after:opacity-100"
                         : "font-medium text-ink-muted hover:text-ink after:opacity-0",
@@ -322,12 +328,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                   }
                 >
                   {item.label}
+                  {item.to === "/talent" && badge > 0 && (
+                    <span className="ml-1.5 grid min-w-[18px] place-items-center rounded-full bg-brass px-1 text-[11px] font-bold leading-[18px] text-white" aria-label={`новых: ${badge}`}>
+                      {badge}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <SearchButton />
             <AccountMenu />
           </div>

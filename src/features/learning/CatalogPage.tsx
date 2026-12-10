@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowUpRight, Search, SearchX, X } from "lucide-react";
+import { ArrowUpRight, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { catalogOrder } from "@/data/lessons";
 import { programs } from "@/data/programs";
 import { activeAssignments, lessonStatus, programProgress } from "@/engine/derive";
 import type { Lesson } from "@/domain/types";
-import { Button, EmptyState, PageHeader, Panel, ProgressBar, StatusLabel, cx } from "@/ui/primitives";
+import { Button, EmptyState, PageHeader, ProgressBar, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, formatLabel, levelLabel, plural } from "@/ui/format";
 import { Cover } from "../common";
 
@@ -96,7 +96,7 @@ export function CatalogPage() {
     <div className="animate-in">
       <PageHeader
         title="Обучение"
-        description="Короткие уроки, видео и практические треки по стандартам гостеприимства."
+        description="Короткие уроки и видео с практикой после каждого."
       />
 
       {isLearner && myPrograms.length > 0 && (
@@ -130,7 +130,7 @@ export function CatalogPage() {
         <div className="mb-5 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="catalog-title" className="text-[19px] font-bold tracking-tight text-ink">
-              Каталог материалов
+              Материалы
             </h2>
             <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Раздел">
               <button
@@ -159,8 +159,8 @@ export function CatalogPage() {
             </div>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
-            <div className="relative">
+          <div className="flex flex-wrap items-start gap-2.5">
+            <div className="relative w-full sm:w-[340px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
               <input
                 type="search"
@@ -168,54 +168,56 @@ export function CatalogPage() {
                 autoComplete="off"
                 value={q}
                 onChange={(e) => set("q", e.target.value || null)}
-                placeholder="Название, тема, раздел…"
+                placeholder="Название или тема"
                 aria-label="Поиск в каталоге"
                 className={cx(fieldCls, "w-full pl-9 font-normal")}
               />
             </div>
-            <select aria-label="Формат" value={format} onChange={(e) => set("format", e.target.value || null)} className={fieldCls}>
-              <option value="">Любой формат</option>
-              <option value="article">Статья</option>
-              <option value="video">Видео</option>
-              <option value="practice">Есть практика</option>
-            </select>
-            <select aria-label="Уровень" value={level} onChange={(e) => set("level", e.target.value || null)} className={fieldCls}>
-              <option value="">Любой уровень</option>
-              <option value="base">Базовый</option>
-              <option value="mid">Средний</option>
-            </select>
-            {isLearner && (
-              <select aria-label="Статус" value={status} onChange={(e) => set("status", e.target.value || null)} className={fieldCls}>
-                <option value="">Любой статус</option>
-                <option value="not_started">Не начато</option>
-                <option value="in_progress">В процессе</option>
-                <option value="completed">Завершено</option>
-              </select>
-            )}
-            <select
-              id="sort"
-              aria-label="Сортировка"
-              value={sort}
-              onChange={(e) => set("sort", e.target.value === "default" ? null : e.target.value)}
-              className={fieldCls}
-            >
-              <option value="default">Рекомендуемые</option>
-              <option value="section">По разделу</option>
-              <option value="title">По названию</option>
-            </select>
+            <details className="group" open={!!(format || level || status || sort !== "default")}>
+              <summary className={cx(fieldCls, "inline-flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden")}>
+                <SlidersHorizontal className="size-4" aria-hidden />
+                Фильтры
+              </summary>
+              <div className="mt-2.5 flex flex-wrap gap-2.5">
+                <select aria-label="Формат" value={format} onChange={(e) => set("format", e.target.value || null)} className={fieldCls}>
+                  <option value="">Любой формат</option>
+                  <option value="article">Статья</option>
+                  <option value="video">Видео</option>
+                  <option value="practice">Есть практика</option>
+                </select>
+                <select aria-label="Уровень" value={level} onChange={(e) => set("level", e.target.value || null)} className={fieldCls}>
+                  <option value="">Любой уровень</option>
+                  <option value="base">Базовый</option>
+                  <option value="mid">Средний</option>
+                </select>
+                {isLearner && (
+                  <select aria-label="Статус" value={status} onChange={(e) => set("status", e.target.value || null)} className={fieldCls}>
+                    <option value="">Любой статус</option>
+                    <option value="not_started">Не начато</option>
+                    <option value="in_progress">В процессе</option>
+                    <option value="completed">Завершено</option>
+                  </select>
+                )}
+                <select id="sort" aria-label="Сортировка" value={sort} onChange={(e) => set("sort", e.target.value === "default" ? null : e.target.value)} className={fieldCls}>
+                  <option value="default">Рекомендуемые</option>
+                  <option value="section">По разделу</option>
+                  <option value="title">По названию</option>
+                </select>
+              </div>
+            </details>
           </div>
 
-          <div className="flex min-h-6 items-center gap-3 text-[13px] text-ink-muted" aria-live="polite">
-            <span className="tabular">
-              Найдено: <strong className="text-ink">{results.length}</strong> из {published.length}
-            </span>
-            {anyFilter && (
+          {anyFilter && (
+            <div className="flex min-h-6 items-center gap-3 text-[13px] text-ink-muted" aria-live="polite">
+              <span className="tabular">
+                Найдено: <strong className="text-ink">{results.length}</strong>
+              </span>
               <button onClick={() => setParams({}, { replace: true })} className="inline-flex items-center gap-1 font-semibold text-brand-900 hover:underline">
                 <X className="size-3.5" aria-hidden />
-                Сбросить фильтры
+                Сбросить
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {results.length === 0 ? (
@@ -240,29 +242,27 @@ export function CatalogPage() {
 
       <section aria-labelledby="all-programs" className="mt-12">
         <h2 id="all-programs" className="mb-3.5 text-[19px] font-bold tracking-tight text-ink">
-          Все программы обучения
+          Программы
         </h2>
-        <Panel className="overflow-hidden">
-          <ul className="divide-y divide-line">
-            {programs.map((p) => (
-              <li key={p.id}>
-                <Link to={`/learning/program/${p.id}`} className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-sunken md:px-5">
-                  <span className="hidden size-12 shrink-0 overflow-hidden rounded-xl bg-surface-muted sm:block">
-                    <Cover src={p.cover} alt="" />
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {programs.map((p) => (
+            <li key={p.id}>
+              <Link to={`/learning/program/${p.id}`} className="card-interactive group flex h-full flex-col overflow-hidden">
+                <span className="relative block aspect-[16/8] overflow-hidden bg-surface-muted">
+                  <Cover src={p.cover} alt="" className="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                </span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="text-[17px] font-bold leading-snug text-ink">{p.title}</span>
+                  <span className="mt-1 line-clamp-2 text-[13.5px] text-ink-muted">{p.summary}</span>
+                  <span className="mt-auto flex items-center justify-between pt-4 text-[12.5px] font-semibold text-ink-subtle tabular">
+                    {p.lessonIds.length} {plural(p.lessonIds.length, "урок", "урока", "уроков")} · {p.practiceIds.length} {plural(p.practiceIds.length, "тренировка", "тренировки", "тренировок")} · экзамен
+                    <ArrowUpRight className="size-4 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-900" aria-hidden />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15.5px] font-bold text-ink group-hover:text-brand-900">{p.title}</span>
-                    <span className="block truncate text-[13.5px] text-ink-muted">{p.summary}</span>
-                  </span>
-                  <span className="hidden shrink-0 text-[13px] font-medium text-ink-muted sm:block tabular">
-                    {p.lessonIds.length} {plural(p.lessonIds.length, "урок", "урока", "уроков")} · {p.practiceIds.length} практ. · экзамен
-                  </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-900" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

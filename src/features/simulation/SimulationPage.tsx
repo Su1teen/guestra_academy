@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, BookOpen, ChevronRight, IdCard, Play, RotateCcw } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
@@ -7,9 +7,10 @@ import { skillById } from "@/data/skills";
 import { finishedRuns, simulationById } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
 import type { SimulationRun } from "@/domain/types";
-import { Button, ButtonLink, Note, EmptyState, Panel, Pill, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Note, EmptyState, Panel, cx } from "@/ui/primitives";
 import { fmtDateTime, levelLabel } from "@/ui/format";
 import { roleplays } from "./registry";
+import { PHOTO } from "./SimulationCatalog";
 import { RoleplaySession } from "./RoleplaySession";
 import { CriteriaBars, FeedbackLists, ScoreHeadline } from "./RubricResultView";
 import { mechanicComponents } from "./mechanics";
@@ -67,7 +68,6 @@ function History({ runs, current }: { runs: SimulationRun[]; current?: string })
 export function SimulationPage() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
   const s = useApp();
   const sim = simulationById[id];
   const start = useStartRun(id, "practice");
@@ -87,7 +87,7 @@ export function SimulationPage() {
   const header = (
     <nav aria-label="Навигация" className="mb-5 flex items-center gap-1.5 text-[13px] text-ink-muted">
       <Link to="/simulation" className="font-semibold hover:text-ink">
-        Simulation
+        Практика
       </Link>
       <ChevronRight className="size-3.5" aria-hidden />
       <span className="truncate">{sim.id}</span>
@@ -197,51 +197,35 @@ export function SimulationPage() {
       {header}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-            <Pill tone="brand">{sim.mechanicLabel}</Pill>
-            <span>{levelLabel[sim.difficulty]} сложность</span>
-            <span aria-hidden>·</span>
-            <span>~{sim.minutes} мин</span>
+          <div className="relative overflow-hidden rounded-[22px] bg-ink">
+            <img src={PHOTO[sim.id]} alt="" className="absolute inset-0 size-full object-cover opacity-55" />
+            <div className="relative flex min-h-[260px] flex-col justify-end gap-2 p-6 text-white md:p-8">
+              <p className="text-[13px] font-semibold text-white/80">
+                {sim.mechanicLabel} · {levelLabel[sim.difficulty].toLowerCase()} · {sim.minutes} мин
+              </p>
+              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight md:text-[32px]">{sim.title}</h1>
+              <p className="max-w-[60ch] text-[15.5px] leading-relaxed text-white/90">{sim.situation}</p>
+            </div>
           </div>
-          <h1 className="mt-3 text-[26px] font-bold leading-tight md:text-[30px]">{sim.title}</h1>
-
-          <dl className="mt-6 grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Ситуация</dt>
-              <dd className="mt-1.5 text-[16px] leading-relaxed">{sim.situation}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Ваша роль</dt>
-              <dd className="mt-1.5 text-[15px]">{sim.role}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Навыки</dt>
-              <dd className="mt-1.5 text-[15px]">{sim.skillIds.map((k) => skillById[k].name).join(", ")}</dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Цель</dt>
-              <dd className="mt-1.5 text-[15px] leading-relaxed">{sim.goal}</dd>
-            </div>
-          </dl>
+          <p className="mt-5 text-[15px] leading-relaxed text-ink">
+            <span className="font-semibold">Вы — {sim.role.toLowerCase()}.</span> {sim.goal}
+          </p>
+          <p className="mt-1.5 text-[13.5px] text-ink-muted">Навыки: {sim.skillIds.map((k) => skillById[k].name.toLowerCase()).join(", ")}</p>
 
           {isLearner && (
             <div className="mt-6 lg:hidden">
               <Button size="lg" icon={Play} className="w-full" onClick={() => start()}>
                 {history.length ? "Начать новую попытку" : "Начать"}
               </Button>
-              <p className="mt-2 text-center text-[12.5px] text-ink-subtle">Тренировка: повторы не ограничены</p>
             </div>
           )}
 
           {roleplay && (
             <div className="mt-6 rounded-xl border border-line bg-surface p-5">
-              <h2 className="text-[15px] font-bold">Как проходит диалог</h2>
+              <h2 className="text-[15px] font-bold">Как это работает</h2>
               <ul className="mt-2 flex flex-col gap-1.5 text-[14px] text-ink-muted">
-                <li>Отвечайте гостю своими словами — вариантов A/B/C нет.</li>
-                <li>Гость реагирует на ваши действия: уточнение, проверку, предложение, обещания.</li>
-                <li>Оценка по пяти критериям появится в конце, а не после каждой фразы.</li>
-                <li>В тренировке доступна подсказка; она учитывается при анализе. В экзамене подсказок нет.</li>
-                {roleplay.crm && <li>Изменения выполняются во вкладке «Учебная CRM»; при оценке договорённость в диалоге сверяется с сохранённой бронью.</li>}
+                <li>Отвечайте гостю своими словами — вариантов на выбор нет.</li>
+                <li>Разбор по критериям — в конце разговора.{roleplay.crm ? " Изменения брони делайте во вкладке «CRM»." : ""}</li>
               </ul>
             </div>
           )}
@@ -281,7 +265,6 @@ export function SimulationPage() {
                 <Button size="lg" icon={Play} className="w-full" onClick={() => start()}>
                   {history.length ? "Начать новую попытку" : "Начать"}
                 </Button>
-                <p className="mt-2 text-center text-[12.5px] text-ink-subtle">Тренировка: повторы не ограничены</p>
               </>
             ) : (
               <p className="text-[14px] text-ink-muted">Запуск тренажёра доступен в режиме «Сотрудник». Руководитель видит результаты в карточке сотрудника.</p>
@@ -289,7 +272,7 @@ export function SimulationPage() {
           </div>
           {lessons.length > 0 && (
             <div className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="text-[14px] font-bold">Необходимые знания</h2>
+              <h2 className="text-[14px] font-bold">Материал по теме</h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {lessons.map((l) => (
                   <li key={l!.id}>
@@ -299,7 +282,6 @@ export function SimulationPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[12.5px] text-ink-subtle">Можно начать без повторного просмотра материалов.</p>
             </div>
           )}
           <div className="rounded-xl border border-line bg-surface p-5">
@@ -309,9 +291,6 @@ export function SimulationPage() {
           {!roleplay && !Mechanic && (
             <Note>Тренажёр готовится методистом и скоро станет доступен.</Note>
           )}
-          <Button variant="quiet" size="sm" onClick={() => navigate("/simulation")} className="self-start">
-            Все тренажёры
-          </Button>
         </aside>
       </div>
     </div>

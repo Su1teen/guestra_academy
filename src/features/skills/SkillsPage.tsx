@@ -23,6 +23,7 @@ import { Drawer } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
 import { CareerPath } from "./SkillsExtras";
 import { CompetencyHexagon } from "./CompetencyHexagon";
+import { TalentProfileTab } from "./TalentProfileTab";
 import { ActivityCard } from "./ActivityCard";
 import { AVAILABILITY_META, ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
 
@@ -163,14 +164,10 @@ export function SkillsPage() {
                   <Briefcase className="size-3.5" aria-hidden />
                   Опыт {s.profile.yearsExperience} г. · {s.profile.expectedSalary}
                 </span>
-                {s.profile.visibleInTalent && (
-                  <>
-                    <span>·</span>
-                    <Link to="/careers" className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-                      Профиль виден работодателям
-                    </Link>
-                  </>
-                )}
+                <span>·</span>
+                <button type="button" onClick={() => setTab("talent")} className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                  {s.profile.availability === "not_looking" ? "Скрыт от работодателей" : s.profile.talent.visibility === "anonymous" ? `Для работодателей — «${s.profile.talent.alias}»` : "Виден работодателям"}
+                </button>
               </p>
             </div>
           </div>
@@ -180,7 +177,7 @@ export function SkillsPage() {
               Редактировать
             </Button>
             <Button icon={FileText} onClick={() => setTab("cv")}>
-              Моё CV
+              Резюме
             </Button>
           </div>
         </div>
@@ -237,8 +234,11 @@ export function SkillsPage() {
           <Tabs.Trigger value="certificates" className={tabCls}>
             Сертификаты ({passedAttempts.length})
           </Tabs.Trigger>
+          <Tabs.Trigger value="talent" className={tabCls}>
+            Для работодателей
+          </Tabs.Trigger>
           <Tabs.Trigger value="cv" className={tabCls}>
-            Моё CV (Резюме)
+            Резюме
           </Tabs.Trigger>
           <Tabs.Trigger value="edit" className={tabCls}>
             Личные данные
@@ -451,6 +451,10 @@ export function SkillsPage() {
         </Tabs.Content>
 
         {/* TAB 3: LIVE CV */}
+        <Tabs.Content value="talent">
+          <TalentProfileTab />
+        </Tabs.Content>
+
         <Tabs.Content value="cv">
           <ResumeView candidate={candidate} />
         </Tabs.Content>

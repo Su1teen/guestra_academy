@@ -12,6 +12,7 @@
 | Референсы (PRD §32.3): Opus Training, Hosco и отраслевые системы | ✅ зафиксированы | [references/BENCHMARK_NOTES.md](references/BENCHMARK_NOTES.md) |
 | 4. Редизайн Coursera/Apple Light + Профиль, Гексагон, Рейтинг, CV и Таланты | ✅ принята | [handoff/PHASE-4.md](handoff/PHASE-4.md) |
 | 5. Внешний аудит V1: стандарты, найм по вакансиям, качество, проверка 0–4, XP вместо рейтинга, без демо-пометок | ✅ готова, ждёт приёмки | [handoff/PHASE-5.md](handoff/PHASE-5.md) |
+| 6. Guestra Talent: двусторонняя биржа (анонимность, взаимный интерес, чат), разгрузка Главной/Обучения/Практики | ✅ готова, в `main` | [handoff/PHASE-6.md](handoff/PHASE-6.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -58,7 +59,8 @@ Node 20, Windows + Git Bash.
 | `MSYS_NO_PATHCONV=1 node scripts/flow-d.mjs` | Сценарий D: Content Studio → публикация → каталог → архив |
 | `MSYS_NO_PATHCONV=1 W=360 node scripts/flow-profile-talent.mjs` | Цепочки аудита: стандарты и ознакомление, помощник, поиск, CV, карьера → найм → адаптация, смена роли, качество, утверждение SOP |
 | `MSYS_NO_PATHCONV=1 ROLE=manager WIDTHS=1440,390 node scripts/shots.mjs label /intelligence` | Скриншоты от имени роли (learner/manager/creator) |
-| `.claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов |
+| `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-talent.mjs` | Talent: предложение → взаимный интерес → чат → звонок → раскрытие одному работодателю; работодатель: подбор, интерес, чат, новая вакансия |
+| `sh .claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов (через `sh`, не `node`) |
 
 Сброс данных: `/settings` → «Сбросить данные» (или очистить localStorage-ключ `guestra-academy-demo`).
 
@@ -66,9 +68,12 @@ Node 20, Windows + Git Bash.
 ```
 src/domain/types.ts      все сущности (LearnerProfile, HexAxis с null, ActivitySummary, TalentCandidate.skillEvidence, SopDocument/SopRule/SopAck, Vacancy/Application, QualityFinding)
 src/data/                org, skills, lessons, programs + simulations, questions, exams, talent, sops (стандарты с пунктами), hiring (вакансии, отклики, ознакомления), quality (отклонения), seed (SEED_VERSION = 7)
+src/engine/talent.ts     биржа Talent: conditionsFit (условия ≠ требования), linkState (приватные save/skip), employerView (анонимность до раскрытия), очереди, шаблоны чата
 src/engine/              детерминированная логика: intents, roleplayS01/S02, crm, mechanics, rubric, exam, derive (+ weekActivity), business, rating (гексагон с «нет данных», XP, готовность к роли), sop, hiring, onboarding
 src/store/store.ts       Zustand persist: состояние и все действия (assign/review по уровням/studio/profile/SOP/найм/качество)
 src/ui/                  AppShell (светлый сайдбар + матовая шапка), primitives (Button, StatusLabel, Panel, ProgressBar…), dialog (Modal/Confirm/Drawer), nav, format
+src/features/talent/     SeekerTalent (/talent сотрудника), TalentPage (работодатель), TalentPages (вакансия, компания), ChatPage, TalentProfilePage (кандидат глазами работодателя), ui
+src/features/skills/TalentProfileTab.tsx  вкладка профиля «Для работодателей»: статус, приватность, условия, рекомендации, превью
 src/features/            экраны по модулям; skills/ (профиль, гексагон, активность, сертификаты, CV), talent/ (найм по вакансиям), careers/, standards/ (стандарты и помощник), search/, quality/, business/, intelligence/, studio/
 scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs, flow-profile-talent.mjs (цепочки аудита) — Playwright
 .claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
@@ -78,6 +83,7 @@ scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs, flow-profi
 - `completed ≠ passed ≠ подтверждён`. «Нет оценки» ≠ 0. Любой неопределённый критерий → «Требуется проверка», а не ноль. Критический флаг блокирует сдачу.
 - Метрики только вычисляются из записей; никаких захардкоженных чисел и фейковой активности.
 - Честность без служебных пометок: ось без данных = «нет данных»; XP не используется для квалификации и найма; кандидаты сравниваются по требованиям вакансии; помощник отвечает только из утверждённых пунктов со ссылкой, иначе «нет ответа»; обучение по отклонению качества — только при причине «навык». Сертификат — «корпоративный, не государственная квалификация».
+- Talent: мэтч только при взаимном интересе; «сохранить/пропустить» другой стороне не видны; анонимный кандидат нигде не показан по имени (списки, чат, главная руководителя) до раскрытия, раскрытие — для одной компании; текущий работодатель исключён; условия и требования показываются раздельно, без «% совпадения».
 - Не менять бизнес-логику ради красоты UI. Каждое изменение движка — с тестом.
 
 ## Процесс на каждой фазе

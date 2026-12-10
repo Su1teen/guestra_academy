@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { useApp } from "@/store/store";
 import { DEMO_TODAY, departments, MANAGER_ID, staff } from "@/data/org";
-import { vacancies } from "@/data/hiring";
+import { employerView, linkState, unreadCount } from "@/engine/talent";
+import { learnerAsTalentCandidate } from "@/engine/rating";
 import { ackState } from "@/engine/sop";
 import { talentSeed } from "@/data/talent";
 import { examById } from "@/data/exams";
@@ -29,8 +30,17 @@ export function ManagerHome() {
     .filter((x) => x.people > 0);
   const findings = s.findings.filter((f) => f.status === "open" || f.status === "recheck" || (f.status === "in_progress" && f.dueDate && f.dueDate < DEMO_TODAY));
   const acks = s.sops.map((d) => ackState(s, d)).filter((a) => a.overdue);
-  const apps = s.applications.filter((a) => a.stage === "new");
-  const candName = (id: string) => (id === "cand-learner" ? s.profile.fullName : talentSeed.find((c) => c.id === id)?.name ?? id);
+  const vacOf = (id: string) => s.vacancies.find((v) => v.id === id);
+  const own = s.applications.filter((a) => vacOf(a.vacancyId)?.employerId === "emp-gh");
+  const apps = own.filter((a) => !a.employerAction && linkState(a, "employer", vacOf(a.vacancyId)) === "incoming");
+  const chats = own.filter((a) => linkState(a, "employer", vacOf(a.vacancyId)) === "match" && unreadCount(s.messages, a, "employer") > 0);
+  // Names respect the candidate's privacy: an anonymous candidate stays under their alias.
+  const candName = (a: (typeof own)[number]) => {
+    const c = a.candidateId === "cand-learner" ? learnerAsTalentCandidate(s) : talentSeed.find((x) => x.id === a.candidateId);
+    if (!c) return a.candidateId;
+    const v = employerView(c, a);
+    return v.anonymous ? `«${v.name}»` : v.name;
+  };
 
   type Row = { key: string; kind: string; tone: "danger" | "warning" | "neutral"; title: string; meta: string; to: string };
   const rows: Row[] = [
@@ -74,13 +84,21 @@ export function ManagerHome() {
       meta: `Не ознакомлены ${a.pending.length} из ${a.audience.length}: ${a.pending.map((p) => p.name).join(", ")}`,
       to: `/business/content?tab=sops`,
     })),
+    ...chats.map((a) => ({
+      key: `chat-${a.id}`,
+      kind: "Talent",
+      tone: "neutral" as const,
+      title: `${candName(a)} · ${vacOf(a.vacancyId)?.title}`,
+      meta: `Новые сообщения: ${unreadCount(s.messages, a, "employer")}`,
+      to: `/talent/chat/${a.id}`,
+    })),
     ...apps.map((a) => ({
       key: a.id,
-      kind: "Найм",
+      kind: "Talent",
       tone: "neutral" as const,
-      title: `${candName(a.candidateId)} · ${vacancies.find((v) => v.id === a.vacancyId)?.title}`,
-      meta: `Новый отклик · ${fmtDate(a.createdAt)}`,
-      to: `/talent/${a.candidateId}?vacancy=${a.vacancyId}`,
+      title: `${candName(a)} · ${vacOf(a.vacancyId)?.title}`,
+      meta: `Откликнулся · ${fmtDate(a.candidateAt ?? a.createdAt)}`,
+      to: `/talent/candidate/${a.candidateId}?vacancy=${a.vacancyId}`,
     })),
   ];
   const total = rows.length;

@@ -1,24 +1,21 @@
 import { Link } from "react-router";
-import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, FileCheck2, Gamepad2, Search } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, Heart, MessageCircle } from "lucide-react";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people, roleProfiles, sites } from "@/data/org";
+import { employerById } from "@/data/hiring";
 import { examById } from "@/data/exams";
-import { skillById } from "@/data/skills";
 import {
   activeAssignments,
   assignmentState,
   examAvailability,
-  learnerRecommendations,
   programById,
-  programProgress,
   roleCoverage,
   skillStates,
   weekActivity,
 } from "@/engine/derive";
-import { competencyHexagon, roleReadiness } from "@/engine/rating";
-import { pendingAcksFor } from "@/engine/sop";
-import { vacancies } from "@/data/hiring";
-import { ButtonLink, EmptyState, Panel, ProgressBar, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
+import { competencyHexagon, learnerAsTalentCandidate, roleReadiness } from "@/engine/rating";
+import { candidateQueue, linkState, unreadCount } from "@/engine/talent";
+import { ButtonLink, EmptyState, Panel, ProgressBar, SectionTitle, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, fmtDate, plural } from "@/ui/format";
 import { activityInfo, Cover } from "../common";
 import { CompetencyHexagon } from "../skills/CompetencyHexagon";
@@ -30,16 +27,14 @@ export function LearnerHome() {
   const cov = roleCoverage(s, LEARNER_ID);
   const { axes } = competencyHexagon(s, LEARNER_ID);
   const week = weekActivity(s, LEARNER_ID);
-  const acks = pendingAcksFor(s, LEARNER_ID);
   const targetRoleId = s.profile.targetRoleId ?? "rp-fos";
   const goal = roleReadiness(skillStates(s, LEARNER_ID), targetRoleId);
-  const goalVacancy = vacancies.find((v) => v.internal && v.roleProfileId === targetRoleId && v.status === "open");
-  const updateProfile = useApp((x) => x.updateProfile);
+  const goalTitle = roleProfiles.find((r) => r.id === targetRoleId)?.title;
+  const talent = talentDigest(s);
 
   const mine = activeAssignments(s, LEARNER_ID)
     .map((a) => assignmentState(s, a))
     .sort((a, b) => a.assignment.dueDate.localeCompare(b.assignment.dueDate));
-  const myPrograms = activeAssignments(s, LEARNER_ID).map((a) => ({ a, p: programProgress(s, LEARNER_ID, a.programId) }));
   const open = mine.filter((a) => a.status !== "completed" || a.exam.status !== "passed");
   const current = open.find((a) => a.next) ?? null;
   const next = current?.next ? activityInfo(current.next, s.lessons) : null;
@@ -55,16 +50,11 @@ export function LearnerHome() {
     return rows;
   });
 
-  const recs = learnerRecommendations(s, LEARNER_ID)
-    .filter((r) => !today.some((t) => t.act.id === r.id))
-    .slice(0, 2);
-
   const passedCerts = s.attempts
     .filter((a) => a.personId === LEARNER_ID && a.status === "passed")
     .sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""));
 
   const firstName = s.profile.fullName.split(" ")[0];
-  const goalPct = Math.round((goal.confirmed / Math.max(1, goal.total)) * 100);
 
   return (
     <div className="animate-in">
@@ -101,28 +91,6 @@ export function LearnerHome() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* MAIN LEFT COLUMN */}
         <div className="flex min-w-0 flex-col gap-8">
-          {acks.length > 0 && (
-            <section aria-labelledby="attention-title" className="rounded-[18px] border border-warning/40 bg-warning-soft/40 p-5">
-              <h2 id="attention-title" className="flex items-center gap-2 text-[15.5px] font-bold text-ink">
-                <FileCheck2 className="size-4.5 text-warning-ink" aria-hidden />
-                Ознакомьтесь с обновлёнными стандартами
-              </h2>
-              <ul className="mt-3 flex flex-col gap-2">
-                {acks.map((d) => (
-                  <li key={d.id}>
-                    <Link to={`/standards/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[14px]">
-                      <span className="font-semibold text-ink group-hover:text-brand-900">
-                        {d.code} v{d.version} · {d.title}
-                      </span>
-                      <span className="text-[12.5px] text-ink-muted">{d.ackDueDate ? `подтвердить до ${fmtDate(d.ackDueDate, true)}` : "подтвердить"}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-
           {current && next ? (
             <section aria-labelledby="next-title" className="card-interactive overflow-hidden">
               <div className="grid md:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
@@ -177,42 +145,7 @@ export function LearnerHome() {
             />
           )}
 
-          {/* 2. Active Enrolled Programs (Coursera "In Progress" Grid) */}
-          {myPrograms.length > 0 && (
-            <section aria-labelledby="my-programs-home">
-              <SectionTitle
-                id="my-programs-home"
-                action={
-                  <Link to="/learning" className="text-[13.5px] font-semibold text-brand-900 hover:underline">
-                    Все программы →
-                  </Link>
-                }
-              >
-                Мои программы
-              </SectionTitle>
-              <ul className="grid gap-4 md:grid-cols-2">
-                {myPrograms.map(({ a, p }) => (
-                  <li key={a.id} className="min-w-0">
-                    <Link to={`/learning/program/${p.program.id}`} className="card-interactive flex h-full min-w-0 items-center gap-4 p-4">
-                      <span className="size-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <Cover src={p.program.cover} alt="" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[15px] font-bold text-ink">{p.program.title}</span>
-                          <span className="shrink-0 text-[12px] font-bold text-brand-900 tabular">{p.percent}%</span>
-                        </span>
-                        <span className="mt-0.5 block text-[12.5px] text-ink-muted">
-                          {p.done} из {p.total} шагов · {p.status === "completed" ? (p.exam.status === "passed" ? "сертификат получен" : "остался экзамен") : dueLabel(a.dueDate)}
-                        </span>
-                        <ProgressBar value={p.percent} label={`Прогресс ${p.program.title}`} className="mt-2.5 h-1.5" />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <TalentTeaser t={talent} />
 
           {/* 3. Today's Schedule */}
           <section aria-labelledby="today-title">
@@ -224,14 +157,14 @@ export function LearnerHome() {
                 </span>
               }
             >
-              План на сегодня
+              Дальше по плану
             </SectionTitle>
             {today.length === 0 ? (
               <Panel className="px-5 py-6 text-sm text-ink-muted">Все назначенные задачи выполнены.</Panel>
             ) : (
               <Panel className="overflow-hidden">
                 <ul className="divide-y divide-line">
-                  {today.map((row) => {
+                  {today.slice(0, 4).map((row) => {
                     const info = activityInfo(row.act, s.lessons);
                     const Icon = info.icon;
                     const locked = row.act.kind === "exam" ? examAvailability(s, LEARNER_ID, row.act.id).locked : null;
@@ -274,37 +207,6 @@ export function LearnerHome() {
             )}
           </section>
 
-          {recs.length > 0 && (
-            <section aria-labelledby="recs-title">
-              <SectionTitle id="recs-title">Закрыть пробелы</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {recs.map((r) => (
-                  <Link key={r.id} to={r.to} className="card-interactive flex min-w-0 items-center gap-3.5 p-4">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-900">
-                      <Gamepad2 className="size-5" aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[11.5px] font-bold text-ink-subtle">{r.kind === "practice" ? "Тренировка" : r.kind === "exam" ? "Экзамен" : "Материал"}</span>
-                      <span className="block truncate text-[14.5px] font-bold text-ink">{r.title}</span>
-                      <span className="block truncate text-[12.5px] text-ink-muted">{r.reason}</span>
-                    </span>
-                    <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <Link to="/standards" className="card-interactive flex items-center gap-3.5 p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-sunken text-ink-muted">
-              <Search className="size-5" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14.5px] font-bold text-ink">Вопрос по работе?</span>
-              <span className="block text-[12.5px] text-ink-muted">Ответ из утверждённых стандартов с указанием пункта</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
-          </Link>
         </div>
 
         {/* RIGHT RAIL (Coursera Learner Rail) */}
@@ -312,7 +214,7 @@ export function LearnerHome() {
           <Panel className="p-5" aria-labelledby="skills-title">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="skills-title" className="text-[16px] font-bold text-ink">
-                Навыки текущей роли
+                Мои навыки
               </h2>
               <Link to="/skills" className="text-[13px] font-semibold text-brand-900 hover:underline">
                 Профиль →
@@ -327,14 +229,12 @@ export function LearnerHome() {
                 подтверждено экзаменом
               </p>
             </div>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {cov.required.map((r) => (
-                <li key={r.skillId} className="flex items-center justify-between gap-2 text-[13px]">
-                  <span className="min-w-0 truncate text-ink-muted">{skillById[r.skillId].name}</span>
-                  <SkillStatusLabel status={r.status} className="shrink-0 text-[12px]" />
-                </li>
-              ))}
-            </ul>
+            <Link to="/talent?tab=inside" className="mt-4 block text-[13px] text-ink-muted hover:text-ink">
+              <span className="font-semibold text-ink">Цель: {goalTitle}</span>
+              <span className="block tabular">
+                подтверждено {goal.confirmed} из {goal.total} требований
+              </span>
+            </Link>
           </Panel>
 
           {/* Widget 2: Coursera Accomplishments / Certificates */}
@@ -377,44 +277,75 @@ export function LearnerHome() {
             )}
           </Panel>
 
-          <Panel className="p-5" aria-labelledby="goal-title">
-            <h2 id="goal-title" className="text-[16px] font-bold text-ink">
-              Карьерная цель
-            </h2>
-            <label className="mt-3 block text-[12.5px] font-semibold text-ink-subtle" htmlFor="goal-role">
-              Целевая роль
-            </label>
-            <select
-              id="goal-role"
-              value={targetRoleId}
-              onChange={(e) => updateProfile({ targetRoleId: e.target.value })}
-              className="mt-1 h-10 w-full rounded-[9px] border border-line-strong bg-surface px-3 text-[14px] font-semibold text-ink"
-            >
-              {roleProfiles
-                .filter((r) => r.id !== me.roleProfileId)
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.title}
-                  </option>
-                ))}
-            </select>
-            <p className="mt-3 text-[13px] text-ink-muted tabular">
-              Подтверждено {goal.confirmed} из {goal.total} требований роли
-            </p>
-            <ProgressBar value={goalPct} label="Готовность к целевой роли" className="mt-2 h-2" />
-            {goal.gaps.length > 0 && (
-              <p className="mt-3 text-[13px] text-ink-muted">
-                Не хватает: {goal.gaps.slice(0, 3).map((g) => skillById[g.skillId].name.toLowerCase()).join(", ")}
-                {goal.gaps.length > 3 ? ` и ещё ${goal.gaps.length - 3}` : ""}.
-              </p>
-            )}
-            <Link to="/careers" className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13.5px] font-semibold text-brand-900 hover:text-brand-800">
-              <span>{goalVacancy ? "Открыта внутренняя вакансия" : "Вакансии и план развития"}</span>
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </Panel>
         </aside>
       </div>
     </div>
+  );
+}
+
+/** What happens in Talent for the employee: offers, unread messages, fresh matches for their conditions. */
+function talentDigest(s: ReturnType<typeof useApp.getState>) {
+  const self = learnerAsTalentCandidate(s);
+  const vac = (id: string) => s.vacancies.find((v) => v.id === id);
+  const mine = s.applications.filter((a) => a.candidateId === self.id);
+  const offers = mine.filter((a) => linkState(a, "candidate", vac(a.vacancyId)) === "incoming");
+  const unread = mine.filter((a) => linkState(a, "candidate", vac(a.vacancyId)) === "match" && unreadCount(s.messages, a, "candidate") > 0);
+  const queue = self.availability === "not_looking" ? [] : candidateQueue(s.vacancies, self, s.applications).filter((c) => c.state === "none");
+  return { offers, unread, queue, off: self.availability === "not_looking" };
+}
+
+function TalentTeaser({ t }: { t: ReturnType<typeof talentDigest> }) {
+  const s = useApp();
+  if (t.off) return null;
+  const vac = (id: string) => s.vacancies.find((v) => v.id === id)!;
+  const offer = t.offers[0];
+  const chat = t.unread[0];
+  const first = t.queue[0];
+  const photo = offer ? vac(offer.vacancyId).photo : first?.vacancy.photo ?? "/assets/photos/hotel-team-mosaic.webp";
+  return (
+    <section aria-labelledby="talent-title" className="overflow-hidden rounded-[20px] border border-brass/30 bg-brass-soft/50">
+      <div className="grid sm:grid-cols-[180px_minmax(0,1fr)]">
+        <img src={photo} alt="" className="h-36 w-full object-cover sm:h-full" />
+        <div className="flex flex-col gap-3 p-5 md:p-6">
+          <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-brass-ink">Talent</p>
+          {offer ? (
+            <>
+              <h2 id="talent-title" className="text-[19px] font-extrabold leading-snug text-ink">
+                {employerById[vac(offer.vacancyId).employerId].name} заинтересованы в вас
+              </h2>
+              <p className="-mt-1.5 text-[14px] text-ink-muted">
+                {vac(offer.vacancyId).title} · {vac(offer.vacancyId).city}
+                {t.offers.length > 1 ? ` · и ещё ${t.offers.length - 1}` : ""}
+              </p>
+            </>
+          ) : chat ? (
+            <h2 id="talent-title" className="text-[19px] font-extrabold leading-snug text-ink">
+              Новое сообщение от {employerById[vac(chat.vacancyId).employerId].name}
+            </h2>
+          ) : (
+            <h2 id="talent-title" className="text-[19px] font-extrabold leading-snug text-ink">
+              {t.queue.length ? `${t.queue.length} ${plural(t.queue.length, "вакансия", "вакансии", "вакансий")} под ваши условия` : "Новых вакансий пока нет"}
+            </h2>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {offer && (
+              <ButtonLink to={`/talent/vacancy/${offer.vacancyId}`} icon={Heart}>
+                Посмотреть предложение
+              </ButtonLink>
+            )}
+            {chat && (
+              <ButtonLink to={`/talent/chat/${chat.id}`} variant={offer ? "secondary" : "primary"} icon={MessageCircle}>
+                {offer ? `Чат: ${employerById[vac(chat.vacancyId).employerId].name}` : "Открыть чат"}
+              </ButtonLink>
+            )}
+            {!offer && !chat && (
+              <ButtonLink to="/talent" iconRight={ArrowRight}>
+                Смотреть
+              </ButtonLink>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

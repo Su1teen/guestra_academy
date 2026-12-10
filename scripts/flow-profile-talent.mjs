@@ -20,10 +20,11 @@ await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); aw
 await shot("home");
 let t = await text();
 must(!/демо|Demo|Drive|рейтинг/i.test(t), "employee home has no demo/Drive/rating wording");
-must(t.includes("Ознакомьтесь с обновлёнными стандартами"), "home shows pending standard acknowledgement");
+must(/talent/i.test(t) && t.includes("Дальше по плану"), "home is short: continue, Talent, plan");
 
 // B: standard → acknowledge; question with citation; unknown question → escalation
-await page.getByRole("link", { name: /SOP-FO-01 v2.1/ }).click(); await page.waitForTimeout(300); await shot("standard");
+await page.goto(BASE + "/standards"); await page.waitForTimeout(300);
+await page.getByRole("link", { name: /Заселение, выезд и эскалация/ }).click(); await page.waitForTimeout(300); await shot("standard");
 await page.getByRole("button", { name: "Ознакомлен(а)" }).click();
 must((await text()).includes("Ознакомление с версией 2.1 подтверждено"), "acknowledgement recorded");
 await page.goto(BASE + "/standards?q=" + encodeURIComponent("можно ли пообещать гостю возврат предоплаты")); await page.waitForTimeout(300); await shot("standards-answer");
@@ -41,34 +42,32 @@ must(t.includes("Материалы") && t.includes("Практика"), "univer
 await page.goto(`${BASE}/skills?tab=edit`); await page.waitForTimeout(300);
 await page.locator("label", { hasText: "Город" }).locator("input").fill("Астана");
 await page.getByRole("button", { name: "Сохранить профиль и обновить CV" }).click();
-await page.getByRole("tab", { name: /Моё CV/i }).click(); await page.waitForTimeout(200);
+await page.getByRole("tab", { name: /Резюме/i }).click(); await page.waitForTimeout(200);
 t = await text();
 must(t.includes("Астана") && /подтверждённые навыки/i.test(t), "CV updates and shows confirmed skills, not a rating");
 
 // D: careers → apply to internal vacancy
-await page.goto(BASE + "/careers"); await page.waitForTimeout(300); await shot("careers");
-must((await text()).includes("Старший администратор Front Office"), "careers lists the internal vacancy");
+await page.goto(BASE + "/careers"); await page.waitForTimeout(400); await shot("careers");
+must(page.url().includes("tab=inside") && (await text()).includes("Старший администратор Front Office"), "old /careers opens Talent → in my company");
 await page.getByRole("button", { name: "Откликнуться" }).first().click();
-must((await text()).includes("Отклик отправлен"), "employee applied");
-await page.goto(BASE + "/talent"); await page.waitForTimeout(300);
-must((await text()).includes("раздел для роли"), "employee cannot open hiring workspace");
+must((await text()).includes("ждём ответа"), "employee applied under own name");
 
 // manager: inbox, hiring per requirement, hire with train-to-hire
 await role(/Руководитель/);
 await page.goto(BASE + "/"); await page.waitForTimeout(400); await shot("manager-home");
 t = await text();
-must(t.includes("Требует решения") && t.includes("Качество") && t.includes("Найм"), "manager inbox mixes review, quality, hiring");
-await page.goto(BASE + "/talent?vacancy=vac-01"); await page.waitForTimeout(400); await shot("hiring");
+must(t.includes("Требует решения") && t.includes("Качество") && t.includes("Talent"), "manager inbox mixes review, quality, Talent");
+await page.goto(BASE + "/talent?vacancy=vac-01&tab=compare"); await page.waitForTimeout(400); await shot("hiring");
 t = await text();
-must(t.includes("Сравнение по требованиям") && t.includes("Не оценено"), "vacancy comparison per requirement");
+must(t.includes("Требование роли") && t.includes("Не оценено"), "vacancy comparison per requirement");
 must(!/\b\d{3}\s*\/\s*1000\b/.test(t), "no 0–1000 rating in hiring");
-await page.goto(BASE + "/talent/cand-03?vacancy=vac-01"); await page.waitForTimeout(300);
+await page.goto(BASE + "/talent/candidate/cand-01?vacancy=vac-01"); await page.waitForTimeout(300);
 for (let i = 0; i < 6; i++) {
-  const btn = page.getByRole("button", { name: /^На этап|^Оформить приём/ });
+  const btn = page.getByRole("button", { name: /^Этап «|^Оформить приём/ });
   if (!(await btn.count())) break;
   const label = await btn.innerText();
   await btn.click(); await page.waitForTimeout(150);
-  if (/Интервью/.test(label)) { await page.getByRole("dialog").getByRole("button", { name: "Назначить" }).click(); await page.waitForTimeout(150); }
+  if (/Интервью/.test(label)) { await page.getByRole("dialog").getByRole("button", { name: "Отметить" }).click(); await page.waitForTimeout(150); }
   if (/Оформить/.test(label)) { await shot("hire-dialog", false); await page.getByRole("dialog").getByRole("button", { name: "Принять на работу" }).click(); await page.waitForTimeout(400); break; }
 }
 t = await text();

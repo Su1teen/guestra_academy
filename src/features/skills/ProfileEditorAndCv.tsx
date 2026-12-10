@@ -162,18 +162,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
 
         {/* Visibility toggles */}
         <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-surface-sunken p-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex cursor-pointer items-start gap-3 text-[14px]">
-            <input
-              type="checkbox"
-              checked={draft.visibleInTalent}
-              onChange={(e) => up({ visibleInTalent: e.target.checked })}
-              className="mt-1 size-4 accent-[var(--color-brand-900)]"
-            />
-            <span>
-              <span className="font-bold text-ink">Показывать мой профиль работодателям сети</span>
-              <span className="block text-[13px] text-ink-muted">HR видит резюме, подтверждённые навыки и сертификаты, когда подбирает кандидатов на вакансии.</span>
-            </span>
-          </label>
+          <p className="text-[13.5px] text-ink-muted">Видимость для работодателей, псевдоним и условия — во вкладке «Для работодателей».</p>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[13.5px] font-semibold text-ink">
             <input
               type="checkbox"
