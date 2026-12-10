@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import type {
+  Application,
+  ApplicationStage,
   Assignment,
+  CriterionLevel,
   DemoEvent,
   DemoRole,
   ExamAttempt,
@@ -9,10 +12,12 @@ import type {
   Lesson,
   LessonProgress,
   Person,
+  FindingCause,
+  QualityFinding,
   RubricResult,
   SimulationRun,
+  SopAck,
   SopDocument,
-  TalentInvite,
 } from "@/domain/types";
 import { CREATOR_ID, DEMO_TODAY, LEARNER_ID, MANAGER_ID, people as seedPeople } from "@/data/org";
 import { lessons as seedLessons } from "@/data/lessons";
@@ -21,6 +26,10 @@ import { defaultLearnerProfile } from "@/data/talent";
 import { seedSops } from "@/data/sops";
 import { examById } from "@/data/exams";
 import { computeAttempt } from "@/engine/exam";
+import { rubricScore } from "@/engine/rubric";
+import { seedAcks, seedApplications, vacancyById } from "@/data/hiring";
+import { seedFindings } from "@/data/quality";
+import { talentSeed } from "@/data/talent";
 
 /** Single source of truth for progress and results (PRD §12.1–12.2). */
 
@@ -36,10 +45,14 @@ export interface DataState {
   events: DemoEvent[];
   profile: LearnerProfile;
   shortlist: string[];
-  invites: TalentInvite[];
   sops: SopDocument[];
+  acks: SopAck[];
+  applications: Application[];
+  findings: QualityFinding[];
   counter: number;
 }
+
+export type MentorLevels = Record<string, Record<string, CriterionLevel>>; // runId → criterionId → level
 
 export interface Actions {
   setRole: (role: DemoRole) => void;
@@ -55,23 +68,37 @@ export interface Actions {
   linkRun: (attemptId: string, partId: string, runId: string) => void;
   submitAttempt: (attemptId: string) => void;
   discardAttempt: (attemptId: string) => void;
-  reviewAttempt: (attemptId: string, decision: "accepted" | "returned", comment: string, score?: number) => void;
+  reviewAttempt: (attemptId: string, decision: "accepted" | "returned", comment: string, levels?: MentorLevels) => void;
   assign: (input: { personIds: string[]; programId: string; dueDate: string; mandatory: boolean }) => { created: number; skipped: string[] };
   unassign: (assignmentId: string) => void;
-  addPerson: (p: Omit<Person, "id" | "joinedAt" | "status" | "demoAdded">) => string;
-  changeRoleProfile: (personId: string, roleProfileId: string) => void;
+  addPerson: (p: Omit<Person, "id" | "joinedAt" | "status" | "demoAdded">, programIds?: string[]) => string;
+  changeRoleProfile: (personId: string, roleProfileId: string, programIds?: string[]) => void;
   saveLesson: (lesson: Lesson) => void;
   setLessonStatus: (lessonId: string, status: Lesson["status"]) => void;
   updateProfile: (patch: Partial<LearnerProfile>) => void;
   toggleShortlist: (candidateId: string) => void;
-  inviteCandidate: (input: { candidateId: string; format: "online" | "onsite"; proposedDate: string; note: string }) => void;
   addSop: (sop: Omit<SopDocument, "id" | "updatedAt">) => string;
+  updateSop: (id: string, patch: Partial<SopDocument>) => void;
+  approveSop: (id: string, input: { requiresAck: boolean; ackDueDate?: string }) => void;
+  archiveSop: (id: string) => void;
   deleteSop: (id: string) => void;
+  acknowledgeSop: (sopId: string) => void;
+  applyToVacancy: (vacancyId: string) => string;
+  inviteToVacancy: (vacancyId: string, candidateId: string) => string;
+  moveApplication: (id: string, stage: ApplicationStage, patch?: Partial<Application>) => void;
+  hireApplication: (id: string, programIds: string[]) => string | null;
+  createFinding: (f: Omit<QualityFinding, "id" | "status" | "history" | "cause" | "foundAt">) => string;
+  decideFinding: (id: string, input: { cause: FindingCause; ownerPersonId: string; dueDate: string; action: string; programId?: string }) => void;
+  completeFindingAction: (id: string) => void;
+  recheckFinding: (id: string, passed: boolean, note: string) => void;
 }
+
+/** Assignment due date two weeks after the virtual today. */
+export const defaultDue = () => new Date(new Date(DEMO_TODAY + "T00:00:00").getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
 export type AppState = DataState & Actions;
 
-/** Virtual clock: the demo always happens on 9 Dec 2026; time of day is real for ordering. */
+/** Virtual clock: the shared fixtures are dated around 9 Dec 2026; time of day is real for ordering. */
 export function nowISO() {
   const t = new Date();
   const hh = String(t.getHours()).padStart(2, "0");
@@ -94,8 +121,10 @@ export function initialData(): DataState {
     events: seed.events,
     profile: structuredClone(defaultLearnerProfile),
     shortlist: ["cand-01"],
-    invites: [],
     sops: structuredClone(seedSops),
+    acks: structuredClone(seedAcks),
+    applications: structuredClone(seedApplications),
+    findings: structuredClone(seedFindings),
     counter: 1,
   };
 }
@@ -254,34 +283,34 @@ export const useApp = create<AppState>()(
         discardAttempt: (attemptId) =>
           set((s) => ({ attempts: s.attempts.filter((a) => a.id !== attemptId || a.status !== "in_progress") })),
 
-        reviewAttempt: (attemptId, decision, comment, score) => {
-          const a = get().attempts.find((x) => x.id === attemptId);
+        reviewAttempt: (attemptId, decision, comment, levels) => {
+          const st = get();
+          const a = st.attempts.find((x) => x.id === attemptId);
           if (!a) return;
           const exam = examById[a.examId];
-          set((s) => ({
-            attempts: s.attempts.map((x) => {
-              if (x.id !== attemptId) return x;
-              const review = { reviewerId: MANAGER_ID, comment, decision, at: nowISO() };
-              if (decision === "returned") return { ...x, status: "returned", review };
-              // Mentor resolves the undetermined part; primary answers are not changed.
-              const partScores = { ...x.partScores };
-              Object.keys(partScores).forEach((k) => {
-                if (partScores[k] === null) partScores[k] = score ?? 0;
-              });
-              const total =
-                Math.round(exam.parts.reduce((sum, p) => sum + ((partScores[p.id] ?? 0) * p.weight) / 100, 0) * 10) / 10;
-              const skillScores = { ...x.skillScores };
-              exam.skillIds.forEach((k) => (skillScores[k] ??= Math.round(score ?? total)));
-              return {
-                ...x,
-                partScores,
-                skillScores,
-                score: total,
-                status: x.critical.length ? "failed" : total >= exam.passScore ? "passed" : "failed",
-                review,
-              };
-            }),
-          }));
+          const review = { reviewerId: MANAGER_ID, comment, decision, at: nowISO() };
+          if (decision === "returned") {
+            set((s) => ({ attempts: s.attempts.map((x) => (x.id === attemptId ? { ...x, status: "returned", review } : x)) }));
+          } else {
+            // The mentor rates only the criteria the scenario engine could not determine;
+            // the attempt is then recomputed by the same exam engine. Primary answers are untouched.
+            const runs = st.runs.map((r) => {
+              const lv = levels?.[r.id];
+              if (!lv || !r.result) return r;
+              const criteria = r.result.criteria.map((c) => (c.level === null && lv[c.id] !== undefined ? { ...c, level: lv[c.id], assessedBy: "mentor" as const } : c));
+              return { ...r, result: { ...r.result, criteria, score: rubricScore(criteria) } };
+            });
+            const partRuns = Object.fromEntries(Object.entries(a.partRunIds).map(([pid, rid]) => [pid, runs.find((r) => r.id === rid)]));
+            const c = computeAttempt(exam, a.answers, partRuns);
+            set((s) => ({
+              runs,
+              attempts: s.attempts.map((x) =>
+                x.id === attemptId
+                  ? { ...x, partScores: c.partScores, skillScores: c.skillScores, score: c.score, critical: c.critical, status: c.status, pendingReason: c.pendingReason, review }
+                  : x,
+              ),
+            }));
+          }
           log({ type: "exam.reviewed", subjectId: a.personId, objectId: a.examId, actor: MANAGER_ID });
         },
 
@@ -307,14 +336,17 @@ export const useApp = create<AppState>()(
           if (a) log({ type: "assignment.removed", subjectId: a.personId, objectId: a.programId, actor: MANAGER_ID });
         },
 
-        addPerson: (p) => {
+        addPerson: (p, programIds) => {
           const id = nextId("p");
           set((s) => ({ people: [...s.people, { ...p, id, joinedAt: DEMO_TODAY, status: "onboarding", demoAdded: true }] }));
+          programIds?.forEach((programId) => get().assign({ personIds: [id], programId, dueDate: defaultDue(), mandatory: true }));
           return id;
         },
 
-        changeRoleProfile: (personId, roleProfileId) =>
-          set((s) => ({ people: s.people.map((p) => (p.id === personId ? { ...p, roleProfileId } : p)) })),
+        changeRoleProfile: (personId, roleProfileId, programIds) => {
+          set((s) => ({ people: s.people.map((p) => (p.id === personId ? { ...p, roleProfileId } : p)) }));
+          programIds?.forEach((programId) => get().assign({ personIds: [personId], programId, dueDate: defaultDue(), mandatory: true }));
+        },
 
         saveLesson: (lesson) =>
           set((s) => {
@@ -339,22 +371,140 @@ export const useApp = create<AppState>()(
               : [...s.shortlist, candidateId],
           })),
 
-        inviteCandidate: ({ candidateId, format, proposedDate, note }) =>
-          set((s) => ({
-            invites: [
-              ...s.invites.filter((x) => x.candidateId !== candidateId),
-              { candidateId, format, proposedDate, note, at: nowISO(), status: "invited" },
-            ],
-          })),
-
         addSop: (sop) => {
           const id = nextId("sop");
           set((s) => ({ sops: [{ ...sop, id, updatedAt: nowISO() }, ...s.sops] }));
           return id;
         },
 
-        deleteSop: (id) =>
-          set((s) => ({ sops: s.sops.filter((x) => x.id !== id) })),
+        updateSop: (id, patch) => set((s) => ({ sops: s.sops.map((d) => (d.id === id ? { ...d, ...patch, updatedAt: nowISO() } : d)) })),
+
+        approveSop: (id, { requiresAck, ackDueDate }) => {
+          set((s) => ({
+            // A newly approved version replaces the previous approved version of the same document.
+            sops: s.sops.map((d) => {
+              const target = s.sops.find((x) => x.id === id);
+              if (d.id === id) return { ...d, status: "approved" as const, requiresAck, ackDueDate: requiresAck ? ackDueDate : undefined, effectiveFrom: DEMO_TODAY, updatedAt: nowISO() };
+              if (target && d.code === target.code && d.status === "approved") return { ...d, status: "archived" as const };
+              return d;
+            }),
+          }));
+          log({ type: "sop.approved", subjectId: id, objectId: id });
+        },
+
+        archiveSop: (id) => set((s) => ({ sops: s.sops.map((d) => (d.id === id ? { ...d, status: "archived", updatedAt: nowISO() } : d)) })),
+
+        deleteSop: (id) => set((s) => ({ sops: s.sops.filter((x) => x.id !== id || x.status !== "draft") })),
+
+        acknowledgeSop: (sopId) => {
+          const d = get().sops.find((x) => x.id === sopId);
+          if (!d) return;
+          set((s) => ({ acks: [...s.acks.filter((a) => !(a.sopId === sopId && a.personId === LEARNER_ID && a.version === d.version)), { sopId, version: d.version, personId: LEARNER_ID, at: nowISO() }] }));
+          log({ type: "sop.acknowledged", subjectId: LEARNER_ID, objectId: sopId, actor: LEARNER_ID });
+        },
+
+        applyToVacancy: (vacancyId) => {
+          const existing = get().applications.find((a) => a.vacancyId === vacancyId && a.candidateId === "cand-learner");
+          if (existing) return existing.id;
+          const id = nextId("app");
+          const at = nowISO();
+          set((s) => ({ applications: [...s.applications, { id, vacancyId, candidateId: "cand-learner", stage: "new", source: "applied", createdAt: at, updatedAt: at }] }));
+          log({ type: "application.created", subjectId: LEARNER_ID, objectId: vacancyId, actor: LEARNER_ID });
+          return id;
+        },
+
+        inviteToVacancy: (vacancyId, candidateId) => {
+          const existing = get().applications.find((a) => a.vacancyId === vacancyId && a.candidateId === candidateId);
+          if (existing) return existing.id;
+          const id = nextId("app");
+          const at = nowISO();
+          set((s) => ({ applications: [...s.applications, { id, vacancyId, candidateId, stage: "screening", source: "invited", createdAt: at, updatedAt: at }] }));
+          log({ type: "application.created", subjectId: candidateId, objectId: vacancyId, actor: MANAGER_ID });
+          return id;
+        },
+
+        moveApplication: (id, stage, patch) => {
+          set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, ...patch, stage, updatedAt: nowISO() } : a)) }));
+          log({ type: "application.moved", subjectId: id, objectId: stage, actor: MANAGER_ID });
+        },
+
+        hireApplication: (id, programIds) => {
+          const st = get();
+          const app = st.applications.find((a) => a.id === id);
+          if (!app || app.stage === "hired") return null;
+          const vacancy = vacancyById[app.vacancyId];
+          if (app.candidateId === "cand-learner") {
+            // Internal move: the employee changes role, no new person is created.
+            st.changeRoleProfile(LEARNER_ID, vacancy.roleProfileId, programIds);
+            st.moveApplication(id, "hired", { hiredPersonId: LEARNER_ID });
+            log({ type: "candidate.hired", subjectId: LEARNER_ID, objectId: vacancy.id, actor: MANAGER_ID });
+            return LEARNER_ID;
+          }
+          const cand = talentSeed.find((c) => c.id === app.candidateId);
+          if (!cand) return null;
+          const [first, last = ""] = cand.name.split(" ");
+          const personId = st.addPerson(
+            { name: `${first} ${last.slice(0, 1)}.`, siteId: vacancy.siteId, departmentId: vacancy.departmentId, roleProfileId: vacancy.roleProfileId, mentorId: undefined },
+            programIds,
+          );
+          get().moveApplication(id, "hired", { hiredPersonId: personId });
+          log({ type: "candidate.hired", subjectId: personId, objectId: vacancy.id, actor: MANAGER_ID });
+          return personId;
+        },
+
+        createFinding: (f) => {
+          const id = nextId("qf");
+          const at = nowISO();
+          set((s) => ({ findings: [{ ...f, id, cause: null, status: "open", foundAt: at, history: [{ at, text: "Отклонение зафиксировано." }] }, ...s.findings] }));
+          log({ type: "quality.finding.created", subjectId: f.departmentId, objectId: id, actor: MANAGER_ID });
+          return id;
+        },
+
+        decideFinding: (id, { cause, ownerPersonId, dueDate, action, programId }) => {
+          let assignmentId: string | undefined;
+          if (cause === "skill" && programId) {
+            get().assign({ personIds: [ownerPersonId], programId, dueDate, mandatory: true });
+            assignmentId = get().assignments.find((a) => a.personId === ownerPersonId && a.programId === programId && !a.removed)?.id;
+          }
+          const owner = get().people.find((p) => p.id === ownerPersonId);
+          const CAUSE = { skill: "пробел в навыке", process: "процесс", resources: "нехватка ресурсов", equipment: "неисправность оборудования" } as const;
+          set((s) => ({
+            findings: s.findings.map((f) =>
+              f.id === id
+                ? {
+                    ...f,
+                    cause,
+                    ownerPersonId,
+                    dueDate,
+                    action,
+                    assignmentId: assignmentId ?? f.assignmentId,
+                    status: "in_progress",
+                    history: [...f.history, { at: nowISO(), text: `Причина: ${CAUSE[cause]}. Ответственный — ${owner?.name ?? "—"}, срок ${dueDate}.${assignmentId ? " Назначено обучение." : ""}` }],
+                  }
+                : f,
+            ),
+          }));
+        },
+
+        completeFindingAction: (id) =>
+          set((s) => ({
+            findings: s.findings.map((f) => (f.id === id ? { ...f, status: "recheck", history: [...f.history, { at: nowISO(), text: "Корректирующее действие выполнено. Нужна повторная проверка." }] } : f)),
+          })),
+
+        recheckFinding: (id, passed, note) => {
+          set((s) => ({
+            findings: s.findings.map((f) =>
+              f.id === id
+                ? {
+                    ...f,
+                    status: passed ? "closed" : "in_progress",
+                    history: [...f.history, { at: nowISO(), text: passed ? `Повторная проверка пройдена. ${note}`.trim() : `Повторная проверка не пройдена. ${note}`.trim() }],
+                  }
+                : f,
+            ),
+          }));
+          if (passed) log({ type: "quality.finding.closed", subjectId: id, objectId: id, actor: MANAGER_ID });
+        },
       };
     },
     {
@@ -363,8 +513,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => safeStorage),
       migrate: () => initialData() as unknown as AppState, // a new seed version restores the seed
       partialize: (s) => {
-        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, sops, counter } = s;
-        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, invites, sops, counter } as AppState;
+        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, counter } = s;
+        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, counter } as AppState;
       },
     },
   ),

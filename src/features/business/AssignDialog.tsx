@@ -89,7 +89,7 @@ export function AssignDialog({
         onOpenChange(o);
       }}
       title={title}
-      description="Назначение появится у сотрудника и в метриках сразу. Уведомления не отправляются: изменения локальные."
+      description="Назначение сразу появится в плане сотрудника и в метриках."
       wide
       footer={
         <>

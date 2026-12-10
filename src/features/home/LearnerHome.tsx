@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, Flame, Gamepad2, TrendingUp } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, FileCheck2, Gamepad2, Search } from "lucide-react";
 import { useApp } from "@/store/store";
-import { LEARNER_ID, people, sites } from "@/data/org";
+import { LEARNER_ID, people, roleProfiles, sites } from "@/data/org";
 import { examById } from "@/data/exams";
 import { skillById } from "@/data/skills";
 import {
@@ -9,18 +9,19 @@ import {
   assignmentState,
   examAvailability,
   learnerRecommendations,
-  lessonStatus,
   programById,
   programProgress,
   roleCoverage,
+  skillStates,
+  weekActivity,
 } from "@/engine/derive";
-import { competencyHexagon, ratingSummary } from "@/engine/rating";
+import { competencyHexagon, roleReadiness } from "@/engine/rating";
+import { pendingAcksFor } from "@/engine/sop";
+import { vacancies } from "@/data/hiring";
 import { ButtonLink, EmptyState, Panel, ProgressBar, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
-import { dueLabel, fmtDate, formatLabel, levelLabel, plural } from "@/ui/format";
+import { dueLabel, fmtDate, plural } from "@/ui/format";
 import { activityInfo, Cover } from "../common";
 import { CompetencyHexagon } from "../skills/CompetencyHexagon";
-
-const WEEK_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
 export function LearnerHome() {
   const s = useApp();
@@ -28,7 +29,12 @@ export function LearnerHome() {
   const site = sites.find((x) => x.id === me.siteId)!;
   const cov = roleCoverage(s, LEARNER_ID);
   const { axes } = competencyHexagon(s, LEARNER_ID);
-  const rating = ratingSummary(s, LEARNER_ID);
+  const week = weekActivity(s, LEARNER_ID);
+  const acks = pendingAcksFor(s, LEARNER_ID);
+  const targetRoleId = s.profile.targetRoleId ?? "rp-fos";
+  const goal = roleReadiness(skillStates(s, LEARNER_ID), targetRoleId);
+  const goalVacancy = vacancies.find((v) => v.internal && v.roleProfileId === targetRoleId && v.status === "open");
+  const updateProfile = useApp((x) => x.updateProfile);
 
   const mine = activeAssignments(s, LEARNER_ID)
     .map((a) => assignmentState(s, a))
@@ -53,72 +59,70 @@ export function LearnerHome() {
     .filter((r) => !today.some((t) => t.act.id === r.id))
     .slice(0, 2);
 
-  // Discovery lessons (Coursera "Explore / Recommended courses" visual row)
-  const discoverLessons = s.lessons
-    .filter((l) => l.status === "published" && lessonStatus(s, LEARNER_ID, l.id) !== "completed" && l.id !== current?.next?.id)
-    .slice(0, 3);
-
   const passedCerts = s.attempts
     .filter((a) => a.personId === LEARNER_ID && a.status === "passed")
     .sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""));
 
   const firstName = s.profile.fullName.split(" ")[0];
-  const completedLessonsCount = Object.values(s.progress[LEARNER_ID] ?? {}).filter((x) => x.status === "completed").length;
-  const completedSimCount = s.runs.filter((r) => r.personId === LEARNER_ID && r.finishedAt).length;
-  const weeklyDone = Math.min(5, completedLessonsCount + Math.min(2, completedSimCount));
-  const activeDayCount = Math.min(7, Math.max(2, weeklyDone));
-  const rolePct = Math.round((cov.confirmed / Math.max(1, cov.total)) * 100);
+  const goalPct = Math.round((goal.confirmed / Math.max(1, goal.total)) * 100);
 
   return (
     <div className="animate-in">
-      {/* Coursera-style Welcome + Weekly Learning Goal Bar */}
-      <header className="mb-6 flex flex-col gap-4 rounded-[18px] border border-line bg-surface p-5 shadow-card lg:flex-row lg:items-center lg:justify-between lg:px-7">
+      <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-brand-900">
             {cov.profile?.title} · {site.name}
           </p>
-          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[30px]">
-            С возвращением, {firstName}
-          </h1>
+          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[30px]">Добрый день, {firstName}</h1>
           <p className="mt-1 text-[14.5px] text-ink-muted">
-            {today.length > 0
-              ? `У вас ${today.length} ${plural(today.length, "активное задание", "активных задания", "активных заданий")} и ${myPrograms.length} ${plural(myPrograms.length, "программа", "программы", "программ")} в работе.`
-              : "Все назначенные задания выполнены! Можно выбрать новый курс или подготовиться к следующему сертификату."}
+            Готовность к роли: подтверждено {cov.confirmed} из {cov.total} навыков.{" "}
+            {today.length > 0 ? `В плане ${today.length} ${plural(today.length, "шаг", "шага", "шагов")}.` : "Назначенный план выполнен."}
           </p>
         </div>
-
-        {/* Coursera Weekly Goal Widget */}
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface-sunken px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5">
-          <div>
-            <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
-              <Flame className="size-4 text-brand-900" aria-hidden />
-              <span>Цель недели: {weeklyDone} из 5 шагов</span>
-            </div>
-            <p className="mt-0.5 text-[12px] text-ink-subtle">Уроки, тренажёры и тесты засчитываются автоматически</p>
-          </div>
-          <div className="flex items-center gap-1.5" aria-label={`Активных дней на неделе: ${activeDayCount} из 7`}>
-            {WEEK_DAYS.map((day, idx) => {
-              const hit = idx < activeDayCount;
-              return (
-                <span
-                  key={day}
-                  className={cx(
-                    "grid size-7 place-items-center rounded-full text-[11px] font-bold",
-                    hit ? "bg-brand-900 text-white" : "border border-line bg-surface text-ink-subtle",
-                  )}
-                >
-                  {day}
-                </span>
-              );
-            })}
-          </div>
+        <div className="flex items-center gap-3" aria-label={`Активность на этой неделе: ${week.activeDays} из 7 дней`}>
+          <span className="hidden text-[12.5px] font-semibold text-ink-subtle sm:inline">Эта неделя</span>
+          <ol className="flex gap-1">
+            {week.days.map((d) => (
+              <li
+                key={d.date}
+                title={`${d.label}: ${d.count ? `${d.count} ${plural(d.count, "действие", "действия", "действий")}` : d.future ? "впереди" : "нет активности"}`}
+                className={cx(
+                  "grid size-7 place-items-center rounded-full text-[11px] font-bold",
+                  d.count > 0 ? "bg-brand-900 text-white" : d.future ? "border border-dashed border-line text-ink-subtle" : "border border-line bg-surface text-ink-subtle",
+                )}
+              >
+                {d.label}
+              </li>
+            ))}
+          </ol>
         </div>
       </header>
 
-      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* MAIN LEFT COLUMN */}
         <div className="flex min-w-0 flex-col gap-8">
-          {/* 1. Continue Learning Hero Card */}
+          {acks.length > 0 && (
+            <section aria-labelledby="attention-title" className="rounded-[18px] border border-warning/40 bg-warning-soft/40 p-5">
+              <h2 id="attention-title" className="flex items-center gap-2 text-[15.5px] font-bold text-ink">
+                <FileCheck2 className="size-4.5 text-warning-ink" aria-hidden />
+                Ознакомьтесь с обновлёнными стандартами
+              </h2>
+              <ul className="mt-3 flex flex-col gap-2">
+                {acks.map((d) => (
+                  <li key={d.id}>
+                    <Link to={`/standards/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[14px]">
+                      <span className="font-semibold text-ink group-hover:text-brand-900">
+                        {d.code} v{d.version} · {d.title}
+                      </span>
+                      <span className="text-[12.5px] text-ink-muted">{d.ackDueDate ? `подтвердить до ${fmtDate(d.ackDueDate, true)}` : "подтвердить"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+
           {current && next ? (
             <section aria-labelledby="next-title" className="card-interactive overflow-hidden">
               <div className="grid md:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
@@ -270,54 +274,17 @@ export function LearnerHome() {
             )}
           </section>
 
-          {/* 4. Coursera Visual Discovery Feed: Courses & Practice for Your Role */}
-          <section aria-labelledby="discover-title">
-            <SectionTitle
-              id="discover-title"
-              action={
-                <Link to="/learning" className="text-[13.5px] font-semibold text-brand-900 hover:underline">
-                  Весь каталог →
-                </Link>
-              }
-            >
-              Рекомендовано для вашей роли
-            </SectionTitle>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {discoverLessons.map((l) => (
-                <li key={l.id}>
-                  <Link to={`/learning/lesson/${l.id}`} className="card-interactive group flex h-full flex-col overflow-hidden">
-                    <div className="relative aspect-[16/10] overflow-hidden bg-surface-muted">
-                      <Cover src={l.cover} alt={l.coverAlt} position={l.coverPosition} className="transition-transform duration-500 group-hover:scale-[1.04]" />
-                      <span className="absolute left-2.5 top-2.5 rounded-full bg-surface/92 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-sm">
-                        {formatLabel[l.format]}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <p className="text-[11.5px] font-semibold text-brand-900">
-                        {l.section} · {levelLabel[l.level]}
-                      </p>
-                      <h3 className="mt-1 text-[15px] font-bold leading-snug text-ink group-hover:text-brand-900">{l.title}</h3>
-                      <p className="mt-1 line-clamp-2 text-[12.5px] text-ink-muted">{l.summary}</p>
-                      <span className="mt-auto pt-3 text-[12px] font-medium text-ink-subtle">
-                        {l.format === "article" ? `${l.minutes} мин чтения` : "Видеоурок"}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            {recs.length > 0 && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {recs.length > 0 && (
+            <section aria-labelledby="recs-title">
+              <SectionTitle id="recs-title">Закрыть пробелы</SectionTitle>
+              <div className="grid gap-3 sm:grid-cols-2">
                 {recs.map((r) => (
                   <Link key={r.id} to={r.to} className="card-interactive flex min-w-0 items-center gap-3.5 p-4">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-900">
                       <Gamepad2 className="size-5" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11.5px] font-bold text-emerald-700">
-                        {r.kind === "practice" ? "Практика · до +24 к рейтингу" : r.kind === "exam" ? "Экзамен · до +65 к рейтингу" : "Урок · +10 к рейтингу"}
-                      </span>
+                      <span className="block text-[11.5px] font-bold text-ink-subtle">{r.kind === "practice" ? "Тренировка" : r.kind === "exam" ? "Экзамен" : "Материал"}</span>
                       <span className="block truncate text-[14.5px] font-bold text-ink">{r.title}</span>
                       <span className="block truncate text-[12.5px] text-ink-muted">{r.reason}</span>
                     </span>
@@ -325,60 +292,49 @@ export function LearnerHome() {
                   </Link>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
+
+          <Link to="/standards" className="card-interactive flex items-center gap-3.5 p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-sunken text-ink-muted">
+              <Search className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14.5px] font-bold text-ink">Вопрос по работе?</span>
+              <span className="block text-[12.5px] text-ink-muted">Ответ из утверждённых стандартов с указанием пункта</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
+          </Link>
         </div>
 
         {/* RIGHT RAIL (Coursera Learner Rail) */}
         <aside className="flex flex-col gap-5">
-          {/* Widget 1: Profile & Rating */}
           <Panel className="p-5" aria-labelledby="skills-title">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="skills-title" className="text-[16px] font-bold text-ink">
-                Профиль и рейтинг
+                Навыки текущей роли
               </h2>
               <Link to="/skills" className="text-[13px] font-semibold text-brand-900 hover:underline">
-                Подробнее →
+                Профиль →
               </Link>
             </div>
-
             <div className="mt-4 flex items-center gap-4 border-b border-line pb-4">
               <CompetencyHexagon axes={axes} compact className="size-20" />
-              <div className="min-w-0">
-                <p className="text-[26px] font-extrabold leading-none text-ink tabular">
-                  {rating.score}
-                  <span className="ml-1 text-[13px] font-medium text-ink-subtle">/1000</span>
-                </p>
-                <p className="mt-1 text-[13px] font-bold text-brand-900">{rating.level}</p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-700 tabular">
-                  <TrendingUp className="size-3.5" aria-hidden />
-                  {rating.delta30d >= 0 ? `+${rating.delta30d}` : rating.delta30d} за 30 дней
-                </p>
-              </div>
+              <p className="text-[13px] leading-snug text-ink-muted">
+                <span className="block text-[24px] font-extrabold leading-none text-ink tabular">
+                  {cov.confirmed}/{cov.total}
+                </span>
+                подтверждено экзаменом
+              </p>
             </div>
-
             <ul className="mt-4 flex flex-col gap-2.5">
-              {cov.required.slice(0, 5).map((r) => (
+              {cov.required.map((r) => (
                 <li key={r.skillId} className="flex items-center justify-between gap-2 text-[13px]">
                   <span className="min-w-0 truncate text-ink-muted">{skillById[r.skillId].name}</span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    {r.score !== null ? (
-                      <span className="font-bold text-ink tabular">{r.score}</span>
-                    ) : (
-                      <SkillStatusLabel status={r.status} className="text-[12px]" />
-                    )}
-                  </span>
+                  <SkillStatusLabel status={r.status} className="shrink-0 text-[12px]" />
                 </li>
               ))}
             </ul>
-
-            <Link
-              to="/skills?tab=cv"
-              className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13.5px] font-semibold text-brand-900 hover:text-brand-800"
-            >
-              <span>Профиль, рейтинг и резюме</span>
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
           </Panel>
 
           {/* Widget 2: Coursera Accomplishments / Certificates */}
@@ -421,22 +377,41 @@ export function LearnerHome() {
             )}
           </Panel>
 
-          {/* Widget 3: Career Milestone */}
-          <Panel className="hero-aurora p-5">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-brand-900">Карьерная цель</p>
-            <h2 className="mt-1 text-[15.5px] font-bold text-ink">Senior Front Office / Supervisor</h2>
-            <p className="mt-1 text-[13px] text-ink-muted">
-              Подтверждено {cov.confirmed} из {cov.total} обязательных навыков роли ({rolePct}%).
+          <Panel className="p-5" aria-labelledby="goal-title">
+            <h2 id="goal-title" className="text-[16px] font-bold text-ink">
+              Карьерная цель
+            </h2>
+            <label className="mt-3 block text-[12.5px] font-semibold text-ink-subtle" htmlFor="goal-role">
+              Целевая роль
+            </label>
+            <select
+              id="goal-role"
+              value={targetRoleId}
+              onChange={(e) => updateProfile({ targetRoleId: e.target.value })}
+              className="mt-1 h-10 w-full rounded-[9px] border border-line-strong bg-surface px-3 text-[14px] font-semibold text-ink"
+            >
+              {roleProfiles
+                .filter((r) => r.id !== me.roleProfileId)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title}
+                  </option>
+                ))}
+            </select>
+            <p className="mt-3 text-[13px] text-ink-muted tabular">
+              Подтверждено {goal.confirmed} из {goal.total} требований роли
             </p>
-            <ProgressBar value={rolePct} label="Готовность к следующей ступени" className="mt-3 h-2" />
-            <div className="mt-4 flex items-center justify-between text-[13px]">
-              <Link to="/assessment" className="font-semibold text-brand-900 hover:underline">
-                К экзаменам →
-              </Link>
-              <Link to="/talent" className="font-semibold text-ink-muted hover:text-ink">
-                Каталог талантов
-              </Link>
-            </div>
+            <ProgressBar value={goalPct} label="Готовность к целевой роли" className="mt-2 h-2" />
+            {goal.gaps.length > 0 && (
+              <p className="mt-3 text-[13px] text-ink-muted">
+                Не хватает: {goal.gaps.slice(0, 3).map((g) => skillById[g.skillId].name.toLowerCase()).join(", ")}
+                {goal.gaps.length > 3 ? ` и ещё ${goal.gaps.length - 3}` : ""}.
+              </p>
+            )}
+            <Link to="/careers" className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13.5px] font-semibold text-brand-900 hover:text-brand-800">
+              <span>{goalVacancy ? "Открыта внутренняя вакансия" : "Вакансии и план развития"}</span>
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </Panel>
         </aside>
       </div>

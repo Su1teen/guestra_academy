@@ -1,193 +1,257 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
-import * as Tabs from "@radix-ui/react-tabs";
-import { ArrowLeft, Bookmark, CalendarCheck, CheckCircle2, FileText, Printer, Send } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, Printer } from "lucide-react";
 import { useApp } from "@/store/store";
 import { DEMO_TODAY } from "@/data/org";
-import { Button, ButtonLink, EmptyState, Pill } from "@/ui/primitives";
+import { vacancies } from "@/data/hiring";
+import { skillById } from "@/data/skills";
+import { STAGE_LABEL, STAGE_ORDER, matchCandidate, nextStage } from "@/engine/hiring";
+import { Button, ButtonLink, EmptyState, Panel, Pill } from "@/ui/primitives";
 import { Modal } from "@/ui/dialog";
+import { fmtDate } from "@/ui/format";
 import { CompetencyHexagon } from "../skills/CompetencyHexagon";
-import { RatingHistoryCard } from "../skills/RatingHistoryCard";
 import { AVAILABILITY_META, ResumeView } from "../skills/ProfileEditorAndCv";
+import { EvidenceMark } from "../careers/CareersPage";
+import { Notice, RoleGate } from "../business/shared";
 import { useAllCandidates } from "./TalentPage";
 
 export function TalentProfilePage() {
-  const { id = "" } = useParams();
-  const candidates = useAllCandidates();
-  const shortlist = useApp((s) => s.shortlist);
-  const invites = useApp((s) => s.invites);
-  const toggleShortlist = useApp((s) => s.toggleShortlist);
-  const inviteCandidate = useApp((s) => s.inviteCandidate);
+  return (
+    <RoleGate allow={["manager"]} title="Кандидат">
+      <Candidate />
+    </RoleGate>
+  );
+}
 
-  const [tab, setTab] = useState<"cv" | "analytics">("cv");
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [format, setFormat] = useState<"online" | "onsite">("online");
-  const [date, setDate] = useState("2026-12-12");
-  const [note, setNote] = useState("Здравствуйте! Изучили ваш профиль и подтверждённые компетенции в Guestra Academy — будем рады пообщаться на интервью.");
+function Candidate() {
+  const { id = "" } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const candidates = useAllCandidates();
+  const apps = useApp((s) => s.applications);
+  const invite = useApp((s) => s.inviteToVacancy);
+  const move = useApp((s) => s.moveApplication);
+  const hire = useApp((s) => s.hireApplication);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [hireOpen, setHireOpen] = useState(false);
+  const [interviewOpen, setInterviewOpen] = useState(false);
+  const [date, setDate] = useState("2026-12-14");
+  const [format, setFormat] = useState<"online" | "onsite">("onsite");
+  const [picked, setPicked] = useState<string[] | null>(null);
 
   const candidate = candidates.find((c) => c.id === id);
-  if (!candidate) {
-    return (
-      <EmptyState
-        title="Кандидат не найден"
-        text="Возможно, профиль скрыт из каталога или ссылка устарела."
-        action={<ButtonLink to="/talent">К каталогу кандидатов</ButtonLink>}
-      />
-    );
-  }
+  if (!candidate)
+    return <EmptyState title="Кандидат не найден" text="Профиль скрыт или ссылка устарела." action={<ButtonLink to="/talent">К найму</ButtonLink>} />;
 
-  const saved = shortlist.includes(candidate.id);
-  const invite = invites.find((x) => x.candidateId === candidate.id);
+  const vacId = params.get("vacancy") ?? apps.find((a) => a.candidateId === id)?.vacancyId ?? vacancies[0].id;
+  const vac = vacancies.find((v) => v.id === vacId)!;
+  const m = matchCandidate(vac, candidate);
+  const app = apps.find((a) => a.candidateId === id && a.vacancyId === vac.id);
+  const next = app ? nextStage(app.stage) : null;
   const av = AVAILABILITY_META[candidate.availability];
+  const progIds = picked ?? m.programs.map((p) => p.id);
+  const closed = app?.stage === "hired" || app?.stage === "rejected";
 
-  const ratingObj = {
-    score: candidate.rating,
-    maxScore: 1000,
-    level: candidate.levelLabel,
-    delta30d: candidate.ratingDelta30d,
-    breakdown: {
-      base: 500,
-      exams: candidate.ratingHistory.filter((h) => h.category === "exam").reduce((a, b) => a + b.delta, 0),
-      simulations: candidate.ratingHistory.filter((h) => h.category === "simulation").reduce((a, b) => a + b.delta, 0),
-      lessons: candidate.ratingHistory.filter((h) => h.category === "lesson").reduce((a, b) => a + b.delta, 0),
-      penalties: candidate.ratingHistory.filter((h) => h.category === "penalty").reduce((a, b) => a + b.delta, 0),
-    },
-    history: candidate.ratingHistory,
+  const advance = () => {
+    if (!app || !next) return;
+    if (next === "interview") return setInterviewOpen(true);
+    if (next === "hired") return setHireOpen(true);
+    move(app.id, next, next === "training" ? { trainingProgramIds: progIds } : undefined);
+    setMsg(`${candidate.name}: этап «${STAGE_LABEL[next]}».`);
   };
-
-  const tabCls =
-    "relative inline-flex h-11 shrink-0 items-center gap-2 px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
 
   return (
     <div className="animate-in">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/talent" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+        <Link to={`/talent?vacancy=${vac.id}`} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
-          Все кандидаты
+          {vac.title}
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => toggleShortlist(candidate.id)}
-            aria-pressed={saved}
-            className={
-              saved
-                ? "inline-flex h-10 items-center gap-2 rounded-[11px] border border-brand-900 bg-brand-900 px-4 text-sm font-semibold text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.45)] transition-colors hover:bg-brand-800"
-                : "inline-flex h-10 items-center gap-2 rounded-[11px] border border-line-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-900/40 hover:text-brand-900"
-            }
-          >
-            <Bookmark className={saved ? "size-4 fill-current" : "size-4"} aria-hidden />
-            {saved ? "В шорт-листе" : "В шорт-лист"}
-          </button>
-          <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
-            Скачать PDF
-          </Button>
-          <Button variant={invite ? "emerald" : "primary"} icon={invite ? CalendarCheck : Send} onClick={() => setInviteOpen(true)}>
-            {invite ? "Приглашение отправлено" : "Пригласить на интервью"}
-          </Button>
-        </div>
+        <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
+          Печать резюме
+        </Button>
       </div>
+      {msg && <Notice onClose={() => setMsg(null)}>{msg}</Notice>}
 
-      {invite && (
-        <div role="status" className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-[14px] font-semibold text-emerald-700 print:hidden">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            Кандидат приглашён на {invite.format === "online" ? "онлайн-интервью" : "очную встречу"} ({invite.proposedDate}). Запись сохранена в демо-сессии.
-          </span>
-        </div>
-      )}
-
-      <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
-        <Pill tone={av.tone}>{av.label}</Pill>
-        {candidate.isCurrentLearner && (
-          <Link to="/skills?tab=edit" className="text-[13px] font-semibold text-brand-900 hover:underline">
-            Это ваш профиль · Редактировать →
-          </Link>
-        )}
-      </div>
-
-      <Tabs.Root value={tab} onValueChange={(v) => setTab(v as "cv" | "analytics")}>
-        <Tabs.List aria-label="Разделы карточки кандидата" className="mb-6 flex gap-6 overflow-x-auto border-b border-line print:hidden">
-          <Tabs.Trigger value="cv" className={tabCls}>
-            <FileText className="size-4" aria-hidden />
-            Резюме (CV) и подтверждения
-          </Tabs.Trigger>
-          <Tabs.Trigger value="analytics" className={tabCls}>
-            Компетенции и рейтинг
-          </Tabs.Trigger>
-        </Tabs.List>
-
-        <Tabs.Content value="cv">
-          <ResumeView candidate={candidate} showPrint={false} />
-        </Tabs.Content>
-
-        <Tabs.Content value="analytics">
-          <div className="grid gap-6 xl:grid-cols-2">
-            <CompetencyHexagon
-              axes={candidate.axes}
-              title={`Профиль компетенций · ${candidate.name}`}
-              subtitle="Подтверждённые и практические показатели на платформе"
-            />
-            <RatingHistoryCard rating={ratingObj} />
+      <div className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] print:hidden">
+        <Panel className="p-5 md:p-6" aria-labelledby="req-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="req-title" className="text-[18px] font-bold text-ink">
+              Требования вакансии
+            </h2>
+            <span className="text-[13.5px] font-semibold text-ink tabular">
+              Подтверждено {m.confirmed} из {m.total}
+            </span>
           </div>
-        </Tabs.Content>
-      </Tabs.Root>
+          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {m.rows.map((r) => (
+              <li key={r.skillId} className="flex items-center justify-between gap-3 border-b border-line/70 py-1.5 text-[13.5px]">
+                <span className="min-w-0 text-ink">{skillById[r.skillId].name}</span>
+                <EvidenceMark level={r.level} />
+              </li>
+            ))}
+          </ul>
+          {m.gaps.length > 0 && m.programs.length > 0 && (
+            <p className="mt-4 text-[13.5px] text-ink-muted">
+              Подготовка до или после найма: {m.programs.map((p) => p.title).join(", ")}.
+            </p>
+          )}
+        </Panel>
+
+        <Panel className="flex flex-col p-5" aria-labelledby="stage-title">
+          <h2 id="stage-title" className="text-[16px] font-bold text-ink">
+            Отбор
+          </h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Pill tone={av.tone}>{av.label}</Pill>
+            {candidate.isCurrentLearner && <Pill tone="info">Сотрудник сети</Pill>}
+          </div>
+          {app ? (
+            <>
+              <ol className="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[12.5px]" aria-label="Этапы">
+                {STAGE_ORDER.map((st) => {
+                  const idx = STAGE_ORDER.indexOf(st);
+                  const cur = STAGE_ORDER.indexOf(app.stage);
+                  return (
+                    <li key={st} aria-current={st === app.stage ? "step" : undefined} className={idx < cur ? "text-ink-subtle line-through" : st === app.stage ? "font-bold text-brand-900" : "text-ink-subtle"}>
+                      {STAGE_LABEL[st]}
+                      {st !== "hired" && <span aria-hidden className="ml-2 text-line-strong">›</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+              {app.stage === "rejected" && <p className="mt-3 text-[13.5px] font-semibold text-danger">Отказ</p>}
+              {app.interview && (
+                <p className="mt-3 text-[13.5px] text-ink-muted">
+                  Интервью {app.interview.format === "online" ? "онлайн" : "в отеле"}, {fmtDate(app.interview.date, true)}
+                </p>
+              )}
+              {app.trainingProgramIds?.length ? (
+                <p className="mt-2 text-[13.5px] text-ink-muted">Подготовка: {app.trainingProgramIds.length} программы</p>
+              ) : null}
+              {!closed && (
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  {next && <Button onClick={advance}>{next === "hired" ? "Оформить приём" : `На этап «${STAGE_LABEL[next]}»`}</Button>}
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      move(app.id, "rejected");
+                      setMsg(`${candidate.name}: отказ по вакансии «${vac.title}».`);
+                    }}
+                  >
+                    Отказать
+                  </Button>
+                </div>
+              )}
+              {app.stage === "hired" && app.hiredPersonId && (
+                <ButtonLink to={`/business/people/${app.hiredPersonId}`} variant="secondary" className="mt-4 self-start">
+                  Карточка сотрудника
+                </ButtonLink>
+              )}
+            </>
+          ) : (
+            <div className="mt-4">
+              <p className="text-[13.5px] text-ink-muted">Кандидат не участвует в отборе по этой вакансии.</p>
+              <Button className="mt-3" onClick={() => { invite(vac.id, candidate.id); setMsg(`${candidate.name} приглашён(а) в отбор.`); }}>
+                Пригласить в отбор
+              </Button>
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <div className="mb-8 print:hidden">
+        <CompetencyHexagon axes={candidate.axes} title="Профиль компетенций" subtitle="Экзамены и практика на платформе; «нет данных» — направление не оценивалось" />
+      </div>
+
+      <ResumeView candidate={candidate} showPrint={false} />
 
       <Modal
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title={`Пригласить на интервью · ${candidate.name}`}
-        description="Отправка приглашения моделируется локально в демо — email и SMS не отправляются."
+        open={interviewOpen}
+        onOpenChange={setInterviewOpen}
+        title={`Интервью · ${candidate.name}`}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setInviteOpen(false)}>
+            <Button variant="secondary" onClick={() => setInterviewOpen(false)}>
               Отмена
             </Button>
             <Button
               onClick={() => {
-                inviteCandidate({ candidateId: candidate.id, format, proposedDate: date, note });
-                setInviteOpen(false);
+                if (app) move(app.id, "interview", { interview: { format, date } });
+                setInterviewOpen(false);
+                setMsg(`Интервью назначено на ${fmtDate(date, true)}.`);
               }}
             >
-              Отправить приглашение
+              Назначить
             </Button>
           </>
         }
       >
-        <div className="flex flex-col gap-4 text-[14px]">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5">
-              <span className="font-semibold text-ink">Формат встречи</span>
-              <select
-                value={format}
-                onChange={(e) => setFormat(e.target.value as "online" | "onsite")}
-                className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
-              >
-                <option value="online">Онлайн (видеозвонок)</option>
-                <option value="onsite">Очно в отеле / ресторане</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="font-semibold text-ink">Предлагаемая дата</span>
-              <input
-                type="date"
-                min={DEMO_TODAY}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
-              />
-            </label>
-          </div>
+        <div className="grid gap-3 text-[14px] sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
-            <span className="font-semibold text-ink">Сообщение кандидату</span>
-            <textarea
-              rows={3}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="rounded-[11px] border border-line-strong bg-surface px-3 py-2"
-            />
+            <span className="font-semibold">Формат</span>
+            <select value={format} onChange={(e) => setFormat(e.target.value as "online" | "onsite")} className="h-10 rounded-[11px] border border-line-strong bg-surface px-3">
+              <option value="onsite">В отеле</option>
+              <option value="online">Онлайн</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="font-semibold">Дата</span>
+            <input type="date" min={DEMO_TODAY} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-[11px] border border-line-strong bg-surface px-3" />
           </label>
         </div>
+      </Modal>
+
+      <Modal
+        open={hireOpen}
+        onOpenChange={setHireOpen}
+        title={`Приём · ${candidate.name}`}
+        description={
+          candidate.isCurrentLearner
+            ? `Сотрудник переходит на роль «${m.role.title}». Подтверждённые навыки засчитываются.`
+            : `Будет создан сотрудник на адаптации: ${m.role.title}, ${vac.title}.`
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setHireOpen(false)}>
+              Отмена
+            </Button>
+            <Button
+              onClick={() => {
+                if (!app) return;
+                const pid = hire(app.id, progIds);
+                setHireOpen(false);
+                if (pid) navigate(`/business/people/${pid}`);
+              }}
+            >
+              Принять на работу
+            </Button>
+          </>
+        }
+      >
+        {m.programs.length === 0 ? (
+          <p className="text-[14px] text-ink-muted">Все требования роли подтверждены — обучение не требуется.</p>
+        ) : (
+          <fieldset className="flex flex-col gap-2 text-[14px]">
+            <legend className="mb-1 font-semibold">Программы адаптации по пробелам (срок — 2 недели)</legend>
+            {m.programs.map((p) => (
+              <label key={p.id} className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 accent-[var(--color-brand-900)]"
+                  checked={progIds.includes(p.id)}
+                  onChange={() => setPicked(progIds.includes(p.id) ? progIds.filter((x) => x !== p.id) : [...progIds, p.id])}
+                />
+                <span>
+                  <span className="font-semibold">{p.title}</span>
+                  <span className="block text-[12.5px] text-ink-muted">
+                    закрывает: {p.skillIds.filter((k) => m.gaps.some((g) => g.skillId === k)).map((k) => skillById[k].name.toLowerCase()).join(", ")}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
       </Modal>
     </div>
   );

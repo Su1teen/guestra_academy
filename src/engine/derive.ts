@@ -181,3 +181,20 @@ export function learnerRecommendations(s: DataState, personId: string): Recommen
 
 export const programById = Object.fromEntries(programs.map((p) => [p.id, p]));
 export const simulationById = Object.fromEntries(simulations.map((x) => [x.id, x]));
+
+// ── Weekly activity (real dated events, Mon–Sun of the current week) ────────
+
+export function weekActivity(s: DataState, personId: string) {
+  const today = new Date(DEMO_TODAY + "T00:00:00Z");
+  const monday = new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * 86400000);
+  const dates: string[] = [];
+  Object.values(s.progress[personId] ?? {}).forEach((p) => p.completedAt && dates.push(p.completedAt.slice(0, 10)));
+  s.runs.filter((r) => r.personId === personId && r.finishedAt).forEach((r) => dates.push(r.finishedAt!.slice(0, 10)));
+  s.attempts.filter((a) => a.personId === personId && a.submittedAt).forEach((a) => dates.push(a.submittedAt!.slice(0, 10)));
+  const labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const days = labels.map((label, i) => {
+    const date = new Date(monday.getTime() + i * 86400000).toISOString().slice(0, 10);
+    return { label, date, count: dates.filter((d) => d === date).length, future: date > DEMO_TODAY };
+  });
+  return { days, total: days.reduce((t, d) => t + d.count, 0), activeDays: days.filter((d) => d.count > 0).length };
+}

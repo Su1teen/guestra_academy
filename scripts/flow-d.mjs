@@ -15,13 +15,13 @@ const TITLE = "Ранний выезд: как закрыть счёт без с
 await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear());
 await role(/Методист/); await page.goto(BASE + "/"); await page.waitForTimeout(300);
 console.log("creator home:", page.url().endsWith("/business/content")); await shot("studio");
-await page.getByRole("link", { name: "Новая статья" }).first().click(); await page.waitForTimeout(200);
+await page.getByRole("link", { name: "Новый материал" }).first().click(); await page.waitForTimeout(200);
 await page.getByRole("button", { name: "Сохранить черновик" }).click();
 console.log("validation errors:", await page.locator('[id$="-err"]').count()); await shot("editor-errors");
 await page.getByLabel("Название").fill(TITLE);
 await page.getByLabel("Краткое описание").fill("Порядок действий администратора, когда гость уезжает раньше срока: проверка счёта, мини-бара и возврата по тарифу.");
 await page.getByLabel("Раздел").selectOption("Front Office");
-await page.getByLabel("Booking Operations").check(); await page.getByLabel("Policy Compliance").check();
+await page.getByLabel("Операции бронирования").check(); await page.getByLabel("Соблюдение тарифов и полномочий").check();
 await page.getByLabel("Текст статьи").fill("Ранний выезд — частая ситуация на стойке. Гость торопится, и важно не пропустить проверку счёта.\n\nСначала уточните причину и новую дату выезда, затем проверьте условия тарифа: возврат за неиспользованные ночи возможен только по правилам тарифа и после согласования.\n\nЗафиксируйте договорённость в системе и выдайте гостю итоговый счёт.");
 await page.getByLabel("Блок шагов · заголовок").fill("Порядок при раннем выезде");
 await page.getByLabel("Шаги · по одному в строке").fill("Уточнить причину и новую дату\nПроверить условия тарифа\nЗапросить проверку мини-бара\nСогласовать возврат с руководителем\nВыдать итоговый счёт");

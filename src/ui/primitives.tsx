@@ -253,7 +253,7 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon?: LucideI
   );
 }
 
-export function DemoNote({ children, className }: { children: ReactNode; className?: string }) {
+export function Note({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cx("flex items-start gap-2 text-[12.5px] leading-snug text-ink-subtle", className)}>
       <span className="mt-[5px] inline-block size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />

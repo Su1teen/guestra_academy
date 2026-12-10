@@ -7,7 +7,7 @@ import { skillById } from "@/data/skills";
 import { finishedRuns, simulationById } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
 import type { SimulationRun } from "@/domain/types";
-import { Button, ButtonLink, DemoNote, EmptyState, Panel, Pill, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Note, EmptyState, Panel, Pill, cx } from "@/ui/primitives";
 import { fmtDateTime, levelLabel } from "@/ui/format";
 import { roleplays } from "./registry";
 import { RoleplaySession } from "./RoleplaySession";
@@ -157,7 +157,7 @@ export function SimulationPage() {
             <Panel className="p-5 md:p-6">
               <FeedbackLists result={r} />
             </Panel>
-            <DemoNote>Сценарная оценка; не AI-семантический анализ. Доказательства — только ваши реплики и действия. Тренировка не подтверждает квалификацию.</DemoNote>
+            <p className="text-[12.5px] text-ink-subtle">Доказательства — только ваши реплики и действия. Тренировка не подтверждает квалификацию: её подтверждает экзамен.</p>
           </div>
           <aside className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -307,7 +307,7 @@ export function SimulationPage() {
             <History runs={history} />
           </div>
           {!roleplay && !Mechanic && (
-            <DemoNote>Механика этого тренажёра подключается в следующей фазе сборки.</DemoNote>
+            <Note>Тренажёр готовится методистом и скоро станет доступен.</Note>
           )}
           <Button variant="quiet" size="sm" onClick={() => navigate("/simulation")} className="self-start">
             Все тренажёры

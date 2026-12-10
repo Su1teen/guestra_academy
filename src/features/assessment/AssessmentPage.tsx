@@ -10,7 +10,7 @@ import { examAvailability, programById, simulationById } from "@/engine/derive";
 import { scoreQuestion } from "@/engine/exam";
 import { formatScore } from "@/engine/rubric";
 import type { ExamAttempt } from "@/domain/types";
-import { Button, ButtonLink, DemoNote, EmptyState, Panel, cx } from "@/ui/primitives";
+import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { fmtDateTime, plural } from "@/ui/format";
 import { AttemptShell } from "./AttemptShell";
 import { CriteriaBars } from "../simulation/RubricResultView";
@@ -230,8 +230,8 @@ export function AssessmentPage() {
                 </h2>
                 <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[14.5px] text-ink">
                   <li>Условие прохождения: {exam.condition}.</li>
-                  <li>Подсказки и AI Mentor недоступны; правильные ответы и критерии показываются после отправки.</li>
-                  <li>Ответы сохраняются в этом браузере — можно выйти и продолжить.</li>
+                  <li>Подсказки недоступны; правильные ответы и критерии показываются после отправки.</li>
+                  <li>Ответы сохраняются автоматически — можно выйти и продолжить.</li>
                   <li>Попыток: {exam.maxAttempts}. Тренировки в Simulation не ограничены.</li>
                 </ul>
               </section>
@@ -327,7 +327,7 @@ export function AssessmentPage() {
               </ol>
             </div>
           )}
-          <DemoNote>Демонстрационный экзамен. Пороги и веса — проектные допущения, утверждаются методистом. Это не государственная аттестация.</DemoNote>
+          <p className="text-[12.5px] text-ink-subtle">Пороги и веса утверждает методист. Сертификат Guestra Academy не является государственной аттестацией.</p>
         </aside>
       </div>
 

@@ -121,7 +121,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold leading-tight">{exam.title}</p>
             <p className="text-[12.5px] text-ink-muted">
-              {exam.id} · версия {exam.version} · ответы сохраняются локально
+              {exam.id} · версия {exam.version} · ответы сохраняются автоматически
             </p>
           </div>
           <Button variant="ghost" size="sm" icon={LogOut} onClick={() => setExitOpen(true)}>
@@ -259,7 +259,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
         open={exitOpen}
         onOpenChange={setExitOpen}
         title="Выйти из попытки?"
-        description="Ответы сохранены в этом браузере. Вы сможете продолжить попытку позже — она не будет отправлена."
+        description="Ответы сохранены. Вы сможете продолжить попытку позже — она не будет отправлена."
         confirmLabel="Выйти"
         cancelLabel="Остаться"
         onConfirm={onExit}

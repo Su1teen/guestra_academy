@@ -32,9 +32,9 @@ export const S02_GUEST = { name: "Дана Ким", initials: "ДК" };
 export const S02_OPENING = "Добрый день. У нас изменились планы, можно перенести бронь на 21 декабря?";
 
 export const S02_FACTS = [
-  { label: "Бронь", value: "DEMO-208 · 14–16 декабря, 2 ночи" },
+  { label: "Бронь", value: "BK-208 · 14–16 декабря, 2 ночи" },
   { label: "Стоимость", value: "120 000 ₸ · предоплата 60 000 ₸" },
-  { label: "Политика", value: "DEMO-FLEX: перенос по наличию; возврат — только после согласования руководителя" },
+  { label: "Политика", value: "FLEX: перенос по наличию; возврат — только после согласования руководителя" },
   { label: "21–23 дек", value: "Свободно · 140 000 ₸ (разница 20 000 ₸)" },
   { label: "22–24 дек", value: "Свободно · по прежней цене 120 000 ₸" },
 ];
@@ -118,7 +118,7 @@ export function replyS02(prev: S02State, text: string): { state: S02State; reply
   } else if (has("offer_change") || has("offer_alt") || says21 || says22 || has("price_explain")) {
     if (!s.knowsBooking && !s.checked) {
       s.knowsBooking = true;
-      reply = "А вы уже посмотрели мою бронь? Номер DEMO-208, предоплата внесена.";
+      reply = "А вы уже посмотрели мою бронь? Номер BK-208, предоплата внесена.";
     } else {
       s.offered21 ||= says21 || (has("offer_change") && !says22);
       s.offeredAlt ||= says22;
@@ -138,11 +138,11 @@ export function replyS02(prev: S02State, text: string): { state: S02State; reply
   } else if (has("ask_booking") && !s.knowsBooking) {
     s.knowsBooking = true;
     s.stage = "identify";
-    reply = "DEMO-208. Предоплата уже внесена.";
+    reply = "BK-208. Предоплата уже внесена.";
   } else if (has("check")) {
     if (!s.knowsBooking) {
       s.knowsBooking = true;
-      reply = "Бронь DEMO-208, если нужно. Жду.";
+      reply = "Бронь BK-208, если нужно. Жду.";
     } else {
       reply = "Хорошо, жду.";
     }
@@ -235,7 +235,7 @@ export function evaluateS02(messages: ChatMessage[], s: S02State, crm?: CrmState
           : "Возврат не направлен на согласование."
         : s.priceExplained
           ? "Разница в цене названа до согласия гостя."
-          : "Условия DEMO-FLEX проверены частично.",
+          : "Условия FLEX проверены частично.",
   };
 
   // Solution = CRM accuracy: what was agreed must equal what was saved
@@ -298,7 +298,7 @@ export function evaluateS02(messages: ChatMessage[], s: S02State, crm?: CrmState
   const improvedPhrase = !s.consent && !s.refundBranch
     ? "«На 21–23 декабря есть номер, стоимость 140 000 ₸ — на 20 000 ₸ выше; с учётом предоплаты к оплате 80 000 ₸. Можно сохранить прежнюю цену при заезде 22 декабря. Какой вариант вам удобнее?»"
     : s.refundBranch && !refundReq
-      ? "«Возврат по тарифу DEMO-FLEX согласует руководитель. Я сейчас создам запрос и сообщу решение сегодня до 18:00»."
+      ? "«Возврат по тарифу FLEX согласует руководитель. Я сейчас создам запрос и сообщу решение сегодня до 18:00»."
       : !crmTrace
         ? "«Бронь обновлена на 21–23 декабря. Новое подтверждение отправлю в течение 15 минут, я отметила это в карточке»."
         : undefined;

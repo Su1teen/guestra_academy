@@ -16,14 +16,14 @@ import { LEARNER_ID, people, sites } from "@/data/org";
 import { skillById } from "@/data/skills";
 import { examById } from "@/data/exams";
 import { finishedRuns, programById, roleCoverage, simulationById, skillStates } from "@/engine/derive";
-import { competencyHexagon, learnerAsTalentCandidate, ratingSummary } from "@/engine/rating";
+import { activitySummary, competencyHexagon, learnerAsTalentCandidate } from "@/engine/rating";
 import type { SkillState } from "@/domain/types";
 import { Button, ButtonLink, Panel, SkillStatusLabel, cx } from "@/ui/primitives";
 import { Drawer } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
 import { CareerPath } from "./SkillsExtras";
 import { CompetencyHexagon } from "./CompetencyHexagon";
-import { RatingHistoryCard } from "./RatingHistoryCard";
+import { ActivityCard } from "./ActivityCard";
 import { AVAILABILITY_META, ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
 
 function scaleLabel(score: number) {
@@ -74,7 +74,7 @@ export function SkillsPage() {
   const cov = roleCoverage(s, LEARNER_ID);
   const states = skillStates(s, LEARNER_ID);
   const { axes, planText } = competencyHexagon(s, LEARNER_ID);
-  const rating = ratingSummary(s, LEARNER_ID);
+  const activity = activitySummary(s, LEARNER_ID);
   const candidate = learnerAsTalentCandidate(s);
   const av = AVAILABILITY_META[s.profile.availability];
 
@@ -166,8 +166,8 @@ export function SkillsPage() {
                 {s.profile.visibleInTalent && (
                   <>
                     <span>·</span>
-                    <Link to="/talent/cand-learner" className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-                      Виден в «Талантах»
+                    <Link to="/careers" className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                      Профиль виден работодателям
                     </Link>
                   </>
                 )}
@@ -188,10 +188,10 @@ export function SkillsPage() {
         {/* Flat hairline-divided Student Stats Bar (no nested boxes) */}
         <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-line pt-6 sm:grid-cols-5 sm:divide-x sm:divide-line">
           <div className="sm:pr-4">
-            <dt className="text-[12px] font-medium text-ink-subtle">Рейтинг Guestra</dt>
+            <dt className="text-[12px] font-medium text-ink-subtle">Учебная активность</dt>
             <dd className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{rating.score}</span>
-              <span className="text-[12px] font-semibold text-emerald-700">{rating.level}</span>
+              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{activity.xp}</span>
+              <span className="text-[12px] font-semibold text-ink-subtle">XP</span>
             </dd>
           </div>
           <div className="sm:px-5">
@@ -206,14 +206,14 @@ export function SkillsPage() {
             </dd>
           </div>
           <div className="sm:px-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Уроки</dt>
+            <dt className="text-[12px] font-medium text-ink-subtle">Материалы</dt>
             <dd className="mt-1 flex items-baseline gap-1.5">
               <span className="text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.lessons}</span>
               <span className="text-[12px] text-ink-subtle">из {s.lessons.filter((l) => l.status === "published").length}</span>
             </dd>
           </div>
           <div className="sm:px-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Симуляции</dt>
+            <dt className="text-[12px] font-medium text-ink-subtle">Тренировки</dt>
             <dd className="mt-1 text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.simulations}</dd>
           </div>
           <div className="col-span-2 sm:col-span-1 sm:pl-5">
@@ -232,7 +232,7 @@ export function SkillsPage() {
       <Tabs.Root value={tab} onValueChange={setTab} className="mt-6">
         <Tabs.List aria-label="Разделы профиля" className="mb-6 flex gap-6 overflow-x-auto border-b border-line">
           <Tabs.Trigger value="overview" className={tabCls}>
-            Обзор и статистика
+            Навыки
           </Tabs.Trigger>
           <Tabs.Trigger value="certificates" className={tabCls}>
             Сертификаты ({passedAttempts.length})
@@ -241,7 +241,7 @@ export function SkillsPage() {
             Моё CV (Резюме)
           </Tabs.Trigger>
           <Tabs.Trigger value="edit" className={tabCls}>
-            Личные и профданные
+            Личные данные
           </Tabs.Trigger>
         </Tabs.List>
 
@@ -251,10 +251,10 @@ export function SkillsPage() {
             <CompetencyHexagon
               axes={axes}
               title="Профиль компетенций сотрудника"
-              subtitle="Сравнение ваших результатов с целевым стандартом роли"
+              subtitle="Результаты экзаменов и практики против целевого уровня"
               planText={planText}
             />
-            <RatingHistoryCard rating={rating} />
+            <ActivityCard activity={activity} />
           </div>
 
           {/* Certificates strip (Coursera Accomplishments) */}
@@ -419,9 +419,9 @@ export function SkillsPage() {
                     <div className="flex flex-1 flex-col p-5">
                       <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">Подтверждённые навыки</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {(certObj?.skills ?? []).map((sk) => (
+                        {(certObj?.skillIds ?? []).map((sk) => (
                           <span key={sk} className="rounded-full bg-brand-50 px-2.5 py-1 text-[12.5px] font-semibold text-brand-900">
-                            {sk}
+                            {skillById[sk]?.name ?? sk}
                           </span>
                         ))}
                       </div>

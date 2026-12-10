@@ -48,7 +48,7 @@ function RouteError() {
     <div className="p-6">
       <EmptyState
         title={err?.status === 404 ? "Страница не найдена" : "Что-то пошло не так"}
-        text={err?.status === 404 ? "Проверьте адрес или вернитесь на главную." : "Попробуйте обновить страницу. Данные демо сохранены в браузере."}
+        text={err?.status === 404 ? "Проверьте адрес или вернитесь на главную." : "Попробуйте обновить страницу. Введённые данные сохранены."}
         action={
           <div className="flex gap-2">
             <ButtonLink to="/">На главную</ButtonLink>
@@ -89,6 +89,11 @@ const router = createBrowserRouter([
       { path: "/skills/public", lazy: page(() => import("@/features/skills/CredentialPages"), "PublicProfilePreview") },
       { path: "/talent", lazy: page(() => import("@/features/talent/TalentPage"), "TalentPage") },
       { path: "/talent/:id", lazy: page(() => import("@/features/talent/TalentProfilePage"), "TalentProfilePage") },
+      { path: "/standards", lazy: page(() => import("@/features/standards/StandardsPage"), "StandardsPage") },
+      { path: "/standards/:id", lazy: page(() => import("@/features/standards/StandardsPage"), "StandardPage") },
+      { path: "/careers", lazy: page(() => import("@/features/careers/CareersPage"), "CareersPage") },
+      { path: "/search", lazy: page(() => import("@/features/search/SearchPage"), "SearchPage") },
+      { path: "/quality", lazy: page(() => import("@/features/quality/QualityPage"), "QualityPage") },
       { path: "/business", lazy: page(() => import("@/features/business/BusinessPage"), "BusinessPage") },
       { path: "/business/review", lazy: page(() => import("@/features/business/ReviewQueue"), "ReviewQueue") },
       { path: "/business/people/:id", lazy: page(() => import("@/features/business/PersonPage"), "PersonPage") },

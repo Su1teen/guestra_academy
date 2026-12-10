@@ -36,20 +36,25 @@ console.log("group:", await d.getByRole("status").innerText()); await shot("assi
 
 // review queue: validation, then accept
 await page.goto(BASE + "/business/review"); await shot("review");
-await page.getByRole("button", { name: "Принять оценку" }).click();
+await page.getByRole("button", { name: "Принять", exact: true }).click();
 console.log("validation:", await page.getByRole("alert").innerText());
-await page.getByLabel(/Оценка части/).fill("70");
 await page.getByLabel("Комментарий для сотрудника").fill("Хорошее начало, но нужно довести разговор до решения и договориться о времени.");
-console.log("preview:", (await text()).match(/Итог при принятии:[^\n]+/)?.[0]);
-await page.getByRole("button", { name: "Принять оценку" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Принять" }).click(); await page.waitForTimeout(200);
+await page.getByRole("button", { name: "Принять", exact: true }).click();
+console.log("validation 2:", await page.getByRole("alert").innerText());
+const groups = page.locator("fieldset:has(legend:text('Оценка наставника'))");
+const n = await groups.count();
+for (let i = 0; i < n; i++) await groups.nth(i).locator("label").nth(3).click();
+console.log("criteria rated:", n, "| preview:", (await text()).match(/Итог при принятии:[^\n]+/)?.[0]);
+await shot("review-levels");
+await page.getByRole("button", { name: "Принять", exact: true }).click(); await page.getByRole("dialog").getByRole("button", { name: "Принять" }).click(); await page.waitForTimeout(200);
 await shot("review-done"); console.log("after:", (await text()).match(/Оценка принята[^\n]*/)?.[0], "| queue empty:", (await text()).includes("Очередь пуста"));
 
 // Intelligence: filter, heatmap drill-down → assign, empty selection
 await page.goto(BASE + "/intelligence"); await page.waitForTimeout(300); await shot("intel");
-const kpi = async () => (await text()).match(/Completion rate\s+(\S+)/)?.[1] + " / " + (await text()).match(/(\d+ из \d+ обязательных назначений|нет назначений)/)?.[1];
+const kpi = async () => (await text()).match(/Обучение завершено\s+(\S+)/)?.[1] + " / " + (await text()).match(/(\d+ из \d+ обязательных назначений|нет назначений)/)?.[1];
 console.log("all:", await kpi());
 await page.getByLabel("Объект").selectOption("lake"); await page.waitForTimeout(200); console.log("lake:", await kpi());
-await page.getByRole("button", { name: /^Reservations, CRM Accuracy/ }).click(); await page.waitForTimeout(250);
+await page.getByRole("button", { name: /^Reservations, Точность в CRM/ }).click(); await page.waitForTimeout(250);
 await shot("intel-drawer", false);
 const assignBtn = page.getByRole("dialog").getByRole("button", { name: /^Назначить «/ });
 if (await assignBtn.count()) { await assignBtn.click(); await page.getByRole("dialog").getByRole("button", { name: /^Назначить/ }).click(); await page.waitForTimeout(200); console.log("drill assign:", await page.getByRole("status").first().innerText()); }
@@ -60,11 +65,11 @@ await page.getByRole("button", { name: "Сбросить фильтры" }).clic
 const recBtn = page.getByRole("button", { name: "Назначить", exact: true }).first();
 console.log("rec buttons:", await recBtn.count());
 if (await recBtn.count()) { await recBtn.click(); console.log("rec dialog:", await page.getByRole("dialog").getByRole("status").innerText()); await page.keyboard.press("Escape"); }
-await page.goto(BASE + "/intelligence?period=30"); console.log("30d:", await kpi());
+await page.goto(BASE + "/intelligence?period=30"); await page.waitForTimeout(400); console.log("30d:", await kpi());
 
 // learner sees nothing of the manager pages, own home unchanged
 await page.goto(BASE + "/settings"); await page.getByRole("radio", { name: /Сотрудник/ }).click();
-await page.goto(BASE + "/business"); console.log("learner gate:", (await text()).includes("раздел для роли"));
+await page.goto(BASE + "/business"); await page.waitForTimeout(400); console.log("learner gate:", (await text()).includes("раздел для роли"));
 await shot("learner-gate", false);
 await page.goto(BASE + "/intelligence"); await page.waitForTimeout(300); await shot("learner-intel"); console.log("learner intel:", (await text()).includes("Моя динамика"));
 console.log("errors:", errs.length ? errs : "none");

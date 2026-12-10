@@ -11,6 +11,9 @@ import { ConfirmDialog, Modal } from "@/ui/dialog";
 import { Button, ButtonLink, EmptyState, Panel, ProgressBar, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, fmtDate } from "@/ui/format";
 import { AssignDialog } from "./AssignDialog";
+import { RolePlanPreview } from "./RolePlan";
+import { roleChangeImpact } from "@/engine/onboarding";
+import { hasAck } from "@/engine/sop";
 import { personTraining } from "./BusinessPage";
 import { Initials, Notice, RoleGate, deptName, personById, roleTitle, siteName } from "./shared";
 
@@ -35,8 +38,9 @@ function Person() {
   const [msg, setMsg] = useState<string | null>(null);
   const p = personById(s.people, id);
   const [newRole, setNewRole] = useState(p?.roleProfileId ?? "");
+  const [picked, setPicked] = useState<string[] | null>(null);
 
-  if (!p) return <EmptyState title="Сотрудник не найден" text="Возможно, запись удалена сбросом демо." action={<ButtonLink to="/business">К списку</ButtonLink>} />;
+  if (!p) return <EmptyState title="Сотрудник не найден" text="Проверьте ссылку или вернитесь к списку." action={<ButtonLink to="/business">К списку</ButtonLink>} />;
 
   const t = personTraining(s, p.id);
   const cov = roleCoverage(s, p.id);
@@ -44,6 +48,11 @@ function Person() {
   const recs = learnerRecommendations(s, p.id);
   const mentor = p.mentorId ? personById(s.people, p.mentorId) : undefined;
   const removing = t.list.find((a) => a.assignment.id === removeId);
+  const impact = newRole && newRole !== p.roleProfileId ? roleChangeImpact(s, p.id, newRole) : null;
+  const planIds = impact ? impact.plan.programs.filter((x) => !x.assigned).map((x) => x.program.id) : [];
+  const chosen = picked ?? planIds;
+  const standards = s.sops.filter((d) => d.status === "approved" && d.requiresAck && d.departmentIds.includes(p.departmentId));
+  const findings = s.findings.filter((f) => f.ownerPersonId === p.id && f.status !== "closed");
   const sorted = [...t.list].sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed") || a.assignment.dueDate.localeCompare(b.assignment.dueDate));
 
   return (
@@ -68,7 +77,7 @@ function Person() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" icon={UserCog} onClick={() => { setNewRole(p.roleProfileId); setRoleOpen(true); }}>
+          <Button variant="secondary" icon={UserCog} onClick={() => { setNewRole(p.roleProfileId); setPicked(null); setRoleOpen(true); }}>
             Изменить роль
           </Button>
           <Button icon={ClipboardPlus} onClick={() => setAssignOpen(true)}>
@@ -185,8 +194,43 @@ function Person() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-[12px] text-ink-subtle">Правило: навык ниже цели или без подтверждения → связанная практика или экзамен. Не AI.</p>
+            <p className="mt-3 text-[12px] text-ink-subtle">Навык ниже цели или без подтверждения → связанная практика или экзамен.</p>
           </Panel>
+          {standards.length > 0 && (
+            <Panel className="p-5">
+              <h2 className="text-[15px] font-bold">Стандарты отдела</h2>
+              <ul className="mt-2 flex flex-col divide-y divide-line">
+                {standards.map((d) => {
+                  const ok = hasAck(s.acks, d, p.id);
+                  return (
+                    <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
+                      <span className="min-w-0 font-semibold">
+                        {d.code} v{d.version}
+                      </span>
+                      <span className={cx("shrink-0 text-[12.5px] font-semibold", ok ? "text-success" : "text-warning")}>{ok ? "ознакомлен" : "не подтвердил"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          )}
+          {findings.length > 0 && (
+            <Panel className="p-5">
+              <h2 className="text-[15px] font-bold">Корректирующие действия</h2>
+              <ul className="mt-2 flex flex-col gap-2.5">
+                {findings.map((f) => (
+                  <li key={f.id} className="text-[13.5px]">
+                    <Link to={`/quality?finding=${f.id}`} className="font-semibold hover:underline">
+                      {f.area}
+                    </Link>
+                    <span className="block text-ink-muted">
+                      {f.action} · срок {fmtDate(f.dueDate)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
         </aside>
       </div>
 
@@ -209,7 +253,7 @@ function Person() {
         open={roleOpen}
         onOpenChange={setRoleOpen}
         title="Изменить роль"
-        description="Требования к навыкам и покрытие пересчитаются по новой роли. Назначения не меняются автоматически."
+        description="Требования пересчитаются по новой роли. Ниже — что изменится и какие программы назначить."
         footer={
           <>
             <Button variant="secondary" onClick={() => setRoleOpen(false)}>
@@ -218,8 +262,8 @@ function Person() {
             <Button
               disabled={newRole === p.roleProfileId}
               onClick={() => {
-                changeRoleProfile(p.id, newRole);
-                setMsg(`Роль изменена: ${roleTitle(newRole)}.`);
+                changeRoleProfile(p.id, newRole, chosen);
+                setMsg(`Роль изменена: ${roleTitle(newRole)}.${chosen.length ? ` Назначено программ: ${chosen.length}.` : ""}`);
                 setRoleOpen(false);
               }}
             >
@@ -232,12 +276,35 @@ function Person() {
           <legend className="sr-only">Роль</legend>
           {roleProfiles.map((r) => (
             <label key={r.id} className={cx("flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14px]", newRole === r.id ? "border-brand-600 bg-brand-50/60" : "border-line")}>
-              <input type="radio" name="role" checked={newRole === r.id} onChange={() => setNewRole(r.id)} className="size-4 accent-[var(--color-brand-900)]" />
+              <input type="radio" name="role" checked={newRole === r.id} onChange={() => { setNewRole(r.id); setPicked(null); }} className="size-4 accent-[var(--color-brand-900)]" />
               <span className="font-semibold">{r.title}</span>
               <span className="ml-auto text-[12.5px] text-ink-muted">{deptName(r.departmentId)}</span>
             </label>
           ))}
         </fieldset>
+        {impact && (
+          <div className="mt-4 flex flex-col gap-3 text-[13.5px]">
+            <dl className="grid gap-2">
+              {[
+                ["Добавятся", impact.added],
+                ["Сохранятся", impact.kept],
+                ["Перестанут требоваться", impact.removed],
+              ].map(([label, ids]) =>
+                (ids as string[]).length ? (
+                  <div key={label as string}>
+                    <dt className="font-semibold text-ink">{label as string}</dt>
+                    <dd className="text-ink-muted">{(ids as string[]).map((k) => skillById[k].name).join(", ")}</dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+            <RolePlanPreview
+              plan={impact.plan}
+              selected={chosen}
+              onToggle={(id) => setPicked(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])}
+            />
+          </div>
+        )}
       </Modal>
     </div>
   );

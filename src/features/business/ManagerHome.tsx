@@ -1,14 +1,16 @@
 import { Link } from "react-router";
-import { ArrowRight, Briefcase, ChevronRight, FileUp } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useApp } from "@/store/store";
-import { departments, MANAGER_ID, staff } from "@/data/org";
+import { DEMO_TODAY, departments, MANAGER_ID, staff } from "@/data/org";
+import { vacancies } from "@/data/hiring";
+import { ackState } from "@/engine/sop";
 import { talentSeed } from "@/data/talent";
 import { examById } from "@/data/exams";
 import { attentionQueue, kpis, skillHeatmap } from "@/engine/business";
 import { programProgress } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
-import { ButtonLink, Panel, ProgressBar, SectionTitle, StatusLabel, buttonClass } from "@/ui/primitives";
-import { dueLabel, fmtDateTime, plural } from "@/ui/format";
+import { ButtonLink, Panel, ProgressBar, SectionTitle, cx } from "@/ui/primitives";
+import { dueLabel, fmtDate, fmtDateTime, plural } from "@/ui/format";
 import { Initials, Kpi, deptName, personById, roleTitle, siteName } from "./shared";
 
 export function ManagerHome() {
@@ -25,8 +27,63 @@ export function ManagerHome() {
       return { d, req, conf, people: s.people.filter((p) => p.departmentId === d.id).length };
     })
     .filter((x) => x.people > 0);
-  const total = q.pending.length + q.overdue.length + q.onboarding.length + q.failed.length;
-  const talentCount = talentSeed.length + (s.profile.visibleInTalent ? 1 : 0);
+  const findings = s.findings.filter((f) => f.status === "open" || f.status === "recheck" || (f.status === "in_progress" && f.dueDate && f.dueDate < DEMO_TODAY));
+  const acks = s.sops.map((d) => ackState(s, d)).filter((a) => a.overdue);
+  const apps = s.applications.filter((a) => a.stage === "new");
+  const candName = (id: string) => (id === "cand-learner" ? s.profile.fullName : talentSeed.find((c) => c.id === id)?.name ?? id);
+
+  type Row = { key: string; kind: string; tone: "danger" | "warning" | "neutral"; title: string; meta: string; to: string };
+  const rows: Row[] = [
+    ...q.pending.map((a) => ({
+      key: a.id,
+      kind: "Проверка",
+      tone: "warning" as const,
+      title: `${personById(s.people, a.personId)?.name} · ${examById[a.examId].title}`,
+      meta: `${a.pendingReason ?? "Есть неопределённый критерий"} · ${fmtDateTime(a.submittedAt)}`,
+      to: `/business/review?attempt=${a.id}`,
+    })),
+    ...findings.map((f) => ({
+      key: f.id,
+      kind: "Качество",
+      tone: f.severity === "critical" ? ("danger" as const) : ("warning" as const),
+      title: `${f.area} · ${f.description}`,
+      meta: f.status === "open" ? "Нужно определить причину и ответственного" : f.status === "recheck" ? "Нужна повторная проверка" : `Действие просрочено · срок ${fmtDate(f.dueDate)}`,
+      to: `/quality?finding=${f.id}`,
+    })),
+    ...q.overdue.map((a) => ({
+      key: a.assignment.id,
+      kind: "Обучение",
+      tone: "danger" as const,
+      title: `${personById(s.people, a.assignment.personId)?.name} · ${a.program.title}`,
+      meta: `${dueLabel(a.assignment.dueDate)} · ${a.done} из ${a.total} шагов`,
+      to: `/business/people/${a.assignment.personId}`,
+    })),
+    ...q.failed.map((a) => ({
+      key: a.id,
+      kind: "Экзамен",
+      tone: "neutral" as const,
+      title: `${personById(s.people, a.personId)?.name} · ${examById[a.examId].title}`,
+      meta: `Не сдан: ${formatScore(a.score)} при проходном ${examById[a.examId].passScore}`,
+      to: `/business/people/${a.personId}`,
+    })),
+    ...acks.map((a) => ({
+      key: `ack-${a.sop.id}`,
+      kind: "Стандарт",
+      tone: "warning" as const,
+      title: `${a.sop.code} v${a.sop.version} · ${a.sop.title}`,
+      meta: `Не ознакомлены ${a.pending.length} из ${a.audience.length}: ${a.pending.map((p) => p.name).join(", ")}`,
+      to: `/business/content?tab=sops`,
+    })),
+    ...apps.map((a) => ({
+      key: a.id,
+      kind: "Найм",
+      tone: "neutral" as const,
+      title: `${candName(a.candidateId)} · ${vacancies.find((v) => v.id === a.vacancyId)?.title}`,
+      meta: `Новый отклик · ${fmtDate(a.createdAt)}`,
+      to: `/talent/${a.candidateId}?vacancy=${a.vacancyId}`,
+    })),
+  ];
+  const total = rows.length;
 
   return (
     <div className="animate-in">
@@ -34,113 +91,44 @@ export function ManagerHome() {
         <div>
           <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink md:text-[34px]">Добрый день, {me.name.split(" ")[0]}</h1>
           <p className="mt-1 text-[15px] text-ink-muted">
-            {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."} · {me.title}
+            {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink to="/business/content?tab=sops" variant="secondary" icon={FileUp}>
-            SOP и курсы
-          </ButtonLink>
-          <ButtonLink to="/talent" variant="secondary" icon={Briefcase}>
-            Таланты · {talentCount}
-          </ButtonLink>
-          <ButtonLink to="/business" iconRight={ArrowRight}>
-            Сотрудники
-          </ButtonLink>
-        </div>
+        <ButtonLink to="/business" variant="secondary" iconRight={ArrowRight}>
+          Сотрудники
+        </ButtonLink>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
-          <section aria-labelledby="review">
-            <SectionTitle id="review" action={<Link to="/business/review" className="text-[14px] font-semibold text-ink-muted hover:text-ink">Вся очередь</Link>}>
-              Ждут проверки
-            </SectionTitle>
-            {q.pending.length === 0 ? (
-              <p className="text-[14px] text-ink-muted">Очередь проверки пуста.</p>
+          <section aria-labelledby="inbox">
+            <SectionTitle id="inbox">Требует решения</SectionTitle>
+            {rows.length === 0 ? (
+              <p className="text-[14px] text-ink-muted">Срочных вопросов нет.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {q.pending.map((a) => {
-                  const p = personById(s.people, a.personId)!;
-                  return (
-                    <li key={a.id}>
-                      <Link to={`/business/review?attempt=${a.id}`} className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 hover:border-brand-600">
-                        <Initials name={p.name} />
+              <Panel className="overflow-hidden">
+                <ul className="divide-y divide-line">
+                  {rows.map((r) => (
+                    <li key={r.key}>
+                      <Link to={r.to} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-surface-sunken/70">
+                        <span
+                          className={cx(
+                            "w-[88px] shrink-0 text-[12.5px] font-bold",
+                            r.tone === "danger" ? "text-danger" : r.tone === "warning" ? "text-warning" : "text-ink-subtle",
+                          )}
+                        >
+                          {r.kind}
+                        </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">
-                            {p.name} · {a.examId} «{examById[a.examId].title}»
-                          </span>
-                          <span className="block text-[13px] text-ink-muted">{a.pendingReason ?? "Есть неопределённый критерий"}</span>
-                          <span className="mt-0.5 block text-[12.5px] text-ink-subtle">Отправлено {fmtDateTime(a.submittedAt)}</span>
+                          <span className="block truncate font-semibold text-ink group-hover:text-brand-900">{r.title}</span>
+                          <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{r.meta}</span>
                         </span>
-                        <span className={buttonClass("primary", "sm", "hidden sm:inline-flex")} aria-hidden>
-                          Проверить
-                          <ArrowRight className="size-4" />
-                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
                       </Link>
                     </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="overdue">
-            <SectionTitle id="overdue">Просроченные назначения</SectionTitle>
-            {q.overdue.length === 0 ? (
-              <p className="text-[14px] text-ink-muted">Просрочек нет.</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-                {q.overdue.map((a) => {
-                  const p = personById(s.people, a.assignment.personId)!;
-                  return (
-                    <li key={a.assignment.id}>
-                      <Link to={`/business/people/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas/60">
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">
-                            {p.name} · {a.program.title}
-                          </span>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-ink-muted">
-                            <StatusLabel status="overdue" label={dueLabel(a.assignment.dueDate)} />
-                            <span>
-                              {a.done} из {a.total} шагов
-                            </span>
-                          </span>
-                        </span>
-                        <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="failed">
-            <SectionTitle id="failed">Не сдали экзамен</SectionTitle>
-            {q.failed.length === 0 ? (
-              <p className="text-[14px] text-ink-muted">Несданных экзаменов нет.</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-                {q.failed.map((a) => {
-                  const p = personById(s.people, a.personId)!;
-                  return (
-                    <li key={a.id}>
-                      <Link to={`/business/people/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas/60">
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">
-                            {p.name} · {a.examId} «{examById[a.examId].title}»
-                          </span>
-                          <span className="mt-0.5 block text-[13px] text-ink-muted">
-                            {formatScore(a.score)} при проходном {examById[a.examId].passScore} · {fmtDateTime(a.submittedAt)}
-                          </span>
-                        </span>
-                        <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+              </Panel>
             )}
           </section>
 

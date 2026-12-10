@@ -8,7 +8,7 @@ import { ROLE_LABEL } from "@/ui/nav";
 import { Button, EmptyState, cx } from "@/ui/primitives";
 
 /**
- * Demo view switch (PRD §3.1): not a security boundary, but a screen meant for another role
+ * Workspace switch (PRD §3.1): not a security boundary, but a screen meant for another role
  * explains itself and offers the switch instead of showing someone else's data.
  */
 export function RoleGate({ allow, title, children }: { allow: DemoRole[]; title: string; children: ReactNode }) {
@@ -21,7 +21,7 @@ export function RoleGate({ allow, title, children }: { allow: DemoRole[]; title:
     <EmptyState
       icon={Lock}
       title={`${title}: раздел для роли «${ROLE_LABEL[target].long}»`}
-      text={`В демо роли переключаются без входа. Сотрудник не видит чужие персональные результаты, поэтому раздел скрыт для роли «${ROLE_LABEL[role].short}».`}
+      text={`Раздел доступен роли «${ROLE_LABEL[target].long}». В роли «${ROLE_LABEL[role].short}» чужие персональные результаты не отображаются.`}
       action={
         <div className="flex flex-wrap justify-center gap-2">
           <Button onClick={() => setRole(target)}>Переключиться: {ROLE_LABEL[target].short}</Button>

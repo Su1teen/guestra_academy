@@ -5,7 +5,7 @@ export const defaultLearnerProfile: LearnerProfile = {
   headline: "Front Office Specialist · Guest Service & Reservations",
   city: "Алматы",
   phone: "+7 (707) 555-01-42",
-  email: "aliya.muratova@demo.guestra.kz",
+  email: "aliya.muratova@example.com",
   telegram: "@aliya_frontoffice",
   bio: "Специалист службы приёма и размещения с опытом в городском бизнес-отеле. Уверенно веду check-in/check-out, сложные переносы бронирований и восстановление сервиса при жалобах гостей.",
   languages: ["Русский (свободно)", "Қазақша (родной)", "English (B2)"],
@@ -13,7 +13,8 @@ export const defaultLearnerProfile: LearnerProfile = {
   relocationReady: true,
   shiftPreference: "2/2 или дневные смены",
   visibleInTalent: true,
-  desiredRole: "Senior Front Office / Guest Relations",
+  desiredRole: "Старший администратор Front Office",
+  targetRoleId: "rp-fos",
   expectedSalary: "от 380 000 ₸",
   yearsExperience: 2,
   specializations: ["Front Office", "Работа с жалобами", "Бронирование и CRM", "Передача смены"],
@@ -21,7 +22,7 @@ export const defaultLearnerProfile: LearnerProfile = {
     {
       id: "exp-1",
       role: "Front Office Specialist",
-      company: "City Hotel (Guestra Demo)",
+      company: "City Hotel",
       city: "Алматы",
       period: "Сентябрь 2025 — настоящее время",
       highlights: "Приём и размещение гостей, ведение бронирований и переносов в CRM, разрешение нестандартных ситуаций на стойке и координация с Housekeeping.",
@@ -50,7 +51,6 @@ export const talentSeed: TalentCandidate[] = [
     id: "cand-01",
     name: "Диана Серикова",
     initials: "ДС",
-    avatarTone: "blue",
     headline: "Senior Front Office & Guest Relations · 4 года в отелях 4–5★",
     roleTitle: "Senior Front Office",
     departmentId: "fo",
@@ -64,7 +64,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Веду службу приёма в отеле на 140 номеров. Обучаю новых администраторов, выстраиваю стандарты service recovery и upsell категорий при заселении.",
     specializations: ["Guest Relations", "Service Recovery", "Upselling", "Обучение новичков", "Opera / Guestra CRM"],
     phone: "+7 (701) 555-02-19",
-    email: "diana.serikova@demo.guestra.kz",
+    email: "diana.serikova@example.com",
     telegram: "@diana_fo_pro",
     experience: [
       {
@@ -87,9 +87,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c1-ed1", institution: "Университет Туран", degree: "Бакалавр туризма и гостеприимства", year: "2022" },
     ],
-    rating: 892,
-    ratingDelta30d: 48,
-    levelLabel: "Senior Ready",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 92, target: 80, skillIds: ["K05", "K04"], detail: "Высокое соблюдение регламентов и точность CRM" },
       { id: "comm", label: "Коммуникация", score: 94, target: 80, skillIds: ["K01", "K07"], detail: "Спокойный, уверенный тон в сложных диалогах" },
@@ -98,27 +95,18 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 91, target: 80, skillIds: ["K02", "K12"], detail: "Полный цикл восстановления сервиса с follow-up" },
       { id: "empathy", label: "Эмпатия", score: 95, target: 80, skillIds: ["K01", "K02"], detail: "Отмечается в 100% проверенных ролевых сессий" },
     ],
-    ratingHistory: [
-      { id: "c1-r1", at: "2026-09-12", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Регистрация в Guestra Academy" },
-      { id: "c1-r2", at: "2026-09-24", delta: 40, after: 540, category: "lesson", title: "Завершено 4 урока", detail: "Базовые стандарты Front Office и Reservations" },
-      { id: "c1-r3", at: "2026-10-08", delta: 65, after: 605, category: "exam", title: "Экзамен E02 сдан (94)", detail: "Reservations & CRM" },
-      { id: "c1-r4", at: "2026-10-22", delta: 44, after: 649, category: "simulation", title: "Симуляции S01 и S02 (95)", detail: "Две безошибочные практические сессии" },
-      { id: "c1-r5", at: "2026-11-05", delta: 65, after: 714, category: "exam", title: "Экзамен E03 сдан (96)", detail: "Guest Service Recovery" },
-      { id: "c1-r6", at: "2026-11-19", delta: 113, after: 827, category: "simulation", title: "Серия смен S05 + S06 + уроки", detail: "Подготовка к комплексной аттестации" },
-      { id: "c1-r7", at: "2026-12-02", delta: 65, after: 892, category: "exam", title: "Экзамен E05 сдан (93)", detail: "Front Office Essentials (комплексная аттестация)" },
-    ],
     certificates: [
-      { id: "c1-cert-1", title: "Front Office Essentials", issuer: "Guestra Academy", date: "2026-12-02", score: 93, code: "GA-DEMO-9D4K2M1", skills: ["Guest Communication", "Complaint Handling", "CRM Accuracy", "Shift Coordination"] },
-      { id: "c1-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-05", score: 96, code: "GA-DEMO-4R8P1Q7", skills: ["Guest Communication", "Complaint Handling", "Escalation & Follow-up"] },
-      { id: "c1-cert-3", title: "Reservations & Guestra CRM", issuer: "Guestra Academy", date: "2026-10-08", score: 94, code: "GA-DEMO-7T2V5N9", skills: ["Booking Operations", "CRM Accuracy", "Policy Compliance"] },
+      { id: "c1-cert-1", title: "Front Office Essentials", issuer: "Guestra Academy", date: "2026-12-02", score: 93, code: "GA-9D4K2M1", skillIds: ["K01", "K02", "K04", "K10"] },
+      { id: "c1-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-05", score: 96, code: "GA-4R8P1Q7", skillIds: ["K01", "K02", "K12"] },
+      { id: "c1-cert-3", title: "Reservations & Guestra CRM", issuer: "Guestra Academy", date: "2026-10-08", score: 94, code: "GA-7T2V5N9", skillIds: ["K03", "K04", "K05"] },
     ],
+    skillEvidence: { K01: "confirmed", K02: "confirmed", K03: "confirmed", K04: "confirmed", K05: "confirmed", K10: "confirmed", K12: "confirmed", K06: "practice", K07: "practice", K11: "practice" },
     stats: { lessons: 10, simulations: 7, examsPassed: 3, verifiedSkills: 8 },
   },
   {
     id: "cand-02",
     name: "Санжар Ахметов",
     initials: "СА",
-    avatarTone: "emerald",
     headline: "F&B Supervisor / Администратор ресторана · запуск и сервис зала",
     roleTitle: "F&B Supervisor",
     departmentId: "fb",
@@ -132,7 +120,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Управляю сменой зала на 110 посадок, провожу предсменные брифинги, слежу за чек-листами открытия и обучением официантов.",
     specializations: ["Открытие и закрытие зала", "Брифинги команды", "Банкетный сервис", "Upselling меню"],
     phone: "+7 (705) 555-08-31",
-    email: "sanzhar.akhmetov@demo.guestra.kz",
+    email: "sanzhar.akhmetov@example.com",
     telegram: "@sanzhar_fb",
     experience: [
       {
@@ -155,9 +143,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c2-ed1", institution: "КазУТБ", degree: "Ресторанное дело и гостиничный бизнес", year: "2023" },
     ],
-    rating: 835,
-    ratingDelta30d: 32,
-    levelLabel: "Senior Ready",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 89, target: 80, skillIds: ["K05", "K06"], detail: "Чёткое соблюдение чек-листов готовности" },
       { id: "comm", label: "Коммуникация", score: 87, target: 80, skillIds: ["K07", "K01"], detail: "Уверенная встреча гостей и брифинг команды" },
@@ -166,25 +151,17 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 78, target: 80, skillIds: ["K02", "K12"], detail: "Стоит усилить письменный follow-up жалоб" },
       { id: "empathy", label: "Эмпатия", score: 84, target: 80, skillIds: ["K07", "K01"], detail: "Дружелюбный и собранный тон" },
     ],
-    ratingHistory: [
-      { id: "c2-r1", at: "2026-09-18", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Регистрация в Guestra Academy" },
-      { id: "c2-r2", at: "2026-10-02", delta: 50, after: 550, category: "lesson", title: "Пройден трек F&B", detail: "5 завершённых уроков и статей" },
-      { id: "c2-r3", at: "2026-10-16", delta: 65, after: 615, category: "exam", title: "Экзамен E01 сдан (95)", detail: "F&B Service Readiness" },
-      { id: "c2-r4", at: "2026-10-29", delta: -15, after: 600, category: "penalty", title: "Просрочка задания", detail: "Срок по модулю жалоб истёк на 2 дня" },
-      { id: "c2-r5", at: "2026-11-12", delta: 87, after: 687, category: "simulation", title: "Практика S03 + S06 + S01", detail: "Высокие результаты по сменам и готовности зала" },
-      { id: "c2-r6", at: "2026-11-28", delta: 148, after: 835, category: "exam", title: "Экзамены E03 (84) и практика", detail: "Подтверждены ключевые навыки сервиса" },
-    ],
     certificates: [
-      { id: "c2-cert-1", title: "Restaurant Service Essentials", issuer: "Guestra Academy", date: "2026-10-16", score: 95, code: "GA-DEMO-3F9K1X4", skills: ["Restaurant Service Readiness", "Guest Welcoming"] },
-      { id: "c2-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-28", score: 84, code: "GA-DEMO-6L2M8P0", skills: ["Guest Communication", "Complaint Handling"] },
+      { id: "c2-cert-1", title: "Restaurant Service Essentials", issuer: "Guestra Academy", date: "2026-10-16", score: 95, code: "GA-3F9K1X4", skillIds: ["K06", "K07"] },
+      { id: "c2-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-28", score: 84, code: "GA-6L2M8P0", skillIds: ["K01", "K02"] },
     ],
+    skillEvidence: { K01: "confirmed", K02: "confirmed", K06: "confirmed", K07: "confirmed", K03: "practice", K05: "practice", K10: "practice", K11: "practice", K12: "practice" },
     stats: { lessons: 8, simulations: 5, examsPassed: 2, verifiedSkills: 6 },
   },
   {
     id: "cand-03",
     name: "Меруерт Касымова",
     initials: "МК",
-    avatarTone: "indigo",
     headline: "Reservations & Revenue Coordinator · OTA, CRM и корпоративные брони",
     roleTitle: "Reservations Specialist",
     departmentId: "res",
@@ -198,7 +175,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Специализируюсь на управлении бронированиями, тарифами и OTA-каналами. Точно веду финансовые заметки, переносы и согласования возвратов без расхождений.",
     specializations: ["Управление тарифами", "Booking.com / Expedia", "CRM точность", "Корпоративные блоки"],
     phone: "+7 (777) 555-04-67",
-    email: "meruert.kasymova@demo.guestra.kz",
+    email: "meruert.kasymova@example.com",
     telegram: "@meruert_res",
     experience: [
       {
@@ -213,9 +190,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c3-ed1", institution: "Нархоз", degree: "Экономика и управление в туризме", year: "2023" },
     ],
-    rating: 864,
-    ratingDelta30d: 54,
-    levelLabel: "Senior Ready",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 96, target: 80, skillIds: ["K04", "K05"], detail: "Безупречная фиксация операций и политики тарифов" },
       { id: "comm", label: "Коммуникация", score: 85, target: 80, skillIds: ["K01"], detail: "Чёткие письменные и устные подтверждения" },
@@ -224,24 +198,17 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 84, target: 80, skillIds: ["K02", "K12"], detail: "Корректная эскалация спорных возвратов" },
       { id: "empathy", label: "Эмпатия", score: 80, target: 80, skillIds: ["K01", "K02"], detail: "Вежливый, сдержанный стиль переписки" },
     ],
-    ratingHistory: [
-      { id: "c3-r1", at: "2026-09-25", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Регистрация в Guestra Academy" },
-      { id: "c3-r2", at: "2026-10-10", delta: 65, after: 565, category: "exam", title: "Экзамен E02 сдан (98)", detail: "Reservations & CRM — максимальная точность" },
-      { id: "c3-r3", at: "2026-10-25", delta: 120, after: 685, category: "simulation", title: "Симуляции S02, S05 и уроки", detail: "Отличное прохождение переносов и возвратов" },
-      { id: "c3-r4", at: "2026-11-18", delta: 125, after: 810, category: "exam", title: "Экзамен E03 сдан (88)", detail: "Восстановление сервиса" },
-      { id: "c3-r5", at: "2026-12-04", delta: 54, after: 864, category: "simulation", title: "Практика смены S06 (94)", detail: "Уверенный менеджмент параллельных задач" },
-    ],
     certificates: [
-      { id: "c3-cert-1", title: "Reservations & Guestra CRM", issuer: "Guestra Academy", date: "2026-10-10", score: 98, code: "GA-DEMO-8C1N4W2", skills: ["Booking Operations", "CRM Accuracy", "Policy Compliance"] },
-      { id: "c3-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-18", score: 88, code: "GA-DEMO-2B7H9K5", skills: ["Guest Communication", "Escalation & Follow-up"] },
+      { id: "c3-cert-1", title: "Reservations & Guestra CRM", issuer: "Guestra Academy", date: "2026-10-10", score: 98, code: "GA-8C1N4W2", skillIds: ["K03", "K04", "K05"] },
+      { id: "c3-cert-2", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-11-18", score: 88, code: "GA-2B7H9K5", skillIds: ["K01", "K12"] },
     ],
+    skillEvidence: { K01: "confirmed", K03: "confirmed", K04: "confirmed", K05: "confirmed", K12: "confirmed", K02: "practice", K10: "practice", K11: "practice" },
     stats: { lessons: 9, simulations: 6, examsPassed: 2, verifiedSkills: 7 },
   },
   {
     id: "cand-04",
     name: "Елена Ким",
     initials: "ЕК",
-    avatarTone: "teal",
     headline: "Housekeeping Supervisor · аудит номерного фонда и стандарты 5★",
     roleTitle: "Housekeeping Supervisor",
     departmentId: "hk",
@@ -255,7 +222,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Провожу финальную инспекцию номеров перед заездом, управляю командой из 12 горничных, выстраиваю связку с инженерной службой по заявкам на ремонт.",
     specializations: ["Аудит номеров", "Контроль комплектации", "Безопасность и химия", "Координация с инженерами"],
     phone: "+7 (702) 555-09-14",
-    email: "elena.kim@demo.guestra.kz",
+    email: "elena.kim@example.com",
     telegram: "@elena_hk_audit",
     experience: [
       {
@@ -270,9 +237,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c4-ed1", institution: "Колледж сервиса и менеджмента", degree: "Гостиничный сервис", year: "2020" },
     ],
-    rating: 812,
-    ratingDelta30d: 26,
-    levelLabel: "Senior Ready",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 95, target: 80, skillIds: ["K08", "K09"], detail: "Выявляет 100% критичных дефектов в инспекции" },
       { id: "comm", label: "Коммуникация", score: 78, target: 80, skillIds: ["K01"], detail: "Чёткая постановка задач команде" },
@@ -281,22 +245,16 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 88, target: 80, skillIds: ["K09", "K12"], detail: "Своевременная блокировка и эскалация поломок" },
       { id: "empathy", label: "Эмпатия", score: 81, target: 80, skillIds: ["K01"], detail: "Внимательность к деталям и запросам гостей" },
     ],
-    ratingHistory: [
-      { id: "c4-r1", at: "2026-09-10", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Регистрация в Guestra Academy" },
-      { id: "c4-r2", at: "2026-10-01", delta: 65, after: 565, category: "exam", title: "Экзамен E04 сдан (96)", detail: "Housekeeping Readiness" },
-      { id: "c4-r3", at: "2026-11-04", delta: 120, after: 685, category: "simulation", title: "Аудит S04 и смена S06", detail: "Нулевой пропуск критических дефектов" },
-      { id: "c4-r4", at: "2026-11-29", delta: 127, after: 812, category: "lesson", title: "Курсы операций и передачи смены", detail: "Полное закрытие трека Housekeeping Quality" },
-    ],
     certificates: [
-      { id: "c4-cert-1", title: "Housekeeping Quality", issuer: "Guestra Academy", date: "2026-10-01", score: 96, code: "GA-DEMO-5K8R3Z1", skills: ["Room Readiness", "Quality Inspection"] },
+      { id: "c4-cert-1", title: "Housekeeping Quality", issuer: "Guestra Academy", date: "2026-10-01", score: 96, code: "GA-5K8R3Z1", skillIds: ["K08", "K09"] },
     ],
+    skillEvidence: { K08: "confirmed", K09: "confirmed", K01: "practice", K10: "practice", K11: "practice", K12: "practice" },
     stats: { lessons: 7, simulations: 4, examsPassed: 1, verifiedSkills: 5 },
   },
   {
     id: "cand-05",
     name: "Тимур Бектуров",
     initials: "ТБ",
-    avatarTone: "amber",
     headline: "Duty Manager / Дежурный менеджер отеля · операционное управление сменой",
     roleTitle: "Duty Manager",
     departmentId: "ops",
@@ -310,7 +268,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Координирую все подразделения отеля во время смены: Front Office, F&B, Housekeeping и безопасность. Закрываю сложные эскалации и веду журнал передачи смены.",
     specializations: ["Управление сменой", "Кризисные ситуации", "Эскалация жалоб", "Межотдельная координация"],
     phone: "+7 (708) 555-03-77",
-    email: "timur.bekturov@demo.guestra.kz",
+    email: "timur.bekturov@example.com",
     telegram: "@timur_ops_mgr",
     experience: [
       {
@@ -325,9 +283,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c5-ed1", institution: "ЕНУ им. Л.Н. Гумилёва", degree: "Менеджмент в туризме", year: "2022" },
     ],
-    rating: 915,
-    ratingDelta30d: 61,
-    levelLabel: "Эксперт сервиса",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 91, target: 80, skillIds: ["K05", "K04"], detail: "Строгое соблюдение полномочий и протоколов" },
       { id: "comm", label: "Коммуникация", score: 90, target: 80, skillIds: ["K01", "K07"], detail: "Уверенное общение с гостями и командой" },
@@ -336,24 +291,17 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 94, target: 80, skillIds: ["K02", "K12"], detail: "Сильная деэскалация и закрытие кейсов" },
       { id: "empathy", label: "Эмпатия", score: 89, target: 80, skillIds: ["K01", "K02"], detail: "Спокойствие под давлением" },
     ],
-    ratingHistory: [
-      { id: "c5-r1", at: "2026-09-05", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Регистрация в Guestra Academy" },
-      { id: "c5-r2", at: "2026-09-28", delta: 130, after: 630, category: "exam", title: "Экзамены E02 и E03 сданы", detail: "91 и 93 балла без критических флагов" },
-      { id: "c5-r3", at: "2026-10-20", delta: 110, after: 740, category: "simulation", title: "Виртуальная смена S06 (100)", detail: "Идеальная расстановка приоритетов и передача смены" },
-      { id: "c5-r4", at: "2026-11-14", delta: 114, after: 854, category: "lesson", title: "Завершён полный каталог", detail: "10 из 10 материалов пройдены" },
-      { id: "c5-r5", at: "2026-12-03", delta: 61, after: 915, category: "exam", title: "Экзамен E05 сдан (95)", detail: "Подтверждён статус «Эксперт сервиса»" },
-    ],
     certificates: [
-      { id: "c5-cert-1", title: "Front Office Essentials", issuer: "Guestra Academy", date: "2026-12-03", score: 95, code: "GA-DEMO-1X7V9M3", skills: ["Shift Coordination", "Prioritization", "Complaint Handling", "CRM Accuracy"] },
-      { id: "c5-cert-2", title: "Hotel Operations & Handover", issuer: "Guestra Academy", date: "2026-11-14", score: 96, code: "GA-DEMO-6P3Q8T2", skills: ["Shift Coordination", "Prioritization", "Escalation & Follow-up"] },
+      { id: "c5-cert-1", title: "Front Office Essentials", issuer: "Guestra Academy", date: "2026-12-03", score: 95, code: "GA-1X7V9M3", skillIds: ["K10", "K11", "K02", "K04"] },
+      { id: "c5-cert-2", title: "Hotel Operations & Handover", issuer: "Guestra Academy", date: "2026-11-14", score: 96, code: "GA-6P3Q8T2", skillIds: ["K10", "K11", "K12"] },
     ],
+    skillEvidence: { K02: "confirmed", K04: "confirmed", K10: "confirmed", K11: "confirmed", K12: "confirmed", K01: "practice", K03: "practice", K05: "practice", K06: "practice", K07: "practice" },
     stats: { lessons: 10, simulations: 7, examsPassed: 3, verifiedSkills: 9 },
   },
   {
     id: "cand-06",
     name: "Алина Жумабаева",
     initials: "АЖ",
-    avatarTone: "rose",
     headline: "Junior Front Desk / Выпускница колледжа туризма · быстрый старт",
     roleTitle: "Junior Front Office",
     departmentId: "fo",
@@ -367,7 +315,7 @@ export const talentSeed: TalentCandidate[] = [
     bio: "Прошла практику в городском отеле и базовые тренажёры Guestra Academy. Быстро осваиваю CRM и стандарты общения с гостями, готова к переезду в Алматы или Астану.",
     specializations: ["Встреча гостей", "Базовая CRM", "Работа с жалобами", "Готовность к обучению"],
     phone: "+7 (747) 555-06-51",
-    email: "alina.zhumabaeva@demo.guestra.kz",
+    email: "alina.zhumabaeva@example.com",
     telegram: "@alina_hosp",
     experience: [
       {
@@ -382,9 +330,6 @@ export const talentSeed: TalentCandidate[] = [
     education: [
       { id: "c6-ed1", institution: "Колледж индустрии туризма и сервиса", degree: "Гостиничный бизнес (диплом с отличием)", year: "2026" },
     ],
-    rating: 694,
-    ratingDelta30d: 44,
-    levelLabel: "Уверенный профи",
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 74, target: 80, skillIds: ["K05", "K04"], detail: "Базовые стандарты освоены, нужна практика CRM" },
       { id: "comm", label: "Коммуникация", score: 86, target: 80, skillIds: ["K01", "K07"], detail: "Очень доброжелательный и ясный стиль" },
@@ -393,16 +338,10 @@ export const talentSeed: TalentCandidate[] = [
       { id: "problem", label: "Решение проблем", score: 79, target: 80, skillIds: ["K02", "K12"], detail: "Успешно прошла симуляцию жалобы S01" },
       { id: "empathy", label: "Эмпатия", score: 91, target: 80, skillIds: ["K01", "K02"], detail: "Сильная сторона кандидата" },
     ],
-    ratingHistory: [
-      { id: "c6-r1", at: "2026-10-15", delta: 0, after: 500, category: "base", title: "Стартовый профиль", detail: "Выпускной трек Campus" },
-      { id: "c6-r2", at: "2026-10-28", delta: 60, after: 560, category: "lesson", title: "6 уроков завершено", detail: "Front Office + F&B база" },
-      { id: "c6-r3", at: "2026-11-09", delta: -18, after: 542, category: "penalty", title: "Критическая ошибка в тренировке S02", detail: "Попытка переноса без подтверждения гостя — исправлено в следующей попытке" },
-      { id: "c6-r4", at: "2026-11-15", delta: 87, after: 629, category: "simulation", title: "Повторная практика S01 и S02 (88)", detail: "Ошибка полностью проработана" },
-      { id: "c6-r5", at: "2026-12-01", delta: 65, after: 694, category: "exam", title: "Экзамен E03 сдан (85)", detail: "Guest Service Recovery" },
-    ],
     certificates: [
-      { id: "c6-cert-1", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-12-01", score: 85, code: "GA-DEMO-9M2D4L6", skills: ["Guest Communication", "Complaint Handling"] },
+      { id: "c6-cert-1", title: "Guest Experience & Complaint Handling", issuer: "Guestra Academy", date: "2026-12-01", score: 85, code: "GA-9M2D4L6", skillIds: ["K01", "K02"] },
     ],
+    skillEvidence: { K01: "confirmed", K02: "confirmed", K07: "practice", K12: "practice" },
     stats: { lessons: 6, simulations: 4, examsPassed: 1, verifiedSkills: 3 },
   },
 ];

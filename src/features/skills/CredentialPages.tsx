@@ -7,14 +7,14 @@ import { examById } from "@/data/exams";
 import { skillById } from "@/data/skills";
 import { programById, roleCoverage, skillStates } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
-import { Button, ButtonLink, DemoNote, EmptyState, cx } from "@/ui/primitives";
+import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
 import { fmtDate } from "@/ui/format";
 
 /** Deterministic credential ID derived from the attempt id. */
 function sampleId(attemptId: string) {
   let h = 2166136261;
   for (const c of attemptId) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return `GA-DEMO-${h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7)}`;
+  return `GA-${h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7)}`;
 }
 
 function addMonths(iso: string, months: number) {
@@ -91,7 +91,7 @@ export function CredentialPage() {
   const [verify, setVerify] = useState(false);
 
   if (!a || a.personId !== LEARNER_ID)
-    return <EmptyState title="Образец не найден" text="Сертификат формируется автоматически после успешной сдачи экзамена." action={<ButtonLink to="/skills">В профиль</ButtonLink>} />;
+    return <EmptyState title="Сертификат не найден" text="Сертификат формируется автоматически после успешной сдачи экзамена." action={<ButtonLink to="/skills">В профиль</ButtonLink>} />;
   if (a.status !== "passed")
     return (
       <EmptyState
@@ -128,7 +128,7 @@ export function CredentialPage() {
         <div role="status" className="mx-auto mb-6 flex max-w-[920px] items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/90 p-4 text-[13.5px] text-emerald-700 print:hidden">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
           <div>
-            <p className="font-bold">Подлинность подтверждена в локальной среде · {cid}</p>
+            <p className="font-bold">Подлинность подтверждена · {cid}</p>
             <p className="mt-0.5 text-emerald-700/85">
               Экзамен {exam.id} (v{exam.version}) сдан на {formatScore(a.score)}/100 · получатель: {fullName}.
             </p>
@@ -241,7 +241,7 @@ export function CredentialPage() {
       </article>
 
       <p className="mx-auto mt-4 max-w-[920px] text-center text-[11.5px] text-ink-subtle print:hidden">
-        Частный сертификат стандартов Guestra Academy (учебная демо-среда, не государственная аккредитация).
+        Корпоративный сертификат Guestra Academy. Не является государственной квалификацией.
       </p>
     </div>
   );
@@ -350,7 +350,7 @@ export function PublicProfilePreview() {
               <li>Комментарии наставника и оценки отеля</li>
             </ul>
           </div>
-          <DemoNote>В демо-режиме страница не индексируется и не публикуется в сети.</DemoNote>
+          <p className="text-[12.5px] text-ink-subtle">Страница не индексируется поисковыми системами.</p>
         </aside>
       </div>
     </div>

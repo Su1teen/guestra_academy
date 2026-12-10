@@ -1,218 +1,350 @@
 import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router";
-import { ArrowRight, CheckCircle2, ChevronDown, FileText, FileUp, LayoutTemplate, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileUp, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { useApp } from "@/store/store";
 import { COURSE_TEMPLATES } from "@/data/sops";
-import { Button, Panel, Pill, cx } from "@/ui/primitives";
-import { fmtDateTime } from "@/ui/format";
+import { DEMO_TODAY } from "@/data/org";
+import type { SopDocument, SopRule, SopRuleKind } from "@/domain/types";
+import { RULE_KIND_LABEL, SECTION_DEPT, ackState, extractRules, nextVersion } from "@/engine/sop";
+import { Button, Panel, cx } from "@/ui/primitives";
+import { fmtDate } from "@/ui/format";
+import { Modal } from "@/ui/dialog";
+import { deptName } from "../business/shared";
 
 const SECTIONS = ["Front Office", "Reservations", "F&B", "Housekeeping", "Hotel Operations"];
+const CODE: Record<string, string> = { "Front Office": "FO", Reservations: "RES", Housekeeping: "HK", "F&B": "FB", "Hotel Operations": "OPS" };
+const STATUS_LABEL: Record<SopDocument["status"], string> = { draft: "Черновик", approved: "Действует", archived: "Архив" };
 
 /**
- * Simplified, ultra-intuitive SOP library:
- * Single-row quick upload (file + title + department + button) with optional notes collapsed.
+ * Standards library: text → rules the methodologist reviews → draft → approval with acknowledgement.
+ * Text is extracted only from .txt/.md files; other formats need the text pasted.
  */
 export function SopLibraryTab() {
-  const sops = useApp((s) => s.sops);
-  const addSop = useApp((s) => s.addSop);
-  const deleteSop = useApp((s) => s.deleteSop);
+  const s = useApp();
+  const addSop = useApp((x) => x.addSop);
+  const updateSop = useApp((x) => x.updateSop);
+  const approveSop = useApp((x) => x.approveSop);
+  const archiveSop = useApp((x) => x.archiveSop);
+  const deleteSop = useApp((x) => x.deleteSop);
 
   const [title, setTitle] = useState("");
   const [section, setSection] = useState("Front Office");
   const [content, setContent] = useState("");
   const [fileName, setFileName] = useState("");
-  const [fileSizeKb, setFileSizeKb] = useState(0);
-  const [showExtra, setShowExtra] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [rules, setRules] = useState<SopRule[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [approve, setApprove] = useState<SopDocument | null>(null);
+  const [needAck, setNeedAck] = useState(true);
+  const [due, setDue] = useState(new Date(new Date(DEMO_TODAY + "T00:00:00").getTime() + 7 * 86400000).toISOString().slice(0, 10));
+  const [filter, setFilter] = useState<SopDocument["status"] | "all">("all");
 
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    if (!/\.(txt|md)$/i.test(file.name)) {
+      setFileError("Из этого формата текст не извлекается. Скопируйте текст документа в поле ниже.");
+      return;
+    }
+    setFileError(null);
     setFileName(file.name);
-    setFileSizeKb(Math.max(1, Math.round(file.size / 1024)));
-    if (!title.trim()) {
-      setTitle(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
-    }
-    if (/\.(txt|md)$/i.test(file.name)) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const txt = String(reader.result ?? "").trim();
-        if (txt) setContent(txt);
-      };
-      reader.readAsText(file);
-    }
+    if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
+    const reader = new FileReader();
+    reader.onload = () => {
+      const txt = String(reader.result ?? "").trim();
+      setContent(txt);
+      setRules(null);
+      if (!txt) setFileError("Файл пустой.");
+    };
+    reader.readAsText(file);
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (title.trim().length < 4) return;
-    const deptCode = section === "Front Office" ? "FO" : section === "Reservations" ? "RES" : section === "Housekeeping" ? "HK" : section === "F&B" ? "FB" : "OPS";
-    const num = String(sops.length + 1).padStart(2, "0");
-    const text =
-      content.trim() ||
-      `Внутренний стандарт отеля «${title.trim()}» для подразделения ${section}. Документ загружен руководителем для обучения и соблюдения единых стандартов сервиса.`;
-    const steps = text
-      .split(/\n+/)
-      .map((x) => x.replace(/^[-•\d.)\s]+/, "").trim())
-      .filter((x) => x.length > 8)
-      .slice(0, 5);
+  const parse = () => setRules(extractRules(content));
+  const editRule = (id: string, patch: Partial<SopRule>) => setRules((r) => r?.map((x) => (x.id === id ? { ...x, ...patch } : x)) ?? null);
+  const canSave = title.trim().length >= 4 && !!rules && rules.filter((r) => r.text.trim().length >= 8).length >= 2;
 
+  const save = () => {
+    if (!canSave || !rules) return;
+    const code = CODE[section];
+    const num = String(s.sops.filter((d) => d.code.startsWith(`SOP-${code}-`)).length + 1).padStart(2, "0");
+    const clean = rules.filter((r) => r.text.trim().length >= 8).map((r, i) => ({ ...r, id: String(i + 1), text: r.text.trim() }));
     addSop({
-      code: `SOP-${deptCode}-${num}`,
+      code: `SOP-${code}-${num}`,
       title: title.trim(),
       section,
+      departmentIds: [SECTION_DEPT[section]],
       version: "1.0",
-      fileName: fileName || `SOP-${deptCode}-${num}.pdf`,
-      fileSizeKb: fileSizeKb || 180,
-      summary: text.slice(0, 160),
-      content: text,
-      steps: steps.length >= 2 ? steps : ["Изучить регламент и ключевые требования", "Применить стандарт в смене", "Подтвердить понимание в коротком тесте"],
-      mandatory: true,
+      status: "draft",
+      owner: "Ирина В., методист",
+      fileName: fileName || undefined,
+      summary: clean[0].text.slice(0, 160),
+      content: content.trim(),
+      rules: clean,
+      requiresAck: true,
     });
-
     setTitle("");
     setContent("");
     setFileName("");
-    setFileSizeKb(0);
-    setShowExtra(false);
-    setNotice("SOP загружен — теперь нажмите «Создать курс из SOP», чтобы сразу превратить его в урок.");
-    setTimeout(() => setNotice(null), 4000);
+    setRules(null);
+    setNotice("Черновик сохранён. Утвердите его, чтобы стандарт увидели сотрудники.");
+  };
+
+  const newVersion = (d: SopDocument) => {
+    const exists = s.sops.some((x) => x.code === d.code && x.status === "draft");
+    if (exists) return setNotice(`У ${d.code} уже есть черновик новой версии.`);
+    addSop({ ...d, status: "draft", version: nextVersion(d.version, false), changeNote: "", effectiveFrom: undefined, ackDueDate: undefined });
+    setNotice(`Создан черновик ${d.code} v${nextVersion(d.version, false)}. Отредактируйте пункты и утвердите.`);
   };
 
   const fieldCls =
     "h-10 w-full min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+  const list = s.sops.filter((d) => filter === "all" || d.status === filter).sort((a, b) => a.status.localeCompare(b.status) || a.code.localeCompare(b.code));
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Simple 1-row Quick Upload Bar */}
       <Panel className="p-5">
-        <form onSubmit={submit} className="flex flex-col gap-3">
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)_180px_auto] lg:items-center">
-            <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-dashed border-brand-900/45 bg-brand-50/50 px-3.5 text-[13.5px] font-semibold text-brand-900 transition-colors hover:bg-brand-50">
-              <FileUp className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">{fileName ? `${fileName} (${fileSizeKb} КБ)` : "Выбрать файл (PDF / DOCX / TXT)"}</span>
-              <input type="file" accept=".pdf,.doc,.docx,.txt,.md" onChange={handleFile} className="sr-only" />
-            </label>
-
-            <input
-              required
-              minLength={4}
-              aria-label="Название регламента"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Например: Стандарт встречи VIP-гостя"
-              className={fieldCls}
-            />
-
-            <select aria-label="Подразделение" value={section} onChange={(e) => setSection(e.target.value)} className={fieldCls}>
-              {SECTIONS.map((sec) => (
-                <option key={sec} value={sec}>
-                  {sec}
-                </option>
-              ))}
-            </select>
-
-            <Button type="submit" icon={FileUp} disabled={title.trim().length < 4}>
-              Загрузить SOP в базу
+        <h2 className="text-[16px] font-bold text-ink">Новый стандарт</h2>
+        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_200px_auto]">
+          <input aria-label="Название стандарта" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Например: Встреча VIP-гостя" className={fieldCls} />
+          <select aria-label="Подразделение" value={section} onChange={(e) => setSection(e.target.value)} className={fieldCls}>
+            {SECTIONS.map((sec) => (
+              <option key={sec} value={sec}>
+                {sec}
+              </option>
+            ))}
+          </select>
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-line-strong px-3.5 text-[13.5px] font-semibold text-ink hover:border-brand-900/40">
+            <FileUp className="size-4 shrink-0" aria-hidden />
+            <span className="truncate">{fileName || "Текст из файла .txt / .md"}</span>
+            <input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={handleFile} className="sr-only" />
+          </label>
+        </div>
+        {fileError && (
+          <p role="alert" className="mt-2 text-[13px] font-semibold text-warning">
+            {fileError}
+          </p>
+        )}
+        <label className="mt-3 block">
+          <span className="sr-only">Текст стандарта</span>
+          <textarea
+            rows={5}
+            value={content}
+            onChange={(e) => {
+              setContent(e.target.value);
+              setRules(null);
+            }}
+            placeholder="Текст стандарта: каждое требование с новой строки"
+            className="w-full rounded-[10px] border border-line-strong bg-surface px-3 py-2 text-[13.5px] text-ink focus:border-brand-900"
+          />
+        </label>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={parse} disabled={content.trim().length < 20}>
+            Разобрать на пункты
+          </Button>
+          {rules && (
+            <Button onClick={save} disabled={!canSave}>
+              Сохранить черновик
             </Button>
-          </div>
+          )}
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-subtle">
-            <span>Файл подставит название автоматически. Загрузка работает локально в демо.</span>
+        {rules && (
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="text-[13px] text-ink-muted">Проверьте пункты: тип определён по формулировке, исправьте при необходимости. Минимум 2 пункта.</p>
+            <ol className="mt-3 flex flex-col gap-2">
+              {rules.map((r, i) => (
+                <li key={r.id} className="grid gap-2 sm:grid-cols-[2rem_150px_minmax(0,1fr)_auto] sm:items-start">
+                  <span className="pt-2 text-[13px] font-bold text-ink-subtle tabular">{i + 1}.</span>
+                  <select aria-label={`Тип пункта ${i + 1}`} value={r.kind} onChange={(e) => editRule(r.id, { kind: e.target.value as SopRuleKind })} className={fieldCls}>
+                    {(Object.keys(RULE_KIND_LABEL) as SopRuleKind[]).map((k) => (
+                      <option key={k} value={k}>
+                        {RULE_KIND_LABEL[k]}
+                      </option>
+                    ))}
+                  </select>
+                  <textarea aria-label={`Текст пункта ${i + 1}`} rows={2} value={r.text} onChange={(e) => editRule(r.id, { text: e.target.value })} className="rounded-[10px] border border-line-strong px-3 py-2 text-[13.5px]" />
+                  <button type="button" aria-label={`Удалить пункт ${i + 1}`} onClick={() => setRules((x) => x?.filter((y) => y.id !== r.id) ?? null)} className="grid size-10 place-items-center rounded-[10px] text-ink-subtle hover:text-danger">
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ol>
             <button
               type="button"
-              onClick={() => setShowExtra((v) => !v)}
-              aria-expanded={showExtra}
-              className="inline-flex items-center gap-1 font-semibold text-brand-900 hover:underline"
+              onClick={() => setRules((x) => [...(x ?? []), { id: `n${Date.now()}`, kind: "step", text: "" }])}
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-900 hover:underline"
             >
-              {showExtra ? "Скрыть текст регламента" : "Вставить текст вручную"}
-              <ChevronDown className={cx("size-3.5 transition-transform", showExtra && "rotate-180")} aria-hidden />
+              <Plus className="size-3.5" aria-hidden />
+              Добавить пункт
             </button>
           </div>
-
-          {showExtra && (
-            <textarea
-              rows={3}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Вставьте ключевые пункты регламента — они сразу попадут в шаблон курса…"
-              className="w-full rounded-[10px] border border-line-strong bg-surface px-3 py-2 text-[13.5px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900"
-            />
-          )}
-        </form>
+        )}
 
         {notice && (
-          <div role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-[13px] font-semibold text-emerald-700">
+          <p role="status" className="mt-3 flex items-start gap-2 text-[13.5px] font-semibold text-success">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{notice}</span>
-          </div>
+            {notice}
+          </p>
         )}
       </Panel>
 
-      {/* Clean full-width SOP list */}
       <div>
-        <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 className="text-[17px] font-bold text-ink">Документы SOP ({sops.length})</h2>
-          <span className="text-[13px] text-ink-subtle">Любой регламент можно превратить в курс в 1 клик</span>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-[17px] font-bold text-ink">Документы</h2>
+          <div className="flex gap-1.5" role="group" aria-label="Статус">
+            {(["all", "approved", "draft", "archived"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                aria-pressed={filter === f}
+                className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", filter === f ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-sunken")}
+              >
+                {f === "all" ? "Все" : STATUS_LABEL[f]}
+              </button>
+            ))}
+          </div>
         </div>
-
-        <ul className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-          {sops.map((doc) => {
-            const isOpen = expanded === doc.id;
-            return (
-              <li key={doc.id} className="card-interactive flex flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink-subtle">
-                    <span className="font-mono text-brand-900">
-                      {doc.code} · v{doc.version}
-                    </span>
-                    {doc.mandatory && <Pill tone="brand">Обязательный</Pill>}
+        <Panel className="overflow-hidden">
+          <ul className="divide-y divide-line">
+            {list.map((d) => {
+              const ack = ackState(s, d);
+              return (
+                <li key={d.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12.5px] font-semibold text-ink-subtle">
+                      {d.code} · v{d.version} · <span className={d.status === "approved" ? "text-success" : d.status === "draft" ? "text-warning" : ""}>{STATUS_LABEL[d.status]}</span> ·{" "}
+                      {d.departmentIds.map(deptName).join(", ")}
+                    </p>
+                    <p className="mt-0.5 text-[15px] font-bold text-ink">{d.title}</p>
+                    <p className="mt-0.5 text-[12.5px] text-ink-muted">
+                      {d.rules.length} пунктов · владелец {d.owner}
+                      {d.effectiveFrom ? ` · действует с ${fmtDate(d.effectiveFrom)}` : ""}
+                      {ack.audience.length > 0 && (
+                        <span className={ack.overdue ? "font-semibold text-danger" : ""}>
+                          {" "}
+                          · ознакомлены {ack.done.length} из {ack.audience.length}
+                          {ack.overdue ? ", срок прошёл" : ""}
+                        </span>
+                      )}
+                    </p>
                   </div>
-                  <h3 className="mt-2 text-[16px] font-bold leading-snug text-ink">{doc.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-[13.5px] text-ink-muted">{doc.summary}</p>
-                  <p className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] text-ink-subtle">
-                    <FileText className="size-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">{doc.section} · {doc.fileSizeKb} КБ · {fmtDateTime(doc.updatedAt)}</span>
-                  </p>
-
-                  {isOpen && (
-                    <div className="mt-3.5 border-t border-line pt-3.5 text-[13px] text-ink-muted">
-                      <p className="whitespace-pre-line leading-relaxed">{doc.content}</p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
-                  <Link
-                    to={`/business/content/new?sop=${doc.id}`}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-brand-900 px-3 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-800"
-                  >
-                    <Sparkles className="size-3.5" aria-hidden />
-                    Создать курс
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(isOpen ? null : doc.id)}
-                    className="h-9 rounded-[10px] border border-line px-3 text-[13px] font-semibold text-ink-muted hover:border-line-strong hover:text-ink"
-                  >
-                    {isOpen ? "Скрыть" : "Текст"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteSop(doc.id)}
-                    aria-label={`Удалить ${doc.title}`}
-                    className="grid size-9 place-items-center rounded-[10px] border border-line text-ink-subtle hover:border-danger/40 hover:text-danger"
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {d.status === "draft" && (
+                      <>
+                        <Button size="sm" onClick={() => { setApprove(d); setNeedAck(true); }}>
+                          Утвердить
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => deleteSop(d.id)} aria-label={`Удалить черновик ${d.title}`} icon={Trash2}>
+                          Удалить
+                        </Button>
+                      </>
+                    )}
+                    {d.status === "approved" && (
+                      <>
+                        <Link to={`/standards/${d.id}`} className="text-[13px] font-semibold text-ink-muted hover:text-ink">
+                          Открыть
+                        </Link>
+                        <Link to={`/business/content/new?sop=${d.id}`} className="text-[13px] font-semibold text-brand-900 hover:underline">
+                          Курс из стандарта
+                        </Link>
+                        <Button size="sm" variant="secondary" onClick={() => newVersion(d)}>
+                          Новая версия
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => archiveSop(d.id)}>
+                          В архив
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+        {list.some((d) => d.status === "draft") && <DraftEditor sops={list.filter((d) => d.status === "draft")} onChange={updateSop} />}
       </div>
+
+      <Modal
+        open={!!approve}
+        onOpenChange={(o) => !o && setApprove(null)}
+        title={approve ? `Утвердить ${approve.code} v${approve.version}` : ""}
+        description="Стандарт станет действующим с сегодняшнего дня; предыдущая версия уйдёт в архив."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setApprove(null)}>
+              Отмена
+            </Button>
+            <Button
+              onClick={() => {
+                if (!approve) return;
+                approveSop(approve.id, { requiresAck: needAck, ackDueDate: due });
+                setNotice(`${approve.code} v${approve.version} утверждён.${needAck ? " Сотрудники получили задачу на ознакомление." : ""}`);
+                setApprove(null);
+              }}
+            >
+              Утвердить
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3 text-[14px]">
+          <label className="flex items-center gap-2.5">
+            <input type="checkbox" checked={needAck} onChange={(e) => setNeedAck(e.target.checked)} className="size-4 accent-[var(--color-brand-900)]" />
+            Требовать подтверждение ознакомления от сотрудников отдела
+          </label>
+          {needAck && (
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">Срок ознакомления</span>
+              <input type="date" min={DEMO_TODAY} value={due} onChange={(e) => setDue(e.target.value)} className="h-10 w-48 rounded-[10px] border border-line-strong px-3" />
+            </label>
+          )}
+        </div>
+      </Modal>
     </div>
+  );
+}
+
+/** Drafts are edited inline: rule text and kind, plus the change note for a new version. */
+function DraftEditor({ sops, onChange }: { sops: SopDocument[]; onChange: (id: string, patch: Partial<SopDocument>) => void }) {
+  const [open, setOpen] = useState<string>(sops[0]?.id ?? "");
+  const d = sops.find((x) => x.id === open) ?? sops[0];
+  if (!d) return null;
+  const setRule = (id: string, patch: Partial<SopRule>) => onChange(d.id, { rules: d.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+  return (
+    <Panel className="mt-5 p-5" aria-label="Редактор черновика">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-[15px] font-bold text-ink">Черновик: {d.code} v{d.version}</h3>
+        {sops.length > 1 && (
+          <select aria-label="Черновик" value={d.id} onChange={(e) => setOpen(e.target.value)} className="h-9 rounded-[10px] border border-line-strong px-2 text-[13px]">
+            {sops.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.code} v{x.version}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <label className="mt-3 flex flex-col gap-1.5 text-[13.5px]">
+        <span className="font-semibold">Что изменилось в этой версии</span>
+        <input value={d.changeNote ?? ""} onChange={(e) => onChange(d.id, { changeNote: e.target.value })} className="h-10 rounded-[10px] border border-line-strong px-3" placeholder="Коротко для сотрудников" />
+      </label>
+      <ol className="mt-3 flex flex-col gap-2">
+        {d.rules.map((r) => (
+          <li key={r.id} className="grid gap-2 sm:grid-cols-[2rem_150px_minmax(0,1fr)] sm:items-start">
+            <span className="pt-2 text-[13px] font-bold text-ink-subtle">п. {r.id}</span>
+            <select aria-label={`Тип пункта ${r.id}`} value={r.kind} onChange={(e) => setRule(r.id, { kind: e.target.value as SopRuleKind })} className="h-10 rounded-[10px] border border-line-strong px-2 text-[13.5px]">
+              {(Object.keys(RULE_KIND_LABEL) as SopRuleKind[]).map((k) => (
+                <option key={k} value={k}>
+                  {RULE_KIND_LABEL[k]}
+                </option>
+              ))}
+            </select>
+            <textarea aria-label={`Текст пункта ${r.id}`} rows={2} value={r.text} onChange={(e) => setRule(r.id, { text: e.target.value })} className="rounded-[10px] border border-line-strong px-3 py-2 text-[13.5px]" />
+          </li>
+        ))}
+      </ol>
+    </Panel>
   );
 }
 

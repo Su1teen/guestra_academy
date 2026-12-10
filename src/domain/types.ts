@@ -180,6 +180,8 @@ export interface CriterionResult {
   evidence: string[]; // quotes from the learner's own messages / actions
   note: string;
   skillIds: ID[];
+  /** Set when a mentor resolved a criterion the scenario engine could not determine. */
+  assessedBy?: "mentor";
 }
 
 export interface RubricResult {
@@ -301,7 +303,14 @@ export interface DemoEvent {
     | "credential.sample.created"
     | "crm.sandbox.changed"
     | "content.published"
-    | "content.archived";
+    | "content.archived"
+    | "sop.approved"
+    | "sop.acknowledged"
+    | "quality.finding.created"
+    | "quality.finding.closed"
+    | "application.created"
+    | "application.moved"
+    | "candidate.hired";
   subjectId: ID;
   objectId: ID;
   at: ISODate;
@@ -356,6 +365,8 @@ export interface LearnerProfile {
   shiftPreference: string;
   visibleInTalent: boolean;
   desiredRole: string;
+  /** Career goal: a role profile of the organisation the employee is preparing for. */
+  targetRoleId?: string;
   expectedSalary: string;
   yearsExperience: number;
   specializations: string[];
@@ -366,35 +377,31 @@ export interface LearnerProfile {
 export interface HexAxis {
   id: string;
   label: string;
-  score: number;
+  /** Average of measured skills on this axis; null when nothing on the axis has been measured. */
+  score: number | null;
   target: number;
   skillIds: ID[];
   detail: string;
+  /** How many of the axis skills have a measured result (exam or practice). */
+  measured?: number;
 }
 
-export interface RatingEvent {
+/** Learning activity (XP): engagement only. Never a qualification and never used to rank candidates. */
+export interface ActivityEvent {
   id: ID;
   at: ISODate;
   delta: number;
   after: number;
-  category: "base" | "lesson" | "simulation" | "exam" | "penalty";
+  category: "lesson" | "simulation" | "exam";
   title: string;
   detail: string;
 }
 
-export interface RatingSummary {
-  score: number;
-  maxScore: number;
-  level: string;
+export interface ActivitySummary {
+  xp: number;
   delta30d: number;
-  breakdown: {
-    base: number;
-    exams: number;
-    simulations: number;
-    lessons: number;
-    penalties: number;
-  };
-  history: RatingEvent[];
+  breakdown: { lessons: number; simulations: number; exams: number };
+  history: ActivityEvent[];
 }
 
 export interface TalentCertificate {
@@ -404,7 +411,7 @@ export interface TalentCertificate {
   date: ISODate;
   score: number;
   code: string;
-  skills: string[];
+  skillIds: ID[];
   attemptId?: ID;
 }
 
@@ -412,7 +419,6 @@ export interface TalentCandidate {
   id: ID;
   name: string;
   initials: string;
-  avatarTone: "blue" | "emerald" | "indigo" | "amber" | "teal" | "rose";
   headline: string;
   roleTitle: string;
   departmentId: ID;
@@ -427,11 +433,9 @@ export interface TalentCandidate {
   specializations: string[];
   experience: WorkExperience[];
   education: EducationEntry[];
-  rating: number;
-  ratingDelta30d: number;
-  levelLabel: string;
   axes: HexAxis[];
-  ratingHistory: RatingEvent[];
+  /** Verified evidence per skill: exam-confirmed or practice only. Absent = not assessed. */
+  skillEvidence: Record<ID, "confirmed" | "practice">;
   certificates: TalentCertificate[];
   stats: {
     lessons: number;
@@ -445,27 +449,101 @@ export interface TalentCandidate {
   isCurrentLearner?: boolean;
 }
 
-export interface TalentInvite {
-  candidateId: ID;
-  at: ISODate;
-  format: "online" | "onsite";
-  proposedDate: string;
-  note: string;
-  status: "invited";
+
+// ── Standards (SOP) ─────────────────────────────────────────────────────────
+export type SopRuleKind = "must" | "never" | "authority" | "deadline" | "step";
+
+export interface SopRule {
+  id: ID; // "1", "2"… stable within a version
+  kind: SopRuleKind;
+  text: string;
 }
 
-// ── SOP Library & Course Templates ──────────────────────────────────────────
 export interface SopDocument {
   id: ID;
   code: string;
   title: string;
   section: string;
+  departmentIds: ID[];
   version: string;
+  status: "draft" | "approved" | "archived";
+  effectiveFrom?: ISODate;
+  owner: string;
   updatedAt: ISODate;
-  fileName: string;
-  fileSizeKb: number;
+  /** Original file name when the text came from an uploaded .txt/.md file. */
+  fileName?: string;
   summary: string;
   content: string;
-  steps: string[];
-  mandatory: boolean;
+  rules: SopRule[];
+  /** Employees of the listed departments must confirm they have read this version. */
+  requiresAck: boolean;
+  ackDueDate?: ISODate;
+  changeNote?: string;
 }
+
+export interface SopAck {
+  sopId: ID;
+  version: string;
+  personId: ID;
+  at: ISODate;
+}
+
+// ── Hiring ──────────────────────────────────────────────────────────────────
+export interface Vacancy {
+  id: ID;
+  title: string;
+  roleProfileId: ID;
+  siteId: ID;
+  departmentId: ID;
+  openedAt: ISODate;
+  shift: string;
+  salary: string;
+  summary: string;
+  status: "open" | "closed";
+  /** Internal vacancy: visible to employees of the organisation as a career step. */
+  internal?: boolean;
+}
+
+export type ApplicationStage = "new" | "screening" | "training" | "interview" | "offer" | "hired" | "rejected";
+
+export interface Application {
+  id: ID;
+  vacancyId: ID;
+  candidateId: ID;
+  stage: ApplicationStage;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  source: "applied" | "invited";
+  note?: string;
+  interview?: { format: "online" | "onsite"; date: string };
+  /** Train-to-hire: programs offered to close the gap before the interview. */
+  trainingProgramIds?: ID[];
+  hiredPersonId?: ID;
+}
+
+// ── Quality ─────────────────────────────────────────────────────────────────
+export type FindingCause = "skill" | "process" | "resources" | "equipment";
+export type FindingStatus = "open" | "in_progress" | "recheck" | "closed";
+
+export interface QualityFinding {
+  id: ID;
+  siteId: ID;
+  departmentId: ID;
+  area: string;
+  sopId?: ID;
+  ruleId?: ID;
+  description: string;
+  evidence: string;
+  severity: "critical" | "major" | "minor";
+  foundAt: ISODate;
+  foundBy: string;
+  cause: FindingCause | null;
+  ownerPersonId?: ID;
+  dueDate?: ISODate;
+  action?: string;
+  assignmentId?: ID;
+  status: FindingStatus;
+  history: { at: ISODate; text: string }[];
+}
+
+// ── Course templates ────────────────────────────────────────────────────────

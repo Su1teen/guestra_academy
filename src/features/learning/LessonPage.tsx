@@ -7,9 +7,10 @@ import { programs } from "@/data/programs";
 import { skillById } from "@/data/skills";
 import { activeAssignments, lessonStatus, programProgress, simulationById } from "@/engine/derive";
 import type { Lesson } from "@/domain/types";
-import { Button, ButtonLink, DemoNote, EmptyState, Pill, StatusLabel, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Note, EmptyState, Pill, StatusLabel, cx } from "@/ui/primitives";
 import { formatLabel, levelLabel } from "@/ui/format";
 import { activityInfo, Cover, useLesson } from "../common";
+import { ComprehensionCheck } from "./ComprehensionCheck";
 
 function VideoPlayer({ lesson }: { lesson: Lesson }) {
   const v = lesson.video!;
@@ -39,13 +40,8 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
                 className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-semibold text-brand-900 shadow-pop transition-transform hover:scale-[1.02]"
               >
                 <PlayCircle className="size-5" aria-hidden />
-                {v.kind === "youtube" ? "Загрузить плеер YouTube" : "Загрузить видео"}
+                Смотреть урок
               </button>
-              <p className="max-w-[48ch] text-[13px] font-medium text-white/90">
-                {v.kind === "youtube"
-                  ? "Плеер стороннего сервиса загрузится только после нажатия (youtube-nocookie)."
-                  : "Видео хранится в Google Drive и откроется во встроенном плеере Drive."}
-              </p>
             </div>
           </>
         )}
@@ -56,7 +52,7 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
           {v.originalTitle ?? lesson.source}
         </span>
         <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900">
-          Если плеер не загрузился — открыть {v.kind === "youtube" ? "на YouTube" : "в Google Drive"}
+          Открыть в новой вкладке
           <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </div>
@@ -122,7 +118,6 @@ export function LessonPage() {
 
   const status = lessonStatus(s, LEARNER_ID, lesson.id);
   const done = status === "completed";
-  const manual = s.progress[LEARNER_ID]?.[lesson.id]?.manual;
 
   // Program context: prefer the learner's assigned program
   const assigned = activeAssignments(s, LEARNER_ID).map((a) => a.programId);
@@ -209,6 +204,8 @@ export function LessonPage() {
             ))}
           </div>
 
+          <ComprehensionCheck lessonId={lesson.id} />
+
           {/* Completion */}
           {isLearner && (
             <section aria-live="polite" className={cx("mt-10 rounded-xl border p-5 md:p-6", done ? "border-success/30 bg-success-soft/60" : "border-line bg-surface")}>
@@ -218,8 +215,8 @@ export function LessonPage() {
                     <p className="text-[15px] font-semibold">{lesson.video ? "Посмотрели материал?" : "Дочитали до конца?"}</p>
                     <p className="mt-1 text-[13.5px] text-ink-muted">
                       {lesson.video
-                        ? "Внешний плеер не передаёт данные о просмотре, поэтому отметка ставится вручную и помечается как ручная."
-                        : "Отметка фиксирует прочтение. Она не оценивает внимание и не подтверждает навык."}
+                        ? "Отметка фиксирует просмотр и не подтверждает навык."
+                        : "Отметка фиксирует прочтение и не подтверждает навык."}
                     </p>
                   </div>
                   <Button size="lg" onClick={() => completeLesson(lesson.id, !!lesson.video)} icon={CheckCircle2} className="shrink-0">
@@ -231,7 +228,7 @@ export function LessonPage() {
                   <div>
                     <p className="flex items-center gap-2 text-[15px] font-semibold text-success">
                       <CheckCircle2 className="size-5" aria-hidden />
-                      {manual ? "Отмечено как просмотренное (вручную)" : "Материал изучен"}
+                      Материал изучен
                     </p>
                     <p className="mt-1 text-[13.5px] text-ink-muted">Чтобы подтвердить навык, примените стандарт на практике и сдайте экзамен.</p>
                   </div>
@@ -249,10 +246,10 @@ export function LessonPage() {
             </section>
           )}
           {!isLearner && (
-            <DemoNote className="mt-8">Вы смотрите урок в режиме «{s.role === "manager" ? "Руководитель" : "Методист"}»: прогресс сотрудника не меняется.</DemoNote>
+            <Note className="mt-8">Просмотр от имени роли «{s.role === "manager" ? "Руководитель" : "Методист"}»: прогресс сотрудника не меняется.</Note>
           )}
           <p className="mt-6 text-[12.5px] text-ink-subtle">
-            Источник: {lesson.source} · версия {lesson.version}. {lesson.format === "article" ? "Учебный текст для демо, не утверждённый SOP конкретного отеля." : "Внешний материал не заменяет стандарт вашего объекта."}
+            Источник: {lesson.source} · версия {lesson.version}. {lesson.format === "youtube" ? "Внешний материал не заменяет стандарт вашего объекта." : ""}
           </p>
         </article>
 

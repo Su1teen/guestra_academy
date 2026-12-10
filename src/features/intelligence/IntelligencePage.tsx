@@ -21,7 +21,7 @@ import {
 } from "@/engine/business";
 import { activeAssignments, assignmentState, learnerRecommendations, roleCoverage, skillStates } from "@/engine/derive";
 import { Drawer } from "@/ui/dialog";
-import { Button, ButtonLink, DemoNote, EmptyState, PageHeader, Panel, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Note, EmptyState, PageHeader, Panel, SectionTitle, SkillStatusLabel, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, fmtDate, plural } from "@/ui/format";
 import { AssignDialog } from "../business/AssignDialog";
 import { Kpi, Notice, RoleGate, deptName, personById, useFilterParams } from "../business/shared";
@@ -141,9 +141,9 @@ function ManagerAnalytics() {
         <div className="flex flex-col gap-8">
           <section aria-label="Ключевые показатели" className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border border-line bg-surface p-5 md:grid-cols-3 xl:grid-cols-6">
             <Kpi label="Активные сотрудники" value={k.active.value} unit="" sub="в выбранной области" />
-            <Kpi label="Completion rate" value={k.completion.value} sub={k.completion.den ? `${k.completion.num} из ${k.completion.den} обязательных назначений${sc.period !== "all" ? ", выданных за период" : ""}` : "нет назначений за период"} />
-            <Kpi label="Exam pass rate" value={k.passRate.value} sub={k.passRate.den ? `${k.passRate.num} из ${k.passRate.den} проверенных попыток${sc.period !== "all" ? " за период" : ""}` : "нет проверенных попыток"} />
-            <Kpi label="Skill coverage" value={k.coverage.value} sub={k.coverage.den ? `${k.coverage.num} из ${k.coverage.den} пар «сотрудник — навык»` : "нет требований"} />
+            <Kpi label="Обучение завершено" value={k.completion.value} sub={k.completion.den ? `${k.completion.num} из ${k.completion.den} обязательных назначений${sc.period !== "all" ? ", выданных за период" : ""}` : "нет назначений за период"} />
+            <Kpi label="Экзамены сданы" value={k.passRate.value} sub={k.passRate.den ? `${k.passRate.num} из ${k.passRate.den} проверенных попыток${sc.period !== "all" ? " за период" : ""}` : "нет проверенных попыток"} />
+            <Kpi label="Навыки подтверждены" value={k.coverage.value} sub={k.coverage.den ? `${k.coverage.num} из ${k.coverage.den} пар «сотрудник — навык»` : "нет требований"} />
             <Kpi label="Просрочено" value={k.overdue.value} unit="" tone={k.overdue.value ? "danger" : undefined} sub={`из ${k.overdue.den} ${plural(k.overdue.den, "назначения", "назначений", "назначений")}`} />
             <Kpi label="Средний балл" value={k.avgScore.value} unit="" sub={k.avgScore.den ? `n = ${k.avgScore.den}, только проверенные` : "нет наблюдений"} />
           </section>
@@ -176,7 +176,7 @@ function ManagerAnalytics() {
                   ))}
                 </ul>
               )}
-              <DemoNote className="mt-3">Правило: обязательный навык ниже 80 или без подтверждения → программа, которая его развивает. Не AI. По одной оценке выводов о реальной работе не делаем.</DemoNote>
+              <Note className="mt-3">Правило: обязательный навык ниже 80 или без подтверждения → программа, которая его развивает. По одной оценке выводов о реальной работе не делаем.</Note>
             </Panel>
 
             <Panel className="p-5">
@@ -612,7 +612,7 @@ function Personal({ s }: { s: DataState }) {
             ))}
           </ul>
         )}
-        <DemoNote className="mt-3">Рекомендации строятся по правилам, не AI.</DemoNote>
+        <p className="mt-3 text-[12.5px] text-ink-subtle">Рекомендации строятся по прозрачным правилам: навык ниже цели или без подтверждения.</p>
       </Panel>
     </div>
   );

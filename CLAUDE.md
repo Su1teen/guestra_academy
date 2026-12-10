@@ -2,7 +2,7 @@
 
 Read `PRODUCT.md`, `DESIGN.md`, and `Guestra_Academy_PRD_v2.1.md` before implementing. PRD §§14 and 24 define scope; §§32–36 define UX direction and acceptance. If existing repository rules or framework differ, inspect first and report conflicts rather than replacing them.
 
-- Build V0 only unless explicitly requested otherwise. Retain existing assets, six modules, deterministic scoring and coherent shared state. Use honest demo labels and placeholders for missing videos.
+- Build V0 only unless explicitly requested otherwise. Retain existing assets, six modules, deterministic scoring and coherent shared state. Use placeholders for missing videos. Owner decision (Phase 5, supersedes earlier "honest demo labels"): never mention "demo", Google Drive, "local/in this browser" or "not AI" in the UI; keep honesty in substance (no fake numbers, "нет данных", citations, XP is not a qualification) — see docs/HANDOFF.md.
 - Use Impeccable for intentional design and critique; apply DESIGN.md instead of inventing a new palette per screen. Avoid nested cards, generic dashboard templates, gratuitous gradients, fake stats and decorative UI.
 - Implement one complete vertical slice before scaling the design. Start Home → L07 → S01 → E03 → Skills Passport; test other A–D flows afterward.
 - Use Playwright to open the real app, interact, capture screenshots at 1440/1024/768/390 px (360 px additionally), inspect them, fix defects and repeat. Test keyboard, long Russian text, empty/error/locked states, console, and state coherence.

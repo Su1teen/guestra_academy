@@ -39,7 +39,7 @@ async function submit(name) {
   console.log(name, t.match(/(Экзамен сдан|Не сдано[^\n]*|Требуется проверка[^\n]*)/)?.[1], "·", t.match(/\n(\d+(?:,\d)?)\n\/ 100/)?.[1]);
 }
 const startPart = async () => { await dlg().getByRole("button", { name: "Начать практическую часть" }).click(); await page.waitForTimeout(200); };
-const S01 = ["Здравствуйте, Ольга! Понимаю, как это неприятно, извините за неудобство. Подскажите, пожалуйста, номер бронирования?", "Спасибо. Сейчас проверю бронирование DEMO-104.", "Вижу, вид на озеро оплачен. Могу предложить переезд в номер 418 с видом на озеро, он будет готов в 14:00. Вам удобно?", "Отлично, переезд в 14:00, я зафиксирую в системе и сообщу, если что-то изменится."];
+const S01 = ["Здравствуйте, Ольга! Понимаю, как это неприятно, извините за неудобство. Подскажите, пожалуйста, номер бронирования?", "Спасибо. Сейчас проверю бронирование BK-104.", "Вижу, вид на озеро оплачен. Могу предложить переезд в номер 418 с видом на озеро, он будет готов в 14:00. Вам удобно?", "Отлично, переезд в 14:00, я зафиксирую в системе и сообщу, если что-то изменится."];
 
 await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear());
 async function s02() {
@@ -102,7 +102,7 @@ console.log("passport:", (await page.locator("main").innerText()).match(/Оце�
 await page.locator('a[href^="/skills/credential/"]').first().click(); await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/credential.png`, fullPage: true });
 await page.getByRole("button", { name: "Проверка образца" }).click();
-console.log("credential:", (await page.locator("main").innerText()).match(/GA-DEMO-\w+/)?.[0]);
+console.log("credential:", (await page.locator("main").innerText()).match(/GA-\w+/)?.[0]);
 await page.goto(BASE + "/skills/public"); await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/public.png`, fullPage: true });
 await page.goto(BASE + "/skills/credential/nope"); console.log("missing:", (await page.locator("main").innerText()).includes("Образец не найден"));

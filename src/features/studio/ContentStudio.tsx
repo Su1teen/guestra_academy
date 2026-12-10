@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Archive, ArrowLeft, Eye, FilePlus2, FileUp, LayoutTemplate, PenLine, RotateCcw, Send, Upload } from "lucide-react";
+import { Archive, ArrowLeft, Eye, FilePlus2, PenLine, RotateCcw, Send, Upload } from "lucide-react";
 import { useApp } from "@/store/store";
 import type { ArticleBlock, Lesson, Level, PublishStatus } from "@/domain/types";
 import { programs, simulations } from "@/data/programs";
 import { exams } from "@/data/exams";
 import { questions } from "@/data/questions";
 import { skills } from "@/data/skills";
+import { SECTION_SKILLS } from "@/engine/sop";
 import { COURSE_TEMPLATES } from "@/data/sops";
 import { ConfirmDialog } from "@/ui/dialog";
-import { Button, ButtonLink, DemoNote, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
+import { Button, ButtonLink, Note, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
 import { fmtDateTime, formatLabel, levelLabel, plural } from "@/ui/format";
 import { ArticleBody } from "../learning/LessonPage";
 import { Notice, RoleGate } from "../business/shared";
@@ -70,27 +71,19 @@ function StudioList() {
   return (
     <div className="animate-in">
       <PageHeader
-        title="Курсы и база SOP"
-        description="Загружайте регламенты отеля, собирайте курсы по готовым шаблонам и публикуйте материалы в каталог обучения."
+        title="Стандарты и курсы"
+        description="Стандарты проходят проверку и утверждение; курсы собираются из стандартов или шаблонов и публикуются в каталог."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" icon={FileUp} onClick={() => setTab("sops")}>
-              Загрузить SOP
-            </Button>
-            <Button variant="secondary" icon={LayoutTemplate} onClick={() => setTab("templates")}>
-              По шаблону
-            </Button>
-            <ButtonLink to="/business/content/new" icon={FilePlus2}>
-              Новая статья
-            </ButtonLink>
-          </div>
+          <ButtonLink to="/business/content/new" icon={FilePlus2}>
+            Новый материал
+          </ButtonLink>
         }
       />
       <Tabs.Root value={activeTab} onValueChange={setTab}>
         <Tabs.List aria-label="Типы материалов" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
           {[
             ["lessons", `Уроки · ${lessons.length}`],
-            ["sops", `База SOP · ${sops.length}`],
+            ["sops", `Стандарты · ${sops.filter((d) => d.status !== "archived").length}`],
             ["templates", `Шаблоны курсов · ${COURSE_TEMPLATES.length}`],
             ["programs", `Программы · ${programs.length}`],
             ["sims", `Симуляции · ${simulations.length}`],
@@ -167,7 +160,7 @@ function StudioList() {
         <ReadOnlyTab value="exams" rows={exams.map((e) => ({ id: e.id, title: e.title, meta: `версия ${e.version} · проходной ${e.passScore} · ${e.status === "ready" ? "готов" : "в разработке"}` }))} />
         <ReadOnlyTab value="questions" rows={questions.map((q) => ({ id: q.id, title: q.prompt, meta: q.type === "multi" ? "несколько ответов" : q.type === "truefalse" ? "верно / неверно" : "один ответ" }))} />
       </Tabs.Root>
-      <DemoNote className="mt-4">Архивирование не удаляет прогресс и попытки: материал исчезает из каталога, история сотрудников сохраняется.</DemoNote>
+      <Note className="mt-4">Архивирование не удаляет прогресс и попытки: материал исчезает из каталога, история сотрудников сохраняется.</Note>
     </div>
   );
 }
@@ -325,13 +318,13 @@ function Editor() {
           section: doc.section in SECTION_DEPT ? doc.section : "Front Office",
           level: "base",
           minutes: "5",
-          skillIds: ["K05", "K04"],
+          skillIds: SECTION_SKILLS[doc.section] ?? [],
           cover: COVERS[0][0],
           coverAlt: COVERS[0][1],
           format: "article",
           paragraphs: doc.content,
           stepsTitle: `Порядок по ${doc.code}`,
-          steps: doc.steps.join("\n"),
+          steps: doc.rules.map((r) => r.text).join("\n"),
           youtubeId: "",
         };
       }
@@ -360,7 +353,7 @@ function Editor() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty, editable]);
 
-  if (id && id !== "new" && !existing) return <EmptyState title="Материал не найден" text="Возможно, демо было сброшено." action={<ButtonLink to="/business/content">В Content Studio</ButtonLink>} />;
+  if (id && id !== "new" && !existing) return <EmptyState title="Материал не найден" text="Возможно, материал удалён." action={<ButtonLink to="/business/content">В Content Studio</ButtonLink>} />;
 
   const nextId = () => {
     const n = lessons.filter((l) => l.createdBy === "studio").length + 1;
@@ -373,7 +366,7 @@ function Editor() {
     const base = existing;
     const versionNext = !base ? "0.1" : base.status === "published" ? bump(base.version) : base.version;
     return {
-      ...(base ?? { relatedIds: [], createdBy: "studio" as const, source: "Guestra Academy · материал методиста (демо)", status: "draft" as PublishStatus }),
+      ...(base ?? { relatedIds: [], createdBy: "studio" as const, source: "Guestra Academy · материал методиста", status: "draft" as PublishStatus }),
       id: base?.id ?? nextId(),
       title: d.title.trim(),
       summary: d.summary.trim(),
@@ -569,7 +562,7 @@ function Editor() {
                   ) : (
                     <div className="rounded-xl border border-line bg-surface p-5 text-[14px]">
                       <p className="font-semibold">Видео YouTube · {preview.video!.id}</p>
-                      <p className="mt-1 text-ink-muted">В уроке плеер загрузится только после нажатия (youtube-nocookie). Здесь — без стороннего плеера.</p>
+                      <p className="mt-1 text-ink-muted">В уроке плеер загрузится только после нажатия. Здесь показывается обложка.</p>
                       {preview.intro && <p className="mt-3">{preview.intro}</p>}
                     </div>
                   )}
@@ -672,7 +665,7 @@ function Editor() {
                   <label htmlFor="f7" className="text-[14px] font-semibold">ID видео YouTube</label>
                   <input id="f7" name="youtubeId" autoComplete="off" spellCheck={false} value={d.youtubeId} onChange={(e) => up({ youtubeId: e.target.value })} placeholder="11 символов из ссылки…" className={cx(field, "h-10 max-w-xs font-mono")} {...aria("youtubeId")} />
                   {err("youtubeId")}
-                  <span className="text-[12.5px] text-ink-subtle">Видео не загружается на сервер: в уроке откроется youtube-nocookie по нажатию.</span>
+                  <span className="text-[12.5px] text-ink-subtle">Видео откроется в уроке по нажатию.</span>
                 </div>
               )}
               <div className="flex flex-col gap-1.5 lg:col-span-2">
@@ -705,7 +698,7 @@ function Editor() {
         title={confirm === "publish" ? "Опубликовать в каталоге?" : "Отправить в архив?"}
         description={
           confirm === "publish"
-            ? "Материал появится в Learning у сотрудников организации (в этом браузере). Публикации за пределами демо не происходит."
+            ? "Материал появится в разделе «Обучение» у сотрудников организации."
             : "Материал исчезнет из каталога. Прогресс и попытки сотрудников сохранятся; вернуть материал можно из архива."
         }
         confirmLabel={confirm === "publish" ? "Опубликовать" : "В архив"}
@@ -715,7 +708,7 @@ function Editor() {
             if (editable && !save()) return;
             if (existing.version.startsWith("0.")) saveLesson({ ...compose(), version: "1.0" });
             setLessonStatus(existing.id, "published");
-            setMsg("Опубликовано. Материал виден в Learning.");
+            setMsg("Опубликовано. Материал виден в разделе «Обучение».");
           } else {
             setLessonStatus(existing.id, "archived");
             setMsg("Материал в архиве. История сотрудников сохранена.");

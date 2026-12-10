@@ -25,7 +25,7 @@ import {
   type ShiftPayload,
   type ZoneAction,
 } from "@/engine/mechanics";
-import { Button, DemoNote, Pill, cx } from "@/ui/primitives";
+import { Button, Note, Pill, cx } from "@/ui/primitives";
 import { ConfirmDialog } from "@/ui/dialog";
 
 export interface MechanicProps {
@@ -89,7 +89,7 @@ function Frame({
           {finishBtn}
           {finishHelp && !canFinish && <p className="text-center text-[12.5px] text-ink-subtle">{finishHelp}</p>}
         </div>
-        <DemoNote>Учебная задача с детерминированной оценкой: одинаковые действия дают одинаковый результат. Не AI-анализ.</DemoNote>
+        <Note>Оценка по правилам задачи: одинаковые действия дают одинаковый результат.</Note>
       </aside>
       <ConfirmDialog open={open} onOpenChange={setOpen} title="Завершить задачу?" description={confirmText} confirmLabel="Завершить и оценить" onConfirm={onFinish} />
     </div>

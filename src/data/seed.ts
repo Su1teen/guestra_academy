@@ -16,7 +16,7 @@ import { MANAGER_ID } from "./org";
  * 8 passed, 2 failed. Every metric in the app is DERIVED from these records; nothing is hardcoded.
  */
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 type Target = "completed" | "in_progress" | "not_started";
 const plan: Array<[string, string, Target, string, string]> = [
@@ -56,7 +56,7 @@ function practiceResult(levels: Record<string, 0 | 1 | 2 | 3 | 4>): SimulationRu
     weight: Math.round(100 / Object.keys(levels).length),
     level,
     evidence: [],
-    note: "Запись из демонстрационного seed",
+    note: "Оценка тренировки",
     skillIds: [skillId],
   }));
   const score = Math.round((criteria.reduce((s, c) => s + (c.level ?? 0), 0) / (criteria.length * 4)) * 1000) / 10;

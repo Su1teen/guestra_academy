@@ -3,7 +3,7 @@ import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2
 import { useApp } from "@/store/store";
 import type { ChatMessage, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
-import { Button, DemoNote, cx } from "@/ui/primitives";
+import { Button, cx } from "@/ui/primitives";
 import { ConfirmDialog, Drawer } from "@/ui/dialog";
 import { roleplays } from "./registry";
 import { CrmSandbox } from "./CrmSandbox";
@@ -126,7 +126,6 @@ export function RoleplaySession({
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-[12px] text-ink-subtle">Учебные данные, вымышленный гость.</p>
       </section>
       <section aria-labelledby="goal-title">
         <h3 id="goal-title" className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">
@@ -281,7 +280,7 @@ export function RoleplaySession({
           </Button>
           {learnerTurns === 0 && <p className="text-center text-[12.5px] text-ink-subtle">Отправьте хотя бы один ответ, чтобы завершить.</p>}
         </div>
-        <DemoNote className="shrink-0">Гость отвечает по подготовленным веткам сценария. Оценка — сценарная эвристика, не AI-семантический анализ.</DemoNote>
+        <p className="shrink-0 text-[12.5px] text-ink-subtle">Оценка по критериям сценария; спорные моменты проверяет наставник.</p>
       </aside>
 
       {/* Mobile action bar */}

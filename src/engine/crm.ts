@@ -3,7 +3,7 @@ import type { CrmLogEntry, CrmState } from "@/domain/types";
 /**
  * Training CRM sandbox (PRD §7.4). Pure functions over a local booking card.
  * Nothing here moves money: a refund is only a request awaiting approval.
- * All conditions (DEMO-FLEX) are fictional and not rules of a real property.
+ * Tariff conditions (FLEX) are the training property's policy.
  */
 
 export interface Slot {
@@ -28,11 +28,11 @@ export const DEMO_MANAGERS = [
   { id: "m02", name: "Дежурный менеджер", role: "Смена 08:00–20:00" },
 ];
 
-export const POLICY = "DEMO-FLEX: перенос — по наличию, разница в цене доплачивается; возврат предоплаты — только после согласования руководителя.";
+export const POLICY = "FLEX: перенос — по наличию, разница в цене доплачивается; возврат предоплаты — только после согласования руководителя.";
 
 export function initialS02Crm(): CrmState {
   return {
-    bookingId: "DEMO-208",
+    bookingId: "BK-208",
     checkIn: "2026-12-14",
     checkOut: "2026-12-16",
     nights: 2,
@@ -40,7 +40,7 @@ export function initialS02Crm(): CrmState {
     prepaid: 60_000,
     status: "confirmed",
     notes: [],
-    log: [{ id: "l-0", at: "8 дек", action: "Бронь создана", detail: "Тариф DEMO-FLEX · предоплата 60 000 ₸ внесена" }],
+    log: [{ id: "l-0", at: "8 дек", action: "Бронь создана", detail: "Тариф FLEX · предоплата 60 000 ₸ внесена" }],
     guestConsent: false,
   };
 }

@@ -11,6 +11,7 @@
 | 3. Руководитель, Business, Intelligence, Content Studio, финальная приёмка | ✅ принята | [handoff/PHASE-3.md](handoff/PHASE-3.md) |
 | Референсы (PRD §32.3): Opus Training, Hosco и отраслевые системы | ✅ зафиксированы | [references/BENCHMARK_NOTES.md](references/BENCHMARK_NOTES.md) |
 | 4. Редизайн Coursera/Apple Light + Профиль, Гексагон, Рейтинг, CV и Таланты | ✅ принята | [handoff/PHASE-4.md](handoff/PHASE-4.md) |
+| 5. Внешний аудит V1: стандарты, найм по вакансиям, качество, проверка 0–4, XP вместо рейтинга, без демо-пометок | ✅ готова, ждёт приёмки | [handoff/PHASE-5.md](handoff/PHASE-5.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -29,6 +30,7 @@
   - В Mentingo нет русской локали.
   - Компетенции в Mentingo — внешний платный плагин, поэтому Skills Passport делаем сами.
   - Mentingo выходит еженедельно, глубокий форк будет болезненным.
+- **В интерфейсе нет слов «демо», Google Drive, «локально», «не AI»** (решение владельца, фаза 5). Интерфейс описывает будущие бизнес-процессы как реальные. Честность — по существу: «нет данных» вместо выдуманных чисел, XP ≠ квалификация, ответы только из утверждённых стандартов.
 - **Видео не храним в git.** Ролики владельца (`videos/`, ~230 МБ, в .gitignore) раздаются по публичным ссылкам Google Drive. Сопоставление:
   - `1H3QhR7XY5CBr7yYi54OraWXZYW0soD53` → **L01** (ресторан);
   - `1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci` → **L04** (CRM: возврат и перенос).
@@ -54,27 +56,28 @@ Node 20, Windows + Git Bash.
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-exams.mjs` | E01–E05, паспорт, сертификат, публичный профиль |
 | `MSYS_NO_PATHCONV=1 node scripts/flow-c.mjs` | Сценарий C: руководитель, назначения, проверка, Intelligence |
 | `MSYS_NO_PATHCONV=1 node scripts/flow-d.mjs` | Сценарий D: Content Studio → публикация → каталог → архив |
+| `MSYS_NO_PATHCONV=1 W=360 node scripts/flow-profile-talent.mjs` | Цепочки аудита: стандарты и ознакомление, помощник, поиск, CV, карьера → найм → адаптация, смена роли, качество, утверждение SOP |
 | `MSYS_NO_PATHCONV=1 ROLE=manager WIDTHS=1440,390 node scripts/shots.mjs label /intelligence` | Скриншоты от имени роли (learner/manager/creator) |
 | `.claude/skills/impeccable/scripts/impeccable detect --json <files>` | Механический детектор дизайн-антипаттернов |
 
-Сброс демо: `/settings` → «Сбросить демо» (или очистить localStorage-ключ `guestra-academy-demo`).
+Сброс данных: `/settings` → «Сбросить данные» (или очистить localStorage-ключ `guestra-academy-demo`).
 
 ## Карта кода
 ```
-src/domain/types.ts      все сущности (включая LearnerProfile, HexAxis, RatingEvent, TalentCandidate)
-src/data/                org, skills, lessons (тексты статей A01–A05), programs + simulations, questions, exams, talent (6 кандидатов + профиль), seed (SEED_VERSION = 5)
-src/engine/              детерминированная логика: intents, roleplayS01/S02, crm (песочница), mechanics (S03–S07), rubric, exam, derive, business, rating (гексагон + рейтинг 0–1000 + живой кандидат)
-src/store/store.ts       Zustand persist: состояние и все действия (включая assign/review/studio/profile/shortlist/invites)
+src/domain/types.ts      все сущности (LearnerProfile, HexAxis с null, ActivitySummary, TalentCandidate.skillEvidence, SopDocument/SopRule/SopAck, Vacancy/Application, QualityFinding)
+src/data/                org, skills, lessons, programs + simulations, questions, exams, talent, sops (стандарты с пунктами), hiring (вакансии, отклики, ознакомления), quality (отклонения), seed (SEED_VERSION = 7)
+src/engine/              детерминированная логика: intents, roleplayS01/S02, crm, mechanics, rubric, exam, derive (+ weekActivity), business, rating (гексагон с «нет данных», XP, готовность к роли), sop, hiring, onboarding
+src/store/store.ts       Zustand persist: состояние и все действия (assign/review по уровням/studio/profile/SOP/найм/качество)
 src/ui/                  AppShell (светлый сайдбар + матовая шапка), primitives (Button, StatusLabel, Panel, ProgressBar…), dialog (Modal/Confirm/Drawer), nav, format
-src/features/            экраны по модулям; skills/ (Coursera-профиль, гексагон, рейтинг, сертификаты, редактор профиля и CV), talent/ (каталог кандидатов и найм), business/, intelligence/, studio/
-scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs (Playwright)
+src/features/            экраны по модулям; skills/ (профиль, гексагон, активность, сертификаты, CV), talent/ (найм по вакансиям), careers/, standards/ (стандарты и помощник), search/, quality/, business/, intelligence/, studio/
+scripts/                 shots.mjs, flow-a/b/mechanics/exams/c/d.mjs, flow-profile-talent.mjs (цепочки аудита) — Playwright
 .claude/skills/          impeccable, web-design-guidelines, vercel-react-best-practices, guestra-ui-review (источники: SOURCES.md)
 ```
 
 ## Инварианты (ломать нельзя)
 - `completed ≠ passed ≠ подтверждён`. «Нет оценки» ≠ 0. Любой неопределённый критерий → «Требуется проверка», а не ноль. Критический флаг блокирует сдачу.
 - Метрики только вычисляются из записей; никаких захардкоженных чисел и фейковой активности.
-- Честные пометки: «Сценарная оценка, не AI», «Образец, не государственная квалификация», ручная отметка видео подписана как ручная.
+- Честность без служебных пометок: ось без данных = «нет данных»; XP не используется для квалификации и найма; кандидаты сравниваются по требованиям вакансии; помощник отвечает только из утверждённых пунктов со ссылкой, иначе «нет ответа»; обучение по отклонению качества — только при причине «навык». Сертификат — «корпоративный, не государственная квалификация».
 - Не менять бизнес-логику ради красоты UI. Каждое изменение движка — с тестом.
 
 ## Процесс на каждой фазе

@@ -10,6 +10,11 @@ function polar(cx0: number, cy0: number, radius: number, index: number, total = 
   };
 }
 
+/** Unmeasured axes are drawn at the centre and labelled «нет данных» — never as a score. */
+const val = (a: HexAxis) => a.score ?? 0;
+const fmt = (n: number | null) => (n === null ? "нет данных" : String(n));
+const met = (a: HexAxis) => a.score !== null && a.score >= a.target;
+
 function polygonPoints(cx0: number, cy0: number, values: number[], maxR: number) {
   return values
     .map((v, i) => {
@@ -29,7 +34,7 @@ export function CompetencyHexagon({
   primaryLabel = "Результат",
   compareLabel,
   title = "Профиль компетенций",
-  subtitle = "Ваши показатели против целевого стандарта роли",
+  subtitle = "Подтверждённые и практические результаты против целевого уровня",
   planText,
   compact,
   bare,
@@ -54,7 +59,7 @@ export function CompetencyHexagon({
     const maxR = 48;
     const rings = [0.33, 0.66, 1];
     const targetPts = polygonPoints(cx0, cy0, axes.map((a) => a.target), maxR);
-    const valPts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
+    const valPts = polygonPoints(cx0, cy0, axes.map(val), maxR);
     return (
       <svg viewBox="0 0 128 128" className={cx("size-24 shrink-0", className)} aria-label="Диаграмма профиля компетенций">
         {rings.map((r) => (
@@ -77,8 +82,8 @@ export function CompetencyHexagon({
   const maxR = 110;
   const rings = [25, 50, 75, 100];
   const targetPts = polygonPoints(cx0, cy0, axes.map((a) => a.target), maxR);
-  const scorePts = polygonPoints(cx0, cy0, axes.map((a) => a.score), maxR);
-  const comparePts = compareAxes ? polygonPoints(cx0, cy0, compareAxes.map((a) => a.score), maxR) : null;
+  const scorePts = polygonPoints(cx0, cy0, axes.map(val), maxR);
+  const comparePts = compareAxes ? polygonPoints(cx0, cy0, compareAxes.map(val), maxR) : null;
   const selected = active !== null ? axes[active] : null;
   const selectedB = active !== null && compareAxes ? compareAxes[active] : null;
 
@@ -120,23 +125,13 @@ export function CompetencyHexagon({
           )}
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block w-3 border-t-[1.5px] border-dashed border-ink-subtle" aria-hidden />
-            Стандарт (80)
+            Целевой уровень
           </span>
         </div>
       </div>
 
       <div className="mt-3">
         <svg viewBox="0 0 460 360" className="mx-auto w-full max-w-[460px] select-none overflow-visible" role="img" aria-label="Диаграмма компетенций по 6 направлениям">
-          <defs>
-            <radialGradient id="radar-cobalt-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#0056D2" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#0056D2" stopOpacity="0.06" />
-            </radialGradient>
-            <radialGradient id="radar-violet-fill" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stopColor="#6E3FF3" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#6E3FF3" stopOpacity="0.06" />
-            </radialGradient>
-          </defs>
 
           {rings.map((pct) => (
             <polygon
@@ -167,12 +162,13 @@ export function CompetencyHexagon({
             <g className="radar-polygon">
               <polygon
                 points={comparePts}
-                fill="url(#radar-violet-fill)"
+                fill="rgb(110 63 243 / 0.12)"
                 stroke="var(--color-violet-600)"
                 strokeWidth="2.3"
                 strokeLinejoin="round"
               />
               {compareAxes.map((b, i) => {
+                if (b.score === null) return null;
                 const p = polar(cx0, cy0, (b.score / 100) * maxR, i);
                 const isAct = active === i;
                 return (
@@ -195,13 +191,13 @@ export function CompetencyHexagon({
           <g className="radar-polygon">
             <polygon
               points={scorePts}
-              fill="url(#radar-cobalt-fill)"
+              fill="rgb(0 86 210 / 0.14)"
               stroke="var(--color-brand-900)"
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
             {axes.map((a, i) => {
-              const p = polar(cx0, cy0, (a.score / 100) * maxR, i);
+              const p = polar(cx0, cy0, (val(a) / 100) * maxR, i);
               const isAct = active === i;
               const b = compareAxes?.[i];
               return (
@@ -211,8 +207,8 @@ export function CompetencyHexagon({
                   role="button"
                   aria-label={
                     b
-                      ? `${a.label}: ${primaryLabel} ${a.score}, ${compareLabel ?? "Кандидат 2"} ${b.score}`
-                      : `${a.label}: ${a.score} из 100, целевой стандарт ${a.target}`
+                      ? `${a.label}: ${primaryLabel} ${fmt(a.score)}, ${compareLabel ?? "Кандидат 2"} ${fmt(b.score)}`
+                      : `${a.label}: ${a.score === null ? "нет данных" : `${a.score} из 100`}, целевой уровень ${a.target}`
                   }
                   onMouseEnter={() => setActive(i)}
                   onMouseLeave={() => setActive(null)}
@@ -226,8 +222,9 @@ export function CompetencyHexagon({
                     cx={p.x}
                     cy={p.y}
                     r={isAct ? 6 : 4.2}
-                    fill={compareAxes ? "var(--color-brand-900)" : a.score >= a.target ? "var(--color-brand-900)" : "var(--color-ink-muted)"}
-                    stroke="#FFFFFF"
+                    fill={a.score === null ? "#FFFFFF" : compareAxes || met(a) ? "var(--color-brand-900)" : "var(--color-ink-muted)"}
+                    stroke={a.score === null ? "var(--color-ink-subtle)" : "#FFFFFF"}
+                    strokeDasharray={a.score === null ? "2 2" : undefined}
                     strokeWidth="2"
                     className="transition-all duration-150"
                   />
@@ -259,18 +256,18 @@ export function CompetencyHexagon({
                 </text>
                 {b ? (
                   <text x={pos.x} y={pos.y + 16} textAnchor={pos.anchor} className="text-[12px] font-bold tabular">
-                    <tspan className="fill-brand-900">{a.score}</tspan>
+                    <tspan className="fill-brand-900">{a.score ?? "—"}</tspan>
                     <tspan className="fill-ink-subtle font-normal"> · </tspan>
-                    <tspan className="fill-violet-700">{b.score}</tspan>
+                    <tspan className="fill-violet-700">{b.score ?? "—"}</tspan>
                   </text>
                 ) : (
                   <text
                     x={pos.x}
                     y={pos.y + 16}
                     textAnchor={pos.anchor}
-                    className={cx("text-[12px] font-semibold tabular", a.score >= a.target ? "fill-brand-900" : "fill-ink-subtle")}
+                    className={cx("text-[12px] font-semibold tabular", met(a) ? "fill-brand-900" : "fill-ink-subtle")}
                   >
-                    {a.score} / {a.target}
+                    {a.score === null ? "нет данных" : `${a.score} / ${a.target}`}
                   </text>
                 )}
               </g>
@@ -286,13 +283,15 @@ export function CompetencyHexagon({
               <span className="font-bold text-ink">{selected.label}</span>
               <span className="flex flex-wrap items-center gap-3 font-semibold tabular">
                 <span className="text-brand-900">
-                  {primaryLabel}: {selected.score}
+                  {primaryLabel}: {fmt(selected.score)}
                 </span>
                 <span className="text-violet-700">
-                  {compareLabel ?? "Кандидат 2"}: {selectedB.score}
+                  {compareLabel ?? "Кандидат 2"}: {fmt(selectedB.score)}
                 </span>
                 <span className="text-ink-subtle">
-                  ({selected.score === selectedB.score ? "равно" : selected.score > selectedB.score ? `+${selected.score - selectedB.score} у первого` : `+${selectedB.score - selected.score} у второго`})
+                  {selected.score !== null && selectedB.score !== null
+                    ? `(${selected.score === selectedB.score ? "равно" : selected.score > selectedB.score ? `+${selected.score - selectedB.score} у первого` : `+${selectedB.score - selected.score} у второго`})`
+                    : ""}
                 </span>
               </span>
             </>
@@ -302,8 +301,8 @@ export function CompetencyHexagon({
                 <span className="font-bold text-ink">{selected.label}: </span>
                 <span className="text-ink-muted">{selected.detail}</span>
               </div>
-              <span className={cx("font-bold tabular", selected.score >= selected.target ? "text-brand-900" : "text-ink")}>
-                {selected.score} / {selected.target}
+              <span className={cx("font-bold tabular", met(selected) ? "text-brand-900" : "text-ink")}>
+                {selected.score === null ? "нет данных" : `${selected.score} / ${selected.target}`}
               </span>
             </>
           )}
@@ -312,7 +311,7 @@ export function CompetencyHexagon({
 
       {planText && (
         <div className="mt-auto border-t border-line pt-4">
-          <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">Персональный план обучения</p>
+          <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-ink-subtle">Что развивать</p>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">{planText}</p>
         </div>
       )}

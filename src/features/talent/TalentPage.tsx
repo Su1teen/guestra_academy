@@ -1,25 +1,19 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Award, Bookmark, Briefcase, ChevronRight, MapPin, Scale, Search, Users } from "lucide-react";
+import { ChevronRight, UserPlus } from "lucide-react";
 import { useApp } from "@/store/store";
-import { departments } from "@/data/org";
+import { vacancies } from "@/data/hiring";
 import { talentSeed } from "@/data/talent";
+import { skillById } from "@/data/skills";
 import { learnerAsTalentCandidate } from "@/engine/rating";
-import type { AvailabilityStatus, TalentCandidate } from "@/domain/types";
-import { Button, EmptyState, PageHeader, Pill, cx } from "@/ui/primitives";
-import { CompetencyHexagon } from "../skills/CompetencyHexagon";
-import { AVAILABILITY_META } from "../skills/ProfileEditorAndCv";
-import { TalentComparePanel } from "./TalentComparePanel";
+import { STAGE_LABEL, matchCandidate, rankForVacancy } from "@/engine/hiring";
+import type { TalentCandidate } from "@/domain/types";
+import { Button, EmptyState, PageHeader, Panel, SectionTitle, cx } from "@/ui/primitives";
+import { fmtDate, plural } from "@/ui/format";
+import { EvidenceMark } from "../careers/CareersPage";
+import { Initials, RoleGate, siteName } from "../business/shared";
 
-const AVATAR_TONE: Record<TalentCandidate["avatarTone"], string> = {
-  blue: "from-brand-900 to-sky-500",
-  emerald: "from-emerald-600 to-teal-500",
-  indigo: "from-indigo-600 to-brand-900",
-  amber: "from-amber-500 to-orange-500",
-  teal: "from-teal-600 to-emerald-500",
-  rose: "from-rose-500 to-pink-500",
-};
-
+/** Candidate pool: external candidates plus the employee when their profile is visible to employers. */
 export function useAllCandidates() {
   const s = useApp();
   return useMemo(() => {
@@ -30,320 +24,158 @@ export function useAllCandidates() {
 }
 
 export function TalentPage() {
+  return (
+    <RoleGate allow={["manager"]} title="Найм">
+      <Hiring />
+    </RoleGate>
+  );
+}
+
+function Hiring() {
+  const s = useApp();
+  const invite = useApp((x) => x.inviteToVacancy);
   const candidates = useAllCandidates();
-  const shortlist = useApp((x) => x.shortlist);
-  const invites = useApp((x) => x.invites);
-  const toggleShortlist = useApp((x) => x.toggleShortlist);
   const [params, setParams] = useSearchParams();
-
-  const [q, setQ] = useState("");
-  const [city, setCity] = useState("");
-  const [dept, setDept] = useState("");
-  const [avail, setAvail] = useState<AvailabilityStatus | "">("");
-  const [minRating, setMinRating] = useState(0);
-  const [onlyShortlist, setOnlyShortlist] = useState(false);
-
-  // Pick smart default pair (shortlist candidates first, then top-rated)
-  const ranked = useMemo(() => [...candidates].sort((a, b) => b.rating - a.rating), [candidates]);
-  const defaultPair = useMemo<[string, string]>(() => {
-    const ordered = [
-      ...ranked.filter((c) => shortlist.includes(c.id)),
-      ...ranked.filter((c) => !shortlist.includes(c.id)),
-    ];
-    return [ordered[0]?.id ?? "", ordered[1]?.id ?? ordered[0]?.id ?? ""];
-  }, [ranked, shortlist]);
-
-  const [compareOpen, setCompareOpen] = useState(() => params.get("compare") === "1");
-  const [comparePair, setComparePair] = useState<[string, string]>(defaultPair);
-
-  const openCompare = () => {
-    setCompareOpen((prev) => {
-      const next = !prev;
-      if (next && (!comparePair[0] || !comparePair[1] || comparePair[0] === comparePair[1])) {
-        setComparePair(defaultPair);
-      }
-      const nextParams = new URLSearchParams(params);
-      if (next) nextParams.set("compare", "1");
-      else nextParams.delete("compare");
-      setParams(nextParams, { replace: true });
-      return next;
-    });
-  };
-
-  const toggleInCompare = (id: string) => {
-    setComparePair(([a, b]) => {
-      if (a === id) return [b, defaultPair.find((x) => x !== b && x !== id) ?? b];
-      if (b === id) return [a, defaultPair.find((x) => x !== a && x !== id) ?? a];
-      return [a || defaultPair[0], id];
-    });
-    if (!compareOpen) {
-      setCompareOpen(true);
-      const nextParams = new URLSearchParams(params);
-      nextParams.set("compare", "1");
-      setParams(nextParams, { replace: true });
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const cities = useMemo(() => [...new Set(candidates.map((c) => c.city))], [candidates]);
-
-  const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return candidates
-      .filter((c) => {
-        if (onlyShortlist && !shortlist.includes(c.id)) return false;
-        if (city && c.city !== city) return false;
-        if (dept && c.departmentId !== dept) return false;
-        if (avail && c.availability !== avail) return false;
-        if (c.rating < minRating) return false;
-        if (needle) {
-          const hay = `${c.name} ${c.headline} ${c.roleTitle} ${c.city} ${c.specializations.join(" ")} ${c.languages.join(" ")}`.toLowerCase();
-          if (!hay.includes(needle)) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => b.rating - a.rating);
-  }, [candidates, q, city, dept, avail, minRating, onlyShortlist, shortlist]);
-
-  const anyFilter = !!(q || city || dept || avail || minRating > 0 || onlyShortlist);
-  const clear = () => {
-    setQ("");
-    setCity("");
-    setDept("");
-    setAvail("");
-    setMinRating(0);
-    setOnlyShortlist(false);
-  };
-
-  const fieldCls =
-    "h-10 w-full min-w-0 rounded-[11px] border border-line bg-surface px-3 text-[13.5px] font-medium text-ink shadow-sm transition-colors hover:border-line-strong focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+  const open = vacancies.filter((v) => v.status === "open");
+  const vac = open.find((v) => v.id === params.get("vacancy")) ?? open[0];
+  const apps = s.applications.filter((a) => a.vacancyId === vac.id && a.stage !== "rejected");
+  const inPipeline = apps
+    .map((a) => ({ app: a, cand: candidates.find((c) => c.id === a.candidateId) }))
+    .filter((x): x is { app: typeof x.app; cand: TalentCandidate } => !!x.cand)
+    .map((x) => ({ ...x, m: matchCandidate(vac, x.cand) }))
+    .sort((a, b) => b.m.confirmed - a.m.confirmed || b.m.practice - a.m.practice);
+  const pool = rankForVacancy(
+    vac,
+    candidates.filter((c) => !apps.some((a) => a.candidateId === c.id) && c.availability !== "not_looking"),
+  ).slice(0, 5);
 
   return (
     <div className="animate-in">
-      <PageHeader
-        title="Таланты и найм"
-        description="Специалисты HoReCa с подтверждённым рейтингом, профилем компетенций, сертификатами и готовым резюме."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {candidates.length >= 2 && (
-              <Button variant={compareOpen ? "primary" : "secondary"} icon={Scale} onClick={openCompare}>
-                {compareOpen ? "Скрыть сравнение" : "Сравнить кандидатов"}
-              </Button>
-            )}
-            <Button
-              variant={onlyShortlist ? "primary" : "secondary"}
-              icon={Bookmark}
-              onClick={() => setOnlyShortlist((v) => !v)}
+      <PageHeader title="Найм" description="Кандидаты сравниваются по требованиям роли вакансии: что подтверждено экзаменом, что только практикой, что не оценено." />
+
+      <nav aria-label="Вакансии" className="mb-6 flex gap-2 overflow-x-auto pb-1">
+        {open.map((v) => {
+          const n = s.applications.filter((a) => a.vacancyId === v.id && a.stage !== "rejected" && a.stage !== "hired").length;
+          const active = v.id === vac.id;
+          return (
+            <button
+              key={v.id}
+              onClick={() => setParams({ vacancy: v.id }, { replace: true })}
+              aria-current={active ? "true" : undefined}
+              className={cx(
+                "shrink-0 rounded-[12px] border px-4 py-2.5 text-left transition-colors",
+                active ? "border-brand-900 bg-brand-50/70" : "border-line bg-surface hover:border-line-strong",
+              )}
             >
-              Шорт-лист · {shortlist.length}
-            </Button>
-          </div>
-        }
-      />
-
-      {compareOpen && candidates.length >= 2 && (
-        <TalentComparePanel
-          candidates={ranked}
-          shortlist={shortlist}
-          firstId={comparePair[0] || defaultPair[0]}
-          secondId={comparePair[1] || defaultPair[1]}
-          onChangeFirst={(id) => setComparePair(([, b]) => [id, b])}
-          onChangeSecond={(id) => setComparePair(([a]) => [a, id])}
-          onToggleShortlist={toggleShortlist}
-          onSwap={() => setComparePair(([a, b]) => [b, a])}
-          onClose={openCompare}
-        />
-      )}
-
-      {/* Filter bar */}
-      <div className="mb-6 rounded-[18px] border border-line bg-surface p-4 shadow-card">
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
-          <label className="relative">
-            <span className="sr-only">Поиск кандидата</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-            <input
-              type="search"
-              autoComplete="off"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Роль, навык, язык, город…"
-              className={cx(fieldCls, "w-full pl-9")}
-            />
-          </label>
-          <select aria-label="Подразделение" value={dept} onChange={(e) => setDept(e.target.value)} className={fieldCls}>
-            <option value="">Все направления</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Город" value={city} onChange={(e) => setCity(e.target.value)} className={fieldCls}>
-            <option value="">Все города</option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Статус поиска" value={avail} onChange={(e) => setAvail(e.target.value as AvailabilityStatus | "")} className={fieldCls}>
-            <option value="">Любой статус</option>
-            <option value="actively_looking">Активно ищет</option>
-            <option value="open">Открыт к предложениям</option>
-          </select>
-          <select aria-label="Минимальный рейтинг" value={minRating} onChange={(e) => setMinRating(Number(e.target.value))} className={fieldCls}>
-            <option value={0}>Любой рейтинг</option>
-            <option value={650}>Рейтинг 650+</option>
-            <option value={800}>Рейтинг 800+ (Senior Ready)</option>
-            <option value={880}>Рейтинг 880+ (Топ)</option>
-          </select>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
-          <span aria-live="polite" className="tabular">
-            Найдено кандидатов: <strong className="text-ink">{filtered.length}</strong> из {candidates.length}
-          </span>
-          {anyFilter && (
-            <button onClick={clear} className="font-semibold text-brand-900 hover:underline">
-              Сбросить фильтры
+              <span className="block text-[14px] font-bold text-ink">{v.title}</span>
+              <span className="block text-[12.5px] text-ink-muted">
+                {siteName(v.siteId)} · {n} {plural(n, "кандидат", "кандидата", "кандидатов")}
+                {v.internal ? " · внутренняя" : ""}
+              </span>
             </button>
-          )}
-        </div>
-      </div>
+          );
+        })}
+      </nav>
 
-      {/* Candidate grid */}
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title="Подходящих кандидатов не найдено"
-          text="Попробуйте ослабить фильтры по рейтингу, городу или направлению."
-          action={
-            <Button variant="secondary" onClick={clear}>
-              Сбросить фильтры
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="grid gap-5 md:grid-cols-2">
-          {filtered.map((c) => {
-            const av = AVAILABILITY_META[c.availability];
-            const saved = shortlist.includes(c.id);
-            const invited = invites.some((inv) => inv.candidateId === c.id);
-            return (
-              <li key={c.id} className="card-interactive flex min-w-0 flex-col justify-between p-4 sm:p-5">
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3.5">
-                      <span
-                        className={cx(
-                          "grid size-13 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-[16px] font-extrabold text-white shadow-sm",
-                          AVATAR_TONE[c.avatarTone],
-                        )}
-                      >
-                        {c.initials}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link to={`/talent/${c.id}`} className="text-[17px] font-extrabold leading-tight text-ink hover:text-brand-900">
-                            {c.name}
-                          </Link>
-                          {c.isCurrentLearner && <Pill tone="brand">Ваш профиль</Pill>}
-                        </div>
-                        <p className="mt-0.5 line-clamp-1 text-[13.5px] font-semibold text-ink-muted">{c.headline}</p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-subtle">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="size-3.5" aria-hidden />
-                            {c.city}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Briefcase className="size-3.5" aria-hidden />
-                            {c.yearsExperience} г. · {c.expectedSalary}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+      <p className="mb-5 text-[13.5px] text-ink-muted">
+        {vac.summary} {vac.shift}, {vac.salary}. Открыта с {fmtDate(vac.openedAt, true)}.
+      </p>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <button
-                        onClick={() => toggleInCompare(c.id)}
-                        aria-label={`Сравнить ${c.name}`}
-                        aria-pressed={compareOpen && comparePair.includes(c.id)}
-                        title="Сравнить компетенции кандидата"
-                        className={cx(
-                          "grid size-9 place-items-center rounded-xl border transition-colors",
-                          compareOpen && comparePair.includes(c.id)
-                            ? "border-violet-600 bg-violet-50 text-violet-700"
-                            : "border-line bg-surface text-ink-subtle hover:border-line-strong hover:text-ink",
-                        )}
-                      >
-                        <Scale className="size-4" aria-hidden />
-                      </button>
-                      <button
-                        onClick={() => toggleShortlist(c.id)}
-                        aria-label={saved ? `Убрать ${c.name} из шорт-листа` : `Добавить ${c.name} в шорт-лист`}
-                        aria-pressed={saved}
-                        title={saved ? "В шорт-листе" : "Добавить в шорт-лист"}
-                        className={cx(
-                          "grid size-9 place-items-center rounded-xl border transition-all",
-                          saved
-                            ? "border-brand-900 bg-brand-900 text-white shadow-[0_2px_8px_-2px_rgb(41_82_255_/_0.5)] hover:bg-brand-800"
-                            : "border-line bg-surface text-ink-subtle hover:border-brand-900/40 hover:text-brand-900",
-                        )}
-                      >
-                        <Bookmark className={cx("size-4", saved && "fill-current")} aria-hidden />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Mini Hexagon + Platform Rating & Stats */}
-                  <div className="mt-4 flex items-center gap-4 border-y border-line py-4">
-                    <CompetencyHexagon axes={c.axes} compact className="size-18" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-[22px] font-extrabold text-ink tabular">{c.rating}</span>
-                        <span className="text-[12px] text-ink-subtle">/ 1000</span>
-                        <span className="text-[12.5px] font-semibold text-emerald-700">· {c.levelLabel}</span>
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[12.5px] text-ink-muted">
-                        <span className="inline-flex items-center gap-1">
-                          <Award className="size-3.5 text-brass" aria-hidden />
-                          {c.certificates.length} серт.
+      <section aria-labelledby="cmp-title">
+        <SectionTitle id="cmp-title">Сравнение по требованиям</SectionTitle>
+        {inPipeline.length === 0 ? (
+          <EmptyState title="Откликов пока нет" text="Пригласите подходящих кандидатов из базы ниже." />
+        ) : (
+          <Panel className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-[13.5px]">
+              <caption className="sr-only">Требования вакансии «{vac.title}» и доказательства кандидатов</caption>
+              <thead>
+                <tr className="border-b border-line text-left">
+                  <th scope="col" className="w-[240px] px-4 py-3 text-[12.5px] font-semibold text-ink-muted">
+                    Требование роли
+                  </th>
+                  {inPipeline.map(({ cand, app }) => (
+                    <th key={app.id} scope="col" className="px-4 py-3 align-bottom">
+                      <Link to={`/talent/${cand.id}?vacancy=${vac.id}`} className="group flex items-center gap-2.5">
+                        <Initials name={cand.name} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold text-ink group-hover:text-brand-900">{cand.name}</span>
+                          <span className="block text-[12px] font-medium text-ink-subtle">{STAGE_LABEL[app.stage]}</span>
                         </span>
-                        <span>{c.stats.simulations} симуляций</span>
-                        <span>{c.stats.verifiedSkills} подтв. навыков</span>
-                      </div>
-                      <p className="mt-1.5 text-[12px] font-semibold text-ink-subtle">
-                        {av.label}
-                        {invited && <span className="ml-2 text-emerald-700">· Приглашён на интервью</span>}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Top 3 Specializations */}
-                  <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {c.specializations.slice(0, 3).map((sp) => (
-                      <span key={sp} className="rounded-full bg-surface-sunken px-2.5 py-0.5 text-[12px] font-medium text-ink-muted">
-                        {sp}
-                      </span>
+                      </Link>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {inPipeline[0].m.rows.map((row, i) => (
+                  <tr key={row.skillId}>
+                    <th scope="row" className="px-4 py-2.5 text-left font-medium text-ink">
+                      {skillById[row.skillId].name}
+                    </th>
+                    {inPipeline.map(({ app, m }) => (
+                      <td key={app.id} className="px-4 py-2.5">
+                        <EvidenceMark level={m.rows[i].level} />
+                      </td>
                     ))}
-                  </div>
-                </div>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-t border-line-strong">
+                <tr>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">
+                    Подтверждено
+                  </th>
+                  {inPipeline.map(({ app, m }) => (
+                    <td key={app.id} className="px-4 py-3 font-bold text-ink tabular">
+                      {m.confirmed} из {m.total}
+                      <span className="block text-[12px] font-medium text-ink-subtle">
+                        {m.total - m.confirmed - m.practice > 0 ? `не оценено: ${m.total - m.confirmed - m.practice}` : "все оценены"}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            </table>
+          </Panel>
+        )}
+        <p className="mt-3 text-[12.5px] text-ink-subtle">«Не оценено» — не отказ: кандидату можно назначить проверку или подготовку до интервью. Решение принимает руководитель.</p>
+      </section>
 
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3.5">
-                  <span className="truncate text-[12.5px] text-ink-subtle">{c.languages.slice(0, 2).join(" · ")}</span>
-                  <Link
-                    to={`/talent/${c.id}`}
-                    className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-bold text-brand-900 hover:text-brand-800"
-                  >
-                    Открыть профиль
-                    <ChevronRight className="size-4" aria-hidden />
+      <section aria-labelledby="pool-title" className="mt-9">
+        <SectionTitle id="pool-title">Подходящие кандидаты из базы</SectionTitle>
+        {pool.length === 0 ? (
+          <p className="text-[14px] text-ink-muted">Свободных кандидатов в базе нет.</p>
+        ) : (
+          <Panel className="overflow-hidden">
+            <ul className="divide-y divide-line">
+              {pool.map(({ candidate: c, confirmed, practice, total }) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
+                  <Link to={`/talent/${c.id}?vacancy=${vac.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
+                    <Initials name={c.name} />
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink group-hover:text-brand-900">
+                        {c.name}
+                        {c.isCurrentLearner && <span className="ml-2 text-[12px] font-semibold text-info">сотрудник сети</span>}
+                      </span>
+                      <span className="block truncate text-[12.5px] text-ink-muted">
+                        {c.roleTitle} · {c.city} · {c.yearsExperience} г. опыта
+                      </span>
+                    </span>
                   </Link>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  <span className="text-[13px] text-ink-muted tabular">
+                    <strong className="text-ink">{confirmed}</strong> из {total} подтверждено{practice ? `, практика ${practice}` : ""}
+                  </span>
+                  <Button size="sm" variant="secondary" icon={UserPlus} onClick={() => invite(vac.id, c.id)}>
+                    Пригласить
+                  </Button>
+                  <ChevronRight className="hidden size-4 text-ink-subtle sm:block" aria-hidden />
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+      </section>
     </div>
   );
 }

@@ -6,9 +6,11 @@ import { departments, organization, roleProfiles, sites } from "@/data/org";
 import { activeAssignments, assignmentState, roleCoverage } from "@/engine/derive";
 import { attentionQueue } from "@/engine/business";
 import { Modal } from "@/ui/dialog";
-import { Button, DemoNote, EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives";
+import { Button, EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, plural } from "@/ui/format";
 import { AssignDialog } from "./AssignDialog";
+import { RolePlanPreview } from "./RolePlan";
+import { rolePlan } from "@/engine/onboarding";
 import { Initials, Notice, RoleGate, deptName, roleTitle, siteName, useFilterParams } from "./shared";
 
 export type TrainingStatus = "overdue" | "in_progress" | "not_started" | "completed" | "none";
@@ -84,7 +86,7 @@ function People() {
       <PageHeader
         eyebrow={`${organization.name} · ${sites.map((x) => x.name).join(" и ")}`}
         title="Сотрудники и назначения"
-        description="Назначайте программы, следите за сроками и подтверждёнными навыками. Данные учебной среды вымышлены."
+        description="Назначения, сроки и подтверждённые навыки по каждому сотруднику."
         actions={
           <>
             <Button variant="secondary" icon={UserPlus} onClick={() => setAddOpen(true)}>
@@ -188,7 +190,6 @@ function People() {
                         <span className="block leading-snug">
                           {p.name}
                           {p.status === "onboarding" && <span className="ml-2 text-[12px] font-semibold text-info">адаптация</span>}
-                          {p.demoAdded && <span className="ml-2 text-[12px] font-semibold text-ink-subtle">добавлен в демо</span>}
                         </span>
                         <span className="block text-[13px] font-medium text-ink-muted">{roleTitle(p.roleProfileId)}</span>
                       </span>
@@ -219,7 +220,6 @@ function People() {
           </table>
         </div>
       )}
-      <DemoNote className="mt-4">Статус обучения вычисляется из назначений и прогресса. Email и SMS не отправляются.</DemoNote>
 
       <AssignDialog open={assignOpen} onOpenChange={setAssignOpen} title="Назначить обучение группе" onDone={setMsg} />
       <AddPersonDialog open={addOpen} onOpenChange={setAddOpen} onDone={setMsg} />
@@ -228,7 +228,9 @@ function People() {
 }
 
 function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: (m: string) => void }) {
+  const st = useApp();
   const addPerson = useApp((s) => s.addPerson);
+  const [picked, setPicked] = useState<string[] | null>(null);
   const [name, setName] = useState("");
   const [site, setSite] = useState(sites[0].id);
   const [dept, setDept] = useState(departments[0].id);
@@ -236,13 +238,16 @@ function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
   const [role, setRole] = useState(roles[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const field = "h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-[14px]";
+  const plan = role ? rolePlan(st, role, undefined, dept) : null;
   const submit = () => {
     const n = name.trim().replace(/\s+/g, " ");
     if (n.length < 3) return setError("Введите имя и инициал фамилии, например «Айжан Б.».");
     if (!role) return setError("Выберите роль.");
-    addPerson({ name: n, siteId: site, departmentId: dept, roleProfileId: role });
-    onDone(`${n} добавлен(а) в демо как сотрудник на адаптации.`);
+    const ids = picked ?? plan?.programs.map((x) => x.program.id) ?? [];
+    addPerson({ name: n, siteId: site, departmentId: dept, roleProfileId: role }, ids);
+    onDone(`${n} — адаптация начата${ids.length ? `, назначено программ: ${ids.length}` : ""}.`);
     setName("");
+    setPicked(null);
     setError(null);
     onOpenChange(false);
   };
@@ -250,8 +255,8 @@ function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Добавить демо-сотрудника"
-      description="Только вымышленные имена: запись живёт в этом браузере и удаляется сбросом демо."
+      title="Новый сотрудник"
+      description="План адаптации строится из требований роли."
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
@@ -284,6 +289,7 @@ function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
               onChange={(e) => {
                 setDept(e.target.value);
                 setRole(roleProfiles.find((r) => r.departmentId === e.target.value)?.id ?? "");
+                setPicked(null);
               }}
               className={field}
             >
@@ -296,7 +302,14 @@ function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="font-semibold">Роль</span>
-            <select value={role} onChange={(e) => setRole(e.target.value)} className={field}>
+            <select
+              value={role}
+              onChange={(e) => {
+                setRole(e.target.value);
+                setPicked(null);
+              }}
+              className={field}
+            >
               {roles.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.title}
@@ -305,6 +318,16 @@ function AddPersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
             </select>
           </label>
         </div>
+        {plan && (
+          <RolePlanPreview
+            plan={plan}
+            selected={picked ?? plan.programs.map((x) => x.program.id)}
+            onToggle={(id) => {
+              const cur = picked ?? plan.programs.map((x) => x.program.id);
+              setPicked(cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
+            }}
+          />
+        )}
         {error && (
           <p role="alert" className="font-semibold text-danger">
             {error}

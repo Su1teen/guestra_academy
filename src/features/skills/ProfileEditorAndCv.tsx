@@ -3,7 +3,8 @@ import { Award, Briefcase, Check, GraduationCap, Languages, Mail, MapPin, Phone,
 import { useApp } from "@/store/store";
 import type { AvailabilityStatus, LearnerProfile, TalentCandidate } from "@/domain/types";
 import { Button, Panel, Pill, cx } from "@/ui/primitives";
-import { fmtDate } from "@/ui/format";
+import { fmtDate, plural } from "@/ui/format";
+import { skillById } from "@/data/skills";
 
 export const AVAILABILITY_META: Record<AvailabilityStatus, { label: string; tone: "emerald" | "brand" | "neutral" }> = {
   actively_looking: { label: "Активно ищу работу", tone: "emerald" },
@@ -169,8 +170,8 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
               className="mt-1 size-4 accent-[var(--color-brand-900)]"
             />
             <span>
-              <span className="font-bold text-ink">Показывать мой профиль в каталоге «Таланты»</span>
-              <span className="block text-[13px] text-ink-muted">Работодатели смогут видеть ваше резюме, рейтинг, компетенции и сертификаты.</span>
+              <span className="font-bold text-ink">Показывать мой профиль работодателям сети</span>
+              <span className="block text-[13px] text-ink-muted">HR видит резюме, подтверждённые навыки и сертификаты, когда подбирает кандидатов на вакансии.</span>
             </span>
           </label>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[13.5px] font-semibold text-ink">
@@ -416,15 +417,14 @@ export function ResumeView({
               </div>
             </div>
 
-            {/* Verified Guestra Rating Badge (clean text-first, no radar graphic in PDF/CV) */}
-            <div className="flex items-center gap-3 self-start rounded-2xl border border-brand-100 bg-surface px-4 py-3 shadow-card md:self-center">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-900">Guestra Verified</p>
-                <p className="text-[24px] font-extrabold leading-tight text-ink tabular">
-                  {candidate.rating} <span className="text-[13px] font-semibold text-ink-subtle">/ 1000</span>
-                </p>
-                <p className="text-[12px] font-semibold text-emerald-700">{candidate.levelLabel}</p>
-              </div>
+            <div className="self-start rounded-2xl border border-line bg-surface px-4 py-3 md:self-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Подтверждено Guestra Academy</p>
+              <p className="text-[24px] font-extrabold leading-tight text-ink tabular">
+                {Object.values(candidate.skillEvidence).filter((v) => v === "confirmed").length}{" "}
+                <span className="text-[13px] font-semibold text-ink-subtle">
+                  {plural(Object.values(candidate.skillEvidence).filter((v) => v === "confirmed").length, "навык", "навыка", "навыков")} подтверждено экзаменом
+                </span>
+              </p>
             </div>
           </div>
 
@@ -499,23 +499,21 @@ export function ResumeView({
 
           <aside className="flex flex-col gap-6 border-t border-line pt-6 md:border-l md:border-t-0 md:pl-7 md:pt-0">
             <section>
-              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Профиль компетенций (Guestra)</h3>
-              <ul className="mt-3 flex flex-col gap-2.5">
-                {candidate.axes.map((a) => (
-                  <li key={a.id} className="text-[13px]">
-                    <div className="flex items-center justify-between font-semibold">
-                      <span className="text-ink">{a.label}</span>
-                      <span className={cx("tabular", a.score >= a.target ? "text-emerald-700" : "text-ink-muted")}>{a.score}/100</span>
-                    </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-muted">
-                      <div
-                        className={cx("h-full rounded-full", a.score >= a.target ? "bg-emerald-500" : "bg-brand-900")}
-                        style={{ width: `${a.score}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Подтверждённые навыки</h3>
+              {Object.keys(candidate.skillEvidence).length === 0 ? (
+                <p className="mt-2 text-[13px] text-ink-muted">Навыки пока не оценивались.</p>
+              ) : (
+                <ul className="mt-3 flex flex-col gap-2">
+                  {Object.entries(candidate.skillEvidence)
+                    .sort((x, y) => (x[1] === y[1] ? x[0].localeCompare(y[0]) : x[1] === "confirmed" ? -1 : 1))
+                    .map(([k, v]) => (
+                      <li key={k} className="flex items-center justify-between gap-3 text-[13px]">
+                        <span className="min-w-0 text-ink">{skillById[k]?.name ?? k}</span>
+                        <span className={cx("shrink-0 text-[12px] font-semibold", v === "confirmed" ? "text-success" : "text-info")}>{v === "confirmed" ? "экзамен" : "практика"}</span>
+                      </li>
+                    ))}
+                </ul>
+              )}
             </section>
 
             <section>

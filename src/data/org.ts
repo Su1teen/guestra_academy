@@ -3,11 +3,11 @@ import type { Department, Organization, Person, RoleProfile, Site, StaffUser } f
 /** All organizations and people are fictional (PRD §10.1, §12.2). */
 export const DEMO_TODAY = "2026-12-09";
 
-export const organization: Organization = { id: "org-demo", name: "Guestra Demo Hospitality" };
+export const organization: Organization = { id: "org-gh", name: "Guestra Hospitality" };
 
 export const sites: Site[] = [
-  { id: "city", orgId: "org-demo", name: "City Hotel", city: "Астана" },
-  { id: "lake", orgId: "org-demo", name: "Lake Resort", city: "Бурабай" },
+  { id: "city", orgId: "org-gh", name: "City Hotel", city: "Астана" },
+  { id: "lake", orgId: "org-gh", name: "Lake Resort", city: "Бурабай" },
 ];
 
 export const departments: Department[] = [
@@ -24,6 +24,12 @@ export const roleProfiles: RoleProfile[] = [
     title: "Front Office Specialist",
     departmentId: "fo",
     requiredSkillIds: ["K01", "K02", "K03", "K04", "K05", "K10", "K11", "K12"],
+  },
+  {
+    id: "rp-fos",
+    title: "Старший администратор Front Office",
+    departmentId: "fo",
+    requiredSkillIds: ["K01", "K02", "K03", "K04", "K05", "K09", "K10", "K11", "K12"],
   },
   {
     id: "rp-gsa",
@@ -78,11 +84,11 @@ export const people: Person[] = [
   { id: "p12", name: "Бекзат М.", siteId: "lake", departmentId: "ops", roleProfileId: "rp-ops", joinedAt: "2024-01-09", status: "active" },
 ];
 
-/** Demo personas for the role switcher. The learner persona is employee p01. */
+/** Personas for the workspace switcher. The employee persona is p01. */
 export const staff: StaffUser[] = [
   { id: "p01", name: "Алия М.", title: "Front Office Specialist · City Hotel", role: "learner" },
   { id: "m01", name: "Гульнара Е.", title: "Операционный менеджер · обе площадки", role: "manager" },
-  { id: "c01", name: "Ирина В.", title: "Методист · Guestra Demo Hospitality", role: "creator" },
+  { id: "c01", name: "Ирина В.", title: "Методист · Guestra Hospitality", role: "creator" },
 ];
 
 export const LEARNER_ID = "p01";

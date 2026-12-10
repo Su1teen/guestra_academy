@@ -4,7 +4,7 @@ import { ArrowRight, CalendarRange, CheckCircle2, Hourglass, NotebookPen, Send, 
 import { useApp } from "@/store/store";
 import type { CrmState, SimulationRun } from "@/domain/types";
 import { addNote, applyTransfer, DEMO_MANAGERS, escalate, fmtRange, POLICY, quoteTransfer, REFUND_REASONS, requestRefund, rub, S02_SLOTS, type CrmResult } from "@/engine/crm";
-import { Button, DemoNote, Pill, cx } from "@/ui/primitives";
+import { Button, Pill, cx } from "@/ui/primitives";
 
 const STATUS: Record<CrmState["status"], { label: string; tone: "brand" | "warning" | "neutral" }> = {
   confirmed: { label: "Подтверждена", tone: "neutral" },
@@ -211,7 +211,7 @@ export function CrmSandbox({ run, guestName }: { run: SimulationRun; guestName: 
             </p>
           ) : (
             <div className="flex flex-col gap-4">
-              <p className="text-[13.5px] text-ink-muted">Возврат по DEMO-FLEX согласует руководитель. Здесь создаётся только запрос; кнопки «вернуть деньги» в учебной CRM нет.</p>
+              <p className="text-[13.5px] text-ink-muted">Возврат по FLEX согласует руководитель. Здесь создаётся только запрос; кнопки «вернуть деньги» в учебной CRM нет.</p>
               <Field label="Причина" htmlFor={`${uid}-reason`}>
                 <select id={`${uid}-reason`} value={reason} onChange={(e) => setReason(e.target.value)} className={fieldCls} disabled={crm.status === "changed"}>
                   <option value="">Выберите причину</option>
@@ -300,7 +300,7 @@ export function CrmSandbox({ run, guestName }: { run: SimulationRun; guestName: 
             </li>
           ))}
         </ol>
-        <DemoNote className="mt-4">Учебная CRM: изменения локальные, реальные бронирования и платежи не затрагиваются. Исходное состояние восстанавливается в новой попытке.</DemoNote>
+        <p className="mt-4 text-[12.5px] text-ink-subtle">Учебная CRM: реальные бронирования и платежи не затрагиваются. Новая попытка начинается с исходного состояния.</p>
       </section>
     </div>
   );

@@ -17,8 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp, storageIsPersistent } from "@/store/store";
-import { LEARNER_ID, staff } from "@/data/org";
-import { ratingSummary } from "@/engine/rating";
+import { staff } from "@/data/org";
 import type { DemoRole } from "@/domain/types";
 import { NAV, ROLE_HOME, ROLE_LABEL } from "./nav";
 import { cx } from "./primitives";
@@ -66,7 +65,7 @@ function SearchButton() {
     return (
       <button
         onClick={() => setOpen(true)}
-        aria-label="Поиск по каталогу"
+        aria-label="Поиск"
         className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface-sunken/70 px-3 text-[13px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:bg-surface hover:text-ink"
       >
         <Search className="size-3.5 text-ink-subtle" aria-hidden />
@@ -82,7 +81,7 @@ function SearchButton() {
       className="relative flex items-center"
       onSubmit={(e) => {
         e.preventDefault();
-        navigate(`/learning?q=${encodeURIComponent(q.trim())}`);
+        navigate(`/search?q=${encodeURIComponent(q.trim())}`);
         setOpen(false);
       }}
     >
@@ -94,8 +93,8 @@ function SearchButton() {
         onChange={(e) => setQ(e.target.value)}
         type="search"
         autoComplete="off"
-        placeholder="Курс, навык или симуляция…"
-        aria-label="Поиск по каталогу"
+        placeholder="Курсы, тренировки, стандарты…"
+        aria-label="Поиск"
         className="h-9 w-[200px] rounded-lg border border-brand-900 bg-surface pl-8 pr-8 text-[13.5px] text-ink placeholder:text-ink-subtle shadow-sm focus-visible:outline-none sm:w-[260px]"
       />
       <button
@@ -107,22 +106,6 @@ function SearchButton() {
         <X className="size-3.5" />
       </button>
     </form>
-  );
-}
-
-function TopRatingBadge() {
-  const s = useApp();
-  if (s.role !== "learner") return null;
-  const rt = ratingSummary(s, LEARNER_ID);
-  return (
-    <Link
-      to="/skills"
-      className="hidden items-center gap-1.5 rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1.5 text-[12.5px] font-bold text-brand-900 transition-colors hover:bg-brand-100/70 sm:inline-flex"
-      title="Рейтинг и профиль компетенций"
-    >
-      <span className="size-1.5 rounded-full bg-brand-900" aria-hidden />
-      <span className="tabular">{rt.score}</span>
-    </Link>
   );
 }
 
@@ -142,7 +125,6 @@ function AccountMenu() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const rating = role === "learner" ? ratingSummary(s, LEARNER_ID) : null;
 
   const chooseRole = (r: DemoRole) => {
     setRole(r);
@@ -187,14 +169,6 @@ function AccountMenu() {
                 </p>
               </div>
             </div>
-            {rating && (
-              <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[12px]">
-                <span className="text-ink-muted">Рейтинг Guestra</span>
-                <span className="font-bold text-brand-900 tabular">
-                  {rating.score} / 1000 · {rating.level}
-                </span>
-              </div>
-            )}
           </div>
 
           {role === "learner" ? (
@@ -213,7 +187,7 @@ function AccountMenu() {
               </DM.Item>
               <DM.Item onSelect={() => navigate("/skills?tab=edit")} className={itemCls}>
                 <PenLine className="size-4 text-ink-subtle" aria-hidden />
-                Личные и профданные
+                Личные данные
               </DM.Item>
               <DM.Item onSelect={() => navigate("/intelligence")} className={itemCls}>
                 <BarChart3 className="size-4 text-ink-subtle" aria-hidden />
@@ -240,7 +214,7 @@ function AccountMenu() {
           <DM.Separator className="my-1.5 h-px bg-line" />
 
           <DM.Label className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
-            Режим роли
+            Рабочее пространство
           </DM.Label>
           {(Object.keys(ROLE_LABEL) as DemoRole[]).map((r) => (
             <DM.Item
@@ -257,7 +231,7 @@ function AccountMenu() {
 
           <DM.Item onSelect={() => navigate("/settings")} className={itemCls}>
             <Settings className="size-4 text-ink-subtle" aria-hidden />
-            Настройки и сброс демо
+            Настройки
           </DM.Item>
         </DM.Content>
       </DM.Portal>
@@ -330,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Crisp Coursera / Linear Top Bar with full desktop width */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/94 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-[62px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-          <div className="flex h-full items-center gap-7 lg:gap-9">
+          <div className="flex h-full items-center gap-6 xl:gap-9">
             <Logo />
             <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex">
               {primary.map((item) => (
@@ -340,7 +314,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   end={item.end}
                   className={({ isActive }) =>
                     cx(
-                      "relative inline-flex h-full items-center px-3 text-[14px] transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
+                      "relative inline-flex h-full items-center px-2.5 text-[14px] transition-colors xl:px-3 after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
                       isActive
                         ? "font-bold text-ink after:bg-brand-900 after:opacity-100"
                         : "font-medium text-ink-muted hover:text-ink after:opacity-0",
@@ -355,7 +329,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-2">
             <SearchButton />
-            <TopRatingBadge />
             <AccountMenu />
           </div>
         </div>
@@ -380,7 +353,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="relative mb-4"
             onSubmit={(e) => {
               e.preventDefault();
-              navigate(`/learning?q=${encodeURIComponent(mobileQ.trim())}`);
+              navigate(`/search?q=${encodeURIComponent(mobileQ.trim())}`);
               setMore(false);
             }}
           >
@@ -389,7 +362,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               value={mobileQ}
               onChange={(e) => setMobileQ(e.target.value)}
               type="search"
-              placeholder="Найти курс или навык…"
+              placeholder="Курсы, тренировки, стандарты…"
+              aria-label="Поиск"
               className="h-10 w-full rounded-lg border border-line bg-surface-sunken pl-10 pr-4 text-sm text-ink"
             />
           </form>
