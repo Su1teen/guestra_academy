@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-device="desktop">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guestra Glass — Интерактивный концепт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,600;1,600&family=Caveat:wght@700&family=JetBrains+Mono:wght@500;600&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Real Optical SVG Refraction Filter (Chromium Liquid Glass Lens) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="liquid-lens" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.014" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Subtle Ambient Shift Light -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-wash primary"></div>
+    <div class="ambient-wash secondary"></div>
+  </div>
+
+  <!-- Floating Top Studio Bar: Device / Shift Light / Aura Switcher -->
+  <header class="studio-bar liquid-glass-strong" role="toolbar" aria-label="Управление прототипом">
+    <div class="studio-brand">
+      <span class="studio-logo-dot" aria-hidden="true"></span>
+      <span>Guestra Glass</span>
+    </div>
+
+    <span class="studio-divider" aria-hidden="true"></span>
+
+    <div class="studio-seg" id="device-switcher" role="group" aria-label="Устройство">
+      <button type="button" data-device="desktop" aria-pressed="true">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>
+        <span>ПК 1:1</span>
+      </button>
+      <button type="button" data-device="mobile" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+        <span>Телефон</span>
+      </button>
+    </div>
+
+    <div class="studio-seg" id="theme-switcher" role="group" aria-label="Свет смены">
+      <button type="button" data-theme="light" aria-pressed="true">День</button>
+      <button type="button" data-theme="dark" aria-pressed="false">Ночь</button>
+    </div>
+
+    <span class="studio-divider" aria-hidden="true"></span>
+
+    <div class="aura-dots" id="aura-switcher" role="group" aria-label="Цвет ауры"></div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="workspace-stage">
+    <!-- 1:1 DESKTOP APPLICATION -->
+    <div class="desktop-shell-wrap">
+      <div class="app-shell">
+        <nav class="desktop-rail liquid-glass" aria-label="Разделы Guestra" id="desktop-nav"></nav>
+        <section class="desktop-content" id="desktop-view" aria-live="polite"></section>
+      </div>
+    </div>
+
+    <!-- 1:1 REALISTIC iPHONE 16 PRO MOBILE PROTOTYPE -->
+    <div class="iphone-hardware">
+      <div class="iphone-bezel">
+        <div class="iphone-screen is-mobile">
+          <div class="ios-statusbar" id="ios-statusbar">
+            <span class="tabular">13:16</span>
+            <div class="dynamic-island" aria-hidden="true"></div>
+            <div class="ios-status-icons">
+              <span style="font-size:11px;font-weight:700">5G</span>
+              <span class="ios-battery" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="mobile-scroll" id="mobile-view"></div>
+
+          <!-- iOS 26 Liquid Glass Floating Tab Bar + Separate Search Orb -->
+          <div class="ios-tabbar-dock">
+            <nav class="ios-tabbar-pill liquid-glass-strong" id="mobile-nav" aria-label="Мобильная навигация"></nav>
+            <button type="button" class="ios-search-orb liquid-glass-strong" id="mobile-search-fab" aria-label="Поиск вакансий и талантов">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            </button>
+          </div>
+          <div class="ios-home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Quiet Companion Context Card on wide desktop when previewing Mobile -->
+      <aside class="mobile-companion surface-card" id="mobile-companion"></aside>
+    </div>
+  </main>
+
+  <!-- Full-Screen Optical Mutual Match Overlay -->
+  <div class="match-overlay" id="match-overlay" role="dialog" aria-modal="true" aria-labelledby="match-title">
+    <div class="match-modal" id="match-modal-content"></div>
+  </div>
+
+  <script defer src="./data.js"></script>
+  <script defer src="./orb-engine.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
