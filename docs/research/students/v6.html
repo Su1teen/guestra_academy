@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guestra Свет смены v6</title>
-<meta name="claude:search" content="Шестая версия концепт-борда Guestra Academy для студентов: концепт «Свет смены», где Аура, Ночь, Хром и Дневная аура скрещены в одну систему. Свет интерфейса меняется вместе со временем суток, как смены в отеле: утро, день, вечер, ночь. Стекло — то, что можно трогать, хром — то, что заработано. Ползунок времени перекрашивает экраны профиля, маски, колоды вакансий, взаимного интереса и полученного навыка.">
+<meta name="claude:search" content="Шестая версия концепт-борда Guestra Academy для студентов: концепт «Свет смены», где Аура, Ночь и Дневная аура скрещены в одну систему. Свет интерфейса меняется вместе со временем суток, как смены в отеле: утро, день, вечер, ночь. Стекло — то, что можно трогать, цвет маски — то, что твоё и заработано. Ползунок времени перекрашивает экраны профиля, маски, колоды вакансий, взаимного интереса и полученного навыка.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=Tektur:wght@600;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
@@ -12,13 +12,12 @@
 /* VOICE everyday-to-occasion: концепт для владельца — тихая рамка, живые экраны, минимум слов
    IDEA свет смены: гостеприимство живёт сменами, и интерфейс светится как небо за окном отеля — утро, день, вечер, ночь
    PICTURE лента из пяти телефонов и ползунок времени над ними; фоны плавно перетекают между четырьмя светами
-   COLOUR рамка тёмно-нейтральная; утро абрикос+небо, день мята+небо+сирень, вечер янтарь→фиолет, ночь чёрный+свечение маски; хром — серебро и перелив
+   COLOUR рамка тёмно-нейтральная; утро абрикос+небо, день мята+небо+сирень, вечер янтарь→фиолет, ночь чёрный+свечение маски; цвет маски — единственный яркий цвет
    TYPE Tektur для имён и заголовков в телефонах, Onest для текста, Unbounded для рамки
    LAYOUT заголовок + ползунок, лента экранов, полоса «четыре света», три материала, как выбрать свой свет */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e15);--ink:light-dark(#14121a,#f1eff8);--mute:light-dark(#5d5a6a,#a9a6bb);--card:light-dark(#f4f4f8,#171822);--line:light-dark(#e6e4ee,#262838);
  --m:#2fd6a0;--w0:0;--w1:1;--w2:0;--w3:0;
- --chrome:linear-gradient(180deg,#ffffff 0%,#cfd5e1 44%,#f6f8fb 52%,#8f97a9 100%);
- --iri:conic-gradient(from 200deg,#b9f3ff,#e6c7ff,#ffd9b9,#c8fff0,#b9f3ff)}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
@@ -68,12 +67,10 @@ figcaption span{display:block;font-weight:400;color:var(--mute);font-size:13.5px
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:99px;background:var(--gl);border:1px solid var(--glb);white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .chip svg{width:12px;height:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-/* chrome */
-.cr{background:var(--chrome);color:#14152a;border:0;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(0,0,0,.18)}
+/* mask colour = earned and main action */
+.cr{background:var(--m);color:#0b0c14;border:0;box-shadow:0 8px 22px color-mix(in srgb,var(--m) 35%,transparent)}
 .btn{display:block;text-align:center;font-weight:800;font-size:14px;padding:14px;border-radius:99px;position:relative;overflow:hidden}
-@media(prefers-reduced-motion:no-preference){.btn.cr:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);animation:sw 3.4s ease-in-out infinite}}
-@keyframes sw{to{left:130%}}
-.ring{border-radius:50%;padding:3px;background:var(--iri);flex:none}
+.ring{border-radius:50%;padding:3px;background:var(--m);flex:none}
 .ring>.av{border:2px solid rgba(0,0,0,.25)}
 .av{border-radius:50%;overflow:hidden;flex:none}
 .av svg{width:100%;height:100%;display:block}
@@ -93,6 +90,7 @@ figcaption span{display:block;font-weight:400;color:var(--mute);font-size:13.5px
 .rb.s{width:44px;height:44px}
 .rb.big{width:64px;height:64px}
 .rb svg{width:24px;height:24px}
+.rb.cr{background:var(--m);color:#0b0c14;border:0;box-shadow:0 8px 22px color-mix(in srgb,var(--m) 35%,transparent)}
 @media(prefers-reduced-motion:reduce){.vcard,.lt{transition:none}}
 /* page blocks */
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
@@ -117,7 +115,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <header class="band" style="padding-bottom:10px">
  <div class="wrap">
   <h1>Свет смены</h1>
-  <p class="lead">Аура, Ночь, Хром и Дневная аура — одна система. Гостеприимство живёт сменами, и приложение светится как небо за окном: утро, день, вечер, ночь. Стекло — то, что трогаешь. Хром — то, что заработал.</p>
+  <p class="lead">Аура, Ночь и Дневная аура — одна система. Гостеприимство живёт сменами, и приложение светится как небо за окном: утро, день, вечер, ночь. Стекло — то, что трогаешь. Цвет маски — то, что твоё.</p>
   <div class="clock">
    <div><div class="time" id="tm">13:00</div><div class="lname" id="ln">День</div></div>
    <div><input class="rng" id="rng" type="range" min="6" max="30" step="0.25" value="13" aria-label="Время суток"><div class="marks"><span>06</span><span>12</span><span>18</span><span>00</span><span>06</span></div></div>
@@ -142,7 +140,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="mat">
    <div><div class="sw" style="background:radial-gradient(80% 70% at 10% 10%,#ffd2b3,transparent 60%),radial-gradient(80% 70% at 100% 60%,#9f8bff,transparent 60%),radial-gradient(80% 70% at 30% 100%,var(--m),transparent 60%),#1d1940"></div><b>Свет — настроение</b>Фон и свечение. Меняется с часами и цветом маски.<ul><li>фон всех экранов</li><li>свечение за маской</li><li>момент «Это взаимно»</li></ul></div>
    <div><div class="sw" style="background:linear-gradient(135deg,#7fa8ff,#c4a8ff);position:relative"><div style="position:absolute;inset:18px 26px;border-radius:16px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(8px)"></div></div><b>Стекло — то, что трогаешь</b>Карточки, кнопки, чипы. Свет просвечивает, поэтому экран всегда цельный.<ul><li>карточки и вопросы</li><li>кнопки ✕ и закладка</li><li>навигация</li></ul></div>
-   <div><div class="sw cr" style="background:var(--chrome)"></div><b>Хром — то, что заработал</b>Только подтверждённое и главное действие. Хрома мало — поэтому он ценный.<ul><li>подтверждённые навыки и сертификат</li><li>кольцо маски и «Интересно»</li><li>кнопка «Написать» после взаимности</li></ul></div>
+   <div><div class="sw" style="background:var(--m)"></div><b>Цвет маски — то, что твоё</b>Единственный яркий цвет. Только подтверждённое и главное действие — поэтому он заметен.<ul><li>подтверждённые навыки и сертификат</li><li>кольцо маски и «Интересно»</li><li>кнопка «Написать» после взаимности</li></ul></div>
   </div>
  </div>
 </section>
@@ -186,11 +184,11 @@ const prof=()=>`<div class="glow" style="top:-40px;left:-60px"></div><div class=
 const mask=()=>`<div class="glow" style="top:80px;left:10px"></div><div class="pad" style="justify-content:center;text-align:center"><div class="d" style="font-size:20px;text-align:left;position:absolute;top:44px;left:18px">Так тебя видят</div><div class="gl" style="padding:22px 14px"><div class="ring" style="width:max-content;margin:0 auto 12px"><div class="av" style="width:108px;height:108px">${av()}</div></div><div class="d" style="font-size:30px">${A()}</div><div class="mu" style="font-weight:600;margin-top:4px">Стажёр службы приёма · Астана</div><div class="chips" style="justify-content:center;margin-top:12px">${['Имя','Фото','Контакты'].map(lock).join('')}</div></div></div>`+tb('me');
 function deck(){let c='';for(let j=2;j>=0;j--){const v=V[(di+j)%V.length];c+=`<div class="vcard${j?'':' top'}" style="background-image:url('${v.img}');background-position:${v.pos};${j?`transform:translateY(${-10*j}px) scale(${1-.05*j});opacity:${1-.3*j}`:''}">${j?'':`<span class="chip tag">${v.tag}</span>`}<div class="in"><div style="font-weight:700;font-size:12.5px">${v.n}</div><h5>${v.t}</h5><div style="font-weight:700;font-size:13px">${v.p}</div><div style="font-size:12px;opacity:.85">${v.m}</div></div></div>`}
  return `<div class="dt">Для тебя</div>${c}<div class="acts"><button class="rb" data-x="l" aria-label="Пропустить">${ico.x}</button><button class="rb s" data-x="s" aria-label="Сохранить">${ico.mark}</button><button class="rb big cr" data-x="r" aria-label="Интересно">${ico.heart}</button></div>`+tb('cards')}
-const match=()=>`<div class="glow" style="top:90px;left:20px;opacity:.6"></div><div class="pad" style="justify-content:center;text-align:center"><div style="display:flex;justify-content:center"><div class="ring"><div class="av" style="width:100px;height:100px">${av()}</div></div><div class="ring" style="margin-left:-18px;background:var(--chrome)"><div class="av" style="width:100px;height:100px;background:#14152a;color:#fff;display:grid;place-items:center;font:800 26px Tektur,sans-serif">AD</div></div></div><div class="d" style="font-size:34px;margin-top:6px">Это взаимно</div><div class="mu" style="font-weight:500">Это ещё не оффер — начало разговора.</div><div class="gl" style="text-align:left;font-weight:600;padding:12px">Привет! Как проходит первая неделя?</div><span class="btn cr">Написать</span></div>`;
+const match=()=>`<div class="glow" style="top:90px;left:20px;opacity:.6"></div><div class="pad" style="justify-content:center;text-align:center"><div style="display:flex;justify-content:center"><div class="ring"><div class="av" style="width:100px;height:100px">${av()}</div></div><div class="ring" style="margin-left:-18px;background:var(--f)"><div class="av" style="width:100px;height:100px;background:#14152a;color:#fff;display:grid;place-items:center;font:800 26px Tektur,sans-serif">AD</div></div></div><div class="d" style="font-size:34px;margin-top:6px">Это взаимно</div><div class="mu" style="font-weight:500">Это ещё не оффер — начало разговора.</div><div class="gl" style="text-align:left;font-weight:600;padding:12px">Привет! Как проходит первая неделя?</div><span class="btn cr">Написать</span></div>`;
 const earned=()=>`<div class="glow" style="top:70px;left:20px;opacity:.5"></div><div class="pad" style="justify-content:center;text-align:center;align-items:center"><div class="mu" style="font-weight:600">Новое в профиле</div><div class="cr" style="width:150px;height:150px;border-radius:44px;display:grid;place-items:center;transform:rotate(-6deg);margin:10px 0"><div><div class="d" style="font-size:44px">82</div><div style="font-weight:800;font-size:12px">общение<br>с гостем</div></div></div><div class="d" style="font-size:26px">Подтверждено</div><div class="mu" style="font-weight:500">Экзамен сдан. Навык виден работодателям — под маской.</div><span class="btn cr" style="width:100%;margin-top:8px">В профиль</span></div>`;
 const fig=(h,t,s,id)=>`<figure><div class="ph"><div class="scr"${id?` id="${id}"`:''}>${layers}${sb()}${h}</div></div><figcaption>${t}<span>${s}</span></figcaption></figure>`;
 function render(){uid=0;
- document.getElementById('row').innerHTML=fig(prof(),'Я','приветствие по времени, хром — только заработанное')+fig(mask(),'Маска','кольцо-перелив, стекло')+fig(deck(),'Для тебя','жми ✕ или ♥','dk')+fig(match(),'Взаимно','хромовая «Написать»')+fig(earned(),'Получено','новый момент: навык стал хромом');
+ document.getElementById('row').innerHTML=fig(prof(),'Я','приветствие по времени, цвет — только заработанное')+fig(mask(),'Маска','кольцо в цвете маски, стекло')+fig(deck(),'Для тебя','жми ✕ или ♥','dk')+fig(match(),'Взаимно','«Написать» в цвете маски')+fig(earned(),'Получено','новый момент: навык подтверждён');
  document.getElementById('strip').innerHTML=LT.map((l,i)=>`<div class="mini" style="color:${i>1?'#f4f4fb':'#15162b'}"><div class="lt l${i}" style="opacity:1"></div><div class="gl" style="${i>1?'background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#f4f4fb':'background:rgba(255,255,255,.55);border-color:#fff;color:#15162b'}"><div style="display:flex;gap:10px;align-items:center"><div class="ring"><div class="av" style="width:42px;height:42px">${av()}</div></div><b class="d" style="font-size:17px">${A()}</b></div></div><div class="cap">${l.n}<span>${['06–11','11–17','17–22','22–06'][i]}</span></div></div>`).join('')}
 function setT(t){T=t;const w=weights(t);const r=document.documentElement;w.forEach((x,i)=>r.style.setProperty('--w'+i,x.toFixed(3)));
  const dark=w[2]+w[3]>.5;if(dark)r.setAttribute('data-dark','');else r.removeAttribute('data-dark');
