@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";

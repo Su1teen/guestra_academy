@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, BookOpen, ChevronRight, IdCard, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, IdCard, Play, RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";

@@ -20,7 +20,7 @@ await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); aw
 await shot("home");
 let t = await text();
 must(!/демо|Demo|Drive|рейтинг/i.test(t), "employee home has no demo/Drive/rating wording");
-must(/talent/i.test(t) && t.includes("Дальше по плану"), "home is short: continue, Talent, plan");
+must(t.includes("Для тебя") && t.includes("Продолжить") && t.includes("Подходят твои условия"), "home («Для тебя», Phase 7) is short: one vacancy card and one continue-learning row");
 
 // B: standard → acknowledge; question with citation; unknown question → escalation
 await page.goto(BASE + "/standards"); await page.waitForTimeout(300);

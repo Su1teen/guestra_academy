@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Archive, ArrowLeft, Eye, FilePlus2, PenLine, RotateCcw, Send, Upload } from "lucide-react";
+import { Archive, ArrowLeft, Eye, FilePlus2, PenLine, RotateCcw, Send, Upload } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { ArticleBlock, Lesson, Level, PublishStatus } from "@/domain/types";
 import { programs, simulations } from "@/data/programs";
@@ -167,7 +167,7 @@ function StudioList() {
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-pressed={active} className={cx("h-9 rounded-full border px-3.5 text-[13.5px] font-semibold", active ? "border-brand-900 bg-brand-900 text-white" : "border-line-strong bg-surface text-ink hover:border-brand-600")}>
+    <button onClick={onClick} aria-pressed={active} className={cx("h-9 rounded-full border px-3.5 text-[13.5px] font-semibold", active ? "border-brand-900 bg-brand-900 text-on-brand" : "border-line-strong bg-surface text-ink hover:border-brand-600")}>
       {children}
     </button>
   );
@@ -530,7 +530,7 @@ function Editor() {
                     if (v === "preview") setTouched(true);
                     setTab(v as "edit" | "preview");
                   }}
-                  className={cx("inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[14px] font-semibold", tab === v ? "bg-brand-900 text-white" : "text-ink-muted hover:text-ink")}
+                  className={cx("inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[14px] font-semibold", tab === v ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink")}
                 >
                   <I className="size-4" aria-hidden />
                   {l as string}

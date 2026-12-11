@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { DEMO_TODAY, departments, MANAGER_ID, staff } from "@/data/org";
 import { employerView, linkState, unreadCount } from "@/engine/talent";

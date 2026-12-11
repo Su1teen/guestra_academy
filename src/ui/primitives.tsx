@@ -13,7 +13,7 @@ import {
   RotateCcw,
   XCircle,
   type LucideIcon,
-} from "lucide-react";
+} from "@/ui/icons";
 import type { SkillStatus } from "@/domain/types";
 
 export const cx = clsx;
@@ -24,19 +24,19 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "quiet" | "emerald
 type Size = "sm" | "md" | "lg";
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.985] disabled:opacity-50 disabled:active:scale-100 select-none";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 select-none";
 const btnVariant: Record<Variant, string> = {
-  primary: "bg-brand-900 text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.42)] hover:bg-brand-800 hover:shadow-[0_6px_18px_-4px_rgb(41_82_255_/_0.45)]",
-  emerald: "bg-emerald-600 text-white shadow-[0_2px_10px_-2px_rgb(5_150_105_/_0.35)] hover:bg-emerald-700",
-  secondary: "bg-surface text-ink border border-line-strong shadow-[0_1px_2px_rgb(17_24_39_/_0.03)] hover:border-brand-900/35 hover:bg-brand-50/50 hover:text-brand-900",
+  primary: "bg-brand-900 text-on-brand hover:bg-brand-700",
+  emerald: "bg-emerald-600 text-white hover:bg-emerald-700",
+  secondary: "bg-surface-muted text-ink hover:bg-line",
   ghost: "text-ink-muted hover:text-ink hover:bg-surface-sunken",
   quiet: "text-brand-900 hover:text-brand-800 underline-offset-4 hover:underline px-0!",
   danger: "bg-surface text-danger border border-danger/35 hover:bg-danger-soft",
 };
 const btnSize: Record<Size, string> = {
-  sm: "h-8 px-3.5 text-[13px] rounded-[10px]",
-  md: "h-10 px-4 text-sm rounded-[11px]",
-  lg: "h-11 px-5 text-[15px] rounded-[12px]",
+  sm: "h-8 px-3.5 text-[13px] rounded-full",
+  md: "h-10 px-4.5 text-sm rounded-full",
+  lg: "h-12 px-6 text-[15px] rounded-full",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string) {

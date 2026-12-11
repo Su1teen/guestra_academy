@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, ClipboardPlus, Lightbulb } from "lucide-react";
+import { ArrowRight, ClipboardPlus, Lightbulb } from "@/ui/icons";
 import { useApp, type DataState } from "@/store/store";
 import { departments, LEARNER_ID, roleProfiles, sites } from "@/data/org";
 import { programs } from "@/data/programs";
@@ -351,7 +351,7 @@ function TrendChart({ data }: { data: { from: string; to: string; count: number 
                   aria-hidden
                 />
                 {hover === i && (
-                  <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-white shadow-pop">
+                  <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-on-brand shadow-pop">
                     {fmtDate(d.from)} – {fmtDate(d.to)}: <strong className="tabular">{d.count}</strong>
                   </div>
                 )}
@@ -437,7 +437,7 @@ function StatusChart({ rows }: { rows: ReturnType<typeof statusByDepartment> }) 
                       onBlur={() => setHover((h) => (h === id ? null : h))}
                     >
                       {hover === id && (
-                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-white shadow-pop">
+                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-on-brand shadow-pop">
                           {r.department.name} · {x.label}: <strong className="tabular">{r[x.key]}</strong> из {r.total}
                         </div>
                       )}

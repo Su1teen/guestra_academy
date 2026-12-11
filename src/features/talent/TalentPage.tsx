@@ -7,7 +7,7 @@ import {
   MessageCircle,
   Plus,
   Undo2,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { roleProfiles, sites } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -194,7 +194,7 @@ function EmployerTalent() {
               className={cx(
                 "flex shrink-0 flex-col items-start rounded-[14px] border px-4 py-2.5 text-left transition-colors",
                 active
-                  ? "border-ink bg-ink text-white"
+                  ? "border-ink bg-ink text-on-brand"
                   : "border-line bg-surface hover:border-line-strong",
                 v.status !== "open" && !active && "opacity-60",
               )}
@@ -266,7 +266,7 @@ function EmployerTalent() {
       {toast && (
         <div
           role="status"
-          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-[14px] text-white"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-[14px] text-on-brand"
         >
           <span>{toast.text}</span>
           <span className="flex gap-3">
@@ -886,7 +886,7 @@ function NewVacancy({
                 className={cx(
                   "cursor-pointer rounded-full border px-3 py-1.5 text-[13px] font-semibold",
                   perks.includes(p)
-                    ? "border-ink bg-ink text-white"
+                    ? "border-ink bg-ink text-on-brand"
                     : "border-line-strong text-ink-muted",
                 )}
               >

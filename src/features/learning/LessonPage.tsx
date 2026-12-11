@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, Info, PlayCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, Info, PlayCircle } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { programs } from "@/data/programs";

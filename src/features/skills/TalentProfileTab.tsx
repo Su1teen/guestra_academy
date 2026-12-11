@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { BadgeCheck, Eye, EyeOff, Plus, X } from "lucide-react";
+import { BadgeCheck, Eye, EyeOff, Plus, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employers } from "@/data/hiring";
 import { learnerAsTalentCandidate } from "@/engine/rating";
@@ -14,7 +14,7 @@ const ALIASES = ["Мята", "Латте", "Эспрессо", "Барбарис
 const CITIES = ["Астана", "Алматы", "Бурабай", "Шымкент"];
 const field = "h-10 rounded-[11px] border border-line-strong bg-surface px-3 text-[14px]";
 const chip = (on: boolean) =>
-  cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink-muted hover:text-ink");
+  cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-on-brand" : "border-line-strong bg-surface text-ink-muted hover:text-ink");
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -169,7 +169,7 @@ export function TalentProfileTab() {
                     aria-label={`${PERK_LABEL[p]}: ${lvl === "must" ? "обязательно" : lvl === "nice" ? "желательно" : "не важно"}`}
                     className={cx(
                       "rounded-full border px-3 py-1.5 text-[13px] font-semibold",
-                      lvl === "must" ? "border-ink bg-ink text-white" : lvl === "nice" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-line-strong text-ink-muted",
+                      lvl === "must" ? "border-ink bg-ink text-on-brand" : lvl === "nice" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-line-strong text-ink-muted",
                     )}
                   >
                     {PERK_LABEL[p]}

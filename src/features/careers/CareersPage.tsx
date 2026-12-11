@@ -1,5 +1,5 @@
 import { Link, Navigate } from "react-router";
-import { CheckCircle2, CircleDashed, Circle } from "lucide-react";
+import { CheckCircle2, CircleDashed, Circle } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people } from "@/data/org";
 import { skillById } from "@/data/skills";

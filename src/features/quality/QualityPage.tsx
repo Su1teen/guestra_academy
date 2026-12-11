@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Plus } from "lucide-react";
+import { Plus } from "@/ui/icons";
 import { useApp, defaultDue } from "@/store/store";
 import { DEMO_TODAY, sites } from "@/data/org";
 import { programs } from "@/data/programs";
@@ -67,7 +67,7 @@ function Quality() {
             key={k}
             onClick={() => setStatus(k)}
             aria-pressed={status === k}
-            className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", status === k ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-sunken")}
+            className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", status === k ? "bg-ink text-on-brand" : "text-ink-muted hover:bg-surface-sunken")}
           >
             {k === "active" ? "Открытые" : STATUS[k]} · {k === "active" ? s.findings.filter((f) => f.status !== "closed").length : s.findings.filter((f) => f.status === k).length}
           </button>

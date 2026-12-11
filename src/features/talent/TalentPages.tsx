@@ -12,7 +12,7 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employerById } from "@/data/hiring";
 import { skillById } from "@/data/skills";

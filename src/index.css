@@ -1,88 +1,166 @@
 @import "tailwindcss";
-@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter-tight";
 
-/* Design tokens — Guestra Academy × Official Coursera Palette */
+/* Design tokens — Guestra «Стекло» (docs/redesign/DESIGN-SYSTEM.md).
+   Light values live in @theme; the dark theme overrides the same variables on :root[data-theme="dark"].
+   Token names are kept from the previous system so screens did not need rewriting:
+   brand-* is now the primary action (near-black in light, near-white in dark), accent is the mask colour. */
 @theme {
-  --font-sans: "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system, ui-sans-serif, system-ui, sans-serif;
 
-  /* Official Coursera Blue Scale */
-  --color-brand-900: #0056d2;
-  --color-brand-800: #003e9a;
-  --color-brand-700: #0048b0;
-  --color-brand-600: #16825d;
-  --color-brand-100: #d9e7ff;
-  --color-brand-50: #f0f6ff;
+  /* Primary action (black in light / white in dark) */
+  --color-brand-900: #1d1d1f;
+  --color-brand-800: #000000;
+  --color-brand-700: #3a3a3c;
+  --color-brand-600: #248a3d;
+  --color-brand-100: #e8e8ed;
+  --color-brand-50: #f2f2f5;
+  --color-on-brand: #ffffff;
 
-  /* Coursera Verified / Progress Green */
-  --color-emerald-700: #0f6d4d;
-  --color-emerald-600: #16825d;
-  --color-emerald-500: #1e966c;
-  --color-emerald-100: #d2f0e4;
-  --color-emerald-50: #ebf8f3;
+  /* Mask colour — the personal accent (default «Лёд»). Text on it is always black. */
+  --color-accent: var(--mask, #5cc8ff);
+  --color-accent-ink: #000000;
+  --color-accent-soft: color-mix(in srgb, var(--mask, #5cc8ff) 18%, transparent);
+  --color-accent-text: #0a7cc2;
 
-  /* Coursera Secondary Purple — Candidate B comparison series */
-  --color-violet-700: #5b2fd4;
-  --color-violet-600: #6e3ff3;
-  --color-violet-100: #ebe4ff;
-  --color-violet-50: #f6f2ff;
+  /* Confirmed / success */
+  --color-emerald-700: #1c7a35;
+  --color-emerald-600: #248a3d;
+  --color-emerald-500: #30a14e;
+  --color-emerald-100: #d8f2df;
+  --color-emerald-50: #eef9f1;
 
-  /* Coursera Crisp White & Soft Ice Canvas */
-  --color-canvas: #f5f7fa;
+  /* Second series (comparison) */
+  --color-violet-700: #5e4bd1;
+  --color-violet-600: #7a64f0;
+  --color-violet-100: #ebe7ff;
+  --color-violet-50: #f6f4ff;
+
+  /* Surfaces */
+  --color-canvas: #f5f5f7;
   --color-surface: #ffffff;
-  --color-surface-muted: #ebeff5;
-  --color-surface-sunken: #f5f8ff;
+  --color-surface-muted: #ececf0;
+  --color-surface-sunken: #f9f9fb;
 
   /* Navigation */
-  --color-sidebar: #ffffff;
-  --color-sidebar-hover: #f5f8ff;
-  --color-sidebar-active: #ebf3ff;
-  --color-sidebar-text: #4a5160;
-  --color-sidebar-text-strong: #1f1f1f;
+  --color-sidebar: #f5f5f7;
+  --color-sidebar-hover: #ececf0;
+  --color-sidebar-active: #e3e3e8;
+  --color-sidebar-text: #515154;
+  --color-sidebar-text-strong: #1d1d1f;
 
-  /* Coursera Charcoal Typography & Soft Blue-Gray Borders */
-  --color-ink: #1f1f1f;
-  --color-ink-muted: #525866;
-  --color-ink-subtle: #6b7280;
-  --color-line: #e1e7f0;
-  --color-line-strong: #c8d3e3;
+  /* Text & lines */
+  --color-ink: #1d1d1f;
+  --color-ink-muted: #515154;
+  --color-ink-subtle: #6e6e73;
+  --color-line: #e5e5ea;
+  --color-line-strong: #d1d1d6;
 
-  /* Certificate Gold Seal */
-  --color-brass: #c98212;
-  --color-brass-soft: #fef5e4;
-  --color-brass-ink: #8a5607;
+  /* Certificate seal */
+  --color-brass: #b07a1a;
+  --color-brass-soft: #fbf3e2;
+  --color-brass-ink: #7a5208;
 
   /* Semantic */
-  --color-success: #16825d;
-  --color-success-soft: #ebf8f3;
-  --color-warning: #b45309;
-  --color-warning-ink: #78350f;
-  --color-warning-soft: #fffbeb;
-  --color-danger: #d1242f;
-  --color-danger-soft: #fef2f2;
-  --color-info: #0056d2;
-  --color-info-soft: #f0f6ff;
+  --color-success: #248a3d;
+  --color-success-soft: #eef9f1;
+  --color-warning: #a35a00;
+  --color-warning-ink: #6b3b00;
+  --color-warning-soft: #fff7e6;
+  --color-danger: #d70015;
+  --color-danger-soft: #fff1f1;
+  --color-info: #0071e3;
+  --color-info-soft: #eef5ff;
 
-  /* Media & Overlay */
-  --color-video-bg: #111827;
-  --color-overlay: rgb(17 24 39 / 0.42);
+  /* Media & overlay */
+  --color-video-bg: #0b0b0d;
+  --color-overlay: rgb(0 0 0 / 0.4);
+
+  /* Glass */
+  --color-glass: rgb(255 255 255 / 0.62);
+  --color-glass-edge: rgb(255 255 255 / 0.88);
 
   /* Chart series */
-  --color-chart-done: #16825d;
-  --color-chart-progress: #0056d2;
-  --color-chart-overdue: #d1242f;
-  --color-chart-idle: #c8d3e3;
+  --color-chart-done: #248a3d;
+  --color-chart-progress: #1d1d1f;
+  --color-chart-overdue: #d70015;
+  --color-chart-idle: #d1d1d6;
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 30px;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 3px 10px -3px rgb(0 86 210 / 0.05);
-  --shadow-card-hover: 0 8px 22px -6px rgb(15 23 42 / 0.09), 0 2px 8px -1px rgb(0 86 210 / 0.12);
-  --shadow-pop: 0 20px 44px -12px rgb(15 23 42 / 0.16), 0 4px 14px -2px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px -6px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 10px 28px -10px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 24px 50px -16px rgb(0 0 0 / 0.22), 0 4px 14px -2px rgb(0 0 0 / 0.06);
+  --shadow-glass: 0 10px 30px -8px rgb(0 0 0 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark theme: same tokens, night values. Set by src/ui/theme.ts on <html data-theme>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand-900: #f5f5f7;
+  --color-brand-800: #ffffff;
+  --color-brand-700: #d1d1d6;
+  --color-brand-600: #30d158;
+  --color-brand-100: #2c2c2e;
+  --color-brand-50: #1c1c1e;
+  --color-on-brand: #000000;
+  --color-accent-text: #7fd6ff;
+  --color-emerald-700: #4ade80;
+  --color-emerald-600: #30d158;
+  --color-emerald-500: #30d158;
+  --color-emerald-100: #12361f;
+  --color-emerald-50: #0d2416;
+  --color-violet-700: #b4a6ff;
+  --color-violet-600: #9d8bff;
+  --color-violet-100: #2a2350;
+  --color-violet-50: #1b1734;
+  --color-canvas: #000000;
+  --color-surface: #161618;
+  --color-surface-muted: #2c2c2e;
+  --color-surface-sunken: #1c1c1e;
+  --color-sidebar: #000000;
+  --color-sidebar-hover: #1c1c1e;
+  --color-sidebar-active: #2c2c2e;
+  --color-sidebar-text: #aeaeb2;
+  --color-sidebar-text-strong: #f5f5f7;
+  --color-ink: #f5f5f7;
+  --color-ink-muted: #c7c7cc;
+  --color-ink-subtle: #98989d;
+  --color-line: #2c2c2e;
+  --color-line-strong: #3a3a3c;
+  --color-brass: #e0a83e;
+  --color-brass-soft: #2e2410;
+  --color-brass-ink: #f0c56b;
+  --color-success: #30d158;
+  --color-success-soft: #0d2416;
+  --color-warning: #ffb340;
+  --color-warning-ink: #ffd08a;
+  --color-warning-soft: #2e2208;
+  --color-danger: #ff6961;
+  --color-danger-soft: #3a1210;
+  --color-info: #4cb2ff;
+  --color-info-soft: #0d2236;
+  --color-video-bg: #000000;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-glass: rgb(40 40 44 / 0.55);
+  --color-glass-edge: rgb(255 255 255 / 0.14);
+  --color-chart-done: #30d158;
+  --color-chart-progress: #f5f5f7;
+  --color-chart-overdue: #ff6961;
+  --color-chart-idle: #3a3a3c;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-card-hover: 0 10px 28px -10px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 24px 50px -16px rgb(0 0 0 / 0.8);
+  --shadow-glass: 0 10px 30px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
 @layer base {
@@ -94,24 +172,26 @@
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-size: 15px;
-    line-height: 1.56;
-    font-feature-settings: "cv11", "ss01";
-    caret-color: var(--color-brand-900);
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss03";
+    caret-color: var(--color-accent);
+    transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-900);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
     border-radius: 6px;
   }
   ::selection {
-    background: var(--color-brand-100);
+    background: var(--color-accent-soft);
     color: var(--color-ink);
   }
   h1,
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
     text-wrap: balance;
     scroll-margin-top: 84px;
   }
@@ -125,7 +205,7 @@
   textarea,
   summary {
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgb(0 86 210 / 0.1);
+    -webkit-tap-highlight-color: transparent;
   }
   a {
     text-underline-offset: 3px;
@@ -178,17 +258,120 @@
 }
 
 @utility hero-aurora {
-  background:
-    radial-gradient(640px 260px at 94% -15%, rgb(0 86 210 / 0.08), transparent 65%),
-    radial-gradient(500px 220px at 6% -20%, rgb(22 130 93 / 0.06), transparent 65%),
-    #ffffff;
+  background: var(--color-surface);
 }
 
 @utility diploma-paper {
-  background:
-    radial-gradient(760px 320px at 50% -12%, rgb(0 86 210 / 0.06), transparent 62%),
-    #ffffff;
+  background: #ffffff;
+  color: #1d1d1f;
 }
+
+/* Glass: only over live content (photo, video, scrolling list). Falls back to a dense surface. */
+@utility glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-surface);
+  }
+}
+
+/* The orb — the student's mask. One per screen. */
+.orb {
+  --lx: 34%;
+  --ly: 22%;
+  --o1: #ffffff;
+  --o2: #e9edf5;
+  --o3: #b4bdcf;
+  position: relative;
+  flex: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 38% at 50% 90%, var(--color-accent) 0, color-mix(in srgb, var(--color-accent) 40%, transparent) 45%, transparent 75%),
+    radial-gradient(45% 22% at 50% 78%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(130% 130% at var(--lx) var(--ly), var(--o1) 0, var(--o2) 45%, var(--o3) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 -14px 30px rgb(0 0 0 / 0.22), 0 18px 40px -22px var(--color-accent);
+}
+:root[data-theme="dark"] .orb,
+.orb.orb-dark {
+  --o1: #4b4b53;
+  --o2: #141418;
+  --o3: #000000;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--lx) - 22%);
+  top: calc(var(--ly) - 14%);
+  width: 52%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0));
+  filter: blur(2px);
+  opacity: 0.85;
+  transform: rotate(-20deg);
+  transition: left 200ms var(--ease-out), top 200ms var(--ease-out);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.6), inset 0 -1px 1px rgb(255 255 255 / 0.25);
+}
+
+@keyframes card-out-right {
+  to { transform: translateX(120%) rotate(9deg); opacity: 0.6; }
+}
+@keyframes card-out-left {
+  to { transform: translateX(-120%) rotate(-9deg); opacity: 0.6; }
+}
+@keyframes card-in {
+  from { transform: translateY(14px) scale(0.965); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes photo-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes orb-left {
+  from { transform: translateX(-60px) scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes orb-right {
+  from { transform: translateX(60px) scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.anim-out-right { animation: card-out-right 380ms var(--ease-out) forwards; }
+.anim-out-left { animation: card-out-left 380ms var(--ease-out) forwards; }
+.anim-card-in { animation: card-in 420ms var(--ease-out) both; }
+.anim-photo-in { animation: photo-in 600ms var(--ease-out) both; }
+.anim-pop-in { animation: pop-in 320ms var(--ease-out) both; }
+.anim-orb-left { animation: orb-left 600ms var(--ease-out) both; }
+.anim-orb-right { animation: orb-right 600ms var(--ease-out) 80ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

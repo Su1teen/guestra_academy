@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2 } from "lucide-react";
+import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { ChatMessage, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
@@ -26,7 +26,7 @@ function Bubble({ m, guestInitials }: { m: ChatMessage; guestInitials: string })
       <div
         className={cx(
           "max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-[15px] leading-snug",
-          mine ? "rounded-br-md bg-brand-900 text-white" : "rounded-bl-md border border-line bg-surface text-ink",
+          mine ? "rounded-br-md bg-brand-900 text-on-brand" : "rounded-bl-md border border-line bg-surface text-ink",
         )}
       >
         <span className="sr-only">{mine ? "Вы: " : "Гость: "}</span>
@@ -153,7 +153,7 @@ export function RoleplaySession({
               onClick={() => setView(v)}
               className={cx(
                 "relative inline-flex h-9 items-center gap-1.5 rounded-[7px] px-3.5 text-[14px] font-semibold transition-colors",
-                view === v ? "bg-brand-900 text-white" : "text-ink-muted hover:text-ink",
+                view === v ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink",
               )}
             >
               <Icon className="size-4" aria-hidden />

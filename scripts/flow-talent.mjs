@@ -19,7 +19,7 @@ const go = async (p) => { await page.goto(BASE + p); await page.waitForTimeout(4
 
 await go("/"); await page.evaluate(() => localStorage.clear()); await go("/");
 let t = await text();
-must(t.includes("Altyn Dala Hotel заинтересованы в вас"), "home: employer offer surfaces in the Talent card");
+must(t.includes("Altyn Dala Hotel уже заинтересованы в тебе"), "home («Для тебя»): the employer offer is the first card");
 must(!/Ознакомьтесь|Вопрос по работе|Закрыть пробелы/.test(t), "home: standards and extra blocks moved out");
 await shot("home");
 
@@ -28,13 +28,14 @@ await go("/simulation"); await shot("practice");
 t = await text(); must(!/Видеоверсия|таймкод|Simulation/.test(t), "practice: no internal wording");
 await go("/learning"); await shot("learning");
 
-// Candidate discovery: offer first → interest → match → chat
-await go("/talent"); await shot("seeker-discover");
+// Candidate discovery (Phase 7: the deck lives on «Для тебя»): offer first → interest → match → chat
+await go("/talent"); t = await text();
+must(t.includes("Вы «Мята»"), "privacy status is visible on top of Search");
+await go("/"); await shot("seeker-discover");
 t = await text();
-must(t.includes("Вы «Мята»"), "privacy status is visible on top");
-must(t.includes("уже заинтересованы в вас") && t.includes("Подходят ваши условия"), "first card is the offer with explainable reasons");
+must(t.includes("уже заинтересованы в тебе") && t.includes("Подходят твои условия"), "first card is the offer with explainable reasons");
 must(!/\d{2,3}\s?%\s*(match|совпад)/i.test(t), "no decorative match percentage");
-await page.getByRole("button", { name: "Интересно" }).first().click(); await page.waitForTimeout(250);
+await page.getByRole("button", { name: "Интересно" }).first().click(); await page.waitForTimeout(700);
 must(await page.getByRole("dialog").getByText("Взаимный интерес").count(), "mutual interest moment");
 must((await page.getByRole("dialog").innerText()).includes("не приглашение на работу"), "match is not presented as a job offer");
 await shot("match", false);
@@ -63,8 +64,8 @@ await page.getByRole("link", { name: /Burabay Pines Resort/ }).first().click(); 
 must((await text()).includes("Вы «Мята»"), "reveal applies to one employer only");
 
 // Next card: skip with undo; activity states
-await go("/talent");
-await page.getByRole("button", { name: "Пропустить" }).first().click(); await page.waitForTimeout(150);
+await go("/");
+await page.getByRole("button", { name: "Пропустить" }).first().click(); await page.waitForTimeout(600);
 must((await text()).includes("Пропущено"), "skip with undo");
 await page.getByRole("button", { name: "Отменить" }).click();
 await go("/talent?tab=activity"); await shot("activity");

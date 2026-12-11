@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError, L
 import { AppShell } from "@/ui/AppShell";
 import { useApp } from "@/store/store";
 import { ButtonLink, EmptyState } from "@/ui/primitives";
-import { LearnerHome } from "@/features/home/LearnerHome";
+import { ForYouPage } from "@/features/foryou/ForYouPage";
 import { CatalogPage } from "@/features/learning/CatalogPage";
 import { LessonPage } from "@/features/learning/LessonPage";
 import { ProgramPage } from "@/features/learning/ProgramPage";
@@ -39,7 +39,7 @@ function Home() {
         <ManagerHome />
       </Suspense>
     );
-  return <LearnerHome />;
+  return <ForYouPage />;
 }
 
 function RouteError() {

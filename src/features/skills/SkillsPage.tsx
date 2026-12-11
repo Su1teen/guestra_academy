@@ -3,16 +3,12 @@ import { Link, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   Award,
-  Briefcase,
   ChevronRight,
-  FileText,
-  MapPin,
-  PenLine,
   Printer,
   Share2,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
-import { LEARNER_ID, people, sites } from "@/data/org";
+import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";
 import { examById } from "@/data/exams";
 import { finishedRuns, programById, roleCoverage, simulationById, skillStates } from "@/engine/derive";
@@ -25,7 +21,8 @@ import { CareerPath } from "./SkillsExtras";
 import { CompetencyHexagon } from "./CompetencyHexagon";
 import { TalentProfileTab } from "./TalentProfileTab";
 import { ActivityCard } from "./ActivityCard";
-import { AVAILABILITY_META, ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
+import { ProfileHero } from "./ProfileHero";
+import { ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
 
 function scaleLabel(score: number) {
   if (score >= 90) return "продвинутый";
@@ -70,14 +67,11 @@ export function SkillsPage() {
   const s = useApp();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") ?? "overview";
-  const me = people.find((p) => p.id === LEARNER_ID)!;
-  const site = sites.find((x) => x.id === me.siteId)!;
   const cov = roleCoverage(s, LEARNER_ID);
   const states = skillStates(s, LEARNER_ID);
   const { axes, planText } = competencyHexagon(s, LEARNER_ID);
   const activity = activitySummary(s, LEARNER_ID);
   const candidate = learnerAsTalentCandidate(s);
-  const av = AVAILABILITY_META[s.profile.availability];
 
   const [openSkill, setOpenSkill] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -134,182 +128,34 @@ export function SkillsPage() {
 
   const setTab = (v: string) => setParams(v === "overview" ? {} : { tab: v }, { replace: true });
   const tabCls =
-    "relative inline-flex h-11 shrink-0 items-center gap-2 px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
+    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
 
   return (
     <div className="animate-in">
-      {/* Calm, editorial Coursera × Airbnb Profile Header */}
-      <section className="rounded-[22px] border border-line bg-surface p-6 shadow-card md:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
-            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-900 to-emerald-600 text-[20px] font-extrabold text-white shadow-sm md:size-18">
-              {candidate.initials}
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink md:text-[30px]">{s.profile.fullName}</h1>
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-700">
-                  <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden />
-                  {av.label}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[14.5px] text-ink-muted">{s.profile.headline}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-subtle">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" aria-hidden />
-                  {s.profile.city} · {site.name}
-                </span>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Briefcase className="size-3.5" aria-hidden />
-                  Опыт {s.profile.yearsExperience} г. · {s.profile.expectedSalary}
-                </span>
-                <span>·</span>
-                <button type="button" onClick={() => setTab("talent")} className="font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-                  {s.profile.availability === "not_looking" ? "Скрыт от работодателей" : s.profile.talent.visibility === "anonymous" ? `Для работодателей — «${s.profile.talent.alias}»` : "Виден работодателям"}
-                </button>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" icon={PenLine} onClick={() => setTab("edit")}>
-              Редактировать
-            </Button>
-            <Button icon={FileText} onClick={() => setTab("cv")}>
-              Резюме
-            </Button>
-          </div>
-        </div>
-
-        {/* Flat hairline-divided Student Stats Bar (no nested boxes) */}
-        <dl className="mt-6 grid grid-cols-2 gap-y-4 border-t border-line pt-6 sm:grid-cols-5 sm:divide-x sm:divide-line">
-          <div className="sm:pr-4">
-            <dt className="text-[12px] font-medium text-ink-subtle">Учебная активность</dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{activity.xp}</span>
-              <span className="text-[12px] font-semibold text-ink-subtle">XP</span>
-            </dd>
-          </div>
-          <div className="sm:px-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Покрытие роли</dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-[24px] font-extrabold leading-none text-ink tabular">
-                {Math.round((cov.confirmed / Math.max(1, cov.total)) * 100)}%
-              </span>
-              <span className="text-[12px] text-ink-subtle">
-                {cov.confirmed}/{cov.total}
-              </span>
-            </dd>
-          </div>
-          <div className="sm:px-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Материалы</dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.lessons}</span>
-              <span className="text-[12px] text-ink-subtle">из {s.lessons.filter((l) => l.status === "published").length}</span>
-            </dd>
-          </div>
-          <div className="sm:px-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Тренировки</dt>
-            <dd className="mt-1 text-[24px] font-extrabold leading-none text-ink tabular">{candidate.stats.simulations}</dd>
-          </div>
-          <div className="col-span-2 sm:col-span-1 sm:pl-5">
-            <dt className="text-[12px] font-medium text-ink-subtle">Сертификаты</dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-[24px] font-extrabold leading-none text-ink tabular">{passedAttempts.length}</span>
-              <Link to="/skills/public" className="ml-auto text-[12px] font-semibold text-ink-muted hover:text-ink sm:ml-1">
-                Публичный →
-              </Link>
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <ProfileHero onTab={setTab} certificates={passedAttempts.length} />
 
       {/* Profile Navigation Tabs */}
       <Tabs.Root value={tab} onValueChange={setTab} className="mt-6">
-        <Tabs.List aria-label="Разделы профиля" className="mb-6 flex gap-6 overflow-x-auto border-b border-line">
+        <Tabs.List aria-label="Разделы профиля" className="no-scrollbar mb-6 flex gap-1.5 overflow-x-auto">
           <Tabs.Trigger value="overview" className={tabCls}>
             Навыки
           </Tabs.Trigger>
           <Tabs.Trigger value="certificates" className={tabCls}>
-            Сертификаты ({passedAttempts.length})
+            Сертификаты
           </Tabs.Trigger>
           <Tabs.Trigger value="talent" className={tabCls}>
-            Для работодателей
+            Для компаний
           </Tabs.Trigger>
           <Tabs.Trigger value="cv" className={tabCls}>
             Резюме
           </Tabs.Trigger>
           <Tabs.Trigger value="edit" className={tabCls}>
-            Личные данные
+            Данные
           </Tabs.Trigger>
         </Tabs.List>
 
         {/* TAB 1: OVERVIEW — Hexagon + Rating History + Certificates + Skills */}
         <Tabs.Content value="overview" className="flex flex-col gap-7">
-          <div className="grid gap-6 xl:grid-cols-2">
-            <CompetencyHexagon
-              axes={axes}
-              title="Профиль компетенций сотрудника"
-              subtitle="Результаты экзаменов и практики против целевого уровня"
-              planText={planText}
-            />
-            <ActivityCard activity={activity} />
-          </div>
-
-          {/* Certificates strip (Coursera Accomplishments) */}
-          <section aria-labelledby="certs-strip">
-            <div className="mb-3.5 flex items-baseline justify-between gap-4">
-              <h2 id="certs-strip" className="text-[19px] font-bold tracking-tight text-ink">
-                Сертификаты и достижения
-              </h2>
-              <button onClick={() => setTab("certificates")} className="text-[13.5px] font-semibold text-brand-700 hover:text-brand-900">
-                Все сертификаты →
-              </button>
-            </div>
-            {passedAttempts.length === 0 ? (
-              <Panel className="p-6 text-center text-[14px] text-ink-muted">
-                Пройдите итоговый экзамен программы, чтобы получить первый сертификат в профиль и CV.
-              </Panel>
-            ) : (
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {passedAttempts.map((a) => {
-                  const exam = examById[a.examId];
-                  const program = exam.programId ? programById[exam.programId] : undefined;
-                  return (
-                    <li key={a.id}>
-                      <Link
-                        to={`/skills/credential/${a.id}`}
-                        className="card-interactive group flex h-full flex-col justify-between p-5"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brass-soft to-brand-50 text-brass-ink">
-                              <Award className="size-5" aria-hidden />
-                            </span>
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 tabular">
-                              {Math.round(a.score ?? 0)} / 100
-                            </span>
-                          </div>
-                          <h3 className="mt-3.5 text-[16px] font-bold leading-snug text-ink group-hover:text-brand-900">
-                            {program?.title ?? exam.title}
-                          </h3>
-                          <p className="mt-1 text-[13px] text-ink-muted">
-                            Guestra Academy · {fmtDate(a.submittedAt, true)}
-                          </p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12.5px] font-semibold text-brand-700">
-                          <span>Открыть сертификат</span>
-                          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
           {/* Role coverage + detailed skills + career ladder */}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
             <div className="flex min-w-0 flex-col gap-6">
@@ -380,6 +226,70 @@ export function SkillsPage() {
               <CareerPath />
             </aside>
           </div>
+          {/* Certificates strip (Coursera Accomplishments) */}
+          <section aria-labelledby="certs-strip">
+            <div className="mb-3.5 flex items-baseline justify-between gap-4">
+              <h2 id="certs-strip" className="text-[19px] font-bold tracking-tight text-ink">
+                Сертификаты и достижения
+              </h2>
+              <button onClick={() => setTab("certificates")} className="text-[13.5px] font-semibold text-brand-700 hover:text-brand-900">
+                Все сертификаты →
+              </button>
+            </div>
+            {passedAttempts.length === 0 ? (
+              <Panel className="p-6 text-center text-[14px] text-ink-muted">
+                Пройдите итоговый экзамен программы, чтобы получить первый сертификат в профиль и CV.
+              </Panel>
+            ) : (
+              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {passedAttempts.map((a) => {
+                  const exam = examById[a.examId];
+                  const program = exam.programId ? programById[exam.programId] : undefined;
+                  return (
+                    <li key={a.id}>
+                      <Link
+                        to={`/skills/credential/${a.id}`}
+                        className="card-interactive group flex h-full flex-col justify-between p-5"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brass-soft to-brand-50 text-brass-ink">
+                              <Award className="size-5" aria-hidden />
+                            </span>
+                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 tabular">
+                              {Math.round(a.score ?? 0)} / 100
+                            </span>
+                          </div>
+                          <h3 className="mt-3.5 text-[16px] font-bold leading-snug text-ink group-hover:text-brand-900">
+                            {program?.title ?? exam.title}
+                          </h3>
+                          <p className="mt-1 text-[13px] text-ink-muted">
+                            Guestra Academy · {fmtDate(a.submittedAt, true)}
+                          </p>
+                        </div>
+                        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12.5px] font-semibold text-brand-700">
+                          <span>Открыть сертификат</span>
+                          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {/* Competency hexagon and activity — deeper, below the fold */}
+          <div className="grid gap-6 xl:grid-cols-2">
+            <CompetencyHexagon
+              axes={axes}
+              title="Профиль компетенций сотрудника"
+              subtitle="Результаты экзаменов и практики против целевого уровня"
+              planText={planText}
+            />
+            <ActivityCard activity={activity} />
+          </div>
+
         </Tabs.Content>
 
         {/* TAB 2: CERTIFICATES */}

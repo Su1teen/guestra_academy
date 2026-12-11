@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Gamepad2, LogOut, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Gamepad2, LogOut, Send } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { Exam, ExamAttempt } from "@/domain/types";
 import { questionById } from "@/data/questions";
@@ -143,7 +143,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                     aria-label={`${st.kind === "q" ? `Вопрос ${label}` : label}${done ? ", есть ответ" : ""}`}
                     className={cx(
                       "flex h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-2.5 text-[13px] font-semibold tabular transition-colors",
-                      i === idx ? "border-brand-900 bg-brand-900 text-white" : done ? "border-brand-100 bg-brand-50 text-brand-800" : "border-line bg-surface text-ink-muted hover:border-line-strong",
+                      i === idx ? "border-brand-900 bg-brand-900 text-on-brand" : done ? "border-brand-100 bg-brand-50 text-brand-800" : "border-line bg-surface text-ink-muted hover:border-line-strong",
                     )}
                   >
                     {done && i !== idx && <Check className="size-3.5" aria-hidden />}

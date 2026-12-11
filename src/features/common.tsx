@@ -1,4 +1,4 @@
-import { ClipboardCheck, FileText, Gamepad2, PlayCircle, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, FileText, Gamepad2, PlayCircle, type LucideIcon } from "@/ui/icons";
 import type { Lesson } from "@/domain/types";
 import { examById } from "@/data/exams";
 import { simulationById, type ProgramActivity } from "@/engine/derive";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Award, Briefcase, Check, GraduationCap, Languages, Mail, MapPin, Phone, Plus, Printer, Send, Trash2 } from "lucide-react";
+import { Award, Briefcase, Check, GraduationCap, Languages, Mail, MapPin, Phone, Plus, Printer, Send, Trash2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { AvailabilityStatus, LearnerProfile, TalentCandidate } from "@/domain/types";
 import { Button, Panel, Pill, cx } from "@/ui/primitives";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { organization, staff } from "@/data/org";
 import { Button, PageHeader, Panel } from "@/ui/primitives";

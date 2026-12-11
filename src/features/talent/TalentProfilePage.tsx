@@ -6,7 +6,7 @@ import {
   EyeOff,
   Heart,
   MessageCircle,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { DEMO_TODAY } from "@/data/org";
 import { skillById } from "@/data/skills";

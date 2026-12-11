@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ChevronRight, Search, UserPlus, Users } from "lucide-react";
+import { ChevronRight, Search, UserPlus, Users } from "@/ui/icons";
 import { useApp, type DataState } from "@/store/store";
 import { departments, organization, roleProfiles, sites } from "@/data/org";
 import { activeAssignments, assignmentState, roleCoverage } from "@/engine/derive";

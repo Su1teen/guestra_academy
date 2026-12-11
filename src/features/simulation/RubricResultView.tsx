@@ -1,4 +1,4 @@
-import { AlertOctagon, CheckCircle2, HelpCircle, Quote } from "lucide-react";
+import { AlertOctagon, CheckCircle2, HelpCircle, Quote } from "@/ui/icons";
 import type { RubricResult } from "@/domain/types";
 import { formatScore, PRACTICE_THRESHOLD } from "@/engine/rubric";
 import { skillById } from "@/data/skills";

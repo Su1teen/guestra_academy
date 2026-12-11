@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { CheckCircle2, Inbox, RotateCcw } from "lucide-react";
+import { CheckCircle2, Inbox, RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { CriterionLevel, ExamAttempt } from "@/domain/types";
 import { examById } from "@/data/exams";

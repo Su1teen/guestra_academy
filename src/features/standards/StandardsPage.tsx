@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, CheckCircle2, FileText, Search, UserRound } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Search, UserRound } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people, staff } from "@/data/org";
 import { RULE_KIND_LABEL, answerFromStandards, hasAck, pendingAcksFor } from "@/engine/sop";

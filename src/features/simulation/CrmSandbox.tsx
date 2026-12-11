@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
-import { ArrowRight, CalendarRange, CheckCircle2, Hourglass, NotebookPen, Send, UserRoundCog } from "lucide-react";
+import { ArrowRight, CalendarRange, CheckCircle2, Hourglass, NotebookPen, Send, UserRoundCog } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { CrmState, SimulationRun } from "@/domain/types";
 import { addNote, applyTransfer, DEMO_MANAGERS, escalate, fmtRange, POLICY, quoteTransfer, REFUND_REASONS, requestRefund, rub, S02_SLOTS, type CrmResult } from "@/engine/crm";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { AlertOctagon, BadgeCheck, BookOpen, CheckCircle2, ChevronRight, Hourglass, IdCard, Lock, Play, RotateCcw, XCircle } from "lucide-react";
+import { AlertOctagon, BadgeCheck, BookOpen, CheckCircle2, ChevronRight, Hourglass, IdCard, Lock, Play, RotateCcw, XCircle } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { examById } from "@/data/exams";

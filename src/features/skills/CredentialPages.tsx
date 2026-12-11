@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, CheckCircle2, EyeOff, Printer, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, EyeOff, Printer, ShieldCheck } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, organization, people, sites } from "@/data/org";
 import { examById } from "@/data/exams";
@@ -151,7 +151,7 @@ export function CredentialPage() {
           {/* Header crest & credential number */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-[11px] bg-brand-900 text-white shadow-sm">
+              <span className="grid size-10 place-items-center rounded-[11px] bg-brand-900 text-on-brand shadow-sm">
                 <svg viewBox="0 0 32 32" className="size-6" aria-hidden>
                   <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

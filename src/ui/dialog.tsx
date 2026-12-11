@@ -1,5 +1,5 @@
 import * as D from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "@/ui/icons";
 import { useRef, type ReactNode } from "react";
 
 /**

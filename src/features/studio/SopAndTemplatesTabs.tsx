@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router";
-import { ArrowRight, CheckCircle2, FileUp, LayoutTemplate, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileUp, LayoutTemplate, Plus, Trash2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { COURSE_TEMPLATES } from "@/data/sops";
 import { DEMO_TODAY } from "@/data/org";
@@ -198,7 +198,7 @@ export function SopLibraryTab() {
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", filter === f ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-sunken")}
+                className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", filter === f ? "bg-ink text-on-brand" : "text-ink-muted hover:bg-surface-sunken")}
               >
                 {f === "all" ? "Все" : STATUS_LABEL[f]}
               </button>

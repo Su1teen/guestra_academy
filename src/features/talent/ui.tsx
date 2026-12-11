@@ -9,7 +9,7 @@ import {
   MessageCircle,
   Sparkles,
   X,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { talentSeed } from "@/data/talent";
 import { learnerAsTalentCandidate } from "@/engine/rating";
@@ -25,7 +25,8 @@ import {
 } from "@/engine/talent";
 import type { Employer, PerkKey, TalentCandidate } from "@/domain/types";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
-import { Modal } from "@/ui/dialog";
+import * as D from "@radix-ui/react-dialog";
+import { Orb } from "@/ui/Orb";
 
 /** The employee as a marketplace candidate plus external candidates. */
 export function useCandidates() {
@@ -169,7 +170,7 @@ export function StateTag({
 }
 
 /** Pointer swipe on touch devices; every action is also a regular button. */
-function useSwipe(onLeft: () => void, onRight: () => void) {
+export function useSwipe(onLeft: () => void, onRight: () => void) {
   const start = useRef<number | null>(null);
   const [dx, setDx] = useState(0);
   return {
@@ -247,7 +248,7 @@ export function RoundActions({
         title={interestLabel}
         className={cx(
           roundBtn,
-          "size-16 bg-brand-900 text-white hover:bg-brand-800",
+          "size-16 bg-brand-900 text-on-brand hover:bg-brand-800",
         )}
       >
         <Heart className="size-7" aria-hidden />
@@ -358,49 +359,27 @@ export function VacancyDeckCard({
   );
 }
 
-/** Large photo tile for the vacancy list. */
+/** Square photo tile for the vacancy list: photo first, the essentials on a glass label. */
 export function VacancyTile({ c }: { c: VacancyCard }) {
   const v = c.vacancy;
   return (
-    <li>
-      <Link
-        to={`/talent/vacancy/${v.id}`}
-        className="group relative block overflow-hidden rounded-[22px] bg-ink"
-      >
-        <img
-          src={v.photo}
-          alt=""
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"
-          aria-hidden
-        />
-        <div className="relative flex min-h-[340px] flex-col justify-between p-5 text-white">
-          <div className="flex justify-between gap-2">
-            <StateTag state={c.state} side="candidate" />
-            {v.status !== "open" && c.state !== "closed" && (
-              <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[12px] font-bold">
-                {v.status === "closed" ? "Закрыта" : "На паузе"}
-              </span>
-            )}
-          </div>
-          <div>
-            <p className="text-[13.5px] font-semibold text-white/85">
-              {c.employer.name}
-            </p>
-            <h3 className="mt-1 text-[22px] font-extrabold leading-tight">
-              {v.title}
-            </h3>
-            <p className="mt-1.5 text-[15px] font-bold tabular">
-              {fmtSalary(v)}
-            </p>
-            <p className="text-[13.5px] text-white/80">
-              {v.city} · {v.schedule}
-              {c.cond.misses.length === 0 ? " · ваши условия" : ""}
-            </p>
-          </div>
-        </div>
+    <li className="anim-card-in">
+      <Link to={`/talent/vacancy/${v.id}`} className="group relative block aspect-square overflow-hidden rounded-[22px] bg-video-bg">
+        <img src={v.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+        <span className="absolute inset-x-1.5 top-1.5 flex justify-between gap-1">
+          {c.state !== "none" ? <StateTag state={c.state} side="candidate" /> : <span />}
+          {v.status !== "open" && c.state !== "closed" && (
+            <span className="glass rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold text-ink">{v.status === "closed" ? "Закрыта" : "На паузе"}</span>
+          )}
+        </span>
+        <span className="glass absolute inset-x-1.5 bottom-1.5 rounded-[16px] px-3 py-2 text-ink">
+          <span className="block truncate text-[12px] text-ink-muted">{c.employer.name}</span>
+          <span className="block truncate text-[14px] font-semibold leading-tight sm:text-[15px]">{v.title}</span>
+          <span className="block truncate text-[12px] text-ink-muted">
+            <span className="tabular">{fmtSalary(v)}</span> · {v.city}
+            {c.cond.misses.length === 0 ? " · твои условия" : ""}
+          </span>
+        </span>
       </Link>
     </li>
   );
@@ -514,7 +493,7 @@ export function CandidateDeckCard({
   );
 }
 
-/** The mutual-interest moment: clear, warm, and honest about what it does not mean. */
+/** The mutual-interest moment: two marks meet over the place's photo. Clear, warm, and honest about what it does not mean. */
 export function MatchDialog({
   open,
   onOpenChange,
@@ -522,6 +501,8 @@ export function MatchDialog({
   subtitle,
   anonymous,
   appId,
+  photo,
+  employer,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -529,41 +510,55 @@ export function MatchDialog({
   subtitle: string;
   anonymous: boolean;
   appId: string;
+  /** The vacancy photo, shown blurred behind the moment. */
+  photo?: string;
+  /** Shown as the second mark (candidate side). */
+  employer?: Employer;
 }) {
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Взаимный интерес">
-      <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-          <Heart className="size-7" aria-hidden />
-        </span>
-        <p className="mt-4 text-[20px] font-extrabold tracking-tight text-ink">
-          {title}
-        </p>
-        <p className="mt-1 text-[14.5px] text-ink-muted">{subtitle}</p>
-        <p className="mt-4 max-w-[42ch] text-[13.5px] text-ink-muted">
-          {anonymous
-            ? "Личность пока не раскрыта: кандидат сам решит, когда открыть профиль. "
-            : ""}
-          Это начало разговора, а не приглашение на работу.
-        </p>
-        <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-          <ButtonLink
-            to={`/talent/chat/${appId}`}
-            icon={MessageCircle}
-            size="lg"
-          >
-            Перейти в чат
-          </ButtonLink>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => onOpenChange(false)}
-          >
-            Продолжить просмотр
-          </Button>
-        </div>
-      </div>
-    </Modal>
+    <D.Root open={open} onOpenChange={onOpenChange}>
+      <D.Portal>
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm data-[state=open]:animate-in" />
+        <D.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-24px)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[32px] bg-surface shadow-pop focus:outline-none anim-pop-in">
+          <div className="relative h-[220px] overflow-hidden bg-video-bg">
+            {photo && <img src={photo} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-80 blur-[18px]" />}
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-surface" aria-hidden />
+            <div className="relative flex h-full items-center justify-center gap-0 pt-4">
+              <Orb size={96} className="anim-orb-left -mr-3" />
+              {employer ? (
+                <span className="anim-orb-right">
+                  <EmployerMark employer={employer} className="size-[96px] rounded-full text-[28px] ring-4 ring-surface" />
+                </span>
+              ) : (
+                <span className="anim-orb-right grid size-[96px] place-items-center rounded-full bg-accent text-accent-ink ring-4 ring-surface">
+                  <Heart className="size-10" weight="fill" aria-hidden />
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col items-center px-6 pb-6 text-center">
+            <D.Title className="font-display text-[26px] font-bold tracking-tight text-ink">Взаимный интерес</D.Title>
+            <D.Description className="mt-1 text-[15px] font-semibold text-ink">{title}</D.Description>
+            <p className="text-[14px] text-ink-subtle">{subtitle}</p>
+            <p className="mt-3 max-w-[38ch] text-[13px] text-ink-subtle">
+              {anonymous ? "Личность пока не раскрыта: кандидат сам решит, когда открыть профиль. " : ""}
+              Это начало разговора, а не приглашение на работу.
+            </p>
+            <div className="mt-5 flex w-full flex-col gap-2">
+              <ButtonLink to={`/talent/chat/${appId}`} icon={MessageCircle} size="lg">
+                Перейти в чат
+              </ButtonLink>
+              <Button variant="ghost" size="lg" onClick={() => onOpenChange(false)}>
+                Продолжить просмотр
+              </Button>
+            </div>
+          </div>
+          <D.Close aria-label="Закрыть" className="glass absolute right-3 top-3 grid size-9 place-items-center rounded-full text-ink">
+            <X className="size-4" />
+          </D.Close>
+        </D.Content>
+      </D.Portal>
+    </D.Root>
   );
 }
 

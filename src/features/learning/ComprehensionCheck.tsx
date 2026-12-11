@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "@/ui/icons";
 import { questions } from "@/data/questions";
 import { scoreQuestion } from "@/engine/exam";
 import { Button, cx } from "@/ui/primitives";

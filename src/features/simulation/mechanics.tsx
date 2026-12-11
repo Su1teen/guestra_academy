@@ -1,5 +1,5 @@
 import { useState, type ComponentType, type ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Check, CheckCircle2, Clock3, Flag, GripVertical, Minus, Plus, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, CheckCircle2, Clock3, Flag, GripVertical, Minus, Plus, Wrench } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { Mechanic, RubricResult, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
@@ -138,7 +138,7 @@ function Readiness({ run, onFinished }: MechanicProps) {
                     aria-pressed={inPlan}
                     className={cx("flex w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors", inPlan ? "border-brand-600 bg-brand-50/60" : "border-line hover:border-line-strong")}
                   >
-                    <span className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", inPlan ? "border-brand-900 bg-brand-900 text-white" : "border-line-strong")} aria-hidden>
+                    <span className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", inPlan ? "border-brand-900 bg-brand-900 text-on-brand" : "border-line-strong")} aria-hidden>
                       {inPlan ? <Check className="size-3.5" /> : <Plus className="size-3.5 text-ink-subtle" />}
                     </span>
                     <span className="min-w-0 flex-1">

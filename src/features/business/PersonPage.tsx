@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, ClipboardPlus, UserCog, X } from "lucide-react";
+import { ArrowLeft, ClipboardPlus, UserCog, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { examById } from "@/data/exams";
 import { roleProfiles } from "@/data/org";

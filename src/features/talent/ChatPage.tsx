@@ -10,7 +10,7 @@ import {
   MapPin,
   MessageCircle,
   Send,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employerById } from "@/data/hiring";
 import {
@@ -456,7 +456,7 @@ function Bubble({
         className={cx(
           "rounded-[18px] px-4 py-2.5 text-[14.5px] leading-snug",
           mine
-            ? "rounded-br-md bg-brand-900 text-white"
+            ? "rounded-br-md bg-brand-900 text-on-brand"
             : "rounded-bl-md border border-line bg-surface text-ink",
         )}
       >

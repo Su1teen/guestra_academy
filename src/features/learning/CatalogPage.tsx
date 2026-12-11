@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowUpRight, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpRight, Search, SearchX, SlidersHorizontal, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { catalogOrder } from "@/data/lessons";
@@ -138,7 +138,7 @@ export function CatalogPage() {
                 aria-pressed={!section}
                 className={cx(
                   "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                  !section ? "bg-brand-900 text-white shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
+                  !section ? "bg-brand-900 text-on-brand shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
                 )}
               >
                 Все
@@ -150,7 +150,7 @@ export function CatalogPage() {
                   aria-pressed={section === x}
                   className={cx(
                     "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                    section === x ? "bg-brand-900 text-white shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
+                    section === x ? "bg-brand-900 text-on-brand shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
                   )}
                 >
                   {x}

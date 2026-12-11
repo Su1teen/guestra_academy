@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { simulations } from "@/data/programs";

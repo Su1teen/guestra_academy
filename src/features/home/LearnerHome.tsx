@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, Heart, MessageCircle } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Calendar, ChevronRight, Heart, MessageCircle } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, people, roleProfiles, sites } from "@/data/org";
 import { employerById } from "@/data/hiring";
@@ -78,7 +78,7 @@ export function LearnerHome() {
                 title={`${d.label}: ${d.count ? `${d.count} ${plural(d.count, "действие", "действия", "действий")}` : d.future ? "впереди" : "нет активности"}`}
                 className={cx(
                   "grid size-7 place-items-center rounded-full text-[11px] font-bold",
-                  d.count > 0 ? "bg-brand-900 text-white" : d.future ? "border border-dashed border-line text-ink-subtle" : "border border-line bg-surface text-ink-subtle",
+                  d.count > 0 ? "bg-brand-900 text-on-brand" : d.future ? "border border-dashed border-line text-ink-subtle" : "border border-line bg-surface text-ink-subtle",
                 )}
               >
                 {d.label}

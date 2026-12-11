@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Lock } from "@/ui/icons";
 import { useNavigate, useSearchParams } from "react-router";
 import { useApp } from "@/store/store";
 import type { DemoRole, Person } from "@/domain/types";

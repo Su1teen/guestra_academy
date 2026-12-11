@@ -97,7 +97,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Заселение и выезд, переносы бронирований в CRM, работа с жалобами гостей на стойке.",
     status: "open",
-    photo: "/assets/photos/front-desk-talk.webp",
+    photo: "/assets/photos/shift-briefing.webp",
   },
   {
     id: "vac-02",
@@ -190,7 +190,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "через 2 недели",
     summary: "Стойка приёма делового отеля: заезды групп, корпоративные счета, работа в PMS. Научим Night Audit.",
     status: "open",
-    photo: "/assets/photos/front-desk-talk.webp",
+    photo: "/assets/articles/02-reservation-change.webp",
   },
   {
     id: "v-102",
@@ -213,7 +213,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Заселение семей и гостей выходного дня, трансферы из Астаны, работа со спа-записью.",
     status: "open",
-    photo: "/assets/articles/02-reservation-change.webp",
+    photo: "/assets/articles/03-guest-complaint.webp",
   },
   {
     id: "v-103",
@@ -305,7 +305,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Стажировка для студентов и начинающих: наставник на стойке, обучение PMS, без требований к опыту.",
     status: "open",
-    photo: "/assets/articles/05-shift-handover.webp",
+    photo: "/assets/photos/shift-briefing.webp",
   },
   {
     id: "v-107",
@@ -328,7 +328,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Номерной фонд и спа-зона, приёмка номеров перед заездом, смена из 8 горничных.",
     status: "open",
-    photo: "/assets/photos/room-check.webp",
+    photo: "/assets/articles/04-room-inspection.webp",
   },
 ];
 

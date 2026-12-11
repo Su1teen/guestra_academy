@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/ui/icons";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
