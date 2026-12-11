@@ -60,7 +60,7 @@ function AskStandards() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Например: можно ли пообещать гостю возврат предоплаты?"
-          className="h-11 min-w-0 flex-1 rounded-[11px] border border-line-strong bg-surface px-3.5 text-[14.5px] text-ink placeholder:text-ink-subtle"
+          className="h-11 min-w-0 flex-1 rounded-[14px] border border-line-strong bg-surface px-3.5 text-[14.5px] text-ink placeholder:text-ink-subtle"
         />
         <Button type="submit" size="lg" icon={Search}>
           Найти ответ
@@ -217,7 +217,7 @@ export function StandardPage() {
       </Panel>
 
       {mustAck && (
-        <div className="mt-6 flex flex-col gap-3 rounded-[16px] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 rounded-[20px] bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           {ack ? (
             <p className="flex items-center gap-2 text-[14.5px] font-semibold text-success">
               <CheckCircle2 className="size-5" aria-hidden />

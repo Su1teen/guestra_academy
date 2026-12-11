@@ -3,6 +3,7 @@ import type { RubricResult } from "@/domain/types";
 import { formatScore, PRACTICE_THRESHOLD } from "@/engine/rubric";
 import { skillById } from "@/data/skills";
 import { cx } from "@/ui/primitives";
+import { Orb } from "@/ui/Orb";
 
 const LEVEL_TEXT = ["не выполнен", "частично", "приемлемо", "хорошо", "полностью"];
 
@@ -12,17 +13,24 @@ export function ScoreHeadline({ result, threshold = PRACTICE_THRESHOLD, context 
   const ok = !critical && !undetermined && (result.score as number) >= threshold;
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
+      <div className="flex items-center gap-4">
+        {!undetermined && (
+          <Orb size={76} label={`Балл ${formatScore(result.score)} из 100`}>
+            <span className="liq" style={{ height: `${Math.max(6, result.score as number)}%` }} aria-hidden />
+          </Orb>
+        )}
+        <div>
         <p className="text-[13px] font-semibold text-ink-muted">{context}</p>
         <div className="mt-1 flex items-baseline gap-2">
           {undetermined ? (
             <span className="text-[26px] font-bold leading-none text-warning">Требуется проверка</span>
           ) : (
             <>
-              <span className="text-[44px] font-bold leading-none tabular">{formatScore(result.score)}</span>
+              <span className="font-display text-[44px] font-bold leading-none tracking-tight tabular">{formatScore(result.score)}</span>
               <span className="text-[15px] text-ink-muted">/ 100</span>
             </>
           )}
+        </div>
         </div>
       </div>
       <div
@@ -75,7 +83,7 @@ export function CriteriaBars({ result }: { result: RubricResult }) {
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-muted" aria-hidden>
               <div
-                className={cx("h-full rounded-full", c.level === null ? "bg-[repeating-linear-gradient(45deg,var(--color-line-strong)_0_4px,transparent_4px_8px)] w-full" : c.level >= 3 ? "bg-brand-600" : c.level === 2 ? "bg-brass" : "bg-danger/70")}
+                className={cx("h-full rounded-full", c.level === null ? "bg-[repeating-linear-gradient(45deg,var(--color-line-strong)_0_4px,transparent_4px_8px)] w-full" : c.level >= 3 ? "bg-accent" : c.level === 2 ? "bg-warning/70" : "bg-danger/70")}
                 style={c.level === null ? undefined : { width: `${pct}%` }}
               />
             </div>

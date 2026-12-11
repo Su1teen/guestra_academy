@@ -251,7 +251,7 @@ export function VacancyRow({
 }) {
   const v = c.vacancy;
   return (
-    <li className="rounded-[16px] border border-line bg-surface shadow-card">
+    <li className="rounded-[20px] bg-surface shadow-card">
       <Link
         to={`/talent/vacancy/${v.id}`}
         className="group flex items-center gap-3.5 p-3.5"
@@ -302,7 +302,7 @@ function ChatRow({ c }: { c: VacancyCard }) {
     <li>
       <Link
         to={`/talent/chat/${a.id}`}
-        className="flex items-center gap-3.5 rounded-[16px] border border-line bg-surface p-3.5 shadow-card hover:border-line-strong"
+        className="flex items-center gap-3.5 rounded-[20px] bg-surface p-3.5 shadow-card hover:border-line-strong"
       >
         <EmployerMark employer={c.employer} />
         <span className="min-w-0 flex-1">

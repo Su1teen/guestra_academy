@@ -83,8 +83,8 @@ const toneClass: Record<Tone, string> = {
   success: "text-success",
   warning: "text-warning",
   danger: "text-danger",
-  brand: "text-brand-900",
-  emerald: "text-emerald-700",
+  brand: "text-ink",
+  emerald: "text-success",
 };
 const toneBg: Record<Tone, string> = {
   neutral: "bg-surface-muted text-ink-muted",
@@ -92,8 +92,8 @@ const toneBg: Record<Tone, string> = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
-  brand: "bg-brand-50 text-brand-900",
-  emerald: "bg-emerald-50 text-emerald-700",
+  brand: "bg-surface-muted text-ink",
+  emerald: "bg-success-soft text-success",
 };
 
 export type StatusKey =
@@ -181,7 +181,7 @@ export function ProgressBar({ value, label, className, tone = "brand" }: { value
         className={cx(
           "h-full rounded-full transition-[width] duration-500 ease-out",
           tone === "brand"
-            ? "bg-gradient-to-r from-brand-900 to-emerald-500"
+            ? "bg-accent"
             : tone === "warning"
               ? "bg-warning"
               : "bg-danger",
@@ -210,8 +210,8 @@ export function PageHeader({
   return (
     <header className={cx("mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-[13px] font-semibold text-brand-700">{eyebrow}</div>}
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
+        {eyebrow && <div className="mb-1.5 text-[13px] font-semibold text-ink-subtle">{eyebrow}</div>}
+        <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[34px]">{title}</h1>
         {description && <p className="mt-2 max-w-[68ch] text-[15px] text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
@@ -222,7 +222,7 @@ export function PageHeader({
 export function SectionTitle({ children, action, className, id }: { children: ReactNode; action?: ReactNode; className?: string; id?: string }) {
   return (
     <div className={cx("mb-3.5 flex items-baseline justify-between gap-4", className)}>
-      <h2 id={id} className="text-[19px] font-bold tracking-tight text-ink">
+      <h2 id={id} className="font-display text-[20px] font-bold tracking-tight text-ink">
         {children}
       </h2>
       {action}
@@ -232,7 +232,7 @@ export function SectionTitle({ children, action, className, id }: { children: Re
 
 export function Panel({ children, className, as: As = "section", ...rest }: { children: ReactNode; className?: string; as?: "section" | "div" | "aside" | "article" } & Record<string, unknown>) {
   return (
-    <As className={cx("rounded-[18px] border border-line bg-surface shadow-card", className)} {...rest}>
+    <As className={cx("rounded-[24px] bg-surface shadow-card", className)} {...rest}>
       {children}
     </As>
   );
@@ -240,13 +240,13 @@ export function Panel({ children, className, as: As = "section", ...rest }: { ch
 
 export function EmptyState({ icon: Icon, title, text, action }: { icon?: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-[18px] border border-dashed border-line-strong bg-surface px-6 py-12 text-center shadow-card">
+    <div className="flex flex-col items-center rounded-[28px] bg-surface px-6 py-12 text-center shadow-card">
       {Icon && (
-        <span className="mb-3 grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-900">
-          <Icon className="size-5" aria-hidden />
+        <span className="mb-3 grid size-12 place-items-center rounded-full bg-surface-muted text-ink-muted">
+          <Icon className="size-6" aria-hidden />
         </span>
       )}
-      <p className="text-[16px] font-bold text-ink">{title}</p>
+      <p className="font-display text-[19px] font-bold tracking-tight text-ink">{title}</p>
       {text && <p className="mt-1.5 max-w-[46ch] text-sm text-ink-muted">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -256,7 +256,7 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon?: LucideI
 export function Note({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cx("flex items-start gap-2 text-[12.5px] leading-snug text-ink-subtle", className)}>
-      <span className="mt-[5px] inline-block size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+      <span className="mt-[5px] inline-block size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
       <span>{children}</span>
     </p>
   );

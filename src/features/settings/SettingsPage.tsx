@@ -6,6 +6,7 @@ import { Button, PageHeader, Panel } from "@/ui/primitives";
 import { ConfirmDialog } from "@/ui/dialog";
 import { ROLE_LABEL } from "@/ui/nav";
 import type { DemoRole } from "@/domain/types";
+import { AppearanceControls } from "@/ui/AppShell";
 
 export function SettingsPage() {
   const s = useApp();
@@ -14,6 +15,14 @@ export function SettingsPage() {
   return (
     <div className="animate-in max-w-[760px]">
       <PageHeader title="Настройки" />
+
+      <Panel className="mb-6 p-5 md:p-6">
+        <h2 className="text-[16px] font-bold">Оформление</h2>
+        <p className="mt-1 text-[14px] text-ink-muted">{s.role === "learner" ? "Тема и цвет маски. Сохраняются на этом устройстве." : "Тема интерфейса."}</p>
+        <div className="mt-4 max-w-[420px]">
+          <AppearanceControls showMask={s.role === "learner"} />
+        </div>
+      </Panel>
 
       <Panel className="p-5 md:p-6">
         <h2 className="text-[16px] font-bold">Рабочее пространство</h2>
@@ -25,7 +34,7 @@ export function SettingsPage() {
               role="radio"
               aria-checked={s.role === r}
               onClick={() => s.setRole(r)}
-              className={`rounded-lg border px-3.5 py-3 text-left ${s.role === r ? "border-brand-600 bg-brand-50" : "border-line bg-surface hover:border-line-strong"}`}
+              className={`rounded-[18px] border-2 px-3.5 py-3 text-left ${s.role === r ? "border-ink bg-surface" : "border-transparent bg-surface-muted hover:border-line-strong"}`}
             >
               <span className="block text-[14px] font-semibold">{ROLE_LABEL[r].long}</span>
               <span className="block text-[12.5px] text-ink-muted">{staff.find((p) => p.role === r)!.name}</span>

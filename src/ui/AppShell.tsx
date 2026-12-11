@@ -193,7 +193,11 @@ function NavRow({ item, pathname, badge, small }: { item: NavItem; pathname: str
         active ? "bg-sidebar-active font-semibold text-sidebar-text-strong" : "font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong",
       )}
     >
-      <Icon className={small ? "size-[18px]" : "size-5"} weight={active ? "fill" : "regular"} aria-hidden />
+      {item.orb ? (
+        <Orb size={20} className={cx(active && "ring-2 ring-ink")} />
+      ) : (
+        <Icon className={small ? "size-[18px]" : "size-5"} weight={active ? "fill" : "regular"} aria-hidden />
+      )}
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {item.badge && badge > 0 && (
         <span className="grid min-w-[20px] place-items-center rounded-full bg-accent px-1.5 text-[11.5px] font-bold leading-5 text-accent-ink" aria-label={`новых: ${badge}`}>
@@ -275,7 +279,11 @@ function TabCapsule({ onSearch }: { onSearch: () => void }) {
                 active ? "bg-ink/[0.07] text-ink" : "text-ink-subtle",
               )}
             >
-              <Icon className="size-[22px]" weight={active ? "fill" : "regular"} aria-hidden />
+              {item.orb ? (
+                <Orb size={22} className={cx(active && "ring-2 ring-ink")} />
+              ) : (
+                <Icon className="size-[22px]" weight={active ? "fill" : "regular"} aria-hidden />
+              )}
               <span className="max-w-full truncate px-1">{item.label}</span>
               {item.badge && badge > 0 && <span className="absolute right-[22%] top-1.5 size-2.5 rounded-full bg-accent ring-2 ring-surface" aria-label={`новых: ${badge}`} />}
             </NavLink>

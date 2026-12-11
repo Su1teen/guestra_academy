@@ -12,7 +12,7 @@ import { fmtDate } from "@/ui/format";
 
 const ALIASES = ["Мята", "Латте", "Эспрессо", "Барбарис", "Шалфей", "Специалист #2041"];
 const CITIES = ["Астана", "Алматы", "Бурабай", "Шымкент"];
-const field = "h-10 rounded-[11px] border border-line-strong bg-surface px-3 text-[14px]";
+const field = "h-10 rounded-[14px] border border-line-strong bg-surface px-3 text-[14px]";
 const chip = (on: boolean) =>
   cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-on-brand" : "border-line-strong bg-surface text-ink-muted hover:text-ink");
 
@@ -244,7 +244,7 @@ export function TalentProfileTab() {
           </div>
           <div className="p-5">
             <div className="flex items-center gap-3">
-              <span className={cx("grid size-12 place-items-center rounded-full text-[17px] font-extrabold", view.anonymous ? "bg-brass-soft text-brass-ink" : "bg-brand-50 text-brand-900")} aria-hidden>
+              <span className={cx("grid size-12 place-items-center rounded-full text-[17px] font-bold", view.anonymous ? "bg-brass-soft text-brass-ink" : "bg-brand-50 text-brand-900")} aria-hidden>
                 {view.mark}
               </span>
               <div className="min-w-0">

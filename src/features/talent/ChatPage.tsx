@@ -81,7 +81,7 @@ export function ChatPage() {
 
   return (
     <div className="animate-in">
-      <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[22px] border border-line bg-surface shadow-card lg:h-[calc(100dvh-140px)] lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] bg-surface shadow-card lg:h-[calc(100dvh-140px)] lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)]">
         <aside
           className={cx(
             "border-line lg:flex lg:flex-col lg:border-r",
@@ -90,7 +90,7 @@ export function ChatPage() {
           aria-label="Разговоры"
         >
           <div className="border-b border-line px-5 py-4">
-            <h1 className="text-[20px] font-extrabold text-ink">Чаты</h1>
+            <h1 className="text-[20px] font-bold text-ink">Чаты</h1>
           </div>
           {threads.length === 0 ? (
             <p className="p-5 text-[14px] text-ink-muted">
@@ -457,7 +457,7 @@ function Bubble({
           "rounded-[18px] px-4 py-2.5 text-[14.5px] leading-snug",
           mine
             ? "rounded-br-md bg-brand-900 text-on-brand"
-            : "rounded-bl-md border border-line bg-surface text-ink",
+            : "rounded-bl-md bg-surface-muted text-ink",
         )}
       >
         <p>{m.text}</p>
@@ -485,7 +485,7 @@ function Bubble({
                 rel="noopener noreferrer"
                 className={cx(
                   "mt-1.5 inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline",
-                  mine ? "text-white" : "text-brand-900",
+                  mine ? "text-on-brand" : "text-ink",
                 )}
               >
                 {m.url.replace(/^https?:\/\//, "")}
@@ -595,7 +595,7 @@ function LinkDialog({
               onChange={(ev) => setUrl(ev.target.value)}
               placeholder="https://meet.google.com/…"
               inputMode="url"
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             />
           </label>
         ) : (
@@ -605,7 +605,7 @@ function LinkDialog({
               value={place}
               onChange={(ev) => setPlace(ev.target.value)}
               placeholder="Адрес, вход, к кому обратиться"
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             />
           </label>
         )}
@@ -615,7 +615,7 @@ function LinkDialog({
             value={when}
             onChange={(ev) => setWhen(ev.target.value)}
             placeholder="Например: пятница, 15:00"
-            className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+            className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
           />
         </label>
         {side === "candidate" && anonymous && (

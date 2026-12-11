@@ -107,7 +107,7 @@ export function ManagerHome() {
     <div className="animate-in">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink md:text-[34px]">Добрый день, {me.name.split(" ")[0]}</h1>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[34px]">Добрый день, {me.name.split(" ")[0]}</h1>
           <p className="mt-1 text-[15px] text-ink-muted">
             {total ? `${total} ${plural(total, "вопрос требует", "вопроса требуют", "вопросов требуют")} решения.` : "Срочных вопросов нет."}
           </p>
@@ -155,7 +155,7 @@ export function ManagerHome() {
             {q.onboarding.length === 0 ? (
               <p className="text-[14px] text-ink-muted">Новых сотрудников на адаптации нет.</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface shadow-card">
                 {q.onboarding.map((p) => {
                   const progs = s.assignments.filter((a) => a.personId === p.id && !a.removed).map((a) => programProgress(s, p.id, a.programId));
                   const done = progs.reduce((t, x) => t + x.done, 0);

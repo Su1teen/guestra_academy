@@ -94,7 +94,7 @@ function Person() {
             {sorted.length === 0 ? (
               <EmptyState title="Назначений нет" text="Назначьте программу, чтобы она появилась у сотрудника." action={<Button onClick={() => setAssignOpen(true)}>Назначить обучение</Button>} />
             ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface shadow-card">
                 {sorted.map((a) => (
                   <li key={a.assignment.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
@@ -131,7 +131,7 @@ function Person() {
             {attempts.length === 0 ? (
               <p className="text-[14px] text-ink-muted">Попыток пока нет.</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface shadow-card">
                 {attempts.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[14px]">
                     <span className="min-w-0">

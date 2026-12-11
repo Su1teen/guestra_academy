@@ -127,7 +127,7 @@ function FindingPanel({ f, onDone }: { f: QualityFinding; onDone: (m: string) =>
   const deptPrograms = programs.filter((p) => p.departmentId === f.departmentId);
   const [programId, setProgramId] = useState(deptPrograms[0]?.id ?? programs[0].id);
   const [note, setNote] = useState("");
-  const field = "h-10 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[14px]";
+  const field = "h-10 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px]";
 
   return (
     <Panel className="p-5 md:p-6">
@@ -283,7 +283,7 @@ function CreateFinding({ open, onOpenChange, onDone }: { open: boolean; onOpenCh
   const [description, setDescription] = useState("");
   const [evidence, setEvidence] = useState("");
   const [severity, setSeverity] = useState<QualityFinding["severity"]>("major");
-  const field = "h-10 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[14px]";
+  const field = "h-10 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px]";
   const ok = area.trim().length >= 3 && description.trim().length >= 10 && !!sop;
 
   return (

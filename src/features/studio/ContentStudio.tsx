@@ -80,7 +80,7 @@ function StudioList() {
         }
       />
       <Tabs.Root value={activeTab} onValueChange={setTab}>
-        <Tabs.List aria-label="Типы материалов" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
+        <Tabs.List aria-label="Типы материалов" className="mb-6 no-scrollbar flex gap-1.5 overflow-x-auto">
           {[
             ["lessons", `Уроки · ${lessons.length}`],
             ["sops", `Стандарты · ${sops.filter((d) => d.status !== "archived").length}`],
@@ -90,7 +90,7 @@ function StudioList() {
             ["exams", `Экзамены · ${exams.length}`],
             ["questions", `Банк вопросов · ${questions.length}`],
           ].map(([v, l]) => (
-            <Tabs.Trigger key={v} value={v} className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-[14px] font-semibold text-ink-muted data-[state=active]:border-brand-900 data-[state=active]:text-brand-900">
+            <Tabs.Trigger key={v} value={v} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand">
               {l}
             </Tabs.Trigger>
           ))}
@@ -118,7 +118,7 @@ function StudioList() {
           {rows.length === 0 ? (
             <EmptyState title="Нет материалов с этим статусом" action={filter === "draft" ? <ButtonLink to="/business/content/new">Новая статья</ButtonLink> : undefined} />
           ) : (
-            <div className="overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="overflow-hidden rounded-[24px] bg-surface shadow-card">
               <table className="w-full text-left text-[14px]">
                 <thead className="hidden border-b border-line bg-canvas/60 text-[12.5px] text-ink-muted md:table-header-group">
                   <tr>
@@ -177,7 +177,7 @@ function ReadOnlyTab({ value, rows }: { value: string; rows: { id: string; title
   return (
     <Tabs.Content value={value}>
       <p className="mb-3 text-[13.5px] text-ink-muted">Опубликованная версия из исходного каталога. Редактирование и согласование этих типов — после подключения backend (V1).</p>
-      <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+      <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface shadow-card">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-[14px]">
             <span className="min-w-0">
@@ -515,7 +515,7 @@ function Editor() {
         </div>
       ) : (
         <>
-          <div role="tablist" aria-label="Режим" className="mb-5 inline-flex rounded-lg border border-line bg-surface p-1">
+          <div role="tablist" aria-label="Режим" className="mb-5 inline-flex rounded-full bg-surface-muted p-1">
             {[
               ["edit", "Редактор", PenLine],
               ["preview", "Предпросмотр", Eye],
@@ -530,7 +530,7 @@ function Editor() {
                     if (v === "preview") setTouched(true);
                     setTab(v as "edit" | "preview");
                   }}
-                  className={cx("inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[14px] font-semibold", tab === v ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink")}
+                  className={cx("inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold", tab === v ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink")}
                 >
                   <I className="size-4" aria-hidden />
                   {l as string}
@@ -560,7 +560,7 @@ function Editor() {
                   {preview.format === "article" ? (
                     <ArticleBody lesson={preview} />
                   ) : (
-                    <div className="rounded-xl border border-line bg-surface p-5 text-[14px]">
+                    <div className="rounded-[24px] bg-surface shadow-card p-5 text-[14px]">
                       <p className="font-semibold">Видео YouTube · {preview.video!.id}</p>
                       <p className="mt-1 text-ink-muted">В уроке плеер загрузится только после нажатия. Здесь показывается обложка.</p>
                       {preview.intro && <p className="mt-3">{preview.intro}</p>}

@@ -38,6 +38,8 @@ export interface NavItem {
   search?: boolean;
   /** Item shows the talent unread badge. */
   badge?: boolean;
+  /** Drawn as the user's mini orb instead of an icon («Я»). */
+  orb?: boolean;
 }
 
 /**
@@ -51,7 +53,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/talent", label: "Поиск", icon: Search, match: ["/talent/vacancy", "/talent/company"], except: ["/talent/chat"], search: true },
       { to: "/learning", label: "Учёба", icon: GraduationCap, mobile: true },
       { to: "/talent/chat", label: "Чаты", icon: ChatsCircle, mobile: true, badge: true },
-      { to: "/skills", label: "Я", icon: User, mobile: true },
+      { to: "/skills", label: "Я", icon: User, mobile: true, orb: true },
     ],
     secondary: [
       { to: "/simulation", label: "Практика", icon: Gamepad2 },

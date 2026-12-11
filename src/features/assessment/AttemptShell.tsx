@@ -51,16 +51,16 @@ function SimStep({ exam, attempt, step, onDone }: { exam: Exam; attempt: ExamAtt
   return (
     <div className="mx-auto max-w-[680px]">
       <p className="text-[13px] font-semibold text-ink-muted">Практическая часть · {exam.parts.find((p) => p.id === step.partId)?.weight}% итога</p>
-      <h2 className="mt-1 text-[22px] font-bold leading-snug">{step.title}</h2>
+      <h2 className="mt-1 font-display text-[24px] font-bold leading-snug tracking-tight">{step.title}</h2>
       <p className="mt-3 text-[15.5px] leading-relaxed text-ink">{sim.situation}</p>
       <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{sim.goal}</p>
       {run?.finishedAt ? (
-        <div className="mt-6 flex items-center gap-2 rounded-lg bg-success-soft px-4 py-3 text-[14px] font-semibold text-success">
+        <div className="mt-6 flex items-center gap-2 rounded-[16px] bg-success-soft px-4 py-3 text-[14px] font-semibold text-success">
           <CheckCircle2 className="size-5" aria-hidden />
           Часть выполнена. Результат будет показан после отправки попытки.
         </div>
       ) : (
-        <div className="mt-6 rounded-xl border border-line bg-surface p-5">
+        <div className="mt-6 rounded-[24px] bg-surface shadow-card p-5">
           <ul className="flex flex-col gap-1.5 text-[14px] text-ink-muted">
             <li>Подсказки отключены, критерии не раскрываются до отправки.</li>
             <li>Завершённую часть нельзя пройти повторно в этой попытке.</li>
@@ -116,7 +116,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex flex-col bg-canvas" role="dialog" aria-modal="true" aria-label={`Экзамен ${exam.title}`}>
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-4 px-4 md:px-6">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold leading-tight">{exam.title}</p>
@@ -142,8 +142,8 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                     aria-current={i === idx ? "step" : undefined}
                     aria-label={`${st.kind === "q" ? `Вопрос ${label}` : label}${done ? ", есть ответ" : ""}`}
                     className={cx(
-                      "flex h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-2.5 text-[13px] font-semibold tabular transition-colors",
-                      i === idx ? "border-brand-900 bg-brand-900 text-on-brand" : done ? "border-brand-100 bg-brand-50 text-brand-800" : "border-line bg-surface text-ink-muted hover:border-line-strong",
+                      "flex h-8 min-w-8 items-center justify-center gap-1 rounded-full px-2.5 text-[13px] font-semibold tabular transition-colors",
+                      i === idx ? "bg-brand-900 text-on-brand" : done ? "bg-accent-soft text-ink" : "bg-surface-muted text-ink-muted hover:text-ink",
                     )}
                   >
                     {done && i !== idx && <Check className="size-3.5" aria-hidden />}
@@ -170,7 +170,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                     Вопрос {n} из {total}
                     {q.type === "multi" ? " · несколько вариантов" : q.type === "truefalse" ? " · верно или неверно" : " · один вариант"}
                   </span>
-                  <span className="mt-2 block text-[21px] font-bold leading-snug text-ink">{q.prompt}</span>
+                  <span className="mt-2 block font-display text-[24px] font-bold leading-snug tracking-tight text-ink md:text-[28px]">{q.prompt}</span>
                 </legend>
                 <div className="mt-6 flex flex-col gap-2.5">
                   {q.options.map((o) => {
@@ -180,8 +180,8 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                       <label
                         key={o.id}
                         className={cx(
-                          "flex cursor-pointer items-start gap-3 rounded-xl border bg-surface px-4 py-3.5 text-[15.5px] leading-snug transition-colors",
-                          on ? "border-brand-600 bg-brand-50/60" : "border-line hover:border-line-strong",
+                          "flex cursor-pointer items-start gap-3 rounded-[20px] border-2 bg-surface px-4 py-4 text-[15.5px] leading-snug shadow-card transition-colors",
+                          on ? "border-ink" : "border-transparent hover:border-line-strong",
                         )}
                       >
                         <input
@@ -192,7 +192,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                             const next = q.type === "multi" ? (on ? selected.filter((x) => x !== o.id) : [...selected, o.id]) : [o.id];
                             setAnswer(attempt.id, q.id, next);
                           }}
-                          className="mt-1 size-4 shrink-0 accent-[var(--color-brand-900)]"
+                          className="mt-1 size-4 shrink-0 accent-[var(--color-ink)]"
                         />
                         <span>{o.text}</span>
                       </label>
@@ -207,9 +207,9 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
 
           {step.kind === "review" && (
             <div>
-              <h2 className="text-[22px] font-bold">Обзор ответов</h2>
+              <h2 className="font-display text-[26px] font-bold tracking-tight">Обзор ответов</h2>
               <p className="mt-2 text-[15px] text-ink-muted">Проверьте, что все задания выполнены. После отправки ответы изменить нельзя.</p>
-              <ul className="mt-6 divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="mt-6 divide-y divide-line rounded-[24px] bg-surface shadow-card">
                 {steps
                   .filter((st) => st.kind !== "review")
                   .map((st, i) => {
@@ -217,7 +217,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                     const title = st.kind === "q" ? questionById[st.qid].prompt : st.title;
                     return (
                       <li key={i}>
-                        <button onClick={() => setIdx(steps.indexOf(st))} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-canvas">
+                        <button onClick={() => setIdx(steps.indexOf(st))} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-sunken">
                           <span className="w-6 shrink-0 text-[13px] font-bold text-ink-subtle tabular">{i + 1}</span>
                           <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{title}</span>
                           <span className={cx("shrink-0 text-[13px] font-semibold", done ? "text-success" : "text-warning")}>{done ? "Есть ответ" : "Не заполнено"}</span>
@@ -227,7 +227,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
                   })}
               </ul>
               {missing.length > 0 && (
-                <p role="alert" className="mt-4 rounded-lg bg-warning-soft px-4 py-3 text-[14px] font-semibold text-warning">
+                <p role="alert" className="mt-4 rounded-[16px] bg-warning-soft px-4 py-3 text-[14px] font-semibold text-warning">
                   Не заполнено заданий: {missing.length}. Ответы не подставляются автоматически — незаполненные засчитываются как неверные, а невыполненная практическая часть отправит попытку на проверку.
                 </p>
               )}
@@ -237,7 +237,7 @@ export function AttemptShell({ exam, attempt, onExit }: { exam: Exam; attempt: E
       </div>
 
       {!inSim && (
-        <footer className="border-t border-line bg-surface">
+        <footer className="border-t border-line bg-canvas/85 backdrop-blur-xl">
           <div className="mx-auto flex h-[64px] max-w-[760px] items-center justify-between gap-3 px-4 md:px-6">
             <Button variant="secondary" icon={ArrowLeft} disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
               Назад

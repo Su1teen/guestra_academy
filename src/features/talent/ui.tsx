@@ -2,19 +2,14 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   Bookmark,
-  Check,
-  CircleAlert,
   Heart,
-  MapPin,
   MessageCircle,
-  Sparkles,
   X,
 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { talentSeed } from "@/data/talent";
 import { learnerAsTalentCandidate } from "@/engine/rating";
 import {
-  EMPLOYMENT_LABEL,
   LINK_LABEL,
   PERK_LABEL,
   fmtSalary,
@@ -66,7 +61,7 @@ export function EmployerMark({
     <span
       aria-hidden
       className={cx(
-        "grid size-11 shrink-0 place-items-center rounded-[12px] text-[15px] font-extrabold",
+        "grid size-11 shrink-0 place-items-center rounded-[12px] text-[15px] font-bold",
         toneFor(employer.id),
         className,
       )}
@@ -85,17 +80,15 @@ export function PersonMark({
   anonymous: boolean;
   className?: string;
 }) {
+  /* An anonymous person is shown as the mask orb — the same visual as the student's own profile. */
+  if (anonymous)
+    return (
+      <span aria-hidden className={cx("orb grid size-12 shrink-0 place-items-center rounded-full text-[16px] font-bold text-ink", className)}>
+        <span className="relative z-[4]">{mark}</span>
+      </span>
+    );
   return (
-    <span
-      aria-hidden
-      className={cx(
-        "grid size-12 shrink-0 place-items-center rounded-full text-[16px] font-extrabold",
-        anonymous
-          ? "bg-brass-soft text-brass-ink ring-1 ring-brass/25"
-          : "bg-brand-50 text-brand-900",
-        className,
-      )}
-    >
+    <span aria-hidden className={cx("grid size-12 shrink-0 place-items-center rounded-full bg-surface-muted text-[16px] font-bold text-ink", className)}>
       {mark}
     </span>
   );
@@ -199,7 +192,7 @@ export function useSwipe(onLeft: () => void, onRight: () => void) {
 }
 
 const roundBtn =
-  "grid shrink-0 place-items-center rounded-full shadow-card transition-[transform,background-color] hover:scale-[1.05] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900";
+  "grid shrink-0 place-items-center rounded-full shadow-card transition-[transform,background-color] hover:scale-[1.05] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Big round actions under a deck card: skip · save · interested. Names stay readable for screen readers. */
 export function RoundActions({
@@ -224,10 +217,10 @@ export function RoundActions({
         title="Пропустить"
         className={cx(
           roundBtn,
-          "size-16 border border-line bg-surface text-ink-muted hover:bg-surface-sunken",
+          "size-16 border border-line bg-surface text-ink",
         )}
       >
-        <X className="size-7" aria-hidden />
+        <X className="size-7" weight="bold" aria-hidden />
       </button>
       <button
         type="button"
@@ -248,113 +241,11 @@ export function RoundActions({
         title={interestLabel}
         className={cx(
           roundBtn,
-          "size-16 bg-brand-900 text-on-brand hover:bg-brand-800",
+          "size-16 bg-accent text-accent-ink",
         )}
       >
-        <Heart className="size-7" aria-hidden />
+        <Heart className="size-7" weight="fill" aria-hidden />
       </button>
-    </div>
-  );
-}
-
-/** Photo-first vacancy card: the place, the role, the pay — and one honest line about your conditions. */
-export function VacancyDeckCard({
-  card,
-  onSkip,
-  onSave,
-  onInterest,
-}: {
-  card: VacancyCard;
-  onSkip: () => void;
-  onSave: () => void;
-  onInterest: () => void;
-}) {
-  const { vacancy: v, employer: e, cond } = card;
-  const sw = useSwipe(onSkip, onInterest);
-  const fit = cond.misses.length === 0;
-  return (
-    <div>
-      <article
-        aria-labelledby={`deck-${v.id}`}
-        className="relative touch-pan-y overflow-hidden rounded-[28px] bg-ink shadow-pop"
-        style={{
-          transform: sw.dx
-            ? `translateX(${sw.dx}px) rotate(${sw.dx / 40}deg)`
-            : undefined,
-          transition: sw.dx ? "none" : "transform 200ms ease-out",
-        }}
-        {...sw.handlers}
-      >
-        <img
-          src={v.photo}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          draggable={false}
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-          aria-hidden
-        />
-        <div className="relative flex min-h-[440px] flex-col justify-between p-5 text-white sm:min-h-[520px] md:min-h-[600px] md:p-7">
-          <div className="flex items-start justify-between gap-3">
-            {card.state === "incoming" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-brass-ink">
-                <Sparkles className="size-3.5" aria-hidden />
-                {e.name} уже заинтересованы в вас
-              </span>
-            ) : (
-              <span />
-            )}
-            {v.trains && (
-              <span className="shrink-0 rounded-full bg-black/40 px-3 py-1.5 text-[12.5px] font-semibold backdrop-blur-sm">
-                Обучают
-              </span>
-            )}
-          </div>
-          <div>
-            <Link
-              to={`/talent/company/${e.id}`}
-              className="inline-flex items-center gap-2.5 text-[14.5px] font-semibold text-white/90 hover:text-white"
-            >
-              <EmployerMark
-                employer={e}
-                className="size-9 rounded-[10px] text-[13px]"
-              />
-              {e.name}
-            </Link>
-            <h2
-              id={`deck-${v.id}`}
-              className="mt-3 text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[38px]"
-            >
-              <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
-                {v.title}
-              </Link>
-            </h2>
-            <p className="mt-2 text-[18px] font-bold tabular">{fmtSalary(v)}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[14.5px] text-white/80">
-              <MapPin className="size-4" aria-hidden />
-              {v.city} · {v.schedule} ·{" "}
-              {EMPLOYMENT_LABEL[v.employment].toLowerCase()}
-            </p>
-            <p
-              className={cx(
-                "mt-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold",
-                fit ? "bg-emerald-500/90 text-white" : "bg-white/90 text-ink",
-              )}
-            >
-              {fit ? (
-                <Check className="size-4" aria-hidden />
-              ) : (
-                <CircleAlert className="size-4 text-brass" aria-hidden />
-              )}
-              {fit
-                ? `Подходят ваши условия: ${cond.met} из ${cond.total}`
-                : cond.misses.map((m) => m.label).join("; ")}
-            </p>
-          </div>
-        </div>
-      </article>
-      <RoundActions onSkip={onSkip} onSave={onSave} onInterest={onInterest} />
     </div>
   );
 }
@@ -405,7 +296,7 @@ export function CandidateDeckCard({
     <div>
       <article
         aria-labelledby={`cand-${c.id}`}
-        className="touch-pan-y overflow-hidden rounded-[28px] border border-line bg-surface shadow-card"
+        className="touch-pan-y overflow-hidden rounded-[32px] bg-surface shadow-card"
         style={{
           transform: sw.dx
             ? `translateX(${sw.dx}px) rotate(${sw.dx / 40}deg)`
@@ -416,8 +307,8 @@ export function CandidateDeckCard({
       >
         <div className="p-6 md:p-7">
           {card.state === "incoming" && (
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brass-soft px-3 py-1 text-[12.5px] font-bold text-brass-ink">
-              <Sparkles className="size-3.5" aria-hidden />
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-[12.5px] font-semibold text-ink">
+              <span className="size-2 rounded-full bg-accent" aria-hidden />
               Откликнулся на эту вакансию
             </p>
           )}
@@ -430,7 +321,7 @@ export function CandidateDeckCard({
             <div className="min-w-0">
               <h2
                 id={`cand-${c.id}`}
-                className="truncate text-[21px] font-extrabold tracking-tight text-ink"
+                className="truncate font-display text-[22px] font-bold tracking-tight text-ink"
               >
                 <Link
                   to={`/talent/candidate/${c.id}?vacancy=${vacancyId}`}
@@ -450,7 +341,7 @@ export function CandidateDeckCard({
             {c.relocationReady ? ", готов к переезду" : ""} · выход{" "}
             {c.talent.startWhen}
           </p>
-          <div className="mt-5 rounded-[16px] bg-surface-sunken p-4">
+          <div className="mt-5 rounded-[20px] bg-surface-muted p-4">
             <p className="text-[15px] font-bold text-ink tabular">
               Подтверждено {req.confirmed} из {req.total} требований
             </p>
@@ -460,7 +351,7 @@ export function CandidateDeckCard({
                 .map((r) => (
                   <li
                     key={r.skillId}
-                    className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12.5px] font-semibold text-emerald-700"
+                    className="rounded-full bg-accent px-2.5 py-1 text-[12.5px] font-semibold text-accent-ink"
                   >
                     {r.name}
                   </li>
@@ -473,7 +364,7 @@ export function CandidateDeckCard({
             </ul>
           </div>
           {cond.misses.length > 0 && (
-            <p className="mt-3 text-[13.5px] text-brass-ink">
+            <p className="mt-3 text-[13.5px] text-warning">
               Уточнить:{" "}
               {cond.misses.map((m) => m.label.toLowerCase()).join("; ")}
             </p>
@@ -585,4 +476,4 @@ export function TabCount({
 }
 
 export const tabCls =
-  "relative inline-flex h-11 shrink-0 items-center px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";

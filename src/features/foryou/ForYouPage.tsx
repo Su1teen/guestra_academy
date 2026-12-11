@@ -39,6 +39,14 @@ type Toast = { text: string; undo?: () => void } | null;
 
 const VIEW_KEY = "guestra-foryou-view";
 
+/** The engine words conditions for every screen («вы»); on the student's home we speak «ты». Wording only, same facts. */
+const ty = (label: string) =>
+  label
+    .replace("вы готовы обсуждать", "готовность обсуждать")
+    .replace("не из ваших", "не из твоих")
+    .replace("в ваших городах", "в твоих городах")
+    .replace("не ваш город", "не твой город");
+
 export function ForYouPage() {
   const s = useApp();
   const act = useApp((x) => x.talentAct);
@@ -329,7 +337,7 @@ function Deck({
             </p>
             <p className={cx("mt-2.5 inline-flex max-w-full items-center gap-1.5 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>
               {fit ? <Check className="size-4 shrink-0" weight="bold" aria-hidden /> : <CircleAlert className="size-4 shrink-0 text-warning" aria-hidden />}
-              <span className="truncate">{fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : cond.misses.map((m) => m.label).join("; ")}</span>
+              <span className="truncate">{fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : cond.misses.map((m) => ty(m.label)).join("; ")}</span>
             </p>
           </div>
         </article>
@@ -390,7 +398,7 @@ function SidePanel({ card, queue }: { card?: VacancyCard; queue: VacancyCard[] }
                 >
                   {r.status === "ok" ? <Check className="size-3" weight="bold" /> : <CircleAlert className="size-3" weight="bold" />}
                 </span>
-                {r.label}
+                {ty(r.label)}
               </li>
             ))}
           </ul>

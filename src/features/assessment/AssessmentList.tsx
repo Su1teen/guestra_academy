@@ -45,13 +45,13 @@ export function AssessmentList() {
     );
   };
 
-  const tabCls = "relative h-10 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-brand-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
+  const tabCls = "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
 
   return (
     <div className="animate-in mx-auto max-w-[1180px]">
       <PageHeader title="Экзамены" description="Проверка знаний, практические экзамены и аттестация для получения сертификатов." />
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
-        <Tabs.List className="mb-5 flex gap-6 border-b border-line" aria-label="Экзамены">
+        <Tabs.List className="mb-5 no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Экзамены">
           <Tabs.Trigger value="available" className={tabCls}>
             Доступные
           </Tabs.Trigger>
@@ -97,7 +97,7 @@ export function AssessmentList() {
                         <span className="block text-[15px] font-bold text-ink">{examById[a.examId].title}</span>
                         <span className="block text-[13px] text-ink-muted">{fmtDateTime(a.submittedAt)}</span>
                       </span>
-                      <span className={cx("text-[15px] font-extrabold tabular", a.score === null && "text-ink-subtle")}>{formatScore(a.score)}</span>
+                      <span className={cx("text-[15px] font-bold tabular", a.score === null && "text-ink-subtle")}>{formatScore(a.score)}</span>
                       <StatusLabel status={a.status as never} filled />
                     </Link>
                   </li>

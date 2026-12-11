@@ -51,7 +51,7 @@ function SkillRow({ st, onOpen }: { st: SkillState; onOpen: () => void }) {
         </span>
         <span className="row-span-2 text-right md:row-span-1">
           {st.score !== null ? (
-            <span className="block text-[22px] font-extrabold leading-none text-ink tabular">{st.score}</span>
+            <span className="block text-[22px] font-bold leading-none text-ink tabular">{st.score}</span>
           ) : (
             <span className="block text-[15px] font-semibold text-ink-subtle">—</span>
           )}
@@ -176,7 +176,7 @@ export function SkillsPage() {
                         .
                       </p>
                     </div>
-                    <span className="text-[28px] font-extrabold leading-none text-brand-900 tabular">
+                    <span className="text-[28px] font-bold leading-none text-brand-900 tabular">
                       {Math.round((cov.confirmed / Math.max(1, cov.total)) * 100)}%
                     </span>
                   </div>
@@ -188,13 +188,13 @@ export function SkillsPage() {
                         className={cx(
                           "flex-1 rounded-full transition-colors",
                           r.status === "confirmed"
-                            ? "bg-emerald-500"
+                            ? "bg-accent"
                             : r.status === "developing" || r.status === "recheck"
-                              ? "bg-brass"
+                              ? "bg-warning/70"
                               : r.status === "pending"
-                                ? "bg-warning/50"
+                                ? "bg-warning/40"
                                 : r.status === "practice"
-                                  ? "bg-brand-100"
+                                  ? "bg-line-strong"
                                   : "bg-surface-muted",
                         )}
                       />
@@ -238,7 +238,7 @@ export function SkillsPage() {
             </div>
             {passedAttempts.length === 0 ? (
               <Panel className="p-6 text-center text-[14px] text-ink-muted">
-                Пройдите итоговый экзамен программы, чтобы получить первый сертификат в профиль и CV.
+                Сдай итоговый экзамен программы — первый сертификат появится в профиле и CV.
               </Panel>
             ) : (
               <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -253,7 +253,7 @@ export function SkillsPage() {
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3">
-                            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brass-soft to-brand-50 text-brass-ink">
+                            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
                               <Award className="size-5" aria-hidden />
                             </span>
                             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 tabular">
@@ -297,7 +297,7 @@ export function SkillsPage() {
           {passedAttempts.length === 0 ? (
             <Panel className="p-8 text-center">
               <p className="text-[16px] font-bold text-ink">Сертификатов пока нет</p>
-              <p className="mt-1 text-[14px] text-ink-muted">Сдайте экзамен любой программы в разделе Assessment — сертификат сразу появится здесь и в вашем CV.</p>
+              <p className="mt-1 text-[14px] text-ink-muted">Сдай экзамен любой программы в «Учёбе» — сертификат сразу появится здесь и в твоём CV.</p>
               <ButtonLink to="/assessment" className="mt-4">
                 Перейти к экзаменам
               </ButtonLink>
@@ -317,11 +317,11 @@ export function SkillsPage() {
                           <Award className="size-3.5 text-brass" aria-hidden />
                           Guestra Academy Certificate
                         </span>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12.5px] font-extrabold text-emerald-700 tabular">
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12.5px] font-bold text-emerald-700 tabular">
                           {Math.round(a.score ?? 0)} / 100
                         </span>
                       </div>
-                      <h2 className="mt-4 text-[20px] font-extrabold leading-snug text-ink">{program?.title ?? exam.title}</h2>
+                      <h2 className="mt-4 text-[20px] font-bold leading-snug text-ink">{program?.title ?? exam.title}</h2>
                       <p className="mt-1 text-[13.5px] text-ink-muted">
                         Выдан {fmtDate(a.submittedAt, true)} · Экзамен {exam.id} · ID {certObj?.code}
                       </p>
@@ -381,7 +381,7 @@ export function SkillsPage() {
           <div className="flex h-full flex-col">
             <div className="border-b border-line p-5">
               <p className="text-[12.5px] font-semibold text-brand-700">{skillById[opened.skillId].group}</p>
-              <h2 className="mt-0.5 text-[20px] font-extrabold text-ink">{skillById[opened.skillId].name}</h2>
+              <h2 className="mt-0.5 text-[20px] font-bold text-ink">{skillById[opened.skillId].name}</h2>
               <p className="mt-2 text-[14px] text-ink-muted">{skillById[opened.skillId].behavior}</p>
               <div className="mt-4 flex items-center justify-between">
                 <SkillStatusLabel status={opened.status} />
@@ -399,7 +399,7 @@ export function SkillsPage() {
             <div className="flex-1 overflow-y-auto p-5">
               <h3 className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Доказательства · {evidence.length}</h3>
               {evidence.length === 0 ? (
-                <p className="mt-3 text-[14px] text-ink-muted">Доказательств пока нет — пройдите тренажёр или экзамен по этому навыку.</p>
+                <p className="mt-3 text-[14px] text-ink-muted">Доказательств пока нет — пройди тренажёр или экзамен по этому навыку.</p>
               ) : (
                 <ol className="mt-3 flex flex-col gap-2.5">
                   {evidence.map((e) => (
@@ -407,7 +407,7 @@ export function SkillsPage() {
                       <Link to={e.to} className="block rounded-xl border border-line p-3.5 transition-colors hover:border-brand-900/40 hover:bg-brand-50/40">
                         <div className="flex items-start justify-between gap-3">
                           <span className="text-[14px] font-bold leading-snug text-ink">{e.title}</span>
-                          <span className="shrink-0 text-[15px] font-extrabold text-brand-900 tabular">{e.score ?? "—"}</span>
+                          <span className="shrink-0 text-[15px] font-bold text-brand-900 tabular">{e.score ?? "—"}</span>
                         </div>
                         <p className="mt-1 text-[12.5px] text-ink-muted">
                           <span className={cx("mr-1.5 rounded-full px-2 py-0.5 font-bold", e.tier === "T2" ? "bg-emerald-50 text-emerald-700" : "bg-info-soft text-info")}>

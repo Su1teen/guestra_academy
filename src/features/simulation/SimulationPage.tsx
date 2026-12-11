@@ -104,7 +104,7 @@ export function SimulationPage() {
             <p className="text-[13px] font-semibold text-ink-muted">
               {sim.mechanicLabel} · тренировка · {sim.role}
             </p>
-            <h1 className="mt-1 text-[22px] font-bold leading-tight md:text-[26px]">{sim.title}</h1>
+            <h1 className="mt-1 font-display text-[24px] font-bold leading-tight tracking-tight md:text-[28px]">{sim.title}</h1>
           </div>
           <Button
             variant="ghost"
@@ -140,7 +140,7 @@ export function SimulationPage() {
         {header}
         <div className="mb-6">
           <p className="text-[13px] font-semibold text-ink-muted">Разбор попытки · {sim.mechanicLabel}</p>
-          <h1 className="mt-1 text-[24px] font-bold leading-tight md:text-[28px]">{sim.title}</h1>
+          <h1 className="mt-1 font-display text-[26px] font-bold leading-tight tracking-tight md:text-[30px]">{sim.title}</h1>
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-6">
@@ -157,7 +157,7 @@ export function SimulationPage() {
             <Panel className="p-5 md:p-6">
               <FeedbackLists result={r} />
             </Panel>
-            <p className="text-[12.5px] text-ink-subtle">Доказательства — только ваши реплики и действия. Тренировка не подтверждает квалификацию: её подтверждает экзамен.</p>
+            <p className="text-[12.5px] text-ink-subtle">Доказательства — только твои реплики и действия. Тренировка не подтверждает квалификацию: её подтверждает экзамен.</p>
           </div>
           <aside className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -197,18 +197,18 @@ export function SimulationPage() {
       {header}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-[22px] bg-ink">
-            <img src={PHOTO[sim.id]} alt="" className="absolute inset-0 size-full object-cover opacity-55" />
-            <div className="relative flex min-h-[260px] flex-col justify-end gap-2 p-6 text-white md:p-8">
-              <p className="text-[13px] font-semibold text-white/80">
+          <div className="relative min-h-[380px] overflow-hidden rounded-[32px] bg-video-bg md:min-h-[420px]">
+            <img src={PHOTO[sim.id]} alt="" className="anim-photo-in absolute inset-0 size-full object-cover" />
+            <div className="glass absolute inset-x-3 bottom-3 flex flex-col gap-1.5 rounded-[26px] p-5 text-ink md:p-6">
+              <p className="text-[13px] font-semibold text-ink-subtle">
                 {sim.mechanicLabel} · {levelLabel[sim.difficulty].toLowerCase()} · {sim.minutes} мин
               </p>
-              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight md:text-[32px]">{sim.title}</h1>
-              <p className="max-w-[60ch] text-[15.5px] leading-relaxed text-white/90">{sim.situation}</p>
+              <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight md:text-[32px]">{sim.title}</h1>
+              <p className="max-w-[60ch] text-[14.5px] leading-relaxed text-ink-muted">{sim.situation}</p>
             </div>
           </div>
           <p className="mt-5 text-[15px] leading-relaxed text-ink">
-            <span className="font-semibold">Вы — {sim.role.toLowerCase()}.</span> {sim.goal}
+            <span className="font-semibold">{isLearner ? "Ты" : "Вы"} — {sim.role.toLowerCase()}.</span> {sim.goal}
           </p>
           <p className="mt-1.5 text-[13.5px] text-ink-muted">Навыки: {sim.skillIds.map((k) => skillById[k].name.toLowerCase()).join(", ")}</p>
 
@@ -221,17 +221,17 @@ export function SimulationPage() {
           )}
 
           {roleplay && (
-            <div className="mt-6 rounded-xl border border-line bg-surface p-5">
+            <div className="mt-6 rounded-[24px] bg-surface shadow-card p-5">
               <h2 className="text-[15px] font-bold">Как это работает</h2>
               <ul className="mt-2 flex flex-col gap-1.5 text-[14px] text-ink-muted">
-                <li>Отвечайте гостю своими словами — вариантов на выбор нет.</li>
-                <li>Разбор по критериям — в конце разговора.{roleplay.crm ? " Изменения брони делайте во вкладке «CRM»." : ""}</li>
+                <li>Отвечай гостю своими словами — вариантов на выбор нет.</li>
+                <li>Разбор по критериям — в конце разговора.{roleplay.crm ? " Изменения брони делай во вкладке «CRM»." : ""}</li>
               </ul>
             </div>
           )}
 
           {roleplay && (
-            <details className="group mt-4 rounded-xl border border-line bg-surface p-5 open:pb-6">
+            <details className="group mt-4 rounded-[24px] bg-surface shadow-card p-5 open:pb-6">
               <summary className="cursor-pointer list-none text-[15px] font-bold marker:hidden">
                 <span className="flex items-center justify-between gap-3">
                   Примеры развязок
@@ -259,7 +259,7 @@ export function SimulationPage() {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <div className={isLearner ? "hidden rounded-xl border border-line bg-surface p-5 lg:block" : "rounded-xl border border-line bg-surface p-5"}>
+          <div className={isLearner ? "hidden rounded-[24px] bg-surface shadow-card p-5 lg:block" : "rounded-[24px] bg-surface shadow-card p-5"}>
             {isLearner ? (
               <>
                 <Button size="lg" icon={Play} className="w-full" onClick={() => start()}>
@@ -271,7 +271,7 @@ export function SimulationPage() {
             )}
           </div>
           {lessons.length > 0 && (
-            <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="rounded-[24px] bg-surface shadow-card p-5">
               <h2 className="text-[14px] font-bold">Материал по теме</h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {lessons.map((l) => (
@@ -284,7 +284,7 @@ export function SimulationPage() {
               </ul>
             </div>
           )}
-          <div className="rounded-xl border border-line bg-surface p-5">
+          <div className="rounded-[24px] bg-surface shadow-card p-5">
             <h2 className="mb-2 text-[14px] font-bold">История попыток</h2>
             <History runs={history} />
           </div>

@@ -14,7 +14,7 @@ export function CredentialList() {
     .filter((a) => a.personId === LEARNER_ID && a.status === "passed")
     .sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""));
   return (
-    <section aria-labelledby="cred" className="rounded-[20px] border border-line bg-surface p-5 shadow-card">
+    <section aria-labelledby="cred" className="rounded-[24px] bg-surface p-5 shadow-card">
       <h2 id="cred" className="text-[16px] font-bold text-ink">
         Сертификаты
       </h2>
@@ -65,7 +65,7 @@ export function CareerPath() {
   const next = PATH[currentIdx + 1];
   const missing = next.needs.filter((k) => !confirmed.has(k));
   return (
-    <section aria-labelledby="career" className="rounded-[20px] border border-line bg-surface p-5 shadow-card">
+    <section aria-labelledby="career" className="rounded-[24px] bg-surface p-5 shadow-card">
       <h2 id="career" className="text-[17px] font-bold text-ink">
         Карьерный трек
       </h2>

@@ -105,7 +105,7 @@ function Candidate() {
       </Link>
       {msg && <Notice onClose={() => setMsg(null)}>{msg}</Notice>}
 
-      <section className="mb-7 flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-5 shadow-card md:flex-row md:items-center md:justify-between md:p-7">
+      <section className="mb-7 flex flex-col gap-5 rounded-[28px] bg-surface p-5 shadow-card md:flex-row md:items-center md:justify-between md:p-7">
         <div className="flex items-center gap-4">
           <PersonMark
             mark={view.mark}
@@ -113,7 +113,7 @@ function Candidate() {
             className="size-16 text-[22px]"
           />
           <div className="min-w-0">
-            <h1 className="text-[24px] font-extrabold tracking-tight text-ink md:text-[30px]">
+            <h1 className="text-[24px] font-bold tracking-tight text-ink md:text-[30px]">
               {display}
             </h1>
             <p className="text-[14.5px] text-ink-muted">
@@ -487,7 +487,7 @@ function Candidate() {
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value as "online" | "onsite")}
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             >
               <option value="onsite">В отеле</option>
               <option value="online">Онлайн</option>
@@ -500,7 +500,7 @@ function Candidate() {
               min={DEMO_TODAY}
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             />
           </label>
         </div>

@@ -7,9 +7,10 @@ import { catalogOrder } from "@/data/lessons";
 import { programs } from "@/data/programs";
 import { activeAssignments, lessonStatus, programProgress } from "@/engine/derive";
 import type { Lesson } from "@/domain/types";
-import { Button, EmptyState, PageHeader, ProgressBar, StatusLabel, cx } from "@/ui/primitives";
-import { dueLabel, formatLabel, levelLabel, plural } from "@/ui/format";
+import { Button, EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives";
+import { formatLabel, levelLabel, plural } from "@/ui/format";
 import { Cover } from "../common";
+import { LearningHero } from "./LearningHero";
 
 const SECTIONS = ["F&B", "Reservations", "Front Office", "Housekeeping", "Hotel Operations"];
 
@@ -24,7 +25,7 @@ function LessonCard({ l, status }: { l: Lesson; status: string }) {
             position={l.coverPosition}
             className="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-sm">
+          <span className="glass absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink">
             {formatLabel[l.format]}
           </span>
         </div>
@@ -90,47 +91,20 @@ export function CatalogPage() {
   const anyFilter = !!(q || section || format || level || status);
   const myPrograms = activeAssignments(s, LEARNER_ID).map((a) => ({ a, p: programProgress(s, LEARNER_ID, a.programId) }));
   const fieldCls =
-    "h-10 rounded-[11px] border border-line bg-surface px-3 text-[13.5px] font-semibold text-ink shadow-sm hover:border-line-strong focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+    "h-10 rounded-full border-0 bg-surface-muted px-4 text-[13.5px] font-semibold text-ink hover:bg-line";
 
   return (
     <div className="animate-in">
-      <PageHeader
-        title="Обучение"
-        description="Короткие уроки и видео с практикой после каждого."
-      />
+      <PageHeader title={isLearner ? "Учёба" : "Обучение"} description={isLearner ? undefined : "Короткие уроки и видео с практикой после каждого."} />
 
-      {isLearner && myPrograms.length > 0 && (
-        <section aria-labelledby="my-programs" className="mb-10">
-          <h2 id="my-programs" className="mb-3.5 text-[19px] font-bold tracking-tight text-ink">
-            Мои программы
-          </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {myPrograms.map(({ a, p }) => (
-              <li key={a.id}>
-                <Link to={`/learning/program/${p.program.id}`} className="card-interactive flex h-full items-center gap-4 p-4">
-                  <span className="hidden size-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted sm:block">
-                    <Cover src={p.program.cover} alt="" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] font-bold text-ink">{p.program.title}</span>
-                    <span className="mt-0.5 block text-[13px] text-ink-muted">
-                      {p.done} из {p.total} шагов · {p.status === "completed" ? (p.exam.status === "passed" ? "экзамен сдан" : "осталась итоговая проверка") : dueLabel(a.dueDate)}
-                    </span>
-                    <ProgressBar value={p.percent} label={`Прогресс ${p.program.title}`} className="mt-2.5" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {isLearner && myPrograms.length > 0 && <LearningHero />}
 
       <section aria-labelledby="catalog-title">
         {/* Clean modern Coursera-style category pills + compact filter row */}
         <div className="mb-5 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="catalog-title" className="text-[19px] font-bold tracking-tight text-ink">
-              Материалы
+            <h2 id="catalog-title" className="font-display text-[20px] font-bold tracking-tight text-ink">
+              {isLearner ? "Все курсы" : "Материалы"}
             </h2>
             <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Раздел">
               <button
@@ -138,7 +112,7 @@ export function CatalogPage() {
                 aria-pressed={!section}
                 className={cx(
                   "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                  !section ? "bg-brand-900 text-on-brand shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
+                  !section ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink",
                 )}
               >
                 Все
@@ -150,7 +124,7 @@ export function CatalogPage() {
                   aria-pressed={section === x}
                   className={cx(
                     "h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-all",
-                    section === x ? "bg-brand-900 text-on-brand shadow-sm" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-sunken hover:text-ink",
+                    section === x ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink",
                   )}
                 >
                   {x}
@@ -224,7 +198,7 @@ export function CatalogPage() {
           <EmptyState
             icon={SearchX}
             title="Ничего не найдено"
-            text="Измените запрос или снимите часть фильтров."
+            text="Измени запрос или сними часть фильтров."
             action={
               <Button variant="secondary" onClick={() => setParams({}, { replace: true })}>
                 Сбросить фильтры

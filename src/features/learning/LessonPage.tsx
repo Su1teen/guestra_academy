@@ -21,7 +21,7 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
       : `https://drive.google.com/file/d/${v.id}/preview`;
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-video-bg">
+      <div className="relative aspect-video overflow-hidden rounded-[28px] bg-video-bg shadow-pop">
         {loaded ? (
           <iframe
             src={src}
@@ -33,13 +33,13 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
           />
         ) : (
           <>
-            <img src={lesson.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+            <img src={lesson.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <button
                 onClick={() => setLoaded(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-semibold text-brand-900 shadow-pop transition-transform hover:scale-[1.02]"
+                className="glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.04]"
               >
-                <PlayCircle className="size-5" aria-hidden />
+                <PlayCircle className="size-6" weight="fill" aria-hidden />
                 Смотреть урок
               </button>
             </div>
@@ -51,7 +51,7 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
           {v.author ? `${v.author} · ` : ""}
           {v.originalTitle ?? lesson.source}
         </span>
-        <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900">
+        <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-ink">
           Открыть в новой вкладке
           <ExternalLink className="size-3.5" aria-hidden />
         </a>
@@ -67,12 +67,12 @@ export function ArticleBody({ lesson }: { lesson: Lesson }) {
         if (b.kind === "p") return <p key={i}>{b.text}</p>;
         if (b.kind === "steps")
           return (
-            <section key={i} className="my-8 rounded-xl border border-line bg-surface p-5 md:p-6" aria-label={b.title}>
+            <section key={i} className="my-8 rounded-[24px] bg-surface shadow-card p-5 md:p-6" aria-label={b.title}>
               <h2 className="text-[16px] font-bold">{b.title}</h2>
               <ol className="mt-4 grid gap-x-6 gap-y-3 text-[15px] leading-snug sm:grid-cols-2">
                 {b.steps.map((st, k) => (
                   <li key={k} className="flex items-start gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-800 tabular">{k + 1}</span>
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-bold text-accent-ink tabular">{k + 1}</span>
                     <span className="pt-0.5">{st}</span>
                   </li>
                 ))}
@@ -131,7 +131,7 @@ export function LessonPage() {
     <div className="animate-in">
       <nav aria-label="Навигация" className="mb-5 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-muted">
         <Link to="/learning" className="font-semibold hover:text-ink">
-          Learning
+          Учёба
         </Link>
         {program && (
           <>
@@ -162,14 +162,14 @@ export function LessonPage() {
             <span>{lesson.format === "article" ? `${lesson.minutes} мин чтения` : "длительность по факту просмотра"}</span>
             {isLearner && <StatusLabel status={done ? "completed" : status === "in_progress" ? "in_progress" : "not_started"} />}
           </div>
-          <h1 className="mt-3 text-[26px] font-bold leading-[1.2] md:text-[32px]">{lesson.title}</h1>
+          <h1 className="mt-3 font-display text-[28px] font-bold leading-[1.15] tracking-tight md:text-[36px]">{lesson.title}</h1>
           <p className="mt-3 max-w-[78ch] text-[16px] text-ink-muted">{lesson.summary}</p>
 
           <div className="mt-6">
             {lesson.video ? (
               <VideoPlayer lesson={lesson} />
             ) : (
-              <figure className="overflow-hidden rounded-xl bg-surface-muted">
+              <figure className="overflow-hidden rounded-[28px] bg-surface-muted">
                 <div className="aspect-[16/7]">
                   <Cover src={lesson.cover} alt={lesson.coverAlt} position={lesson.coverPosition} priority />
                 </div>
@@ -208,7 +208,7 @@ export function LessonPage() {
 
           {/* Completion */}
           {isLearner && (
-            <section aria-live="polite" className={cx("mt-10 rounded-xl border p-5 md:p-6", done ? "border-success/30 bg-success-soft/60" : "border-line bg-surface")}>
+            <section aria-live="polite" className={cx("mt-10 rounded-[28px] p-5 md:p-6", done ? "bg-success-soft" : "bg-surface shadow-card")}>
               {!done ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
@@ -230,7 +230,7 @@ export function LessonPage() {
                       <CheckCircle2 className="size-5" aria-hidden />
                       Материал изучен
                     </p>
-                    <p className="mt-1 text-[13.5px] text-ink-muted">Чтобы подтвердить навык, примените стандарт на практике и сдайте экзамен.</p>
+                    <p className="mt-1 text-[13.5px] text-ink-muted">Чтобы подтвердить навык, примени стандарт на практике и сдай экзамен.</p>
                   </div>
                   {practice ? (
                     <ButtonLink to={`/simulation/${practice.id}`} size="lg" iconRight={ArrowRight} className="shrink-0">
@@ -256,10 +256,10 @@ export function LessonPage() {
         {/* Program outline */}
         {pp && (
           <aside className="lg:sticky lg:top-[84px] lg:self-start" aria-label="Структура программы">
-            <div className="rounded-xl border border-line bg-surface">
+            <div className="rounded-[24px] bg-surface shadow-card">
               <div className="border-b border-line p-4">
                 <p className="text-[12.5px] font-semibold text-ink-muted">Программа</p>
-                <Link to={`/learning/program/${pp.program.id}`} className="mt-0.5 block text-[15px] font-bold leading-snug hover:text-brand-800">
+                <Link to={`/learning/program/${pp.program.id}`} className="mt-0.5 block text-[15px] font-bold leading-snug hover:underline">
                   {pp.program.title}
                 </Link>
                 <p className="mt-1 text-[13px] text-ink-muted tabular">
@@ -276,7 +276,7 @@ export function LessonPage() {
                       <Link
                         to={info.to}
                         aria-current={current ? "step" : undefined}
-                        className={cx("flex items-start gap-3 rounded-lg px-2.5 py-2.5 text-[13.5px]", current ? "bg-brand-50" : "hover:bg-canvas")}
+                        className={cx("flex items-start gap-3 rounded-[14px] px-2.5 py-2.5 text-[13.5px]", current ? "bg-accent-soft" : "hover:bg-surface-sunken")}
                       >
                         <span className="mt-0.5 w-4 shrink-0 text-center text-[12px] font-bold text-ink-subtle tabular">{i + 1}</span>
                         <span className="min-w-0 flex-1">
@@ -304,7 +304,7 @@ export function LessonPage() {
                     if (!r || r.status !== "published") return null;
                     return (
                       <li key={rid}>
-                        <Link to={`/learning/lesson/${rid}`} className="text-[13.5px] font-semibold text-brand-700 hover:text-brand-900">
+                        <Link to={`/learning/lesson/${rid}`} className="text-[13.5px] font-semibold text-ink-muted hover:text-ink">
                           {r.title}
                         </Link>
                       </li>

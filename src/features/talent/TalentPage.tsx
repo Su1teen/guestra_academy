@@ -147,8 +147,8 @@ function EmployerTalent() {
     <div className="animate-in">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-[28px] font-extrabold tracking-tight text-ink md:text-[34px]">
-            Talent
+          <h1 className="font-display text-[28px] font-bold tracking-tight text-ink md:text-[34px]">
+            Подбор
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -192,17 +192,17 @@ function EmployerTalent() {
               aria-current={active ? "true" : undefined}
               onClick={() => setParams({ vacancy: v.id }, { replace: true })}
               className={cx(
-                "flex shrink-0 flex-col items-start rounded-[14px] border px-4 py-2.5 text-left transition-colors",
+                "flex shrink-0 flex-col items-start rounded-[18px] px-4 py-2.5 text-left transition-colors",
                 active
-                  ? "border-ink bg-ink text-on-brand"
-                  : "border-line bg-surface hover:border-line-strong",
+                  ? "bg-brand-900 text-on-brand"
+                  : "bg-surface shadow-card hover:bg-surface-sunken",
                 v.status !== "open" && !active && "opacity-60",
               )}
             >
               <span className="flex items-center gap-2 text-[14px] font-bold">
                 {v.title}
                 {n > 0 && (
-                  <span className="rounded-full bg-brass px-1.5 text-[11px] font-bold text-white">
+                  <span className="rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-ink">
                     {n}
                   </span>
                 )}
@@ -210,7 +210,7 @@ function EmployerTalent() {
               <span
                 className={cx(
                   "text-[12px]",
-                  active ? "text-white/75" : "text-ink-subtle",
+                  active ? "opacity-70" : "text-ink-subtle",
                 )}
               >
                 {v.place}
@@ -266,7 +266,7 @@ function EmployerTalent() {
       {toast && (
         <div
           role="status"
-          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-[14px] text-on-brand"
+          className="glass mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-[14px] text-ink"
         >
           <span>{toast.text}</span>
           <span className="flex gap-3">
@@ -274,7 +274,7 @@ function EmployerTalent() {
               <button
                 type="button"
                 onClick={toast.undo}
-                className="inline-flex items-center gap-1.5 font-bold text-white/90 hover:text-white"
+                className="inline-flex items-center gap-1.5 font-semibold text-ink"
               >
                 <Undo2 className="size-4" aria-hidden />
                 Отменить
@@ -283,7 +283,7 @@ function EmployerTalent() {
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="font-semibold text-white/70 hover:text-white"
+              className="font-semibold text-ink-subtle hover:text-ink"
             >
               Закрыть
             </button>
@@ -294,7 +294,7 @@ function EmployerTalent() {
       <Tabs.Root value={tab} onValueChange={setTab}>
         <Tabs.List
           aria-label="Работа с вакансией"
-          className="mb-7 flex gap-6 overflow-x-auto border-b border-line"
+          className="mb-6 no-scrollbar flex gap-1.5 overflow-x-auto"
         >
           <Tabs.Trigger value="discover" className={tabCls}>
             Подбор
@@ -430,7 +430,7 @@ function CandidateRow({
       ? unreadCount(s.messages, c.app, "employer")
       : 0;
   return (
-    <li className="rounded-[16px] border border-line bg-surface shadow-card">
+    <li className="rounded-[20px] bg-surface shadow-card">
       <Link
         to={`/talent/candidate/${c.candidate.id}?vacancy=${vacancyId}`}
         className="flex items-center gap-3 p-3.5"
@@ -746,7 +746,7 @@ function NewVacancy({
     min > 0 &&
     max >= min &&
     summary.trim().length > 10;
-  const field = "h-10 rounded-[11px] border border-line-strong bg-surface px-3";
+  const field = "h-10 rounded-[14px] border border-line-strong bg-surface px-3";
   return (
     <Modal
       open={open}
@@ -913,7 +913,7 @@ function NewVacancy({
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             rows={3}
-            className="rounded-[11px] border border-line-strong bg-surface px-3 py-2"
+            className="rounded-[14px] border border-line-strong bg-surface px-3 py-2"
           />
         </label>
         <p className="text-[12.5px] text-ink-subtle sm:col-span-2">

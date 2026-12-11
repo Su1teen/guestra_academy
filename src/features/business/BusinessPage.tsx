@@ -169,7 +169,7 @@ function People() {
       {rows.length === 0 ? (
         <EmptyState title="Никого не найдено" text="Измените фильтры или сбросьте их." action={<Button variant="secondary" onClick={() => clear()}>Сбросить фильтры</Button>} />
       ) : (
-        <div className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-card">
+        <div className="overflow-hidden rounded-[24px] bg-surface shadow-card">
           <table className="w-full text-left text-[14px]">
             <thead className="hidden border-b border-line bg-canvas/60 text-[12.5px] font-semibold text-ink-muted md:table-header-group">
               <tr>

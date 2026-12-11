@@ -12,6 +12,7 @@ import { formatScore } from "@/engine/rubric";
 import type { ExamAttempt } from "@/domain/types";
 import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { fmtDateTime, plural } from "@/ui/format";
+import { Orb } from "@/ui/Orb";
 import { AttemptShell } from "./AttemptShell";
 import { CriteriaBars } from "../simulation/RubricResultView";
 
@@ -36,7 +37,7 @@ function ResultBanner({ a }: { a: ExamAttempt }) {
   const m = map[a.status];
   const Icon = m.icon;
   return (
-    <div className={cx("flex items-start gap-3 rounded-xl px-5 py-4", m.tone)} role="status">
+    <div className={cx("flex items-start gap-3 rounded-[24px] px-5 py-4", m.tone)} role="status">
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
       <div>
         <p className="text-[16px] font-bold">{m.title}</p>
@@ -52,12 +53,31 @@ export function AttemptResult({ a }: { a: ExamAttempt }) {
   return (
     <div className="flex flex-col gap-6">
       <ResultBanner a={a} />
+      {a.status === "passed" && Object.entries(a.skillScores).some(([, v]) => v >= 80) && (
+        <section aria-label="Получено" className="anim-pop-in flex flex-col items-center rounded-[32px] bg-surface px-6 py-8 text-center shadow-card">
+          <Orb size={88}>
+            <span className="liq" style={{ height: "100%" }} aria-hidden />
+            <BadgeCheck className="relative z-[4] size-9 text-accent-ink" weight="fill" aria-hidden />
+          </Orb>
+          <p className="mt-4 font-display text-[26px] font-bold tracking-tight text-ink">Получено</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
+            {Object.entries(a.skillScores)
+              .filter(([, v]) => v >= 80)
+              .map(([k]) => (
+                <li key={k} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink">
+                  {skillById[k].name}
+                </li>
+              ))}
+          </ul>
+          <p className="mt-3 max-w-[44ch] text-[13px] text-ink-subtle">Навыки подтверждены экзаменом и видны в профиле. Это учебный сертификат, не государственная аттестация.</p>
+        </section>
+      )}
       <Panel className="p-5 md:p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[13px] font-semibold text-ink-muted">Итог попытки · {fmtDateTime(a.submittedAt)}</p>
             <p className="mt-1 flex items-baseline gap-2">
-              <span className="text-[40px] font-bold leading-none tabular">{a.score === null ? "—" : formatScore(a.score)}</span>
+              <span className="font-display text-[40px] font-bold leading-none tracking-tight tabular">{a.score === null ? "—" : formatScore(a.score)}</span>
               <span className="text-ink-muted">/ 100 · проходной {exam.passScore}</span>
             </p>
           </div>
@@ -93,7 +113,7 @@ export function AttemptResult({ a }: { a: ExamAttempt }) {
           <h2 className="text-[16px] font-bold">Навыки по результату</h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {Object.entries(a.skillScores).map(([k, v]) => (
-              <li key={k} className="flex items-center justify-between gap-3 rounded-lg bg-canvas px-3 py-2 text-[14px]">
+              <li key={k} className="flex items-center justify-between gap-3 rounded-[14px] bg-surface-muted px-3 py-2 text-[14px]">
                 <span>{skillById[k].name}</span>
                 <span className={cx("font-bold tabular", a.status === "passed" && v >= 80 ? "text-success" : "text-ink")}>{v}</span>
               </li>
@@ -185,7 +205,7 @@ export function AssessmentPage() {
     <div className="animate-in">
       <nav aria-label="Навигация" className="mb-5 flex items-center gap-1.5 text-[13px] text-ink-muted">
         <Link to="/assessment" className="font-semibold hover:text-ink">
-          Assessment
+          Экзамены
         </Link>
         <ChevronRight className="size-3.5" aria-hidden />
         <span>{exam.id}</span>
@@ -209,7 +229,7 @@ export function AssessmentPage() {
                 <h2 id="structure" className="text-[16px] font-bold">
                   Структура
                 </h2>
-                <ol className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+                <ol className="mt-3 divide-y divide-line rounded-[24px] bg-surface shadow-card">
                   {exam.parts.map((p, i) => (
                     <li key={p.id} className="flex items-center gap-4 px-4 py-3.5">
                       <span className="w-5 text-[13px] font-bold text-ink-subtle tabular">{i + 1}</span>
@@ -240,7 +260,7 @@ export function AssessmentPage() {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <div className="rounded-xl border border-line bg-surface p-5">
+          <div className="rounded-[24px] bg-surface shadow-card p-5">
             <dl className="grid grid-cols-2 gap-3 text-[13.5px]">
               <div>
                 <dt className="text-ink-muted">Проходной балл</dt>
@@ -310,7 +330,7 @@ export function AssessmentPage() {
             </div>
           )}
           {history.length > 0 && (
-            <div className="rounded-xl border border-line bg-surface p-4">
+            <div className="rounded-[24px] bg-surface shadow-card p-4">
               <h2 className="mb-2 text-[14px] font-bold">История попыток</h2>
               <ol className="flex flex-col divide-y divide-line">
                 {history.map((a, i) => (
