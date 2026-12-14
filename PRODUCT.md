@@ -1,7 +1,7 @@
 # Guestra Academy — product context
 
 ## Audience and purpose
-Hospitality employees, supervisors, HR, owners and methodologists. Since Phase 7 (owner decision, 11.12.2026) the primary employee persona also covers students and young specialists aged 16–25 looking for internships, seasonal work and a first job; in the app they are the learner role. Later: universities and employers recruiting qualified candidates. Primary outcome: faster readiness and reliable service standards, not course consumption alone. Academy is standalone and must not require replacing PMS/CRM.
+Hospitality employees, supervisors, HR, owners and methodologists. Since Phase 7 (owner decision, 11.12.2026) the primary employee persona also covers students and young specialists aged 18–25 (owner clarification 14.12.2026) looking for internships, seasonal work and a first job; in the app they are the learner role. Later: universities and employers recruiting qualified candidates. Primary outcome: faster readiness and reliable service standards, not course consumption alone. Academy is standalone and must not require replacing PMS/CRM.
 
 ## Operating context
 Mobile frontline use during shifts, desktop management and methodologist workflows. Russian MVP, English names for six domain modules. No separate language-learning product.

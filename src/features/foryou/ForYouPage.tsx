@@ -189,7 +189,7 @@ export function ForYouPage() {
         ) : view === "grid" ? (
           <Grid cards={queue} />
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:mx-auto lg:max-w-[660px] xl:max-w-none xl:grid-cols-[minmax(0,660px)_300px] xl:justify-center xl:gap-10">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:mx-auto lg:max-w-[480px] xl:max-w-none xl:grid-cols-[minmax(0,480px)_300px] xl:justify-center xl:gap-10">
             <div className="min-w-0">
               {top ? (
                 <Deck key={top.vacancy.id} card={top} next={queue[1]} leaving={leaving} onFly={fly} />
@@ -221,7 +221,7 @@ export function ForYouPage() {
           </div>
         )}
 
-        <ContinueLearning className={cx(view === "deck" && "xl:hidden", "mx-auto mt-5 lg:max-w-[660px] xl:max-w-none")} />
+        <ContinueLearning className={cx(view === "deck" && "xl:hidden", "mx-auto mt-5 lg:max-w-[480px] xl:max-w-none")} />
       </div>
 
       {toast && (
@@ -291,7 +291,7 @@ function Deck({
           aria-labelledby={`deck-${v.id}`}
           className={cx(
             "relative h-[calc(100dvh-268px)] min-h-[400px] touch-pan-y overflow-hidden rounded-[32px] bg-video-bg shadow-pop",
-            "lg:flex lg:h-auto lg:min-h-0 lg:flex-col lg:bg-surface",
+            "lg:h-[calc(100dvh-196px)] lg:max-h-[820px] lg:min-h-[540px]",
             leaving === "left" ? "anim-out-left" : leaving === "right" ? "anim-out-right" : "anim-card-in",
           )}
           style={{
@@ -300,12 +300,12 @@ function Deck({
           }}
           {...sw.handlers}
         >
-          {/* photo: the whole card on the phone, a gallery on top on the desktop. Tap opens the vacancy. */}
+          {/* photo fills the whole card (Tinder-style); on the desktop it is a gallery with arrows. Tap opens the vacancy. */}
           <Gallery
             photos={desktop ? photos : photos.slice(0, 1)}
             onOpen={open}
             rounded="rounded-none"
-            className="absolute inset-0 lg:relative lg:inset-auto lg:aspect-[16/10] lg:max-h-[calc(100dvh-470px)] lg:min-h-[300px] lg:w-full"
+            className="absolute inset-0"
           >
             <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" aria-hidden />
             <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 lg:top-5 lg:inset-x-4">
@@ -333,13 +333,13 @@ function Deck({
             </span>
           )}
 
-          {/* phone: glass sheet over the photo */}
-          <div className="glass absolute inset-x-2.5 bottom-2.5 z-[2] rounded-[26px] p-4 text-ink lg:hidden">
+          {/* glass sheet over the photo */}
+          <div className="glass absolute inset-x-2.5 bottom-2.5 z-[2] rounded-[26px] p-4 text-ink lg:inset-x-3 lg:bottom-3 lg:p-5">
             <Link to={`/talent/company/${e.id}`} className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-ink-muted hover:text-ink">
               <EmployerMark employer={e} className="size-7 rounded-full text-[11px]" />
               {e.name}
             </Link>
-            <h2 id={desktop ? undefined : `deck-${v.id}`} className="mt-1.5 font-display text-[24px] font-bold leading-[1.12] tracking-tight">
+            <h2 id={`deck-${v.id}`} className="mt-1.5 font-display text-[24px] font-bold leading-[1.12] tracking-tight lg:text-[28px]">
               <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
                 {v.title}
               </Link>
@@ -351,34 +351,12 @@ function Deck({
               {fit ? <Check className="size-4 shrink-0" weight="bold" aria-hidden /> : <CircleAlert className="size-4 shrink-0 text-warning" aria-hidden />}
               <span className="truncate">{fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : cond.misses.map((m) => ty(m.label)).join("; ")}</span>
             </p>
-          </div>
-
-          {/* desktop: details inside the card, under the photo */}
-          <div className="hidden px-7 pb-6 pt-5 lg:block">
-            <div className="flex items-center justify-between gap-3">
-              <Link to={`/talent/company/${e.id}`} className="inline-flex min-w-0 items-center gap-2.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
-                <EmployerMark employer={e} className="size-8 rounded-full text-[12px]" />
-                <span className="truncate">{e.name}</span>
-              </Link>
-              <span className="shrink-0 font-display text-[20px] font-bold text-ink tabular">{fmtSalary(v)}</span>
-            </div>
-            <h2 id={desktop ? `deck-${v.id}` : undefined} className="mt-2 font-display text-[30px] font-bold leading-[1.1] tracking-tight text-ink">
-              <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
-                {v.title}
-              </Link>
-            </h2>
-            <p className="mt-1 text-[14.5px] text-ink-muted">
-              {v.city} · {v.schedule} · {EMPLOYMENT_LABEL[v.employment].toLowerCase()} · выход {v.startWhen}
-            </p>
-            <p className={cx("mt-4 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>
-              {fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : `Совпадает ${cond.met} из ${cond.total} условий`}
-            </p>
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Почему тебе">
-              {cond.rows.map((r) => (
+            <ul className="mt-2.5 hidden flex-wrap gap-1.5 lg:flex" aria-label="Почему тебе">
+              {cond.rows.slice(0, 4).map((r) => (
                 <li
                   key={r.key}
                   className={cx(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium",
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium",
                     r.status === "ok" ? "bg-accent-soft text-ink" : r.status === "discuss" ? "bg-warning-soft text-ink" : "bg-surface-muted text-ink-muted",
                   )}
                 >
@@ -388,6 +366,7 @@ function Deck({
               ))}
             </ul>
           </div>
+
         </article>
       </div>
 
