@@ -38,7 +38,8 @@ export { talentBadge } from "@/engine/talent";
 
 /** Photos for a vacancy: its own, then the employer's (no duplicates). */
 export function vacancyPhotos(v: { photo: string }, e?: { photo: string }): string[] {
-  return [...new Set([v.photo, e?.photo].filter(Boolean) as string[])];
+  // collages (owner mosaics) read badly as a full photo, so they stay on the company page only
+  return [...new Set([v.photo, e?.photo].filter((x): x is string => !!x && !x.includes("mosaic")))];
 }
 
 /** True on desktop widths (lg). Used where touch and mouse need different gestures. */

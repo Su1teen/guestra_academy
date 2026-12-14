@@ -225,7 +225,7 @@ export function ForYouPage() {
       </div>
 
       {toast && (
-        <div role="status" className="glass fixed inset-x-3 bottom-[96px] z-40 mx-auto flex max-w-[460px] items-center gap-3 rounded-full py-2 pl-5 pr-2 text-[14px] text-ink anim-pop-in lg:bottom-8 lg:left-[240px]">
+        <div role="status" className="glass fixed inset-x-3 bottom-[96px] z-40 mx-auto flex max-w-[460px] items-center gap-3 rounded-full py-2 pl-5 pr-2 text-[14px] text-ink anim-pop-in lg:bottom-auto lg:top-6 lg:left-[240px]">
           <span className="min-w-0 flex-1 truncate">{toast.text}</span>
           {toast.undo && (
             <button type="button" onClick={toast.undo} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 font-semibold text-ink">
@@ -349,19 +349,21 @@ function Deck({
             </p>
             <p className={cx("mt-2.5 inline-flex max-w-full items-center gap-1.5 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>
               {fit ? <Check className="size-4 shrink-0" weight="bold" aria-hidden /> : <CircleAlert className="size-4 shrink-0 text-warning" aria-hidden />}
-              <span className="truncate">{fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : cond.misses.map((m) => ty(m.label)).join("; ")}</span>
+              <span className="truncate">
+                {fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : desktop ? `Совпадает ${cond.met} из ${cond.total} условий` : cond.misses.map((m) => ty(m.label)).join("; ")}
+              </span>
             </p>
             <ul className="mt-2.5 hidden flex-wrap gap-1.5 lg:flex" aria-label="Почему тебе">
               {cond.rows.slice(0, 4).map((r) => (
                 <li
                   key={r.key}
                   className={cx(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium",
+                    "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium",
                     r.status === "ok" ? "bg-accent-soft text-ink" : r.status === "discuss" ? "bg-warning-soft text-ink" : "bg-surface-muted text-ink-muted",
                   )}
                 >
-                  {r.status === "ok" ? <Check className="size-3.5 text-accent-text" weight="bold" aria-hidden /> : <CircleAlert className="size-3.5 text-warning" weight="bold" aria-hidden />}
-                  {ty(r.label)}
+                  {r.status === "ok" ? <Check className="size-3.5 shrink-0 text-accent-text" weight="bold" aria-hidden /> : <CircleAlert className="size-3.5 shrink-0 text-warning" weight="bold" aria-hidden />}
+                  <span className="truncate">{ty(r.label)}</span>
                 </li>
               ))}
             </ul>
