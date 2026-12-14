@@ -3,6 +3,7 @@ import type { Application, TalentMessage, Employer, SopAck, Vacancy } from "@/do
 /**
  * Guestra Talent marketplace fixtures. All employers, places, vacancies and amounts are fictional;
  * photos are atmospheric and do not depict a specific real venue.
+ * stock-*.webp: free photos from Unsplash (Unsplash License), see public/assets/photos/CREDITS.md.
  */
 export const employers: Employer[] = [
   {
@@ -32,7 +33,7 @@ export const employers: Employer[] = [
     growth: "Обучают работе с PMS с нуля; через год — путь в бронирование или старшие смены.",
     perks: ["official", "meals", "training", "uniform", "bonus"],
     places: [{ name: "Altyn Dala Hotel", city: "Астана", format: "Городской отель 4★" }],
-    photo: "/assets/photos/front-desk-talk.webp",
+    photo: "/assets/photos/stock-lobby-bright.webp",
   },
   {
     id: "emp-burabay",
@@ -97,7 +98,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Заселение и выезд, переносы бронирований в CRM, работа с жалобами гостей на стойке.",
     status: "open",
-    photo: "/assets/photos/shift-briefing.webp",
+    photo: "/assets/photos/stock-reception-lobby.webp",
   },
   {
     id: "vac-02",
@@ -143,7 +144,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "сразу",
     summary: "Приёмка номеров перед заездом, контроль качества уборки, координация смены горничных.",
     status: "open",
-    photo: "/assets/photos/room-check.webp",
+    photo: "/assets/photos/stock-housekeeping-bed.webp",
   },
   {
     id: "vac-04",
@@ -167,7 +168,7 @@ export const seedVacancies: Vacancy[] = [
     summary: "Руководство сменой стойки, приёмка качества сервиса, наставничество новых администраторов.",
     status: "open",
     internal: true,
-    photo: "/assets/photos/shift-briefing.webp",
+    photo: "/assets/photos/stock-reception-desk.webp",
   },
   {
     id: "v-101",
@@ -213,7 +214,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Заселение семей и гостей выходного дня, трансферы из Астаны, работа со спа-записью.",
     status: "open",
-    photo: "/assets/articles/03-guest-complaint.webp",
+    photo: "/assets/photos/stock-reception-warm.webp",
   },
   {
     id: "v-103",
@@ -259,7 +260,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "сразу",
     summary: "Групповые и корпоративные бронирования, переносы и возвраты по правилам тарифа.",
     status: "closed",
-    photo: "/assets/photos/crm-desk.webp",
+    photo: "/assets/photos/stock-reservations-headset.webp",
   },
   {
     id: "v-105",
@@ -305,7 +306,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Стажировка для студентов и начинающих: наставник на стойке, обучение PMS, без требований к опыту.",
     status: "open",
-    photo: "/assets/photos/shift-briefing.webp",
+    photo: "/assets/photos/stock-reception-tablet.webp",
   },
   {
     id: "v-107",
@@ -328,7 +329,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Номерной фонд и спа-зона, приёмка номеров перед заездом, смена из 8 горничных.",
     status: "open",
-    photo: "/assets/articles/04-room-inspection.webp",
+    photo: "/assets/photos/stock-housekeeping-towels.webp",
   },
 ];
 
