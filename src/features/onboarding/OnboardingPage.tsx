@@ -21,6 +21,7 @@ import {
   type SourceId,
 } from "@/data/onboarding";
 import { CoachPanel, useCoachChat } from "./CoachPanel";
+import { COACH_OPEN } from "../guide/CoachLauncher";
 
 /*
  * Onboarding: Rixos Hotels and Rixos President Astana (docs/handoff/PHASE-9.md, PHASE-10.md).
@@ -65,6 +66,13 @@ export function OnboardingPage() {
     if (q) chat.send(q);
     if (!xl) setSheet(true);
   };
+
+  // the orb in the tab bar opens this page's Coach
+  useEffect(() => {
+    const on = () => !xl && setSheet(true);
+    window.addEventListener(COACH_OPEN, on);
+    return () => window.removeEventListener(COACH_OPEN, on);
+  }, [xl]);
 
   // links from Coach point at chapters: /onboarding#history
   useEffect(() => {

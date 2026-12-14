@@ -1,3 +1,4 @@
+import { CoachLauncher, COACH_OPEN } from "@/features/guide/CoachLauncher";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import * as DM from "@radix-ui/react-dropdown-menu";
@@ -311,14 +312,26 @@ function TabCapsule({ onSearch }: { onSearch: () => void }) {
         })}
       </nav>
       {water ? (
-        <Link
-          to={water.to}
-          aria-label={water.label}
-          aria-current={isNavActive(water, pathname) ? "page" : undefined}
-          className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
-        >
-          <WaterOrb size={50} interactive={false} />
-        </Link>
+        // one tap on the orb opens the quick chat over the page; on the Coach pages the orb is just the page itself
+        pathname.startsWith("/guide") ? (
+          <Link
+            to={water.to}
+            aria-label={water.label}
+            aria-current="page"
+            className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+          >
+            <WaterOrb size={50} interactive={false} />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(COACH_OPEN))}
+            aria-label="Coach: открыть чат"
+            className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+          >
+            <WaterOrb size={50} interactive={false} />
+          </button>
+        )
       ) : searchItem ? (
         <Link
           to={searchItem.to}
@@ -442,6 +455,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <TabCapsule onSearch={() => setSearch(true)} />
+      <CoachLauncher />
       <MenuSheet open={menu} onOpenChange={setMenu} onSearch={() => setSearch(true)} />
       <SearchPalette open={search} onClose={() => setSearch(false)} />
     </div>

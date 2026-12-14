@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { ArrowUp, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { cx } from "@/ui/primitives";
 import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
-import { ONB_CHIPS, reply, type GuideMsg, type GuideThread } from "@/engine/guide";
+import { ONB_CHIPS, TOPICS, reply, type GuideMsg, type GuideThread } from "@/engine/guide";
 import { newId } from "../guide/guideStore";
 import { GuideAnswer } from "../guide/GuidePage";
 
@@ -14,24 +15,32 @@ import { GuideAnswer } from "../guide/GuidePage";
  */
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const thread: GuideThread = { id: "onboarding", title: "Онбординг", topic: "onboard", updatedAt: "", msgs: [] };
+export type CoachMode = "onboard" | "general";
 
-const hello = (): GuideMsg => ({
+const hello = (mode: CoachMode): GuideMsg => ({
   id: "hello",
   from: "guide",
   at: "",
-  blocks: [
-    { kind: "text", text: "Привет! Я Coach. Расскажу про Rixos, отель в Астане и первые дни — спрашивай или выбери тему." },
-    { kind: "chips", items: ONB_CHIPS },
-  ],
+  blocks:
+    mode === "onboard"
+      ? [
+          { kind: "text", text: "Привет! Я Coach. Расскажу про Rixos, отель в Астане и первые дни — спрашивай или выбери тему." },
+          { kind: "chips", items: ONB_CHIPS },
+        ]
+      : [
+          { kind: "text", text: "Привет! Я Coach. Помогу с работой, учёбой, резюме и собеседованием — выбери тему или напиши вопрос." },
+          { kind: "chips", items: TOPICS.slice(0, 6).map((t) => ({ label: t.label, send: t.send })) },
+        ],
 });
 
 export type CoachChat = ReturnType<typeof useCoachChat>;
 
 /** The conversation lives in the page, so it survives opening and closing the sheet. */
-export function useCoachChat() {
+export function useCoachChat(mode: CoachMode = "onboard") {
   const s = useApp();
-  const [msgs, setMsgs] = useState<GuideMsg[]>(() => [hello()]);
+  // the thread carries the running flow (interview, orientation) from one answer to the next
+  const threadRef = useRef<GuideThread>({ id: "quick", title: "Coach", topic: mode === "onboard" ? "onboard" : "free", updatedAt: "", msgs: [] });
+  const [msgs, setMsgs] = useState<GuideMsg[]>(() => [hello(mode)]);
   const [mood, setMood] = useState<OrbMood>("idle");
   const [typing, setTyping] = useState<{ msgId: string; chars: number; total: number } | null>(null);
   const busy = mood !== "idle";
@@ -40,7 +49,8 @@ export function useCoachChat() {
   const send = (input: string) => {
     const t = input.trim();
     if (!t || busy) return;
-    const r = reply(s, thread, t);
+    const r = reply(s, threadRef.current, t);
+    threadRef.current = { ...threadRef.current, flow: r.flow, topic: mode === "onboard" || r.topic !== "free" ? r.topic : threadRef.current.topic };
     const me: GuideMsg = { id: newId("m"), from: "me", at: "", blocks: [{ kind: "text", text: t }] };
     const msg: GuideMsg = { id: newId("m"), from: "guide", at: "", blocks: r.blocks };
     const total = r.blocks.reduce((n, b) => n + (b.kind === "text" ? b.text.length : 24), 0);
@@ -72,7 +82,7 @@ export function useCoachChat() {
   return { msgs, mood, typing, busy, last, send };
 }
 
-export function CoachPanel({ chat, onClose, className }: { chat: CoachChat; onClose?: () => void; className?: string }) {
+export function CoachPanel({ chat, onClose, className, fullHref }: { chat: CoachChat; onClose?: () => void; className?: string; fullHref?: string }) {
   const { msgs, mood, typing, busy, last, send } = chat;
   const [v, setV] = useState("");
   const list = useRef<HTMLOListElement>(null);
@@ -94,9 +104,14 @@ export function CoachPanel({ chat, onClose, className }: { chat: CoachChat; onCl
         <div className="min-w-0 flex-1">
           <p className="font-display text-[17px] font-bold leading-tight text-ink">Coach</p>
           <p className="truncate text-[12.5px] text-ink-subtle" aria-live="polite">
-            {mood === "thinking" ? "думает…" : mood === "speaking" ? "отвечает…" : "про Rixos и первые дни"}
+            {mood === "thinking" ? "думает…" : mood === "speaking" ? "отвечает…" : fullHref ? "карьера, учёба, резюме" : "про Rixos и первые дни"}
           </p>
         </div>
+        {fullHref && (
+          <Link to={fullHref} onClick={onClose} className="hidden h-9 items-center rounded-full bg-surface-muted px-3.5 text-[13px] font-semibold text-ink hover:bg-accent hover:text-accent-ink sm:inline-flex">
+            Открыть чат
+          </Link>
+        )}
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Закрыть" className="grid size-9 place-items-center rounded-full bg-surface-muted text-ink">
             <X className="size-[18px]" />
@@ -130,7 +145,7 @@ export function CoachPanel({ chat, onClose, className }: { chat: CoachChat; onCl
             id="coach-dock-input"
             value={v}
             onChange={(e) => setV(e.target.value)}
-            placeholder="Спроси про Rixos…"
+            placeholder={fullHref ? "Спроси о работе, учёбе, резюме…" : "Спроси про Rixos…"}
             className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none placeholder:text-ink-subtle"
           />
           <button

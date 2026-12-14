@@ -93,7 +93,7 @@ export const employers: Employer[] = [
     growth: "Лучших сезонных сотрудников приглашают на постоянную работу в городской отель сети.",
     perks: ["housing", "meals", "transfer", "tips", "training"],
     places: [{ name: "Caspian Breeze Resort", city: "Актау", format: "Курорт, 140 номеров и пляж" }],
-    photo: "/assets/photos/restaurant-welcome.webp",
+    photo: "/assets/photos/stock-beach-restaurant.webp",
   },
 ];
 
@@ -376,7 +376,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "сразу",
     summary: "Ночные заезды, закрытие смены, отчёт по загрузке. Спокойная ночь и надбавка за ночные часы.",
     status: "open",
-    photo: "/assets/photos/stock-reception-desk.webp",
+    photo: "/assets/photos/stock-night-lobby.webp",
   },
   {
     id: "v-109",
@@ -399,7 +399,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "через 2 недели",
     summary: "Запись на процедуры, встреча гостей спа, подбор программы. Обучим стандартам спа-сервиса.",
     status: "open",
-    photo: "/assets/photos/stock-reception-warm.webp",
+    photo: "/assets/photos/stock-spa-reception.webp",
   },
   {
     id: "v-110",
@@ -445,7 +445,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Руководство сменой, решение сложных случаев, передача смены. Нужен опыт старшей смены.",
     status: "open",
-    photo: "/assets/photos/stock-lobby-bright.webp",
+    photo: "/assets/photos/stock-ballroom.webp",
   },
   {
     id: "v-112",
@@ -468,7 +468,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "сразу",
     summary: "Подработка для студентов: обслуживание банкетов на 40–150 гостей, смены по вечерам и выходным.",
     status: "open",
-    photo: "/assets/photos/dining-evening.webp",
+    photo: "/assets/photos/stock-banquet-hall.webp",
   },
   {
     id: "v-113",
@@ -491,7 +491,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с января",
     summary: "Стажировка за стойкой: напитки, сервис, касса. Наставник в каждой смене, без опыта.",
     status: "open",
-    photo: "/assets/photos/restaurant-astana.webp",
+    photo: "/assets/photos/stock-bartender.webp",
   },
   {
     id: "v-114",
@@ -514,7 +514,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "через месяц",
     summary: "Рекомендации гостям, билеты и трансферы, особые просьбы. Нужны языки и знание города.",
     status: "open",
-    photo: "/assets/photos/stock-reception-tablet.webp",
+    photo: "/assets/photos/stock-luggage-desk.webp",
   },
   {
     id: "v-115",
@@ -560,7 +560,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с мая",
     summary: "Заселение гостей у моря, экскурсии, работа с группами. Проживание у моря и питание включены.",
     status: "open",
-    photo: "/assets/photos/stock-reception-lobby.webp",
+    photo: "/assets/photos/stock-beach-tables.webp",
   },
   {
     id: "v-117",
@@ -583,7 +583,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "с мая",
     summary: "Терраса и пляжный ресторан, много гостей и чаевых. Подойдёт студентам на лето.",
     status: "open",
-    photo: "/assets/photos/restaurant-welcome.webp",
+    photo: "/assets/photos/stock-beach-restaurant.webp",
   },
 ];
 
