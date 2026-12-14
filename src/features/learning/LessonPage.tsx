@@ -50,16 +50,18 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
           </>
         )}
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12.5px] text-ink-muted">
-        <span>
-          {v.author ? `${v.author} · ` : ""}
-          {v.originalTitle ?? lesson.source}
-        </span>
-        <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-ink">
-          Открыть в новой вкладке
-          <ExternalLink className="size-3.5" aria-hidden />
-        </a>
-      </div>
+      {v.author && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12.5px] text-ink-muted">
+          <span>
+            {v.author}
+            {v.originalTitle ? ` · ${v.originalTitle}` : ""}
+          </span>
+          <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-ink">
+            Открыть отдельно
+            <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </div>
+      )}
     </div>
   );
 }
@@ -129,6 +131,8 @@ export function LessonPage() {
     programs.find((p) => p.lessonIds.includes(lesson.id) && assigned.includes(p.id)) ?? programs.find((p) => p.lessonIds.includes(lesson.id));
   const pp = program ? programProgress(s, LEARNER_ID, program.id) : null;
   const nextAfter = pp?.next && !(pp.next.kind === "lesson" && pp.next.id === lesson.id) ? activityInfo(pp.next, s.lessons) : null;
+  const inProgram = new Set(program?.lessonIds ?? []);
+  const related = lesson.relatedIds.map((rid) => s.lessons.find((l) => l.id === rid)).filter((r): r is Lesson => !!r && r.status === "published" && !inProgram.has(r.id));
   const practice = lesson.practiceId ? simulationById[lesson.practiceId] : undefined;
 
   return (
@@ -159,11 +163,10 @@ export function LessonPage() {
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-ink-muted">
             <Pill tone="brand">{formatLabel[lesson.format]}</Pill>
-            <span>{lesson.section}</span>
-            <span aria-hidden>·</span>
-            <span>{levelLabel[lesson.level]} уровень</span>
-            <span aria-hidden>·</span>
-            <span>{lesson.format === "article" ? `${lesson.minutes} мин чтения` : "длительность по факту просмотра"}</span>
+            <span>
+              {lesson.section} · {levelLabel[lesson.level]}
+              {lesson.format === "article" ? ` · ${lesson.minutes} мин` : ""}
+            </span>
             {isLearner && <StatusLabel status={done ? "completed" : status === "in_progress" ? "in_progress" : "not_started"} />}
           </div>
           <h1 className="mt-3 font-display text-[28px] font-bold leading-[1.15] tracking-tight md:text-[36px]">{lesson.title}</h1>
@@ -184,8 +187,7 @@ export function LessonPage() {
 
           {lesson.intro && (
             <section className="mt-8" aria-label="Введение">
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Введение Guestra</h2>
-              <p className="prose-lesson mt-2">{lesson.intro}</p>
+              <p className="prose-lesson">{lesson.intro}</p>
             </section>
           )}
           {lesson.body && (
@@ -195,8 +197,7 @@ export function LessonPage() {
           )}
           {lesson.outro && (
             <section className="mt-8 border-l-2 border-brass pl-5" aria-label="Вывод">
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">После просмотра</h2>
-              <p className="prose-lesson mt-2">{lesson.outro}</p>
+              <p className="prose-lesson">{lesson.outro}</p>
             </section>
           )}
 
@@ -215,27 +216,17 @@ export function LessonPage() {
             <section aria-live="polite" className={cx("mt-10 rounded-[28px] p-5 md:p-6", done ? "bg-success-soft" : "bg-surface shadow-card")}>
               {!done ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <p className="text-[15px] font-semibold">{lesson.video ? "Посмотрели материал?" : "Дочитали до конца?"}</p>
-                    <p className="mt-1 text-[13.5px] text-ink-muted">
-                      {lesson.video
-                        ? "Отметка фиксирует просмотр и не подтверждает навык."
-                        : "Отметка фиксирует прочтение и не подтверждает навык."}
-                    </p>
-                  </div>
+                  <p className="text-[15px] font-semibold">{lesson.video ? "Посмотрел(а) урок?" : "Дочитал(а) до конца?"}</p>
                   <Button size="lg" onClick={() => completeLesson(lesson.id, !!lesson.video)} icon={CheckCircle2} className="shrink-0">
-                    {lesson.video ? "Отметить как просмотренное" : "Завершить чтение"}
+                    {lesson.video ? "Отметить просмотренным" : "Завершить чтение"}
                   </Button>
                 </div>
               ) : (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <p className="flex items-center gap-2 text-[15px] font-semibold text-success">
-                      <CheckCircle2 className="size-5" aria-hidden />
-                      Материал изучен
-                    </p>
-                    <p className="mt-1 text-[13.5px] text-ink-muted">Чтобы подтвердить навык, примени стандарт на практике и сдай экзамен.</p>
-                  </div>
+                  <p className="flex items-center gap-2 text-[15px] font-semibold text-success">
+                    <CheckCircle2 className="size-5" aria-hidden />
+                    Материал изучен
+                  </p>
                   {practice ? (
                     <ButtonLink to={`/simulation/${practice.id}`} size="lg" iconRight={ArrowRight} className="shrink-0">
                       {lesson.ctaLabel ?? "Перейти к практике"}
@@ -252,9 +243,6 @@ export function LessonPage() {
           {!isLearner && (
             <Note className="mt-8">Просмотр от имени роли «{s.role === "manager" ? "Руководитель" : "Методист"}»: прогресс сотрудника не меняется.</Note>
           )}
-          <p className="mt-6 text-[12.5px] text-ink-subtle">
-            Источник: {lesson.source} · версия {lesson.version}. {lesson.format === "youtube" ? "Внешний материал не заменяет стандарт вашего объекта." : ""}
-          </p>
         </article>
 
         {/* Program outline */}
@@ -299,21 +287,17 @@ export function LessonPage() {
                 })}
               </ol>
             </div>
-            {lesson.relatedIds.length > 0 && (
+            {related.length > 0 && (
               <div className="mt-4 px-1">
-                <p className="text-[12.5px] font-semibold text-ink-muted">Связанные материалы</p>
+                <p className="text-[12.5px] font-semibold text-ink-muted">Читай также</p>
                 <ul className="mt-2 flex flex-col gap-1.5">
-                  {lesson.relatedIds.map((rid) => {
-                    const r = s.lessons.find((l) => l.id === rid);
-                    if (!r || r.status !== "published") return null;
-                    return (
-                      <li key={rid}>
-                        <Link to={`/learning/lesson/${rid}`} className="text-[13.5px] font-semibold text-ink-muted hover:text-ink">
-                          {r.title}
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {related.map((r) => (
+                    <li key={r.id}>
+                      <Link to={`/learning/lesson/${r.id}`} className="text-[13.5px] font-semibold text-ink-muted hover:text-ink">
+                        {r.title}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             )}

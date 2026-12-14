@@ -270,10 +270,10 @@ export function RoundActions({
 }
 
 /** Square photo tile for the vacancy list: photo first, the essentials on a glass label. */
-export function VacancyTile({ c }: { c: VacancyCard }) {
+export function VacancyTile({ c, className }: { c: VacancyCard; className?: string }) {
   const v = c.vacancy;
   return (
-    <li className="anim-card-in">
+    <li className={cx("anim-card-in", className)}>
       <Link to={`/talent/vacancy/${v.id}`} className="group relative block aspect-square overflow-hidden rounded-[22px] bg-video-bg">
         <img src={v.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
         <span className="absolute inset-x-1.5 top-1.5 flex justify-between gap-1">

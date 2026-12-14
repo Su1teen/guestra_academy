@@ -416,7 +416,7 @@ function SidePanel({ queue }: { queue: VacancyCard[] }) {
         <WaterOrb size={56} interactive={false} />
         <span className="min-w-0">
           <span className="block text-[14.5px] font-semibold text-ink">Не знаешь, что выбрать?</span>
-          <span className="block text-[13px] text-ink-subtle">Навигатор подскажет</span>
+          <span className="block text-[13px] text-ink-subtle">Coach подскажет</span>
         </span>
       </Link>
 

@@ -91,7 +91,7 @@ export function detectTopic(raw: string): GuideTopic {
 
 /* ---------- answers ---------- */
 
-const ONB_CHIPS: { label: string; send: string }[] = [
+export const ONB_CHIPS: { label: string; send: string }[] = [
   { label: "История", send: "Rixos: история" },
   { label: "Отель в Астане", send: "Rixos: отель в Астане" },
   { label: "Оргструктура", send: "Rixos: оргструктура" },

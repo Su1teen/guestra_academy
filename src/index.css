@@ -430,25 +430,14 @@
   }
 }
 
-@keyframes radar-reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 
 .animate-in {
   animation: fade-in 240ms var(--ease-out) both;
 }
 
+/* The chart appears with a plain fade: a scale from the polygon's own centre made it jump. */
 .radar-polygon {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: radar-reveal 480ms var(--ease-out) both;
+  animation: fade-in 260ms ease-out both;
 }
 
 @media print {

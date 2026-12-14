@@ -26,6 +26,8 @@ export interface Photo {
   credit: string;
 }
 
+export type PhotoKey = "astana" | "astanaLobby" | "sea" | "city" | "resort" | "atrium";
+
 export const PHOTOS = {
   astana: { src: "/assets/rixos/astana-exterior.webp", alt: "Здание Rixos President Astana", credit: "Kayhan Ertugrul · CC BY-SA 3.0 · Wikimedia Commons" },
   astanaLobby: { src: "/assets/rixos/astana-lobby.webp", alt: "Лобби Rixos President Astana", credit: "RG72 · CC BY-SA 4.0 · Wikimedia Commons" },
@@ -33,7 +35,7 @@ export const PHOTOS = {
   city: { src: "/assets/rixos/brand-city.webp", alt: "Rixos Pera Istanbul", credit: "qwesy qwesy · CC BY 3.0 · Wikimedia Commons" },
   resort: { src: "/assets/rixos/brand-resort.webp", alt: "Rixos Premium Bodrum, вид на залив", credit: "Kayhan Ertugrul · CC BY-SA 3.0 · Wikimedia Commons" },
   atrium: { src: "/assets/rixos/brand-atrium.webp", alt: "Атриум отеля Rixos в Дубровнике", credit: "Panek · CC BY-SA 4.0 · Wikimedia Commons" },
-} satisfies Record<string, Photo>;
+} satisfies Record<PhotoKey, Photo>;
 
 export const LOGO = "/assets/rixos/logo.svg";
 export const WORDMARK = "/assets/rixos/logo-wordmark.svg";
@@ -52,21 +54,21 @@ export const BRAND = {
   ],
   /** What the concept means for a new employee: our reading of the brand, not official brand values. */
   forYou: [
-    { title: "Гость не считает чеки", text: "В концепции «всё включено» рестораны и сервис уже входят в отдых. Твоя задача — чтобы гость чувствовал щедрость, а не ограничения." },
-    { title: "Корни в Турции", text: "Бренд вырос из курортов Антальи. Тёплый приём и внимание к деталям — то, чего ждут от Rixos." },
-    { title: "Целый день, а не только заселение", text: "Кухня, спа и мероприятия — гость проводит в отеле весь день, и каждый отдел отвечает за его впечатление." },
+    { title: "Гость не считает чеки", text: "В концепции «всё включено» рестораны и сервис уже входят в отдых. Твоя задача — чтобы гость чувствовал щедрость, а не ограничения.", tip: "На практике: предлагай, а не жди просьбы.", photo: "atrium" as PhotoKey },
+    { title: "Корни в Турции", text: "Бренд вырос из курортов Антальи. Тёплый приём и внимание к деталям — то, чего гости ждут от Rixos.", tip: "На практике: улыбка и имя гостя с первой минуты.", photo: "resort" as PhotoKey },
+    { title: "Целый день, а не только заселение", text: "Кухня, спа и мероприятия — гость проводит в отеле весь день, и каждый отдел отвечает за его впечатление.", tip: "На практике: знай, что происходит в соседних отделах.", photo: "sea" as PhotoKey },
   ],
 };
 
 /* ---------- history ---------- */
 
-export const HISTORY: { year: string; text: string; src: SourceId }[] = [
-  { year: "2000", text: "Fettah Tamince открывает Rixos в Анталье, Турция.", src: "brand-guide" },
-  { year: "2005", text: "За 9 месяцев построен Rixos President Astana — первый пятизвёздочный отель Казахстана.", src: "wiki-astana" },
-  { year: "2016–2017", text: "Партнёрство с Accor для развития направления «всё включено». В источниках указаны оба года.", src: "accor-aic" },
-  { year: "2021", text: "Rixos входит в Ennismore — совместное предприятие Accor и Ennismore.", src: "ennismore-2025" },
-  { year: "2023", text: "Запуск ALL Inclusive Collection: Rixos вместе с SLS, SO/ и Hyde.", src: "accor-aic" },
-  { year: "2025", text: "Новые отели: Rixos Obhur Jeddah (Саудовская Аравия) и Rixos Montaza Alexandria (Египет); объявлены первые курорты в Мексике.", src: "ennismore-2025" },
+export const HISTORY: { year: string; title: string; text: string; src: SourceId; photo?: PhotoKey }[] = [
+  { year: "2000", title: "Первый Rixos в Анталье", text: "Fettah Tamince открывает Rixos в Анталье, Турция. Так начинается бренд, который вырос из курортов «всё включено».", src: "brand-guide", photo: "resort" },
+  { year: "2005", title: "Rixos President Astana", text: "За 9 месяцев построен Rixos President Astana — первый пятизвёздочный отель Казахстана.", src: "wiki-astana", photo: "astana" },
+  { year: "2016–2017", title: "Партнёрство с Accor", text: "Rixos и Accor объединяют усилия для развития направления «всё включено». В источниках указаны оба года.", src: "accor-aic" },
+  { year: "2021", title: "Rixos в группе Ennismore", text: "Rixos входит в Ennismore — совместное предприятие Accor и Ennismore.", src: "ennismore-2025", photo: "city" },
+  { year: "2023", title: "ALL Inclusive Collection", text: "Запуск ALL Inclusive Collection: Rixos вместе с SLS, SO/ и Hyde.", src: "accor-aic" },
+  { year: "2025", title: "Новые отели и страны", text: "Открыты Rixos Obhur Jeddah (Саудовская Аравия) и Rixos Montaza Alexandria (Египет); объявлены первые курорты Rixos в Мексике.", src: "ennismore-2025", photo: "sea" },
 ];
 
 /* ---------- where ---------- */
@@ -157,7 +159,7 @@ export const FIRST_DAYS: { when: string; items: { text: string; to?: string }[] 
     when: "Первый месяц",
     items: [
       { text: "Экзамен по стандартам своей роли", to: "/assessment" },
-      { text: "Цель на следующий шаг в карьере — обсуди с навигатором", to: "/guide" },
+      { text: "Цель на следующий шаг в карьере — обсуди с Coach", to: "/guide" },
     ],
   },
 ];

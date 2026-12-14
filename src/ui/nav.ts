@@ -53,7 +53,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
   learner: {
     primary: [
       { to: "/", label: "Для тебя", icon: Cards, end: true, mobile: true },
-      { to: "/guide", label: "Навигатор", icon: Compass, water: true },
+      { to: "/guide", label: "Coach", icon: Compass, water: true },
       { to: "/talent", label: "Поиск", icon: Search, match: ["/talent/vacancy", "/talent/company"], except: ["/talent/chat"], search: true },
       { to: "/learning", label: "Учёба", icon: GraduationCap, mobile: true },
       { to: "/talent/chat", label: "Чаты", icon: ChatsCircle, mobile: true, badge: true },

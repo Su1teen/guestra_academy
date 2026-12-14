@@ -345,13 +345,66 @@ function ChatRow({ c }: { c: VacancyCard }) {
   );
 }
 
+const DEPTS: { id: string; label: string }[] = [
+  { id: "fo", label: "Ресепшн и гости" },
+  { id: "fb", label: "Рестораны и бары" },
+  { id: "hk", label: "Хаускипинг" },
+  { id: "res", label: "Бронирование" },
+  { id: "ops", label: "Менеджмент" },
+];
+
+function Row({ title, hint, cards }: { title: string; hint?: string; cards: VacancyCard[] }) {
+  if (cards.length < 2) return null;
+  return (
+    <section aria-label={title} className="mt-9">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-[20px] font-bold tracking-tight text-ink md:text-[22px]">{title}</h2>
+        <span className="shrink-0 text-[13px] text-ink-subtle">{hint ?? `${cards.length} ${plural(cards.length, "вакансия", "вакансии", "вакансий")}`}</span>
+      </div>
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
+        {cards.map((c) => (
+          <VacancyTile key={c.vacancy.id} c={c} className="w-[62vw] max-w-[240px] shrink-0 snap-start sm:w-[220px]" />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Featured({ c }: { c: VacancyCard }) {
+  const v = c.vacancy;
+  return (
+    <Link to={`/talent/vacancy/${v.id}`} className="group relative mb-2 block h-[260px] overflow-hidden rounded-[28px] bg-video-bg md:h-[300px]">
+      <img src={v.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden />
+      <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-ink">Лучше всего подходит тебе</span>
+      <span className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white">
+        <span className="min-w-0">
+          <span className="block truncate text-[13.5px] text-white/80">{c.employer.name}</span>
+          <span className="block font-display text-[26px] font-bold leading-tight tracking-tight md:text-[32px]">{v.title}</span>
+          <span className="mt-1 block text-[14px] text-white/85">
+            <span className="tabular">{fmtSalary(v)}</span> · {v.city}
+            {c.cond.misses.length === 0 ? ` · подходят твои условия: ${c.cond.met} из ${c.cond.total}` : ""}
+          </span>
+        </span>
+        <span className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-black sm:inline-flex">
+          Смотреть
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function AllVacancies({ cards }: { cards: VacancyCard[] }) {
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
+  const [dept, setDept] = useState("");
   const [housing, setHousing] = useState(false);
   const [intern, setIntern] = useState(false);
   const [onlyFit, setOnlyFit] = useState(false);
   const cities = [...new Set(cards.map((c) => c.vacancy.city))];
+  const open = cards.filter((c) => c.vacancy.status === "open");
+  const filtering = !!(q.trim() || city || dept || housing || intern || onlyFit);
   const list = cards
     .filter((c) => c.vacancy.status === "open" || c.app)
     .filter(
@@ -362,6 +415,7 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
           .includes(q.trim().toLowerCase()),
     )
     .filter((c) => !city || c.vacancy.city === city)
+    .filter((c) => !dept || c.vacancy.departmentId === dept)
     .filter((c) => !housing || c.vacancy.perks.includes("housing"))
     .filter((c) => !intern || c.vacancy.employment === "internship")
     .filter((c) => !onlyFit || c.cond.misses.length === 0)
@@ -371,16 +425,29 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
           Number(b.vacancy.status !== "open") ||
         b.vacancy.openedAt.localeCompare(a.vacancy.openedAt),
     );
+
+  // collections: a few ways in for someone who does not know yet what to type
+  const fresh = [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt));
+  const freshest = fresh[0]?.vacancy.openedAt ?? "";
+  const best = [...open]
+    .filter((c) => c.state === "none" || c.state === "incoming")
+    .sort((a, b) => b.cond.met / b.cond.total - a.cond.met / a.cond.total || b.vacancy.salaryMax - a.vacancy.salaryMax)[0];
+  const rows = [
+    { title: "Новые за последние дни", cards: fresh.filter((c) => c.vacancy.openedAt >= shiftDays(freshest, -2)).slice(0, 8) },
+    { title: "Без опыта: стажировки и подработка", cards: open.filter((c) => c.vacancy.trains && c.vacancy.employment !== "full") },
+    { title: "С жильём и питанием", cards: open.filter((c) => c.vacancy.perks.includes("housing")) },
+    { title: "Высокие зарплаты", cards: [...open].sort((a, b) => b.vacancy.salaryMax - a.vacancy.salaryMax).slice(0, 6) },
+  ];
   const chip = (on: boolean) =>
     cx(
-      "h-9 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors",
+      "h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors",
       on
         ? "border-transparent bg-brand-900 text-on-brand"
         : "border-transparent bg-surface-muted text-ink-muted hover:text-ink",
     );
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="relative w-full sm:max-w-[380px] sm:flex-1">
           <span className="sr-only">Поиск по вакансиям</span>
           <Search
@@ -408,45 +475,50 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
             <option key={c}>{c}</option>
           ))}
         </select>
-        <button
-          type="button"
-          aria-pressed={onlyFit}
-          className={chip(onlyFit)}
-          onClick={() => setOnlyFit(!onlyFit)}
-        >
+        <button type="button" aria-pressed={onlyFit} className={chip(onlyFit)} onClick={() => setOnlyFit(!onlyFit)}>
           Мои условия
         </button>
-        <button
-          type="button"
-          aria-pressed={housing}
-          className={chip(housing)}
-          onClick={() => setHousing(!housing)}
-        >
+        <button type="button" aria-pressed={housing} className={chip(housing)} onClick={() => setHousing(!housing)}>
           С проживанием
         </button>
-        <button
-          type="button"
-          aria-pressed={intern}
-          className={chip(intern)}
-          onClick={() => setIntern(!intern)}
-        >
+        <button type="button" aria-pressed={intern} className={chip(intern)} onClick={() => setIntern(!intern)}>
           Стажировки
         </button>
       </div>
-      {list.length === 0 ? (
-        <EmptyState
-          title="Ничего не нашлось"
-          text="Попробуйте убрать фильтры или изменить запрос."
-        />
-      ) : (
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
-          {list.map((c) => (
-            <VacancyTile key={c.vacancy.id} c={c} />
-          ))}
-        </ul>
-      )}
+      <div role="group" aria-label="Направление" className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
+        {DEPTS.map((d) => (
+          <button key={d.id} type="button" aria-pressed={dept === d.id} className={chip(dept === d.id)} onClick={() => setDept(dept === d.id ? "" : d.id)}>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      {!filtering && best && <Featured c={best} />}
+      {!filtering && rows.map((r) => <Row key={r.title} {...r} />)}
+
+      <section aria-label="Все вакансии" className={filtering ? undefined : "mt-10"}>
+        {!filtering && (
+          <h2 className="mb-3 font-display text-[20px] font-bold tracking-tight text-ink md:text-[22px]">Все вакансии</h2>
+        )}
+        {list.length === 0 ? (
+          <EmptyState title="Ничего не нашлось" text="Попробуйте убрать фильтры или изменить запрос." />
+        ) : (
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
+            {list.map((c) => (
+              <VacancyTile key={c.vacancy.id} c={c} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
+}
+
+function shiftDays(iso: string, d: number) {
+  if (!iso) return "";
+  const t = new Date(iso + "T00:00:00Z");
+  t.setUTCDate(t.getUTCDate() + d);
+  return t.toISOString().slice(0, 10);
 }
 
 function Activity({

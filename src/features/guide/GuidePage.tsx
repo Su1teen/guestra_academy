@@ -165,10 +165,10 @@ function Welcome({
         )}
       </div>
       <div className="flex flex-1 flex-col items-center justify-center pb-6 pt-2 text-center">
-        <WaterOrb size={136} mood={mood} label="Навигатор" className="anim-pop-in lg:hidden" />
-        <WaterOrb size={208} mood={mood} label="Навигатор" className="anim-pop-in hidden lg:block" />
+        <WaterOrb size={136} mood={mood} label="Coach" className="anim-pop-in lg:hidden" />
+        <WaterOrb size={208} mood={mood} label="Coach" className="anim-pop-in hidden lg:block" />
         <h1 className="mt-4 font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[32px]">{greet}</h1>
-        <p className="mt-1.5 max-w-[40ch] text-[15px] text-ink-muted">Я твой навигатор по карьере. Подскажу, куда расти и где тебя ждут.</p>
+        <p className="mt-1.5 max-w-[40ch] text-[15px] text-ink-muted">Я твой Coach по карьере. Подскажу, куда расти и где тебя ждут.</p>
         {nudge && (
           <button
             type="button"
@@ -242,20 +242,24 @@ function Conversation({
   busy: boolean;
 }) {
   const end = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const lastGuide = [...thread.msgs].reverse().find((m) => m.from === "guide");
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "end" });
+    const behavior = reduced() ? "auto" : "smooth";
+    // phone: the message list scrolls inside a full-screen conversation; desktop: the page scrolls
+    if (window.matchMedia("(max-width: 1023px)").matches) list.current?.scrollTo({ top: list.current.scrollHeight, behavior });
+    else end.current?.scrollIntoView({ behavior, block: "end" });
   }, [thread.msgs.length, typing?.chars, mood]);
 
   return (
-    <div className="flex min-h-[calc(100dvh-180px)] flex-col lg:min-h-[calc(100dvh-120px)]">
-      <header className="sticky top-[52px] z-10 -mx-4 flex items-center gap-3 bg-canvas/80 px-4 py-2 backdrop-blur-xl lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+    <div className="flex flex-col max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:bg-canvas lg:min-h-[calc(100dvh-120px)]">
+      <header className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-3 py-2 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
         <Link to="/guide" aria-label="Новый разговор" className="grid size-9 place-items-center rounded-full bg-surface-muted text-ink lg:hidden">
           <ArrowLeft className="size-[18px]" />
         </Link>
         <WaterOrb size={48} mood={mood} interactive={false} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[17px] font-bold leading-tight text-ink">Навигатор</p>
+          <p className="font-display text-[17px] font-bold leading-tight text-ink">Coach</p>
           <p className="truncate text-[12.5px] text-ink-subtle" aria-live="polite">
             {mood === "thinking" ? "думает…" : mood === "speaking" ? "отвечает…" : thread.title}
           </p>
@@ -269,7 +273,7 @@ function Conversation({
         </Link>
       </header>
 
-      <ol className="flex flex-1 flex-col gap-4 pb-4 pt-5" aria-label="Сообщения">
+      <ol ref={list} className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 pt-5 max-lg:overflow-y-auto lg:px-0" aria-label="Сообщения">
         {thread.msgs.map((m) => (
           <li key={m.id} className={cx("flex", m.from === "me" ? "justify-end" : "justify-start")}>
             {m.from === "me" ? (
@@ -287,7 +291,7 @@ function Conversation({
           </li>
         ))}
         {mood === "thinking" && (
-          <li className="flex items-center gap-1.5 pl-1" aria-label="Навигатор думает">
+          <li className="flex items-center gap-1.5 pl-1" aria-label="Coach думает">
             {[0, 1, 2].map((i) => (
               <span key={i} className="size-2 animate-bounce rounded-full bg-accent" style={{ animationDelay: `${i * 120}ms` }} />
             ))}
@@ -295,12 +299,12 @@ function Conversation({
         )}
       </ol>
       <div ref={end} />
-      <Composer onSend={onSend} busy={busy} placeholder={thread.flow?.kind === "interview" ? "Твой ответ…" : undefined} />
+      <Composer onSend={onSend} busy={busy} docked placeholder={thread.flow?.kind === "interview" ? "Твой ответ…" : undefined} />
     </div>
   );
 }
 
-function GuideAnswer({ msg, reveal, interactive, onSend }: { msg: GuideMsg; reveal?: number; interactive: boolean; onSend: (t: string) => void }) {
+export function GuideAnswer({ msg, reveal, interactive, onSend }: { msg: GuideMsg; reveal?: number; interactive: boolean; onSend: (t: string) => void }) {
   // walk the blocks, spending the reveal budget: text types out, other blocks appear whole
   let budget = reveal ?? Infinity;
   const shown: { block: GuideBlock; partial?: string }[] = [];
@@ -448,7 +452,7 @@ function Breath() {
 
 /* ---------- composer ---------- */
 
-function Composer({ onSend, busy, placeholder, sticky = true }: { onSend: (t: string) => void; busy: boolean; placeholder?: string; sticky?: boolean }) {
+function Composer({ onSend, busy, placeholder, sticky = true, docked }: { onSend: (t: string) => void; busy: boolean; placeholder?: string; sticky?: boolean; docked?: boolean }) {
   const [v, setV] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const submit = (e?: FormEvent) => {
@@ -464,10 +468,16 @@ function Composer({ onSend, busy, placeholder, sticky = true }: { onSend: (t: st
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [v]);
   return (
-    <form onSubmit={submit} className={cx("z-10 mt-3", sticky ? "sticky bottom-[84px] lg:bottom-6" : "lg:sticky lg:bottom-6")}>
+    <form
+      onSubmit={submit}
+      className={cx(
+        "z-10",
+        docked ? "shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 lg:sticky lg:bottom-6 lg:mt-3 lg:px-0 lg:pb-0 lg:pt-0" : cx("mt-3", sticky ? "sticky bottom-[84px] lg:bottom-6" : "lg:sticky lg:bottom-6"),
+      )}
+    >
       <div className="glass flex items-end gap-2 rounded-[28px] p-1.5 pl-4">
         <label htmlFor="guide-input" className="sr-only">
-          Сообщение навигатору
+          Сообщение Coach
         </label>
         <textarea
           id="guide-input"

@@ -83,7 +83,7 @@ export function Gallery({
   );
 }
 
-export function Lightbox({ photos, index, onClose }: { photos: string[]; index: number | null; onClose: () => void }) {
+export function Lightbox({ photos, index, onClose, captions }: { photos: string[]; index: number | null; onClose: () => void; captions?: string[] }) {
   const [k, setK] = useState(index ?? 0);
   useEffect(() => {
     if (index !== null) setK(index);
@@ -100,7 +100,10 @@ export function Lightbox({ photos, index, onClose }: { photos: string[]; index: 
           }}
         >
           <D.Title className="sr-only">Фото {k + 1} из {photos.length}</D.Title>
-          <img src={photos[k]} alt="" className="max-h-[86dvh] max-w-full rounded-[20px] object-contain anim-pop-in" key={k} />
+          <figure key={k} className="flex max-h-[88dvh] max-w-full flex-col items-center gap-3 anim-pop-in">
+            <img src={photos[k]} alt={captions?.[k] ?? ""} className={captions ? "max-h-[76dvh] max-w-full rounded-[20px] object-contain shadow-pop" : "max-h-[86dvh] max-w-full rounded-[20px] object-contain"} />
+            {captions?.[k] && <figcaption className="max-w-[60ch] px-3 text-center text-[13px] leading-snug text-white/80">{captions[k]}</figcaption>}
+          </figure>
           <D.Close aria-label="Закрыть" className="glass absolute right-4 top-4 grid size-11 place-items-center rounded-full text-ink">
             <X className="size-5" />
           </D.Close>

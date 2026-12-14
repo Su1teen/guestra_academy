@@ -21,8 +21,8 @@ for (const w of [1440, 390]) {
   page.on("pageerror", (e) => errors.push(`[${w}] pageerror: ${e.message}`));
   const idle = async () => { await page.waitForTimeout(800); await page.waitForFunction(() => !document.body.innerText.includes("думает…") && !document.body.innerText.includes("отвечает…"), null, { timeout: 15000 }); };
   const say = async (text) => {
-    await page.getByLabel("Сообщение навигатору").fill(text);
-    await page.getByLabel("Сообщение навигатору").press("Enter");
+    await page.getByLabel("Сообщение Coach").fill(text);
+    await page.getByLabel("Сообщение Coach").press("Enter");
     await page.waitForTimeout(200);
     await idle();
   };
@@ -30,7 +30,7 @@ for (const w of [1440, 390]) {
   await page.goto(BASE + "/guide", { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: /Привет/ }).waitFor({ timeout: 15000 });
   must((await page.getByRole("heading", { name: /Привет/ }).count()) === 1, `[${w}] welcome greeting`);
-  must((await page.getByRole("img", { name: "Навигатор" }).count()) >= 1, `[${w}] water orb`);
+  must((await page.getByRole("img", { name: "Coach" }).count()) >= 1, `[${w}] water orb`);
 
   // topics
   await page.getByRole("button", { name: /Что прокачать/ }).first().click();
@@ -80,7 +80,7 @@ for (const w of [1440, 390]) {
   }
   // persistence
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByText("Навигатор", { exact: true }).last().waitFor({ timeout: 15000 });
+  await page.getByText("Coach", { exact: true }).last().waitFor({ timeout: 15000 });
   await page.waitForTimeout(500);
   must(/Похоже, тебе подойдёт/.test(await page.locator("main").innerText()), `[${w}] conversation survives reload`);
   await ctx.close();

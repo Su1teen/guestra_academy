@@ -165,7 +165,7 @@ export function SkillsPage() {
             <CompetencyHexagon axes={axes} title="Твои навыки" subtitle="Экзамены и практика против цели роли" planText={planText} />
             <Link to="/guide" className="group flex items-center gap-3 rounded-[22px] bg-surface p-2.5 pr-4 shadow-card transition-transform hover:-translate-y-0.5">
               <WaterOrb size={44} interactive={false} />
-              <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-ink">Что прокачать дальше? Спроси навигатора</span>
+              <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-ink">Что прокачать дальше? Спроси Coach</span>
               <ChevronRight className="size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           </div>
