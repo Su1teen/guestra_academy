@@ -82,7 +82,16 @@ for (const w of [1440, 1024, 390]) {
 
   // Coach
   await page.evaluate(() => window.scrollTo(0, 0));
-  if (wide) must((await page.getByRole("complementary", { name: "Coach" }).count()) === 1, `[${w}] Coach sits beside the page`);
+  if (wide) {
+    must((await page.getByRole("complementary", { name: "Coach" }).count()) === 1, `[${w}] Coach sits beside the page`);
+    // it can be tucked away into the orb and brought back
+    await page.getByRole("complementary", { name: "Coach" }).getByRole("button", { name: "Закрыть" }).click();
+    await page.waitForTimeout(300);
+    must((await page.getByRole("complementary", { name: "Coach" }).count()) === 0, `[${w}] Coach hides on click`);
+    await page.getByRole("button", { name: "Coach: открыть чат" }).click();
+    await page.waitForTimeout(400);
+    must((await page.getByRole("complementary", { name: "Coach" }).count()) === 1, `[${w}] the orb brings Coach back`);
+  }
   else {
     await page.getByRole("button", { name: /Спросить Coach/ }).last().click();
     await page.getByRole("dialog").waitFor({ timeout: 5000 });

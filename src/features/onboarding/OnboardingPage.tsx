@@ -59,17 +59,19 @@ export function OnboardingPage() {
   const lg = useMedia("(min-width: 1024px)");
   const chat = useCoachChat();
   const [sheet, setSheet] = useState(false);
+  const [dock, setDock] = useState(true); // wide screens: the side panel can be tucked away into the orb
   const [view, setView] = useState<number | null>(null);
   const { hash } = useLocation();
 
   const askCoach = (q?: string) => {
     if (q) chat.send(q);
-    if (!xl) setSheet(true);
+    if (xl) setDock(true);
+    else setSheet(true);
   };
 
   // the orb in the tab bar opens this page's Coach
   useEffect(() => {
-    const on = () => !xl && setSheet(true);
+    const on = () => (xl ? setDock(true) : setSheet(true));
     window.addEventListener(COACH_OPEN, on);
     return () => window.removeEventListener(COACH_OPEN, on);
   }, [xl]);
@@ -84,7 +86,7 @@ export function OnboardingPage() {
 
   return (
     <ViewCtx.Provider value={(k) => setView(KEYS.indexOf(k))}>
-      <div className="mx-auto max-w-[1320px] pb-10 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
+      <div className={cx("mx-auto max-w-[1320px] pb-10 xl:grid xl:gap-8", xl && dock ? "xl:grid-cols-[minmax(0,1fr)_340px]" : "xl:grid-cols-[minmax(0,1fr)]")}>
         <div className="min-w-0">
           <Hero onAsk={() => askCoach("Расскажи про Rixos")} />
 
@@ -110,13 +112,24 @@ export function OnboardingPage() {
           <Sources />
         </div>
 
-        {xl && (
-          <aside aria-label="Coach" className="sticky top-6 h-[calc(100dvh-48px)] self-start">
-            <CoachPanel chat={chat} className="h-full overflow-hidden rounded-[28px] bg-surface shadow-card" />
+        {xl && dock && (
+          <aside aria-label="Coach" className="sticky top-6 h-[calc(100dvh-48px)] self-start anim-pop-in">
+            <CoachPanel chat={chat} onClose={() => setDock(false)} className="h-full overflow-hidden rounded-[28px] bg-surface shadow-card" />
           </aside>
         )}
       </div>
 
+      {xl && !dock && (
+        <button
+          type="button"
+          onClick={() => setDock(true)}
+          aria-label="Coach: открыть чат"
+          title="Coach"
+          className="glass fixed bottom-6 right-6 z-40 grid size-[68px] place-items-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95 anim-pop-in"
+        >
+          <WaterOrb size={60} mood={chat.mood} interactive={false} />
+        </button>
+      )}
       {!xl && !sheet && (
         <button
           type="button"
@@ -338,7 +351,7 @@ function History() {
   return (
     <Chapter id="history" kicker="История" title="От Антальи до Астаны">
       <ol className="relative ml-2 border-l-2 border-line pl-6">{HISTORY.slice(0, FIRST).map((h, i) => row(h, i))}</ol>
-      <div className={cx("relative overflow-hidden transition-[max-height] duration-700 ease-out", all ? "max-h-[1600px]" : "max-h-[230px]")}>
+      <div className={cx("relative overflow-hidden transition-[max-height] duration-700 ease-out", all ? "max-h-[1600px]" : "max-h-[150px]")}>
         <ol
           inert={!all}
           aria-hidden={!all}
