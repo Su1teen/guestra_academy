@@ -330,8 +330,8 @@ function ToolsInput({ tools, onChange }: { tools: string[]; onChange: (t: string
         ))}
       </div>
       <div className="mt-2 flex gap-2">
-        <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} placeholder="Например, Opera PMS" className={cx(field, "max-w-[260px] flex-1")} />
-        <Button variant="secondary" onClick={add}>
+        <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} placeholder="Например, Opera PMS" className={cx(field, "min-w-0 max-w-[260px] flex-1")} />
+        <Button variant="secondary" onClick={add} className="shrink-0">
           Добавить
         </Button>
       </div>

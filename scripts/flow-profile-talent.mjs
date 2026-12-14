@@ -42,7 +42,7 @@ must(t.includes("Материалы") && t.includes("Практика"), "univer
 await page.goto(`${BASE}/skills?tab=edit`); await page.waitForTimeout(300);
 await page.locator("label", { hasText: "Город" }).locator("input").fill("Астана");
 await page.getByRole("button", { name: "Сохранить профиль и обновить CV" }).click();
-await page.getByRole("tab", { name: /Резюме/i }).click(); await page.waitForTimeout(200);
+await page.goto(`${BASE}/skills/cv`); await page.getByRole("heading", { name: "Резюме" }).waitFor(); await page.waitForTimeout(200);
 t = await text();
 must(t.includes("Астана") && /подтверждённые навыки/i.test(t), "CV updates and shows confirmed skills, not a rating");
 

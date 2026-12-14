@@ -33,7 +33,11 @@ function VideoPlayer({ lesson }: { lesson: Lesson }) {
           />
         ) : (
           <>
-            <img src={lesson.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+            {v.clip && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? (
+              <video src={v.clip} poster={v.clip.replace(/\.webm$/, ".webp")} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-90" />
+            ) : (
+              <img src={lesson.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+            )}
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <button
                 onClick={() => setLoaded(true)}

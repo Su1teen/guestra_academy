@@ -1,12 +1,19 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
-import * as Tabs from "@radix-ui/react-tabs";
+import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import {
+  ArrowLeft,
   Award,
   ChevronRight,
+  Compass,
+  Eye,
+  FileText,
+  History,
   Printer,
   Share2,
+  TrendUp,
+  type AppIcon,
 } from "@/ui/icons";
+import { WaterOrb } from "@/ui/WaterOrb";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -63,10 +70,28 @@ function SkillRow({ st, onOpen }: { st: SkillState; onOpen: () => void }) {
   );
 }
 
+/*
+ * «Я» — docs/handoff/PHASE-8.md. One calm overview (orb, hexagon, six doors);
+ * every detailed part opens as its own page under /skills/:section.
+ */
+const SECTIONS = ["skills", "cv", "certificates", "history", "visibility", "path", "edit"] as const;
+type Section = (typeof SECTIONS)[number];
+const OLD_TAB: Record<string, Section> = { certificates: "certificates", talent: "visibility", cv: "cv", edit: "edit" };
+const SECTION_TITLE: Record<Section, string> = {
+  skills: "Навыки",
+  cv: "Резюме",
+  certificates: "Сертификаты",
+  history: "История",
+  visibility: "Видимость и поиск",
+  path: "Карьерный трек",
+  edit: "Данные профиля",
+};
+
 export function SkillsPage() {
   const s = useApp();
-  const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") ?? "overview";
+  const [params] = useSearchParams();
+  const { section } = useParams();
+  const oldTab = params.get("tab");
   const cov = roleCoverage(s, LEARNER_ID);
   const states = skillStates(s, LEARNER_ID);
   const { axes, planText } = competencyHexagon(s, LEARNER_ID);
@@ -126,38 +151,63 @@ export function SkillsPage() {
       ].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
     : [];
 
-  const setTab = (v: string) => setParams(v === "overview" ? {} : { tab: v }, { replace: true });
-  const tabCls =
-    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
+  // old links (?tab=…) keep working
+  if (oldTab && OLD_TAB[oldTab]) return <Navigate to={`/skills/${OLD_TAB[oldTab]}`} replace />;
+  if (section && !SECTIONS.includes(section as Section)) return <Navigate to="/skills" replace />;
+  const sec = section as Section | undefined;
+
+  if (!sec)
+    return (
+      <div className="animate-in">
+        <ProfileHero certificates={passedAttempts.length} />
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="flex min-w-0 flex-col gap-3">
+            <CompetencyHexagon axes={axes} title="Твои навыки" subtitle="Экзамены и практика против цели роли" planText={planText} />
+            <Link to="/guide" className="group flex items-center gap-3 rounded-[22px] bg-surface p-2.5 pr-4 shadow-card transition-transform hover:-translate-y-0.5">
+              <WaterOrb size={44} interactive={false} />
+              <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-ink">Что прокачать дальше? Спроси навигатора</span>
+              <ChevronRight className="size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
+          <nav aria-label="Разделы профиля">
+            <ul className="flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card">
+              <Door to="/skills/skills" icon={TrendUp} title="Навыки" sub={`подтверждено ${cov.confirmed} из ${cov.total}`} />
+              <Door to="/skills/cv" icon={FileText} title="Резюме" sub="посмотреть и скачать PDF" />
+              <Door
+                to="/skills/certificates"
+                icon={Award}
+                title="Сертификаты"
+                sub={passedAttempts.length ? `${passedAttempts.length} · последний ${fmtDate(passedAttempts[0].submittedAt, true)}` : "пока нет — сдай экзамен"}
+              />
+              <Door to="/skills/history" icon={History} title="История" sub={`${activity.xp} XP · за 30 дней +${activity.delta30d}`} />
+              <Door
+                to="/skills/visibility"
+                icon={Eye}
+                title="Видимость и поиск"
+                sub={
+                  s.profile.availability === "not_looking"
+                    ? "поиск выключен"
+                    : s.profile.talent.visibility === "anonymous"
+                      ? `компании видят «${s.profile.talent.alias}»`
+                      : "компании видят имя"
+                }
+              />
+              <Door to="/skills/path" icon={Compass} title="Карьерный трек" sub={`сейчас: ${cov.profile?.title ?? "—"}`} />
+            </ul>
+          </nav>
+        </div>
+      </div>
+    );
 
   return (
     <div className="animate-in">
-      <ProfileHero onTab={setTab} certificates={passedAttempts.length} />
+      <Link to="/skills" className="mb-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden />Я
+      </Link>
+      <h1 className="mb-6 font-display text-[28px] font-bold tracking-tight text-ink md:text-[34px]">{SECTION_TITLE[sec]}</h1>
 
-      {/* Profile Navigation Tabs */}
-      <Tabs.Root value={tab} onValueChange={setTab} className="mt-6">
-        <Tabs.List aria-label="Разделы профиля" className="no-scrollbar mb-6 flex gap-1.5 overflow-x-auto">
-          <Tabs.Trigger value="overview" className={tabCls}>
-            Навыки
-          </Tabs.Trigger>
-          <Tabs.Trigger value="certificates" className={tabCls}>
-            Сертификаты
-          </Tabs.Trigger>
-          <Tabs.Trigger value="talent" className={tabCls}>
-            Для компаний
-          </Tabs.Trigger>
-          <Tabs.Trigger value="cv" className={tabCls}>
-            Резюме
-          </Tabs.Trigger>
-          <Tabs.Trigger value="edit" className={tabCls}>
-            Данные
-          </Tabs.Trigger>
-        </Tabs.List>
-
-        {/* TAB 1: OVERVIEW — Hexagon + Rating History + Certificates + Skills */}
-        <Tabs.Content value="overview" className="flex flex-col gap-7">
-          {/* Role coverage + detailed skills + career ladder */}
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
+        {sec === "skills" && (
+          <div className="flex flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-6">
               <Panel className="overflow-hidden">
                 <div className="border-b border-line p-5">
@@ -221,79 +271,21 @@ export function SkillsPage() {
                 </Panel>
               )}
             </div>
-
-            <aside className="flex flex-col gap-6">
-              <CareerPath />
-            </aside>
           </div>
-          {/* Certificates strip (Coursera Accomplishments) */}
-          <section aria-labelledby="certs-strip">
-            <div className="mb-3.5 flex items-baseline justify-between gap-4">
-              <h2 id="certs-strip" className="text-[19px] font-bold tracking-tight text-ink">
-                Сертификаты и достижения
-              </h2>
-              <button onClick={() => setTab("certificates")} className="text-[13.5px] font-semibold text-brand-700 hover:text-brand-900">
-                Все сертификаты →
-              </button>
-            </div>
-            {passedAttempts.length === 0 ? (
-              <Panel className="p-6 text-center text-[14px] text-ink-muted">
-                Сдай итоговый экзамен программы — первый сертификат появится в профиле и CV.
-              </Panel>
-            ) : (
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {passedAttempts.map((a) => {
-                  const exam = examById[a.examId];
-                  const program = exam.programId ? programById[exam.programId] : undefined;
-                  return (
-                    <li key={a.id}>
-                      <Link
-                        to={`/skills/credential/${a.id}`}
-                        className="card-interactive group flex h-full flex-col justify-between p-5"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
-                              <Award className="size-5" aria-hidden />
-                            </span>
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700 tabular">
-                              {Math.round(a.score ?? 0)} / 100
-                            </span>
-                          </div>
-                          <h3 className="mt-3.5 text-[16px] font-bold leading-snug text-ink group-hover:text-brand-900">
-                            {program?.title ?? exam.title}
-                          </h3>
-                          <p className="mt-1 text-[13px] text-ink-muted">
-                            Guestra Academy · {fmtDate(a.submittedAt, true)}
-                          </p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12.5px] font-semibold text-brand-700">
-                          <span>Открыть сертификат</span>
-                          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+        )}
 
-          {/* Competency hexagon and activity — deeper, below the fold */}
-          <div className="grid gap-6 xl:grid-cols-2">
-            <CompetencyHexagon
-              axes={axes}
-              title="Профиль компетенций сотрудника"
-              subtitle="Результаты экзаменов и практики против целевого уровня"
-              planText={planText}
-            />
+        {sec === "path" && <div className="max-w-[560px]"><CareerPath /></div>}
+        {sec === "history" && (
+          <div className="flex max-w-[760px] flex-col gap-3">
             <ActivityCard activity={activity} />
+            <Link to="/intelligence" className="inline-flex items-center gap-1 self-start text-[14px] font-semibold text-ink-muted hover:text-ink">
+              Подробная динамика по неделям
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
           </div>
+        )}
 
-        </Tabs.Content>
-
-        {/* TAB 2: CERTIFICATES */}
-        <Tabs.Content value="certificates">
+        {sec === "certificates" && (<div>
           {passedAttempts.length === 0 ? (
             <Panel className="p-8 text-center">
               <p className="text-[16px] font-bold text-ink">Сертификатов пока нет</p>
@@ -358,22 +350,11 @@ export function SkillsPage() {
               })}
             </div>
           )}
-        </Tabs.Content>
+        </div>)}
 
-        {/* TAB 3: LIVE CV */}
-        <Tabs.Content value="talent">
-          <TalentProfileTab />
-        </Tabs.Content>
-
-        <Tabs.Content value="cv">
-          <ResumeView candidate={candidate} />
-        </Tabs.Content>
-
-        {/* TAB 4: PROFILE EDITOR */}
-        <Tabs.Content value="edit">
-          <ProfileEditor />
-        </Tabs.Content>
-      </Tabs.Root>
+        {sec === "visibility" && <TalentProfileTab />}
+        {sec === "cv" && <ResumeView candidate={candidate} />}
+        {sec === "edit" && <ProfileEditor />}
 
       {/* Skill evidence drawer */}
       <Drawer open={!!opened} onOpenChange={(o) => !o && setOpenSkill(null)} title="Доказательства навыка" side="right">
@@ -425,5 +406,22 @@ export function SkillsPage() {
         )}
       </Drawer>
     </div>
+  );
+}
+
+function Door({ to, icon: Icon, title, sub }: { to: string; icon: AppIcon; title: string; sub: string }) {
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <Link to={to} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-surface-muted md:px-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-ink transition-colors group-hover:bg-accent group-hover:text-accent-ink">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15.5px] font-semibold text-ink">{title}</span>
+          <span className="block truncate text-[13px] text-ink-subtle">{sub}</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+    </li>
   );
 }

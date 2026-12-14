@@ -139,7 +139,7 @@ export function SeekerTalent() {
       <header className="mb-4 flex items-center justify-between gap-3">
         <h1 className="font-display text-[28px] font-bold tracking-tight text-ink md:text-[32px]">Поиск</h1>
         <Link
-          to="/skills?tab=talent"
+          to="/skills/visibility"
           className="inline-flex h-9 items-center gap-2 rounded-full bg-surface-muted px-3.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink"
           title={
             self.talent.excludedEmployerIds.length

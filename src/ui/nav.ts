@@ -18,6 +18,7 @@ import {
   Settings,
   ShieldCheck,
   User,
+  Compass,
   type AppIcon,
 } from "@/ui/icons";
 import type { DemoRole } from "@/domain/types";
@@ -40,6 +41,8 @@ export interface NavItem {
   badge?: boolean;
   /** Drawn as the user's mini orb instead of an icon («Я»). */
   orb?: boolean;
+  /** Drawn as the Navigator's water orb. On the phone it is the round button next to the capsule. */
+  water?: boolean;
 }
 
 /**
@@ -50,6 +53,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
   learner: {
     primary: [
       { to: "/", label: "Для тебя", icon: Cards, end: true, mobile: true },
+      { to: "/guide", label: "Навигатор", icon: Compass, water: true },
       { to: "/talent", label: "Поиск", icon: Search, match: ["/talent/vacancy", "/talent/company"], except: ["/talent/chat"], search: true },
       { to: "/learning", label: "Учёба", icon: GraduationCap, mobile: true },
       { to: "/talent/chat", label: "Чаты", icon: ChatsCircle, mobile: true, badge: true },
@@ -59,7 +63,6 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/simulation", label: "Практика", icon: Gamepad2 },
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck },
       { to: "/standards", label: "Стандарты", icon: BookMarked },
-      { to: "/intelligence", label: "Моя динамика", icon: BarChart3 },
       { to: "/settings", label: "Настройки", icon: Settings },
     ],
   },

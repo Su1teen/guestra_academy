@@ -110,7 +110,7 @@ export function CredentialPage() {
   return (
     <div className="animate-in">
       <div className="mx-auto mb-6 flex max-w-[920px] flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/skills?tab=certificates" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+        <Link to="/skills/certificates" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
           Все сертификаты
         </Link>

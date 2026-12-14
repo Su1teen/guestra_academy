@@ -190,7 +190,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "через 2 недели",
     summary: "Стойка приёма делового отеля: заезды групп, корпоративные счета, работа в PMS. Научим Night Audit.",
     status: "open",
-    photo: "/assets/articles/02-reservation-change.webp",
+    photo: "/assets/photos/room-key.webp",
   },
   {
     id: "v-102",

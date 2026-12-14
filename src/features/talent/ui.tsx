@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   Bookmark,
@@ -35,6 +35,24 @@ export function useSelf(): TalentCandidate {
 }
 
 export { talentBadge } from "@/engine/talent";
+
+/** Photos for a vacancy: its own, then the employer's (no duplicates). */
+export function vacancyPhotos(v: { photo: string }, e?: { photo: string }): string[] {
+  return [...new Set([v.photo, e?.photo].filter(Boolean) as string[])];
+}
+
+/** True on desktop widths (lg). Used where touch and mouse need different gestures. */
+export function useDesktop(): boolean {
+  const q = "(min-width: 1024px)";
+  const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return m;
+}
 
 const TONES = [
   "bg-brass-soft text-brass-ink",

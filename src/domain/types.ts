@@ -74,6 +74,8 @@ export interface VideoSource {
   url: string;
   author?: string;
   originalTitle?: string;
+  /** Short silent loop shown in place of the cover before the lesson is opened (own media, in /public). */
+  clip?: string;
 }
 
 export interface Lesson {

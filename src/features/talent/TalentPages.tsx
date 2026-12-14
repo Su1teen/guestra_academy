@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Gallery } from "@/ui/Gallery";
 import { Link, useParams } from "react-router";
 import {
   ArrowLeft,
@@ -24,7 +25,7 @@ import {
 } from "@/engine/talent";
 import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { EvidenceMark } from "../careers/CareersPage";
-import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf } from "./ui";
+import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf, vacancyPhotos } from "./ui";
 
 const BackLink = ({
   to,
@@ -71,17 +72,12 @@ export function VacancyPage() {
       <BackLink to="/talent?tab=all">Вакансии</BackLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-7">
-          <div className="relative overflow-hidden rounded-[28px] bg-video-bg">
-            <img
-              src={v.photo}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-            />
+          <Gallery photos={vacancyPhotos(v, e)} rounded="rounded-[28px]" className="min-h-[420px] md:min-h-[480px]">
             <div
               className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
               aria-hidden
             />
-            <div className="relative flex min-h-[420px] flex-col justify-between p-6 text-white md:min-h-[480px] md:p-8">
+            <div className="relative flex h-full min-h-[420px] flex-col justify-between p-6 text-white md:min-h-[480px] md:p-8">
               <div className="flex justify-end">
                 <StateTag state={c.state} side="candidate" />
               </div>
@@ -110,7 +106,7 @@ export function VacancyPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </Gallery>
 
           <section>
             <p className="max-w-[70ch] text-[16px] leading-relaxed text-ink">

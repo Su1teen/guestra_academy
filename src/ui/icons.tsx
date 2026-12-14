@@ -104,6 +104,13 @@ import {
   Sun as PSun,
   Monitor as PMonitor,
   ShootingStar as PShootingStar,
+  Compass as PCompass,
+  Wind as PWind,
+  Microphone as PMicrophone,
+  ClockCounterClockwise as PClockCounterClockwise,
+  DownloadSimple as PDownloadSimple,
+  TrendUp as PTrendUp,
+  Images as PImages,
   type Icon as PhosphorIcon,
   type IconWeight,
 } from "@phosphor-icons/react";
@@ -223,5 +230,12 @@ export const Moon = wrap(PMoon);
 export const Sun = wrap(PSun);
 export const Monitor = wrap(PMonitor);
 export const ShootingStar = wrap(PShootingStar);
+export const Compass = wrap(PCompass);
+export const Wind = wrap(PWind);
+export const Microphone = wrap(PMicrophone);
+export const History = wrap(PClockCounterClockwise);
+export const Download = wrap(PDownloadSimple);
+export const TrendUp = wrap(PTrendUp);
+export const Images = wrap(PImages);
 /** Filled variants for active states. */
 export const fill = (I: AppIcon): AppIcon => (p: IconProps) => <I {...p} weight="fill" />;

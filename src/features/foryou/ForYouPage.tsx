@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
-  ArrowRight,
   Bookmark,
   Cards,
   Check,
@@ -19,7 +18,9 @@ import { candidateQueue, fmtSalary, EMPLOYMENT_LABEL, type VacancyCard } from "@
 import type { Vacancy } from "@/domain/types";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { activityInfo } from "../common";
-import { EmployerMark, MatchDialog, useSelf, useSwipe } from "../talent/ui";
+import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos } from "../talent/ui";
+import { Gallery } from "@/ui/Gallery";
+import { WaterOrb } from "@/ui/WaterOrb";
 
 /*
  * «Для тебя» — the student's home (docs/redesign/PLAN.md §4.1).
@@ -183,12 +184,12 @@ export function ForYouPage() {
           <Quiet
             title="Ты не в поиске"
             text="Компании не видят профиль, подбор выключен. Учёба работает как обычно."
-            action={<ButtonLink to="/skills?tab=talent">Включить поиск</ButtonLink>}
+            action={<ButtonLink to="/skills/visibility">Включить поиск</ButtonLink>}
           />
         ) : view === "grid" ? (
           <Grid cards={queue} />
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:mx-auto lg:max-w-[660px] xl:max-w-none xl:grid-cols-[minmax(0,660px)_300px] xl:justify-center xl:gap-10">
             <div className="min-w-0">
               {top ? (
                 <Deck key={top.vacancy.id} card={top} next={queue[1]} leaving={leaving} onFly={fly} />
@@ -216,11 +217,11 @@ export function ForYouPage() {
                 />
               )}
             </div>
-            <SidePanel card={top} queue={queue} />
+            <SidePanel queue={queue} />
           </div>
         )}
 
-        <ContinueLearning className={cx(view === "deck" && "lg:hidden", "mt-5")} />
+        <ContinueLearning className={cx(view === "deck" && "xl:hidden", "mx-auto mt-5 lg:max-w-[660px] xl:max-w-none")} />
       </div>
 
       {toast && (
@@ -267,25 +268,30 @@ function Deck({
   onFly: (d: "left" | "right" | "save") => void;
 }) {
   const { vacancy: v, employer: e, cond } = card;
+  const navigate = useNavigate();
+  const desktop = useDesktop();
   const sw = useSwipe(
     () => onFly("left"),
     () => onFly("right"),
   );
   const fit = cond.misses.length === 0;
   const hint = sw.dx > 40 ? "right" : sw.dx < -40 ? "left" : null;
+  const open = () => navigate(`/talent/vacancy/${v.id}`);
+  const photos = vacancyPhotos(v, e);
   return (
     <div>
       <div className="relative">
         {/* the next card peeks behind */}
         {next && (
-          <div aria-hidden className="absolute inset-x-4 -bottom-2 top-3 overflow-hidden rounded-[32px] bg-surface-muted opacity-70">
+          <div aria-hidden className="absolute inset-x-4 -bottom-2 top-3 overflow-hidden rounded-[32px] bg-surface-muted opacity-70 lg:inset-x-6 lg:-bottom-3">
             <img src={next.vacancy.photo} alt="" className="size-full object-cover opacity-50" />
           </div>
         )}
         <article
           aria-labelledby={`deck-${v.id}`}
           className={cx(
-            "relative h-[calc(100dvh-268px)] min-h-[400px] touch-pan-y overflow-hidden rounded-[32px] bg-video-bg shadow-pop lg:h-[calc(100dvh-210px)] lg:max-h-[760px] lg:min-h-[520px]",
+            "relative h-[calc(100dvh-268px)] min-h-[400px] touch-pan-y overflow-hidden rounded-[32px] bg-video-bg shadow-pop",
+            "lg:flex lg:h-auto lg:min-h-0 lg:flex-col lg:bg-surface",
             leaving === "left" ? "anim-out-left" : leaving === "right" ? "anim-out-right" : "anim-card-in",
           )}
           style={{
@@ -294,26 +300,32 @@ function Deck({
           }}
           {...sw.handlers}
         >
-          <img src={v.photo} alt="" draggable={false} className="anim-photo-in absolute inset-0 size-full object-cover" />
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" aria-hidden />
-
-          <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            {card.state === "incoming" ? (
-              <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink">
-                <span className="size-2 rounded-full bg-accent" aria-hidden />
-                {e.name} уже заинтересованы в тебе
-              </span>
-            ) : (
-              <span />
-            )}
-            {v.trains && <span className="glass shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink">Обучают</span>}
-          </div>
+          {/* photo: the whole card on the phone, a gallery on top on the desktop. Tap opens the vacancy. */}
+          <Gallery
+            photos={desktop ? photos : photos.slice(0, 1)}
+            onOpen={open}
+            rounded="rounded-none"
+            className="absolute inset-0 lg:relative lg:inset-auto lg:aspect-[16/10] lg:max-h-[calc(100dvh-470px)] lg:min-h-[300px] lg:w-full"
+          >
+            <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" aria-hidden />
+            <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 lg:top-5 lg:inset-x-4">
+              {card.state === "incoming" ? (
+                <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink">
+                  <span className="size-2 rounded-full bg-accent" aria-hidden />
+                  {e.name} уже заинтересованы в тебе
+                </span>
+              ) : (
+                <span />
+              )}
+              {v.trains && <span className="glass shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink">Обучают</span>}
+            </div>
+          </Gallery>
 
           {hint && (
             <span
               aria-hidden
               className={cx(
-                "absolute top-1/3 grid size-20 place-items-center rounded-full",
+                "absolute top-1/3 z-[3] grid size-20 place-items-center rounded-full",
                 hint === "right" ? "right-6 bg-accent text-accent-ink" : "left-6 bg-surface text-ink",
               )}
             >
@@ -321,13 +333,13 @@ function Deck({
             </span>
           )}
 
-          {/* glass sheet */}
-          <div className="glass absolute inset-x-2.5 bottom-2.5 rounded-[26px] p-4 text-ink lg:inset-x-3.5 lg:bottom-3.5 lg:p-5">
+          {/* phone: glass sheet over the photo */}
+          <div className="glass absolute inset-x-2.5 bottom-2.5 z-[2] rounded-[26px] p-4 text-ink lg:hidden">
             <Link to={`/talent/company/${e.id}`} className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-ink-muted hover:text-ink">
               <EmployerMark employer={e} className="size-7 rounded-full text-[11px]" />
               {e.name}
             </Link>
-            <h2 id={`deck-${v.id}`} className="mt-1.5 font-display text-[24px] font-bold leading-[1.12] tracking-tight lg:text-[32px]">
+            <h2 id={desktop ? undefined : `deck-${v.id}`} className="mt-1.5 font-display text-[24px] font-bold leading-[1.12] tracking-tight">
               <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
                 {v.title}
               </Link>
@@ -340,10 +352,46 @@ function Deck({
               <span className="truncate">{fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : cond.misses.map((m) => ty(m.label)).join("; ")}</span>
             </p>
           </div>
+
+          {/* desktop: details inside the card, under the photo */}
+          <div className="hidden px-7 pb-6 pt-5 lg:block">
+            <div className="flex items-center justify-between gap-3">
+              <Link to={`/talent/company/${e.id}`} className="inline-flex min-w-0 items-center gap-2.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+                <EmployerMark employer={e} className="size-8 rounded-full text-[12px]" />
+                <span className="truncate">{e.name}</span>
+              </Link>
+              <span className="shrink-0 font-display text-[20px] font-bold text-ink tabular">{fmtSalary(v)}</span>
+            </div>
+            <h2 id={desktop ? `deck-${v.id}` : undefined} className="mt-2 font-display text-[30px] font-bold leading-[1.1] tracking-tight text-ink">
+              <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
+                {v.title}
+              </Link>
+            </h2>
+            <p className="mt-1 text-[14.5px] text-ink-muted">
+              {v.city} · {v.schedule} · {EMPLOYMENT_LABEL[v.employment].toLowerCase()} · выход {v.startWhen}
+            </p>
+            <p className={cx("mt-4 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>
+              {fit ? `Подходят твои условия: ${cond.met} из ${cond.total}` : `Совпадает ${cond.met} из ${cond.total} условий`}
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Почему тебе">
+              {cond.rows.map((r) => (
+                <li
+                  key={r.key}
+                  className={cx(
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium",
+                    r.status === "ok" ? "bg-accent-soft text-ink" : r.status === "discuss" ? "bg-warning-soft text-ink" : "bg-surface-muted text-ink-muted",
+                  )}
+                >
+                  {r.status === "ok" ? <Check className="size-3.5 text-accent-text" weight="bold" aria-hidden /> : <CircleAlert className="size-3.5 text-warning" weight="bold" aria-hidden />}
+                  {ty(r.label)}
+                </li>
+              ))}
+            </ul>
+          </div>
         </article>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-4">
+      <div className="mt-4 flex items-center justify-center gap-4 lg:mt-5">
         <RoundBtn label="Пропустить" onClick={() => onFly("left")} className="size-14 bg-surface text-ink">
           <X className="size-6" weight="bold" />
         </RoundBtn>
@@ -379,47 +427,34 @@ function RoundBtn({ label, onClick, className, children }: { label: string; onCl
 }
 
 /* ---------- side panel (desktop) ---------- */
-function SidePanel({ card, queue }: { card?: VacancyCard; queue: VacancyCard[] }) {
-  const upcoming = queue.slice(1, 4);
+function SidePanel({ queue }: { queue: VacancyCard[] }) {
+  const upcoming = queue.slice(1, 5);
   return (
-    <aside aria-label="Подробнее" className="hidden min-w-0 flex-col gap-4 lg:flex">
-      {card && (
-        <section className="glass rounded-[24px] p-5">
-          <h2 className="text-[13px] font-semibold text-ink-subtle">Почему тебе</h2>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {card.cond.rows.map((r) => (
-              <li key={r.key} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink">
-                <span
-                  className={cx(
-                    "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full",
-                    r.status === "ok" ? "bg-success-soft text-success" : r.status === "discuss" ? "bg-warning-soft text-warning" : "bg-surface-muted text-ink-subtle",
-                  )}
-                  aria-hidden
-                >
-                  {r.status === "ok" ? <Check className="size-3" weight="bold" /> : <CircleAlert className="size-3" weight="bold" />}
-                </span>
-                {ty(r.label)}
-              </li>
-            ))}
-          </ul>
-          <Link to={`/talent/vacancy/${card.vacancy.id}`} className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-ink hover:underline">
-            Вакансия целиком
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </section>
-      )}
+    <aside aria-label="Подробнее" className="hidden min-w-0 flex-col gap-4 xl:flex">
+      <Link to="/guide" className="group flex items-center gap-3 rounded-[24px] bg-surface p-3 pr-4 shadow-card transition-transform hover:-translate-y-0.5">
+        <WaterOrb size={56} interactive={false} />
+        <span className="min-w-0">
+          <span className="block text-[14.5px] font-semibold text-ink">Не знаешь, что выбрать?</span>
+          <span className="block text-[13px] text-ink-subtle">Навигатор подскажет</span>
+        </span>
+      </Link>
 
       {upcoming.length > 0 && (
-        <section className="glass rounded-[24px] p-5">
-          <h2 className="text-[13px] font-semibold text-ink-subtle">Дальше</h2>
-          <ul className="mt-3 grid grid-cols-3 gap-2">
+        <section className="rounded-[24px] bg-surface p-4 shadow-card">
+          <h2 className="px-1 text-[13px] font-semibold text-ink-subtle">Дальше</h2>
+          <ul className="mt-2 flex flex-col gap-1">
             {upcoming.map((c) => (
               <li key={c.vacancy.id}>
-                <Link to={`/talent/vacancy/${c.vacancy.id}`} title={`${c.vacancy.title} · ${c.employer.name}`} className="group block">
-                  <span className="block aspect-square overflow-hidden rounded-[14px] bg-surface-muted">
-                    <img src={c.vacancy.photo} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+                <Link to={`/talent/vacancy/${c.vacancy.id}`} className="group flex items-center gap-3 rounded-[16px] p-1.5 transition-colors hover:bg-surface-muted">
+                  <span className="size-12 shrink-0 overflow-hidden rounded-[12px] bg-surface-muted">
+                    <img src={c.vacancy.photo} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.08]" />
                   </span>
-                  <span className="mt-1.5 block truncate text-[12px] font-medium text-ink-muted">{c.vacancy.title}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14px] font-semibold text-ink">{c.vacancy.title}</span>
+                    <span className="block truncate text-[12.5px] text-ink-subtle">
+                      {c.employer.name} · <span className="tabular">{fmtSalary(c.vacancy)}</span>
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -427,7 +462,7 @@ function SidePanel({ card, queue }: { card?: VacancyCard; queue: VacancyCard[] }
         </section>
       )}
 
-      <ContinueLearning />
+      <ContinueLearning compact />
     </aside>
   );
 }
@@ -457,7 +492,7 @@ function Grid({ cards }: { cards: VacancyCard[] }) {
 }
 
 /* ---------- continue learning (one quiet row) ---------- */
-function ContinueLearning({ className }: { className?: string }) {
+function ContinueLearning({ className, compact }: { className?: string; compact?: boolean }) {
   const s = useApp();
   const open = activeAssignments(s, LEARNER_ID)
     .map((a) => assignmentState(s, a))
@@ -468,6 +503,19 @@ function ContinueLearning({ className }: { className?: string }) {
   const next = activityInfo(current.next, s.lessons);
   const lesson = current.next.kind === "lesson" ? s.lessons.find((l) => l.id === current.next!.id) : undefined;
   const cover = lesson?.cover ?? current.program.cover;
+  if (compact)
+    return (
+      <Link to={next.to} aria-label={`Продолжить учёбу: ${next.title}`} className={cx("group flex items-center gap-3 rounded-[24px] bg-surface p-3 shadow-card transition-transform hover:-translate-y-0.5", className)}>
+        {cover && <img src={cover} alt="" className="size-12 shrink-0 rounded-[12px] object-cover" />}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] text-ink-subtle">Продолжить · шаг {current.done + 1} из {current.total}</span>
+          <span className="block truncate text-[14px] font-semibold text-ink">{next.title}</span>
+          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-surface-muted" aria-hidden>
+            <span className="block h-full rounded-full bg-accent" style={{ width: `${current.percent}%` }} />
+          </span>
+        </span>
+      </Link>
+    );
   return (
     <section aria-label="Учёба" className={cx("flex items-center gap-3 rounded-[22px] bg-surface p-2.5 pr-3 shadow-card", className)}>
       {cover && <img src={cover} alt="" className="size-14 shrink-0 rounded-[14px] object-cover" />}

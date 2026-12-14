@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import {
   ArrowLeft,
   CalendarClock,
@@ -26,7 +26,7 @@ import type { Application, TalentMessage } from "@/domain/types";
 import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
 import { ConfirmDialog, Modal } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
-import { EmployerMark, PersonMark, useCandidates } from "./ui";
+import { EmployerMark, PersonMark, useCandidates, useDesktop } from "./ui";
 
 const time = (iso: string) => iso.slice(11, 16);
 
@@ -70,6 +70,13 @@ export function ChatPage() {
   const { appId } = useParams();
   const threads = useThreads(side);
   const current = threads.find((t) => t.a.id === appId);
+  const navigate = useNavigate();
+  const desktop = useDesktop();
+  // on a wide screen an empty right pane is wasted: open the latest conversation
+  const firstId = threads[0]?.a.id;
+  useEffect(() => {
+    if (desktop && !appId && firstId) navigate(`/talent/chat/${firstId}`, { replace: true });
+  }, [desktop, appId, firstId, navigate]);
 
   if (role === "creator")
     return (

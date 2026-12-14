@@ -10,6 +10,7 @@ import { NAV, ROLE_HOME, ROLE_LABEL, isNavActive, type NavItem } from "./nav";
 import { cx } from "./primitives";
 import { Drawer } from "./dialog";
 import { Orb } from "./Orb";
+import { WaterOrb } from "./WaterOrb";
 import { MASK_COLORS, setMask, setTheme, useAppearance, type ThemePref } from "./theme";
 
 /* Shell — docs/redesign/DESIGN-SYSTEM.md §12: sidebar on desktop, glass tab capsule + round search on the phone. */
@@ -193,7 +194,9 @@ function NavRow({ item, pathname, badge, small }: { item: NavItem; pathname: str
         active ? "bg-sidebar-active font-semibold text-sidebar-text-strong" : "font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong",
       )}
     >
-      {item.orb ? (
+      {item.water ? (
+        <WaterOrb size={small ? 20 : 24} interactive={false} className="-m-0.5" />
+      ) : item.orb ? (
         <Orb size={20} className={cx(active && "ring-2 ring-ink")} />
       ) : (
         <Icon className={small ? "size-[18px]" : "size-5"} weight={active ? "fill" : "regular"} aria-hidden />
@@ -244,12 +247,28 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
 }
 
 function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
+  const role = useApp((s) => s.role);
+  const { pathname } = useLocation();
+  const searchItem = NAV[role].primary.find((i) => i.search);
+  const hasWater = NAV[role].primary.some((i) => i.water);
   return (
     <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between bg-canvas/80 px-4 backdrop-blur-xl print:hidden lg:hidden">
       <Logo compact />
-      <button type="button" onClick={onMenu} aria-label="Меню и оформление" className="rounded-full p-0.5">
-        <Orb size={32} />
-      </button>
+      <div className="flex items-center gap-1.5">
+        {hasWater && searchItem && (
+          <Link
+            to={searchItem.to}
+            aria-label="Поиск"
+            aria-current={isNavActive(searchItem, pathname) ? "page" : undefined}
+            className={cx("grid size-9 place-items-center rounded-full", isNavActive(searchItem, pathname) ? "bg-ink/[0.07] text-ink" : "text-ink-muted")}
+          >
+            <Search className="size-[21px]" aria-hidden />
+          </Link>
+        )}
+        <button type="button" onClick={onMenu} aria-label="Меню и оформление" className="rounded-full p-0.5">
+          <Orb size={32} />
+        </button>
+      </div>
     </header>
   );
 }
@@ -262,6 +281,7 @@ function TabCapsule({ onSearch }: { onSearch: () => void }) {
   const items = nav.filter((i) => i.mobile).slice(0, 4);
   const searchItem = nav.find((i) => i.search);
   const searchActive = searchItem ? isNavActive(searchItem, pathname) : pathname.startsWith("/search");
+  const water = nav.find((i) => i.water);
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-end gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))] print:hidden lg:hidden">
       <nav aria-label="Мобильная навигация" className="glass pointer-events-auto flex h-[62px] min-w-0 flex-1 items-center justify-around rounded-full px-1.5">
@@ -290,7 +310,16 @@ function TabCapsule({ onSearch }: { onSearch: () => void }) {
           );
         })}
       </nav>
-      {searchItem ? (
+      {water ? (
+        <Link
+          to={water.to}
+          aria-label={water.label}
+          aria-current={isNavActive(water, pathname) ? "page" : undefined}
+          className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+        >
+          <WaterOrb size={50} interactive={false} />
+        </Link>
+      ) : searchItem ? (
         <Link
           to={searchItem.to}
           aria-label="Поиск"

@@ -104,6 +104,7 @@ export const lessons: Lesson[] = [
       kind: "drive",
       id: "1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci",
       url: "https://drive.google.com/file/d/1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci/view",
+      clip: "/assets/video/reservation-change.webm",
     },
     relatedIds: ["L05"],
     practiceId: "S02",

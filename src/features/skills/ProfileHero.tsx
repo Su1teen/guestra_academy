@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { Check, EyeOff, FileText, MapPin, PenLine } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { skillById } from "@/data/skills";
 import { employerById } from "@/data/hiring";
-import { roleCoverage, skillStates } from "@/engine/derive";
+import { skillStates } from "@/engine/derive";
 import { learnerAsTalentCandidate } from "@/engine/rating";
-import { employerView, fmtMoney } from "@/engine/talent";
+import { employerView } from "@/engine/talent";
 import { LEARNER_ID } from "@/data/org";
 import { Button, cx } from "@/ui/primitives";
 import { Orb } from "@/ui/Orb";
@@ -17,26 +17,20 @@ import { AVAILABILITY_META } from "./ProfileEditorAndCv";
  * «Вижу я» shows the real profile; «Видят компании» renders employerView() — the same function companies get,
  * so the preview cannot drift from what is actually shown.
  */
-export function ProfileHero({ onTab, certificates }: { onTab: (t: string) => void; certificates: number }) {
+export function ProfileHero({ certificates }: { certificates: number }) {
+  const navigate = useNavigate();
+  const onTab = (t: string) => navigate(`/skills/${t}`);
   const s = useApp();
   const [lens, setLens] = useState<"me" | "them">("me");
   const candidate = learnerAsTalentCandidate(s);
   const view = employerView(candidate);
   const t = s.profile.talent;
   const states = skillStates(s, LEARNER_ID);
-  const cov = roleCoverage(s, LEARNER_ID);
   const av = AVAILABILITY_META[s.profile.availability];
   const confirmed = states.filter((x) => x.status === "confirmed");
-  const growing = cov.required.filter((x) => x.status === "developing" || x.status === "recheck" || x.status === "practice");
   const them = lens === "them";
   const hidden = s.profile.availability === "not_looking";
 
-  const looking = [
-    t.schedules.length ? `График ${t.schedules.join(", ")}` : null,
-    t.cities.length ? t.cities.join(", ") : null,
-    `от ${fmtMoney(t.salaryMin)}${t.salaryFlexible ? ", обсуждаемо" : ""}`,
-    t.startWhen || null,
-  ].filter(Boolean) as string[];
 
   return (
     <section aria-label="Профиль" className="overflow-hidden rounded-[32px] bg-surface shadow-card">
@@ -70,7 +64,7 @@ export function ProfileHero({ onTab, certificates }: { onTab: (t: string) => voi
             {them && view.anonymous && <EyeOff className="size-7 text-ink/70" aria-hidden />}
           </Orb>
           <div className="flex gap-2 pb-1">
-            <Button variant="secondary" size="sm" icon={PenLine} onClick={() => onTab("edit")}>
+            <Button variant="secondary" size="sm" icon={PenLine} onClick={() => onTab("edit")} aria-label="Изменить профиль">
               <span className="hidden sm:inline">Изменить</span>
             </Button>
             <Button size="sm" icon={FileText} onClick={() => onTab("cv")}>
@@ -108,52 +102,21 @@ export function ProfileHero({ onTab, certificates }: { onTab: (t: string) => voi
           )}
         </div>
 
-        {/* skills as stickers: earned ones carry the mask colour */}
-        <div className="mt-5">
-          <h2 className="text-[13px] font-semibold text-ink-subtle">
-            Навыки · подтверждено {cov.confirmed} из {cov.total}
-          </h2>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
+        {/* what companies see: confirmed skills only, in the mask colour */}
+        {them && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
             {confirmed.map((x) => (
               <li key={x.skillId} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink">
                 <Check className="size-3.5" weight="bold" aria-hidden />
                 {skillById[x.skillId]?.name}
               </li>
             ))}
-            {!them &&
-              growing.slice(0, 6).map((x) => (
-                <li key={x.skillId} className="rounded-full border border-dashed border-line-strong px-3 py-1.5 text-[13px] font-medium text-ink-muted">
-                  {skillById[x.skillId]?.name}
-                </li>
-              ))}
-            {confirmed.length === 0 && them && <li className="text-[13.5px] text-ink-subtle">Пока нет подтверждённых навыков — нет данных для компаний.</li>}
+            {confirmed.length === 0 && <li className="text-[13.5px] text-ink-subtle">Пока нет подтверждённых навыков — нет данных для компаний.</li>}
+            <li className="text-[13px] text-ink-subtle self-center">
+              {certificates > 0 && `+ ${certificates} ${certificates === 1 ? "сертификат" : certificates <= 4 ? "сертификата" : "сертификатов"}`}
+            </li>
           </ul>
-        </div>
-
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
-          <button type="button" onClick={() => onTab("talent")} className="rounded-[20px] bg-surface-muted p-4 text-left transition-colors hover:bg-line">
-            <span className="text-[13px] font-semibold text-ink-subtle">Ищу</span>
-            <span className="mt-1.5 flex flex-wrap gap-1.5">
-              {looking.map((l) => (
-                <span key={l} className="rounded-full bg-surface px-2.5 py-1 text-[13px] font-medium text-ink">
-                  {l}
-                </span>
-              ))}
-            </span>
-          </button>
-          <button type="button" onClick={() => onTab("talent")} className="rounded-[20px] bg-surface-muted p-4 text-left transition-colors hover:bg-line">
-            <span className="text-[13px] font-semibold text-ink-subtle">Кому открыто</span>
-            <span className="mt-1.5 block text-[14.5px] font-semibold text-ink">
-              {hidden ? "Никому — поиск выключен" : t.visibility === "anonymous" ? `Всем как «${t.alias}», без имени` : "Всем, с именем"}
-            </span>
-            <span className="mt-0.5 block text-[13px] text-ink-subtle">
-              {certificates} {certificates === 1 ? "сертификат" : certificates >= 2 && certificates <= 4 ? "сертификата" : "сертификатов"} ·{" "}
-              <Link to="/skills/public" onClick={(e) => e.stopPropagation()} className="font-semibold text-ink-muted hover:text-ink">
-                публичная страница
-              </Link>
-            </span>
-          </button>
-        </div>
+        )}
       </div>
     </section>
   );

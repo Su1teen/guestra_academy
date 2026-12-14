@@ -346,7 +346,7 @@ function TrendChart({ data }: { data: { from: string; to: string; count: number 
                 onBlur={() => setHover((h) => (h === i ? null : h))}
               >
                 <div
-                  className={cx("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-brand-800" : "bg-brand-600")}
+                  className={cx("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-accent-text" : "bg-accent")}
                   style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, minHeight: d.count ? 4 : 0 }}
                   aria-hidden
                 />
