@@ -12,8 +12,9 @@ import { exams } from "@/data/exams";
 import { examAvailability, examStatusFor, programProgress, roleCoverage, practiceDone } from "./derive";
 import { candidateQueue, fmtSalary } from "./talent";
 import { learnerAsTalentCandidate } from "./rating";
+import { ASTANA, AWARDS, BRAND, FIRST_DAYS, HISTORY, KAZAKHSTAN, ORG, PHOTOS } from "@/data/onboarding";
 
-export type GuideTopic = "skills" | "exam" | "interview" | "cv" | "orient" | "jobs" | "calm" | "free";
+export type GuideTopic = "skills" | "exam" | "interview" | "cv" | "orient" | "jobs" | "calm" | "onboard" | "free";
 
 export interface GuideLink {
   title: string;
@@ -59,6 +60,7 @@ export const TOPICS: { id: Exclude<GuideTopic, "free">; label: string; hint: str
   { id: "interview", label: "Репетиция собеседования", hint: "Задам вопросы, разберём ответы", send: "Хочу потренировать собеседование" },
   { id: "exam", label: "Подготовка к экзамену", hint: "План и слабые места", send: "Помоги подготовиться к экзамену" },
   { id: "calm", label: "Волнуюсь", hint: "Успокоиться перед важным", send: "Я волнуюсь" },
+  { id: "onboard", label: "Онбординг в Rixos", hint: "Бренд, история, отель, структура", send: "Расскажи про Rixos" },
 ];
 
 const MENU: GuideBlock = {
@@ -71,6 +73,7 @@ const text = (t: string): GuideBlock => ({ kind: "text", text: t });
 /* ---------- intent detection ---------- */
 
 const RULES: [GuideTopic, RegExp][] = [
+  ["onboard", /rixos|риксос|онбординг|адаптац|перв(ый|ые) (рабочий )?(день|дни)|оргструктур|структур[аеуы] отел/],
   ["calm", /волну|страшн|боюсь|тревог|стресс|паник|нервн|не могу успоко|устал|выгор/],
   ["interview", /собеседован|интервью|интервью|вопросы работодател|репетиц/],
   ["exam", /экзам|тест|сдать|аттестац|подготов/],
@@ -87,6 +90,68 @@ export function detectTopic(raw: string): GuideTopic {
 }
 
 /* ---------- answers ---------- */
+
+const ONB_CHIPS: { label: string; send: string }[] = [
+  { label: "История", send: "Rixos: история" },
+  { label: "Отель в Астане", send: "Rixos: отель в Астане" },
+  { label: "Оргструктура", send: "Rixos: оргструктура" },
+  { label: "Награды", send: "Rixos: награды" },
+  { label: "Rixos в Казахстане", send: "Rixos: в Казахстане" },
+  { label: "Первые дни", send: "Rixos: первые дни" },
+];
+
+function onboardAnswer(raw: string): GuideBlock[] {
+  const t = raw.toLowerCase().replace(/ё/g, "е");
+  const more = (skip: string): GuideBlock => ({ kind: "chips", items: ONB_CHIPS.filter((c) => c.label !== skip) });
+  const page = (hash: string, title: string, photo?: string): GuideBlock => ({ kind: "links", items: [{ title, sub: "раздел онбординга", to: `/onboarding#${hash}`, photo }] });
+  if (/истори|когда|основ|год|начин/.test(t))
+    return [text("Коротко об истории Rixos:"), { kind: "checklist", items: HISTORY.map((h) => ({ text: `${h.year} — ${h.text}`, ok: true })) }, page("history", "История Rixos"), more("История")];
+  if (/наград|достиж|преми|award|лучш/.test(t))
+    return [
+      text("Награды Rixos President Astana:"),
+      { kind: "checklist", items: AWARDS.map((a) => ({ text: `${a.title} — ${a.years} (${a.by})`, ok: true })) },
+      text("Совет: на собеседовании можно сказать, что знаешь об этих наградах, — это показывает интерес к отелю."),
+      page("awards", "Награды"),
+      more("Награды"),
+    ];
+  if (/структур|отдел|подчин|руковод|главн|схем|служб/.test(t))
+    return [
+      text(`Так обычно устроен пятизвёздочный отель: во главе — ${ORG.top.toLowerCase()}, под ним — ${ORG.second}. Дальше отделы:`),
+      { kind: "checklist", items: ORG.depts.map((d) => ({ text: `${d.name} (${d.head}): ${d.teams.join(", ")}`, ok: true })) },
+      text("Это типовая схема. Точную структуру и своего руководителя уточни у HR в первый день."),
+      page("org", "Оргструктура"),
+      more("Оргструктура"),
+    ];
+  if (/перв|выход|адаптац|что взять|начать|неделя|месяц/.test(t))
+    return [
+      text("План на первые дни:"),
+      ...FIRST_DAYS.map((d): GuideBlock => ({ kind: "checklist", items: [{ text: d.when, ok: true }, ...d.items.map((i) => ({ text: i.text, ok: false }))] })),
+      text("Не всё знать с первого дня — нормально. Задавай вопросы наставнику, это ценят."),
+      page("first-days", "Первые дни"),
+      more("Первые дни"),
+    ];
+  if (/казахстан|алмат|бурабай|боров|актау|шымкент|где/.test(t))
+    return [
+      text("Rixos в Казахстане:"),
+      { kind: "checklist", items: KAZAKHSTAN.map((h) => ({ text: `${h.name}, ${h.city} — ${h.note}`, ok: true })) },
+      page("kazakhstan", "Rixos в Казахстане"),
+      more("Rixos в Казахстане"),
+    ];
+  if (/астан|president|президент|номер|ресторан|спа|отел/.test(t))
+    return [
+      text(`${ASTANA.name}. ${ASTANA.lead}`),
+      { kind: "checklist", items: ASTANA.facts.map((f) => ({ text: `${f.k}: ${f.v}`, ok: true })) },
+      page("astana", ASTANA.name, PHOTOS.astana.src),
+      more("Отель в Астане"),
+    ];
+  return [
+    text(`${BRAND.name} — ${BRAND.lead}`),
+    text(`Девиз бренда — «${BRAND.idea}». ${BRAND.facts.map((f) => `${f.k}: ${f.v}`).join(". ")}.`),
+    text("Что хочешь узнать дальше?"),
+    { kind: "links", items: [{ title: "Онбординг в Rixos", sub: "бренд, история, отель, структура", to: "/onboarding", photo: PHOTOS.sea.src }] },
+    { kind: "chips", items: ONB_CHIPS },
+  ];
+}
 
 function firstName(s: DataState) {
   return s.profile.fullName.split(" ")[0] ?? "";
@@ -376,6 +441,8 @@ export function reply(s: DataState, thread: GuideThread | undefined, input: stri
       blocks: [text(ORIENT_Q[step].q), { kind: "chips", items: ORIENT_Q[step].options.map((o) => ({ label: o.label, send: o.label })) }],
     };
   }
+
+  if (topicNow === "onboard" || (topicNow === "free" && thread?.topic === "onboard")) return { topic: "onboard", blocks: onboardAnswer(input) };
 
   switch (topicNow) {
     case "skills":

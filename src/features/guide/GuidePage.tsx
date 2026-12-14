@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   Briefcase,
+  Building2,
   Check,
   ClipboardCheck,
   Compass,
@@ -39,6 +40,7 @@ const ICON: Record<string, AppIcon> = {
   interview: Microphone,
   exam: ClipboardCheck,
   calm: Wind,
+  onboard: Building2,
 };
 
 const now = () => new Date().toISOString();
@@ -56,6 +58,8 @@ export function GuidePage() {
   const [typing, setTyping] = useState<{ msgId: string; chars: number; total: number } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const busy = mood !== "idle";
+  const [params, setParams] = useSearchParams();
+  const asked = useRef(false);
 
   // an unknown id (deleted thread) falls back to a fresh start
   useEffect(() => {
@@ -87,6 +91,16 @@ export function GuidePage() {
       setTyping({ msgId: msg.id, chars: 0, total });
     }, 650);
   };
+
+  // /guide?ask=… starts a conversation with that question (links from other pages)
+  useEffect(() => {
+    const ask = params.get("ask");
+    if (!ask || asked.current || id) return;
+    asked.current = true;
+    setParams({}, { replace: true });
+    send(ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, id]);
 
   // reveal the newest answer at a speaking pace, then settle
   useEffect(() => {
@@ -188,6 +202,18 @@ function Welcome({
           );
         })}
       </ul>
+      <button
+        type="button"
+        onClick={() => onSend(TOPICS[7].send)}
+        className="group mt-2 flex w-full items-center gap-3 overflow-hidden rounded-[20px] bg-surface p-2 pr-4 text-left shadow-card transition-transform hover:-translate-y-0.5 sm:rounded-[22px]"
+      >
+        <img src="/assets/rixos/brand-sea.webp" alt="" className="h-12 w-16 shrink-0 rounded-[14px] object-cover sm:h-14 sm:w-20" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14.5px] font-semibold leading-tight text-ink">{TOPICS[7].label}</span>
+          <span className="block truncate text-[12.5px] text-ink-subtle">{TOPICS[7].hint}</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </button>
       <button type="button" onClick={() => onSend(TOPICS[6].send)} className="mx-auto mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink">
         <Wind className="size-4" aria-hidden />
         Волнуюсь — помоги успокоиться

@@ -84,6 +84,7 @@ const router = createBrowserRouter([
       { path: "/simulation/:id", lazy: page(() => import("@/features/simulation/SimulationPage"), "SimulationPage") },
       { path: "/assessment", lazy: page(() => import("@/features/assessment/AssessmentList"), "AssessmentList") },
       { path: "/assessment/:id", lazy: page(() => import("@/features/assessment/AssessmentPage"), "AssessmentPage") },
+      { path: "/onboarding", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "OnboardingPage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/guide/:id", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/skills", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },
