@@ -79,7 +79,7 @@ export function useCoachChat(mode: CoachMode = "onboard") {
     return () => window.clearTimeout(t);
   }, [typing]);
 
-  return { msgs, mood, typing, busy, last, send };
+  return { mode, msgs, mood, typing, busy, last, send };
 }
 
 export function CoachPanel({ chat, onClose, className, fullHref }: { chat: CoachChat; onClose?: () => void; className?: string; fullHref?: string }) {
@@ -104,7 +104,7 @@ export function CoachPanel({ chat, onClose, className, fullHref }: { chat: Coach
         <div className="min-w-0 flex-1">
           <p className="font-display text-[17px] font-bold leading-tight text-ink">Coach</p>
           <p className="truncate text-[12.5px] text-ink-subtle" aria-live="polite">
-            {mood === "thinking" ? "думает…" : mood === "speaking" ? "отвечает…" : fullHref ? "карьера, учёба, резюме" : "про Rixos и первые дни"}
+            {mood === "thinking" ? "думает…" : mood === "speaking" ? "отвечает…" : fullHref || chat.mode === "general" ? "карьера, учёба, резюме" : "про Rixos и первые дни"}
           </p>
         </div>
         {fullHref && (
@@ -145,7 +145,7 @@ export function CoachPanel({ chat, onClose, className, fullHref }: { chat: Coach
             id="coach-dock-input"
             value={v}
             onChange={(e) => setV(e.target.value)}
-            placeholder={fullHref ? "Спроси о работе, учёбе, резюме…" : "Спроси про Rixos…"}
+            placeholder={fullHref || chat.mode === "general" ? "Спроси о работе, учёбе, резюме…" : "Спроси про Rixos…"}
             className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none placeholder:text-ink-subtle"
           />
           <button

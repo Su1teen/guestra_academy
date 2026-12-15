@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   User,
   Compass,
+  MapPin,
   type AppIcon,
 } from "@/ui/icons";
 import type { DemoRole } from "@/domain/types";
@@ -60,6 +61,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/skills", label: "Я", icon: User, mobile: true, orb: true },
     ],
     secondary: [
+      { to: "/brands", label: "Бренды", icon: MapPin },
       { to: "/onboarding", label: "Онбординг · Rixos", icon: Building2 },
       { to: "/simulation", label: "Практика", icon: Gamepad2 },
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck },
@@ -78,6 +80,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/intelligence", label: "Аналитика", icon: BarChart3 },
     ],
     secondary: [
+      { to: "/brands", label: "Бренды", icon: MapPin },
       { to: "/onboarding", label: "Онбординг · Rixos", icon: Building2 },
       { to: "/learning", label: "Каталог курсов", icon: PlayCircle },
       { to: "/simulation", label: "Практика", icon: Gamepad2 },

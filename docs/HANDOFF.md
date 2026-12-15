@@ -19,6 +19,7 @@
 | 8. Навигатор (шар с водой, чат, история), мэтч на ПК с галереей, фото/видео, простой профиль «Я» | ✅ готова, в `main` | [handoff/PHASE-8.md](handoff/PHASE-8.md) |
 | 9. Онбординг в Rixos: страница `/onboarding` (бренд, история, Казахстан, отель в Астане, награды, оргструктура, первые дни) + тема в навигаторе | ✅ готова, в `main` | [handoff/PHASE-9.md](handoff/PHASE-9.md) |
 | 10. Coach (бывш. навигатор), «Работа» с подборками, «Учёба» без лишнего текста, чаты на телефоне на весь экран, онбординг: Coach рядом, фото, раскрытие и размытие | ✅ готова, ждёт приёмки | [handoff/PHASE-10.md](handoff/PHASE-10.md) |
+| 11. «Бренды»: сети и отели Казахстана, фильтр по городам, карта; шаблон онбординга отеля (оргструктура GM → Ops, вакансии сбоку, «Добро пожаловать», медиа) | ✅ готова, ждёт приёмки | [handoff/PHASE-11.md](handoff/PHASE-11.md), [research/hotel-chains-kz.md](research/hotel-chains-kz.md) |
 
 **Последний отчёт о фазе — главный источник того, что сделано и что осталось.** После каждой фазы добавляется `docs/handoff/PHASE-N.md`, и таблица выше обновляется.
 
@@ -57,6 +58,7 @@ Node 20, Windows + Git Bash.
 | `railway up --service guestra-academy` | Деплой в Railway (URL — в README) |
 | `npm test` | vitest: тесты движка в `src/engine/__tests__/` |
 | `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <label> / /learning …` | Скриншоты 1440/1024/768/390 в `qa-shots/<label>/` плюс проверки консоли, переполнения и битых картинок. `WIDTHS=…` меняет набор ширин, `ROLE=manager` — роль |
+| `MSYS_NO_PATHCONV=1 node scripts/flow-brands.mjs` | Сценарий «Бренды» и онбординга отеля (1440/1024/390) |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-a.mjs` | Сквозной сценарий A реальными кликами |
 | `MSYS_NO_PATHCONV=1 node scripts/flow-b.mjs` | S02: диалог + учебная CRM |
 | `MSYS_NO_PATHCONV=1 W=390 node scripts/flow-mechanics.mjs` | S03–S07 реальными кликами |

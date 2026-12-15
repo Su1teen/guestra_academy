@@ -13,6 +13,9 @@ import { CoachPanel, useCoachChat } from "../onboarding/CoachPanel";
 
 export const COACH_OPEN = "coach:open";
 
+/** Pages with their own Coach: the chat itself and the hotel onboarding pages. */
+const ownsCoach = (p: string) => p.startsWith("/guide") || p.startsWith("/onboarding") || p.startsWith("/brands/");
+
 export function CoachLauncher() {
   const role = useApp((s) => s.role);
   const { pathname } = useLocation();
@@ -20,10 +23,10 @@ export function CoachLauncher() {
   const [open, setOpen] = useState(false);
   const here = useRef(pathname);
   here.current = pathname;
-  const owned = pathname.startsWith("/guide") || pathname.startsWith("/onboarding");
+  const owned = ownsCoach(pathname);
 
   useEffect(() => {
-    const on = () => !here.current.startsWith("/onboarding") && !here.current.startsWith("/guide") && setOpen(true);
+    const on = () => !ownsCoach(here.current) && setOpen(true);
     window.addEventListener(COACH_OPEN, on);
     return () => window.removeEventListener(COACH_OPEN, on);
   }, []);

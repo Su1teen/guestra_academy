@@ -1,47 +1,40 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
-import { ArrowRight, ArrowUpRight, Award, Check, ChevronRight, Images, MapPin, Plus } from "@/ui/icons";
-import { cx } from "@/ui/primitives";
+import { Link, useLocation, useParams } from "react-router";
+import { ArrowRight, ArrowUpRight, Award, Briefcase, Check, ChevronRight, Images, MapPin, Plus } from "@/ui/icons";
+import { cx, EmptyState } from "@/ui/primitives";
 import { Drawer } from "@/ui/dialog";
 import { Lightbox } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
+import { ASTANA, AWARDS, BRAND, FIRST_DAYS, HISTORY, KAZAKHSTAN, PHOTOS, SOURCES, WORLD, type PhotoKey, type SourceId } from "@/data/onboarding";
 import {
-  ASTANA,
-  AWARDS,
-  BRAND,
-  FIRST_DAYS,
-  HISTORY,
-  KAZAKHSTAN,
-  ORG,
-  PHOTOS,
-  SOURCES,
-  WORDMARK,
-  WORLD,
-  type PhotoKey,
-  type SourceId,
-} from "@/data/onboarding";
+  HOTELS,
+  RIXOS_ASTANA_ID,
+  brandOf,
+  cityById,
+  groupOf,
+  hotelById,
+  hotelPhotos,
+  hotelRoles,
+  type Hotel,
+  type Photo,
+} from "@/data/hotels";
 import { CoachPanel, useCoachChat } from "./CoachPanel";
 import { COACH_OPEN } from "../guide/CoachLauncher";
+import { BrandLogo, GroupLogo } from "../brands/BrandLogo";
+import { HotelOrg } from "../brands/HotelOrg";
+import { KzMap } from "../brands/KzMap";
+import { Legend } from "../brands/BrandsPage";
+import { VacancyCard, VacancyList } from "../brands/Vacancies";
 
 /*
- * Onboarding: Rixos Hotels and Rixos President Astana (docs/handoff/PHASE-9.md, PHASE-10.md).
- * Chapters a new employee reads before the first shift. Every fact links to its public source;
- * photos open full screen and carry their licence credit. Coach sits beside the page (wide screens)
- * or in a sheet (phone, tablet) and answers from the same content.
+ * Hotel onboarding (docs/handoff/PHASE-9.md, PHASE-10.md, PHASE-11.md). One template for every hotel
+ * of «Бренды»; Rixos President Astana (/onboarding) adds its own chapters: brand, history, awards.
+ * Chapters a new employee reads before the first shift; every fact links to its source; photos open
+ * full screen with their credit. Beside the page (wide screens): the hotel's vacancies and Coach.
+ * Smaller screens: vacancies and Coach open in sheets, so the landing itself stays short.
  */
 
-const CHAPTERS = [
-  { id: "brand", label: "Бренд" },
-  { id: "history", label: "История" },
-  { id: "kazakhstan", label: "В Казахстане" },
-  { id: "astana", label: "Отель в Астане" },
-  { id: "awards", label: "Награды" },
-  { id: "org", label: "Структура" },
-  { id: "first-days", label: "Первые дни" },
-];
-
-const KEYS = Object.keys(PHOTOS) as PhotoKey[];
-const ViewCtx = createContext<(k: PhotoKey) => void>(() => {});
+const ViewCtx = createContext<(p: Photo) => void>(() => {});
 
 function useMedia(q: string) {
   const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
@@ -54,14 +47,63 @@ function useMedia(q: string) {
   return m;
 }
 
+/** /onboarding — Rixos President Astana, the hotel this onboarding started with. */
 export function OnboardingPage() {
+  return <HotelOnboarding hotel={hotelById[RIXOS_ASTANA_ID]} />;
+}
+
+/** /brands/:id — any hotel of «Бренды». */
+export function HotelPage() {
+  const { id = "" } = useParams();
+  const hotel = hotelById[id];
+  if (!hotel)
+    return (
+      <EmptyState
+        title="Отель не найден"
+        text="Возможно, ссылка устарела. Все отели — в разделе «Бренды»."
+        action={
+          <Link to="/brands" className="font-semibold text-accent-text">
+            К брендам
+          </Link>
+        }
+      />
+    );
+  return <HotelOnboarding key={hotel.id} hotel={hotel} />;
+}
+
+function HotelOnboarding({ hotel }: { hotel: Hotel }) {
+  const rixos = hotel.id === RIXOS_ASTANA_ID;
   const xl = useMedia("(min-width: 1280px)");
   const lg = useMedia("(min-width: 1024px)");
-  const chat = useCoachChat();
+  const chat = useCoachChat(rixos ? "onboard" : "general");
   const [sheet, setSheet] = useState(false);
-  const [dock, setDock] = useState(true); // wide screens: the side panel can be tucked away into the orb
+  const [vacSheet, setVacSheet] = useState(false);
+  const [dock, setDock] = useState(true); // wide screens: Coach can be tucked away into the orb
   const [view, setView] = useState<number | null>(null);
   const { hash } = useLocation();
+  const roles = hotelRoles(hotel);
+  const own = hotelPhotos(hotel);
+  // Rixos: the hotel first, then the brand, then the city
+  const gallery: Photo[] = rixos ? [...own.slice(0, 2), ...Object.values(PHOTOS), ...own.slice(2)] : own;
+
+  const chapters = [
+    ...(rixos
+      ? [
+          { id: "brand", label: "Бренд" },
+          { id: "history", label: "История" },
+          { id: "kazakhstan", label: "В Казахстане" },
+          { id: "astana", label: "Отель в Астане" },
+          { id: "awards", label: "Награды" },
+        ]
+      : [
+          { id: "about", label: "Об отеле" },
+          { id: "brand", label: "Бренд и сеть" },
+        ]),
+    { id: "org", label: "Структура" },
+    { id: "first-days", label: "Первые дни" },
+    { id: "map", label: "Карта" },
+    ...(own.length ? [{ id: "media", label: "Медиа" }] : []),
+  ];
 
   const askCoach = (q?: string) => {
     if (q) chat.send(q);
@@ -79,20 +121,36 @@ export function OnboardingPage() {
   // links from Coach point at chapters: /onboarding#history
   useEffect(() => {
     const id = hash.slice(1);
-    if (!id) return;
+    if (!id) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     return () => window.clearTimeout(t);
-  }, [hash]);
+  }, [hash, hotel.id]);
 
   return (
-    <ViewCtx.Provider value={(k) => setView(KEYS.indexOf(k))}>
-      <div className={cx("mx-auto max-w-[1320px] pb-10 xl:grid xl:gap-8", xl && dock ? "xl:grid-cols-[minmax(0,1fr)_340px]" : "xl:grid-cols-[minmax(0,1fr)]")}>
+    <ViewCtx.Provider value={(p) => setView(gallery.findIndex((g) => g.src === p.src))}>
+      <div className="mx-auto max-w-[1360px] pb-10 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
         <div className="min-w-0">
-          <Hero onAsk={() => askCoach("Расскажи про Rixos")} />
+          <Crumbs hotel={hotel} />
+          <Hero hotel={hotel} rixos={rixos} photo={own[0]} onAsk={() => askCoach(rixos ? "Расскажи про Rixos" : undefined)} />
 
           <nav aria-label="Разделы онбординга" className="no-scrollbar sticky top-[52px] z-10 -mx-4 mt-4 overflow-x-auto bg-canvas/80 px-4 py-2 backdrop-blur-xl lg:top-0 lg:mx-0 lg:rounded-full lg:px-2">
             <ul className="flex w-max gap-1.5">
-              {CHAPTERS.map((c) => (
+              {!xl && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setVacSheet(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13.5px] font-semibold text-canvas shadow-card"
+                  >
+                    <Briefcase className="size-4" aria-hidden />
+                    Вакансии · {roles.length}
+                  </button>
+                </li>
+              )}
+              {chapters.map((c) => (
                 <li key={c.id}>
                   <a href={`#${c.id}`} className="inline-flex h-9 items-center rounded-full bg-surface px-3.5 text-[13.5px] font-semibold text-ink shadow-card hover:bg-surface-muted">
                     {c.label}
@@ -102,19 +160,41 @@ export function OnboardingPage() {
             </ul>
           </nav>
 
-          <Brand />
-          <History />
-          <Kazakhstan />
-          <Astana />
-          <Awards />
-          <Org />
+          {rixos ? (
+            <>
+              <Brand />
+              <History />
+              <Kazakhstan />
+              <Astana />
+              <Awards />
+            </>
+          ) : (
+            <>
+              <About hotel={hotel} />
+              <BrandAndChain hotel={hotel} />
+            </>
+          )}
+          <Chapter id="org" kicker="Кто за что отвечает" title="Оргструктура отеля">
+            <p className="-mt-2 mb-6 max-w-[64ch] text-[14.5px] text-ink-muted">
+              Базовая схема отеля. Точную структуру и имя своего руководителя тебе дадут в HR в первый день.
+            </p>
+            <HotelOrg roles={roles} />
+          </Chapter>
           <FirstDays />
-          <Sources />
+          <MapChapter hotel={hotel} />
+          <Welcome hotel={hotel} rixos={rixos} photo={own.find((p) => p.src.includes("aerial") || p.src.includes("sunset")) ?? own[1] ?? own[0]} onAsk={() => askCoach()} />
+          {own.length > 0 && <Media photos={rixos ? gallery.filter((p) => p !== PHOTOS.astana && p !== PHOTOS.astanaLobby) : own} name={rixos ? "Rixos" : hotel.name} />}
+          <Sources hotel={hotel} rixos={rixos} />
         </div>
 
-        {xl && dock && (
-          <aside aria-label="Coach" className="sticky top-6 h-[calc(100dvh-48px)] self-start anim-pop-in">
-            <CoachPanel chat={chat} onClose={() => setDock(false)} className="h-full overflow-hidden rounded-[28px] bg-surface shadow-card" />
+        {xl && (
+          <aside aria-label="Вакансии и Coach" className="sticky top-6 flex h-[calc(100dvh-48px)] flex-col gap-4 self-start">
+            <VacancyCard hotel={hotel} roles={roles} className="shrink-0" />
+            {dock && (
+              <div className="min-h-[280px] flex-1 anim-pop-in">
+                <CoachPanel chat={chat} onClose={() => setDock(false)} className="h-full overflow-hidden rounded-[28px] bg-surface shadow-card" />
+              </div>
+            )}
           </aside>
         )}
       </div>
@@ -141,31 +221,33 @@ export function OnboardingPage() {
         </button>
       )}
       {!xl && (
-        <Drawer open={sheet} onOpenChange={setSheet} title="Coach" side={lg ? "right" : "bottom"}>
-          <CoachPanel chat={chat} onClose={() => setSheet(false)} className="h-[82dvh] lg:h-dvh" />
-        </Drawer>
+        <>
+          <Drawer open={sheet} onOpenChange={setSheet} title="Coach" side={lg ? "right" : "bottom"}>
+            <CoachPanel chat={chat} onClose={() => setSheet(false)} className="h-[82dvh] lg:h-dvh" />
+          </Drawer>
+          <Drawer open={vacSheet} onOpenChange={setVacSheet} title={`Вакансии · ${hotel.name}`} side={lg ? "right" : "bottom"}>
+            <div className="max-h-[82dvh] overflow-y-auto px-3 pb-6 pt-2 lg:max-h-none">
+              <p className="px-3 pb-2 text-[13.5px] text-ink-muted">Кого набирает {hotel.name}</p>
+              <VacancyList hotel={hotel} roles={roles} />
+            </div>
+          </Drawer>
+        </>
       )}
 
-      <Lightbox
-        photos={KEYS.map((k) => PHOTOS[k].src)}
-        captions={KEYS.map((k) => `${PHOTOS[k].alt} · Фото: ${PHOTOS[k].credit}`)}
-        index={view}
-        onClose={() => setView(null)}
-      />
+      <Lightbox photos={gallery.map((p) => p.src)} captions={gallery.map((p) => `${p.alt} · Фото: ${p.credit}`)} index={view} onClose={() => setView(null)} />
     </ViewCtx.Provider>
   );
 }
 
 /* ---------- pieces ---------- */
 
-/** A photo that opens full screen. The licence credit stays on it. */
-function Img({ k, className, small }: { k: PhotoKey; className?: string; small?: boolean }) {
+/** A photo that opens full screen. The credit stays on it. */
+function Pic({ photo, className, small }: { photo: Photo; className?: string; small?: boolean }) {
   const view = useContext(ViewCtx);
-  const photo = PHOTOS[k];
   return (
     <button
       type="button"
-      onClick={() => view(k)}
+      onClick={() => view(photo)}
       aria-label={`Открыть фото: ${photo.alt}`}
       className={cx("group relative block overflow-hidden rounded-[28px] bg-surface-muted text-left", className)}
     >
@@ -174,13 +256,15 @@ function Img({ k, className, small }: { k: PhotoKey; className?: string; small?:
       <span className="glass absolute right-3 top-3 grid size-9 scale-90 place-items-center rounded-full text-ink opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
         <Images className="size-[18px]" aria-hidden />
       </span>
-      {!small && <span className="absolute bottom-2 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {photo.credit}</span>}
+      {!small && <span className="absolute bottom-2 right-3 max-w-[90%] truncate rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {photo.credit}</span>}
     </button>
   );
 }
 
-function Src({ id }: { id: SourceId }) {
-  const s = SOURCES[id];
+const Img = ({ k, className, small }: { k: PhotoKey; className?: string; small?: boolean }) => <Pic photo={PHOTOS[k]} className={className} small={small} />;
+
+function Src({ id, url, title }: { id?: SourceId; url?: string; title?: string }) {
+  const s = id ? SOURCES[id] : { url: url!, title: title ?? "источник" };
   return (
     <a href={s.url} target="_blank" rel="noreferrer" title={`Источник: ${s.title}`} className="ml-1 inline-flex align-middle text-ink-subtle hover:text-ink">
       <ArrowUpRight className="size-3.5" aria-hidden />
@@ -201,7 +285,7 @@ function Chapter({ id, kicker, title, children, className }: { id: string; kicke
   );
 }
 
-function Facts({ items }: { items: { k: string; v: string; src: SourceId; note?: string }[] }) {
+function Facts({ items }: { items: { k: string; v: string; src?: SourceId; url?: string; note?: string }[] }) {
   return (
     <dl className="divide-y divide-line rounded-[24px] bg-surface px-5 shadow-card">
       {items.map((f) => (
@@ -209,7 +293,7 @@ function Facts({ items }: { items: { k: string; v: string; src: SourceId; note?:
           <dt className="text-[13.5px] font-semibold text-ink-subtle">{f.k}</dt>
           <dd className="text-[15px] text-ink">
             {f.v}
-            <Src id={f.src} />
+            {(f.src || f.url) && <Src id={f.src} url={f.url} />}
             {f.note && <span className="block text-[12.5px] text-ink-subtle">{f.note}</span>}
           </dd>
         </div>
@@ -218,33 +302,57 @@ function Facts({ items }: { items: { k: string; v: string; src: SourceId; note?:
   );
 }
 
+function Crumbs({ hotel }: { hotel: Hotel }) {
+  const g = groupOf(hotel);
+  return (
+    <nav aria-label="Путь" className="mb-3 flex flex-wrap items-center gap-1 text-[13.5px] text-ink-subtle">
+      <Link to="/brands" className="font-semibold hover:text-ink">
+        Бренды
+      </Link>
+      <ChevronRight className="size-3.5" aria-hidden />
+      <Link to={`/brands?group=${g.id}`} className="font-semibold hover:text-ink">
+        {g.name}
+      </Link>
+      <ChevronRight className="size-3.5" aria-hidden />
+      <span className="truncate text-ink-muted">{hotel.name}</span>
+    </nav>
+  );
+}
+
 /* ---------- hero ---------- */
 
-function Hero({ onAsk }: { onAsk: () => void }) {
+function Hero({ hotel, rixos, photo, onAsk }: { hotel: Hotel; rixos: boolean; photo?: Photo; onAsk: () => void }) {
   const view = useContext(ViewCtx);
+  const g = groupOf(hotel);
+  const b = brandOf(hotel);
   return (
-    <header className="relative overflow-hidden rounded-[32px] bg-video-bg">
-      <img src={PHOTOS.astana.src} alt={PHOTOS.astana.alt} className="absolute inset-0 size-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" aria-hidden />
-      <span className="absolute bottom-2 right-3 z-[1] rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {PHOTOS.astana.credit}</span>
+    <header className="relative overflow-hidden rounded-[32px] bg-video-bg" style={photo ? undefined : { background: `linear-gradient(135deg, ${g.color}, #0b0b0f 85%)` }}>
+      {photo && <img src={photo.src} alt={photo.alt} className="absolute inset-0 size-full object-cover" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" aria-hidden />
+      {photo && <span className="absolute bottom-2 right-3 z-[1] max-w-[70%] truncate rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {photo.credit}</span>}
       <div className="relative flex min-h-[440px] flex-col justify-between p-5 pb-8 md:min-h-[480px] md:p-9">
         <div className="flex items-center justify-between gap-3">
           <span className="glass inline-flex items-center gap-2 rounded-full py-1.5 pl-3 pr-3.5 text-[13px] font-semibold text-ink">
             <span className="size-2 rounded-full bg-accent" aria-hidden />
-            Онбординг
+            Онбординг · {cityById[hotel.city].name}
           </span>
-          <button type="button" onClick={() => view("astana")} aria-label="Открыть фото" className="glass grid size-10 place-items-center rounded-full text-ink transition-transform hover:scale-105">
-            <Images className="size-5" aria-hidden />
-          </button>
+          {photo && (
+            <button type="button" onClick={() => view(photo)} aria-label="Открыть фото" className="glass grid size-10 place-items-center rounded-full text-ink transition-transform hover:scale-105">
+              <Images className="size-5" aria-hidden />
+            </button>
+          )}
         </div>
-        <div className="max-w-[640px] text-white">
-          <span className="mb-5 inline-flex rounded-[16px] bg-white/95 px-4 py-2.5 shadow-card">
-            <img src={WORDMARK} alt="Rixos Hotels" className="h-9 w-auto md:h-11" />
-          </span>
-          <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight md:text-[52px]">Добро пожаловать в Rixos</h1>
-          <p className="mt-3 max-w-[52ch] text-[15.5px] leading-snug text-white/85 md:text-[17px]">
-            Всё, что стоит знать до первой смены: бренд, история, отель в Астане, кто за что отвечает и как пройдут первые дни.
+        <div className="max-w-[680px] text-white">
+          <BrandLogo brand={hotel.brand} size="lg" className="mb-5 inline-flex w-auto min-w-[150px] max-w-[260px] px-5 shadow-card" />
+          <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight md:text-[52px]">{rixos ? "Добро пожаловать в Rixos" : hotel.name}</h1>
+          <p className="mt-3 max-w-[54ch] text-[15.5px] leading-snug text-white/85 md:text-[17px]">
+            {rixos
+              ? "Всё, что стоит знать до первой смены: бренд, история, отель в Астане, кто за что отвечает и как пройдут первые дни."
+              : `${b.name} · ${g.name}. Что стоит знать до первой смены: отель, бренд и сеть, кто за что отвечает и как пройдут первые дни.`}
           </p>
+          {hotel.status === "soon" && (
+            <p className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1.5 text-[13.5px] font-semibold backdrop-blur">Открытие: {hotel.opens ?? "срок уточняется"}</p>
+          )}
           <div className="mt-5 flex flex-wrap gap-2">
             <a href="#first-days" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-black">
               Мои первые дни
@@ -261,7 +369,154 @@ function Hero({ onAsk }: { onAsk: () => void }) {
   );
 }
 
-/* ---------- chapters ---------- */
+/* ---------- chapters: any hotel ---------- */
+
+function About({ hotel }: { hotel: Hotel }) {
+  const g = groupOf(hotel);
+  const b = brandOf(hotel);
+  const photo = hotelPhotos(hotel)[1];
+  const items = [
+    { k: "Сеть", v: `${g.name} (${g.country})` },
+    { k: "Бренд", v: `${b.name} · ${b.segment.toLowerCase()} сегмент` },
+    { k: "Город", v: cityById[hotel.city].name },
+    { k: "Статус", v: hotel.status === "open" ? "работает" : `открытие: ${hotel.opens ?? "срок уточняется"}`, url: hotel.src },
+    ...(hotel.facts ?? []).map((f, i) => ({ k: i === 0 ? "Что известно" : " ", v: f })),
+  ];
+  return (
+    <Chapter id="about" kicker="Твой отель" title={hotel.name}>
+      <div className={cx("grid gap-6", photo && "md:grid-cols-[1fr_minmax(0,340px)]")}>
+        <div>
+          <p className="max-w-[60ch] text-[16px] leading-relaxed text-ink-muted">{b.lead}</p>
+          <div className="mt-5">
+            <Facts items={items} />
+          </div>
+        </div>
+        {photo && <Pic photo={photo} className="aspect-[4/5] md:aspect-auto md:h-full md:max-h-[460px]" />}
+      </div>
+    </Chapter>
+  );
+}
+
+function BrandAndChain({ hotel }: { hotel: Hotel }) {
+  const g = groupOf(hotel);
+  const b = brandOf(hotel);
+  const sameBrand = HOTELS.filter((h) => h.brand === hotel.brand && h.id !== hotel.id);
+  const sameGroup = HOTELS.filter((h) => groupOf(h).id === g.id && h.brand !== hotel.brand);
+  return (
+    <Chapter id="brand" kicker="Кто в какой сети" title={`${b.name} в ${g.name}`}>
+      <ol className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+        <li className="flex-1 rounded-[24px] bg-surface p-4 shadow-card">
+          <p className="text-[12.5px] font-semibold text-ink-subtle">Сеть</p>
+          <GroupLogo group={g.id} className="mt-2 w-full" />
+          <p className="mt-2 text-[14px] text-ink-muted">{g.lead}</p>
+        </li>
+        <ChevronRight className="size-5 shrink-0 rotate-90 self-center text-ink-subtle sm:rotate-0" aria-hidden />
+        <li className="flex-1 rounded-[24px] bg-surface p-4 shadow-card">
+          <p className="text-[12.5px] font-semibold text-ink-subtle">Бренд · {b.segment}</p>
+          <BrandLogo brand={b.id} className="mt-2 w-full" />
+          <p className="mt-2 text-[14px] text-ink-muted">{b.lead}</p>
+        </li>
+        <ChevronRight className="size-5 shrink-0 rotate-90 self-center text-ink-subtle sm:rotate-0" aria-hidden />
+        <li className="flex-1 rounded-[24px] bg-accent-soft p-4 ring-2 ring-accent">
+          <p className="text-[12.5px] font-semibold text-ink-subtle">Твой отель</p>
+          <p className="mt-2 font-display text-[19px] font-bold leading-tight text-ink">{hotel.name}</p>
+          <p className="mt-1 text-[14px] text-ink-muted">{cityById[hotel.city].name}</p>
+        </li>
+      </ol>
+      {(sameBrand.length > 0 || sameGroup.length > 0) && (
+        <div className="mt-8">
+          <p className="text-[14px] font-semibold text-ink">Соседи по сети в Казахстане</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {[...sameBrand, ...sameGroup].map((h) => (
+              <li key={h.id}>
+                <Link
+                  to={`/brands/${h.id}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-surface py-1.5 pl-3 pr-3.5 text-[13.5px] font-medium text-ink shadow-card hover:bg-surface-muted"
+                >
+                  <MapPin className="size-3.5 text-ink-subtle" aria-hidden />
+                  {h.name}
+                  <span className="text-ink-subtle">· {cityById[h.city].name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Chapter>
+  );
+}
+
+function MapChapter({ hotel }: { hotel: Hotel }) {
+  return (
+    <Chapter id="map" kicker="География" title="Отели на карте Казахстана">
+      <p className="-mt-2 mb-5 text-[14.5px] text-ink-muted">Твой отель пульсирует. Наведи на точку — увидишь название, нажми — карточка, ещё раз — онбординг этого отеля.</p>
+      <div className="rounded-[28px] bg-surface p-3 shadow-card sm:p-6">
+        <KzMap hotels={HOTELS} current={hotel.id} />
+        <Legend />
+      </div>
+      <Link to="/brands" className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-text hover:underline">
+        Все бренды и отели
+        <ArrowRight className="size-4" aria-hidden />
+      </Link>
+    </Chapter>
+  );
+}
+
+function Welcome({ hotel, rixos, photo, onAsk }: { hotel: Hotel; rixos: boolean; photo?: Photo; onAsk: () => void }) {
+  const g = groupOf(hotel);
+  const b = brandOf(hotel);
+  return (
+    <section aria-labelledby="welcome-h" className="relative mt-16 overflow-hidden rounded-[32px] bg-video-bg" style={photo ? undefined : { background: `linear-gradient(135deg, ${g.color}, #0b0b0f 85%)` }}>
+      {photo && <img src={photo.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/10" aria-hidden />
+      <div className="relative flex min-h-[340px] flex-col justify-end gap-4 p-6 text-white md:p-10">
+        <BrandLogo brand={hotel.brand} className="w-[180px]" />
+        <h2 id="welcome-h" className="max-w-[18ch] font-display text-[32px] font-bold leading-[1.05] tracking-tight md:text-[46px]">
+          Добро пожаловать в {rixos ? "Rixos" : b.name}
+        </h2>
+        <p className="max-w-[52ch] text-[15.5px] leading-snug text-white/85">
+          Команда {hotel.name} ждёт тебя. Пройди первые дни по плану, а если что-то непонятно — спроси Coach или своего наставника.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a href="#first-days" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-black">
+            План первых дней
+            <ArrowRight className="size-4" aria-hidden />
+          </a>
+          <button type="button" onClick={onAsk} className="glass inline-flex h-11 items-center gap-2 rounded-full pl-1.5 pr-4 text-[14.5px] font-semibold text-ink">
+            <WaterOrb size={32} interactive={false} />
+            Спросить Coach
+          </button>
+        </div>
+      </div>
+      {photo && <span className="absolute bottom-2 right-3 max-w-[60%] truncate rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {photo.credit}</span>}
+    </section>
+  );
+}
+
+function Media({ photos, name }: { photos: Photo[]; name: string }) {
+  const [all, setAll] = useState(false);
+  const FIRST = 5;
+  const shown = all ? photos : photos.slice(0, FIRST);
+  return (
+    <Chapter id="media" kicker="Медиа" title={`${name} в фотографиях`}>
+      <ul className="grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[180px] md:grid-cols-4">
+        {shown.map((p, i) => (
+          <li key={p.src} className={cx(i === 0 && "col-span-2 row-span-2")}>
+            <Pic photo={p} className="size-full rounded-[22px]" small={i !== 0} />
+          </li>
+        ))}
+      </ul>
+      {photos.length > FIRST && (
+        <button type="button" onClick={() => setAll((a) => !a)} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-semibold text-ink shadow-card hover:bg-surface-muted">
+          {all ? "Свернуть" : `Все фото · ${photos.length}`}
+        </button>
+      )}
+      <p className="mt-3 text-[12.5px] text-ink-subtle">Нажми на фото, чтобы открыть его на весь экран. Автор и лицензия — на каждом снимке.</p>
+    </Chapter>
+  );
+}
+
+/* ---------- chapters: Rixos ---------- */
 
 function Brand() {
   return (
@@ -311,7 +566,6 @@ function RevealCard({ n, item }: { n: number; item: (typeof BRAND.forYou)[number
       />
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => (hover.current ? true : !o))} className="absolute inset-0 z-[1] block text-left outline-offset-[-3px]">
         <span className="sr-only">{item.title}</span>
-        {/* resting state */}
         <span
           aria-hidden
           className={cx(
@@ -323,7 +577,6 @@ function RevealCard({ n, item }: { n: number; item: (typeof BRAND.forYou)[number
           <span className="min-w-0 flex-1 text-[16px] font-semibold leading-tight">{item.title}</span>
           <Plus className="size-5 shrink-0" />
         </span>
-        {/* open state */}
         <span
           aria-hidden={!open}
           className={cx(
@@ -418,17 +671,23 @@ function Kazakhstan() {
     <Chapter id="kazakhstan" kicker="География" title="Rixos в Казахстане">
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <ul className="divide-y divide-line rounded-[24px] bg-surface shadow-card">
-          {KAZAKHSTAN.map((h) => (
-            <li key={h.name} className="flex gap-3 px-5 py-4">
-              <MapPin className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden />
-              <div className="min-w-0">
-                <p className="text-[15.5px] font-semibold text-ink">
-                  {h.name} <span className="font-normal text-ink-subtle">· {h.city}</span>
-                </p>
-                <p className="text-[14px] text-ink-muted">{h.note}</p>
-              </div>
-            </li>
-          ))}
+          {KAZAKHSTAN.map((h) => {
+            const id = HOTELS.find((x) => x.name === h.name)?.id;
+            return (
+              <li key={h.name}>
+                <Link to={id ? `/brands/${id}` : "/brands"} className="flex gap-3 px-5 py-4 transition-colors hover:bg-surface-muted">
+                  <MapPin className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15.5px] font-semibold text-ink">
+                      {h.name} <span className="font-normal text-ink-subtle">· {h.city}</span>
+                    </span>
+                    <span className="block text-[14px] text-ink-muted">{h.note}</span>
+                  </span>
+                  <ChevronRight className="mt-1 size-4 shrink-0 text-ink-subtle" aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
           <li className="px-5 py-3 text-[12.5px] text-ink-subtle">
             Источник: rixos.com
             <Src id="rixos-kz" />
@@ -451,15 +710,17 @@ function Kazakhstan() {
 }
 
 function Astana() {
+  const [ext, int] = hotelPhotos(hotelById[RIXOS_ASTANA_ID]);
   return (
     <Chapter id="astana" kicker="Твой отель" title={ASTANA.name}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] lg:grid-cols-[minmax(0,340px)_1fr]">
-        <Img k="astanaLobby" className="aspect-[4/5] md:aspect-auto md:h-full md:max-h-[560px] md:min-h-[420px]" />
+        <Pic photo={int} className="aspect-[4/5] md:aspect-auto md:h-full md:max-h-[560px] md:min-h-[420px]" />
         <div>
           <p className="text-[16px] leading-relaxed text-ink-muted">{ASTANA.lead}</p>
           <div className="mt-5">
             <Facts items={ASTANA.facts} />
           </div>
+          <Pic photo={ext} className="mt-5 aspect-[2/1]" />
         </div>
       </div>
     </Chapter>
@@ -489,45 +750,7 @@ function Awards() {
   );
 }
 
-function Org() {
-  return (
-    <Chapter id="org" kicker="Кто за что отвечает" title="Оргструктура отеля">
-      <p className="-mt-2 mb-6 max-w-[64ch] text-[14.5px] text-ink-muted">
-        Типовая структура пятизвёздочного отеля. Точную схему и имя своего руководителя тебе дадут в HR в первый день.
-      </p>
-      <div className="flex flex-col items-center">
-        <OrgNode title={ORG.top} strong />
-        <span className="h-5 w-0.5 bg-line-strong" aria-hidden />
-        <OrgNode title={ORG.second} />
-        <span className="h-5 w-0.5 bg-line-strong" aria-hidden />
-      </div>
-      <ul className="grid gap-3 border-t-2 border-line-strong pt-5 sm:grid-cols-2 lg:grid-cols-3">
-        {ORG.depts.map((d) => (
-          <li key={d.id} className={cx("rounded-[24px] p-5 shadow-card", d.you ? "bg-accent-soft ring-2 ring-accent" : "bg-surface")}>
-            <p className="text-[16px] font-semibold text-ink">{d.name}</p>
-            <p className="text-[13px] text-ink-subtle">{d.head}</p>
-            <ul className="mt-3 flex flex-wrap gap-1.5">
-              {d.teams.map((t) => (
-                <li key={t} className="rounded-full bg-surface-muted px-2.5 py-1 text-[12.5px] font-medium text-ink">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            {d.you && <p className="mt-3 text-[13px] font-semibold text-ink">{d.you}</p>}
-          </li>
-        ))}
-      </ul>
-    </Chapter>
-  );
-}
-
-function OrgNode({ title, strong }: { title: string; strong?: boolean }) {
-  return (
-    <p className={cx("rounded-full px-5 py-2.5 text-center text-[14.5px] font-semibold shadow-card", strong ? "bg-brand-900 text-on-brand" : "bg-surface text-ink")}>
-      {title}
-    </p>
-  );
-}
+/* ---------- shared ---------- */
 
 function FirstDays() {
   return (
@@ -558,20 +781,30 @@ function FirstDays() {
   );
 }
 
-function Sources() {
+function Sources({ hotel, rixos }: { hotel: Hotel; rixos: boolean }) {
   return (
     <footer className="mt-12 border-t border-line pt-6 text-[12.5px] text-ink-subtle">
       <p className="font-semibold text-ink-muted">Источники</p>
       <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-        {Object.values(SOURCES).map((s) => (
-          <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
-              {s.title}
+        {rixos ? (
+          Object.values(SOURCES).map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
+                {s.title}
+              </a>
+            </li>
+          ))
+        ) : (
+          <li>
+            <a href={hotel.src} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
+              {new URL(hotel.src).hostname.replace(/^www\./, "")}: {hotel.name}
             </a>
           </li>
-        ))}
+        )}
       </ul>
-      <p className="mt-3">Фото — Wikimedia Commons, свободные лицензии; авторы указаны на снимках. Логотип Rixos — товарный знак владельца.</p>
+      <p className="mt-3">
+        Фото — Wikimedia Commons и Unsplash, свободные лицензии; авторы указаны на снимках. Логотипы и названия отелей — товарные знаки их владельцев.
+      </p>
     </footer>
   );
 }

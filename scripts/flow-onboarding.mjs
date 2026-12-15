@@ -27,12 +27,12 @@ for (const w of [1440, 1024, 390]) {
   };
 
   await page.goto(BASE + "/onboarding", { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Добро пожаловать в Rixos" }).waitFor({ timeout: 15000 });
+  await page.getByRole("heading", { name: "Добро пожаловать в Rixos" }).first().waitFor({ timeout: 15000 });
   for (const h of ["Rixos Hotels", "От Антальи до Астаны", "Rixos в Казахстане", "Rixos President Astana", "Награды отеля", "Оргструктура отеля", "Первые дни"])
     must((await page.getByRole("heading", { name: h, exact: true }).count()) === 1, `[${w}] chapter «${h}»`);
   must((await page.getByRole("link", { name: /Источник:/ }).count()) >= 8, `[${w}] facts link their sources`);
   must((await page.getByText(/Фото: .*Wikimedia Commons/).count()) >= 3, `[${w}] photo credits shown`);
-  must(/Типовая структура/.test(await page.locator("main").innerText()), `[${w}] org chart labelled as typical`);
+  must(/Базовая схема отеля/.test(await page.locator("main").innerText()), `[${w}] org chart labelled as basic`);
 
   // photos load
   for (let i = 0; i < 8; i++) {
@@ -48,8 +48,10 @@ for (const w of [1440, 1024, 390]) {
   const dialog = page.getByRole("dialog");
   await dialog.waitFor({ timeout: 5000 });
   must(/Фото: .*Wikimedia Commons/.test(await dialog.innerText()), `[${w}] viewer shows the credit`);
+  const before = (await dialog.innerText()).match(/(\d+) \/ \d+/)?.[1];
   await page.getByRole("button", { name: "Следующее" }).click();
-  must(/4 \/ 6/.test(await dialog.innerText()), `[${w}] viewer moves on`);
+  const after = (await dialog.innerText()).match(/(\d+) \/ \d+/)?.[1];
+  must(before && after && Number(after) === Number(before) + 1, `[${w}] viewer moves on`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   must((await page.getByRole("dialog").count()) === 0, `[${w}] viewer closes`);
@@ -87,10 +89,10 @@ for (const w of [1440, 1024, 390]) {
     // it can be tucked away into the orb and brought back
     await page.getByRole("complementary", { name: "Coach" }).getByRole("button", { name: "Закрыть" }).click();
     await page.waitForTimeout(300);
-    must((await page.getByRole("complementary", { name: "Coach" }).count()) === 0, `[${w}] Coach hides on click`);
+    must((await page.getByRole("button", { name: "Coach: открыть чат" }).count()) === 1, `[${w}] Coach hides on click`);
     await page.getByRole("button", { name: "Coach: открыть чат" }).click();
     await page.waitForTimeout(400);
-    must((await page.getByRole("complementary", { name: "Coach" }).count()) === 1, `[${w}] the orb brings Coach back`);
+    must((await page.getByRole("button", { name: "Coach: открыть чат" }).count()) === 0 && (await page.getByRole("complementary", { name: /Coach/ }).getByRole("button", { name: "Закрыть" }).count()) === 1, `[${w}] the orb brings Coach back`);
   }
   else {
     await page.getByRole("button", { name: /Спросить Coach/ }).last().click();
