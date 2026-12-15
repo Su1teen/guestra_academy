@@ -13,7 +13,10 @@ import {
   cityById,
   groupOf,
   hotelById,
+  CITY_PHOTOS,
+  cityPhotos,
   hotelPhotos,
+  ownPhotos,
   hotelRoles,
   type Hotel,
   type Photo,
@@ -22,8 +25,7 @@ import { CoachPanel, useCoachChat } from "./CoachPanel";
 import { COACH_OPEN } from "../guide/CoachLauncher";
 import { BrandLogo, GroupLogo } from "../brands/BrandLogo";
 import { HotelOrg } from "../brands/HotelOrg";
-import { KzMap } from "../brands/KzMap";
-import { Legend } from "../brands/BrandsPage";
+import { KzMap, areaOfCity } from "../brands/KzMap";
 import { VacancyCard, VacancyList } from "../brands/Vacancies";
 
 /*
@@ -79,10 +81,13 @@ function HotelOnboarding({ hotel }: { hotel: Hotel }) {
   const [sheet, setSheet] = useState(false);
   const [vacSheet, setVacSheet] = useState(false);
   const [dock, setDock] = useState(true); // wide screens: Coach can be tucked away into the orb
+  const [vacOpen, setVacOpen] = useState(false); // vacancies are optional: closed until asked for
   const [view, setView] = useState<number | null>(null);
   const { hash } = useLocation();
   const roles = hotelRoles(hotel);
   const own = hotelPhotos(hotel);
+  // Rixos Astana opens with the city it stands in; other hotels with their own photo, if there is one
+  const hero = rixos ? CITY_PHOTOS.astana!.find((p) => p.src.includes("bayterek")) : ownPhotos(hotel)[0];
   // Rixos: the hotel first, then the brand, then the city
   const gallery: Photo[] = rixos ? [...own.slice(0, 2), ...Object.values(PHOTOS), ...own.slice(2)] : own;
 
@@ -134,22 +139,10 @@ function HotelOnboarding({ hotel }: { hotel: Hotel }) {
       <div className="mx-auto max-w-[1360px] pb-10 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
         <div className="min-w-0">
           <Crumbs hotel={hotel} />
-          <Hero hotel={hotel} rixos={rixos} photo={own[0]} onAsk={() => askCoach(rixos ? "Расскажи про Rixos" : undefined)} />
+          <Hero hotel={hotel} rixos={rixos} photo={hero} onAsk={() => askCoach(rixos ? "Расскажи про Rixos" : undefined)} />
 
           <nav aria-label="Разделы онбординга" className="no-scrollbar sticky top-[52px] z-10 -mx-4 mt-4 overflow-x-auto bg-canvas/80 px-4 py-2 backdrop-blur-xl lg:top-0 lg:mx-0 lg:rounded-full lg:px-2">
             <ul className="flex w-max gap-1.5">
-              {!xl && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setVacSheet(true)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13.5px] font-semibold text-canvas shadow-card"
-                  >
-                    <Briefcase className="size-4" aria-hidden />
-                    Вакансии · {roles.length}
-                  </button>
-                </li>
-              )}
               {chapters.map((c) => (
                 <li key={c.id}>
                   <a href={`#${c.id}`} className="inline-flex h-9 items-center rounded-full bg-surface px-3.5 text-[13.5px] font-semibold text-ink shadow-card hover:bg-surface-muted">
@@ -157,6 +150,18 @@ function HotelOnboarding({ hotel }: { hotel: Hotel }) {
                   </a>
                 </li>
               ))}
+              {!xl && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setVacSheet(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[13.5px] font-semibold text-ink-muted shadow-card hover:bg-surface-muted"
+                  >
+                    <Briefcase className="size-4" aria-hidden />
+                    Вакансии · {roles.length}
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
 
@@ -189,9 +194,9 @@ function HotelOnboarding({ hotel }: { hotel: Hotel }) {
 
         {xl && (
           <aside aria-label="Вакансии и Coach" className="sticky top-6 flex h-[calc(100dvh-48px)] flex-col gap-4 self-start">
-            <VacancyCard hotel={hotel} roles={roles} className="shrink-0" />
+            <VacancyCard hotel={hotel} roles={roles} open={vacOpen} onOpen={setVacOpen} className={vacOpen ? "max-h-[58%] shrink" : "shrink-0"} />
             {dock && (
-              <div className="min-h-[280px] flex-1 anim-pop-in">
+              <div className="min-h-[240px] flex-1 anim-pop-in">
                 <CoachPanel chat={chat} onClose={() => setDock(false)} className="h-full overflow-hidden rounded-[28px] bg-surface shadow-card" />
               </div>
             )}
@@ -374,7 +379,7 @@ function Hero({ hotel, rixos, photo, onAsk }: { hotel: Hotel; rixos: boolean; ph
 function About({ hotel }: { hotel: Hotel }) {
   const g = groupOf(hotel);
   const b = brandOf(hotel);
-  const photo = hotelPhotos(hotel)[1];
+  const photo = ownPhotos(hotel)[1] ?? cityPhotos(hotel)[0];
   const items = [
     { k: "Сеть", v: `${g.name} (${g.country})` },
     { k: "Бренд", v: `${b.name} · ${b.segment.toLowerCase()} сегмент` },
@@ -448,11 +453,9 @@ function BrandAndChain({ hotel }: { hotel: Hotel }) {
 
 function MapChapter({ hotel }: { hotel: Hotel }) {
   return (
-    <Chapter id="map" kicker="География" title="Отели на карте Казахстана">
-      <p className="-mt-2 mb-5 text-[14.5px] text-ink-muted">Твой отель пульсирует. Наведи на точку — увидишь название, нажми — карточка, ещё раз — онбординг этого отеля.</p>
-      <div className="rounded-[28px] bg-surface p-3 shadow-card sm:p-6">
-        <KzMap hotels={HOTELS} current={hotel.id} />
-        <Legend />
+    <Chapter id="map" kicker="География" title={areaOfCity(hotel.city).name}>
+      <div className="rounded-[28px] bg-surface p-3 shadow-card sm:p-4">
+        <KzMap hotels={HOTELS} current={hotel.id} area={areaOfCity(hotel.city).id} />
       </div>
       <Link to="/brands" className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-text hover:underline">
         Все бренды и отели

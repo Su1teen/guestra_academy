@@ -1,10 +1,10 @@
 import { Link } from "react-router";
-import { ArrowRight, ArrowUpRight, Briefcase } from "@/ui/icons";
+import { ArrowRight, ArrowUpRight, Briefcase, ChevronDown } from "@/ui/icons";
 import { cx } from "@/ui/primitives";
 import { ORG_DEPTS, groupOf, type Hotel, type Role } from "@/data/hotels";
 
 /*
- * Vacancies of the hotel: a compact card beside the page (wide screens) or in a sheet (phone),
+ * Vacancies of the hotel: a collapsed row beside the page (wide screens) or a sheet (smaller screens),
  * so the landing does not grow. A reply goes to the chain's careers site, where the live openings are.
  */
 
@@ -52,22 +52,36 @@ export function VacancyList({ hotel, roles, className }: { hotel: Hotel; roles: 
   );
 }
 
-export function VacancyCard({ hotel, roles, className }: { hotel: Hotel; roles: Role[]; className?: string }) {
+/**
+ * Beside the page: one quiet row «Вакансии · N». A click opens the list in place (the card grows and
+ * Coach below gets smaller); vacancies are optional reading, so they start closed.
+ */
+export function VacancyCard({ hotel, roles, open, onOpen, className }: { hotel: Hotel; roles: Role[]; open: boolean; onOpen: (v: boolean) => void; className?: string }) {
   return (
-    <section aria-labelledby="vac-h" className={cx("rounded-[28px] bg-surface p-2 pb-4 shadow-card", className)}>
-      <header className="flex items-center gap-2.5 px-3 pb-1 pt-3">
-        <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-ink">
-          <Briefcase className="size-[18px]" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <h2 id="vac-h" className="text-[16px] font-bold leading-tight text-ink">
-            Вакансии
-          </h2>
-          <p className="truncate text-[12.5px] text-ink-subtle">Кого набирает {hotel.name}</p>
+    <section aria-labelledby="vac-h" className={cx("flex min-h-0 flex-col rounded-[24px] bg-surface shadow-card", className)}>
+      <h2 id="vac-h">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="vac-list"
+          onClick={() => onOpen(!open)}
+          className="flex w-full items-center gap-2.5 rounded-[24px] p-2 pr-4 text-left transition-colors hover:bg-surface-muted"
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-ink">
+            <Briefcase className="size-[18px]" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">
+            Вакансии <span className="tabular text-ink-subtle">· {roles.length}</span>
+          </span>
+          <ChevronDown className={cx("size-4 shrink-0 text-ink-subtle transition-transform duration-300", open && "rotate-180")} aria-hidden />
+        </button>
+      </h2>
+      <div id="vac-list" className={cx("grid min-h-0 transition-[grid-template-rows] duration-300 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+        <div className="min-h-0 overflow-y-auto" inert={!open}>
+          <p className="px-4 pb-1 text-[12.5px] text-ink-subtle">Кого набирает {hotel.name}</p>
+          <VacancyList hotel={hotel} roles={roles} className="px-1 pb-3" />
         </div>
-        <span className="ml-auto rounded-full bg-surface-muted px-2.5 py-0.5 text-[12.5px] font-bold tabular text-ink">{roles.length}</span>
-      </header>
-      <VacancyList hotel={hotel} roles={roles} />
+      </div>
     </section>
   );
 }

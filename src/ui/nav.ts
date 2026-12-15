@@ -62,7 +62,6 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
     ],
     secondary: [
       { to: "/brands", label: "Бренды", icon: MapPin },
-      { to: "/onboarding", label: "Онбординг · Rixos", icon: Building2 },
       { to: "/simulation", label: "Практика", icon: Gamepad2 },
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck },
       { to: "/standards", label: "Стандарты", icon: BookMarked },
@@ -81,7 +80,6 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
     ],
     secondary: [
       { to: "/brands", label: "Бренды", icon: MapPin },
-      { to: "/onboarding", label: "Онбординг · Rixos", icon: Building2 },
       { to: "/learning", label: "Каталог курсов", icon: PlayCircle },
       { to: "/simulation", label: "Практика", icon: Gamepad2 },
       { to: "/assessment", label: "Экзамены", icon: ClipboardCheck },

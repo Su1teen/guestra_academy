@@ -3,7 +3,7 @@
  * Research and sources: docs/research/hotel-chains-kz.md. Only hotels confirmed by the chain's own site,
  * a chain press release or several independent sources are listed; uncertain ones stay in the research doc.
  * «Скоро» hotels carry the date the chain or the city published; where it is unknown we say «срок уточняется».
- * Photos: city views from Unsplash (Unsplash License), Rixos from Wikimedia Commons (credits in each photo).
+ * Photos: hotels from Wikimedia Commons where an open-licence photo exists, city views from Unsplash (credits in each photo).
  * Logos: Wikimedia Commons (public-domain text logos); a brand without one is drawn as a wordmark plate.
  */
 
@@ -289,10 +289,30 @@ export const RIXOS_ASTANA_ID = "rixos-president-astana";
 export const groupOf = (h: Hotel) => groupById[brandById[h.brand].group];
 export const brandOf = (h: Hotel) => brandById[h.brand];
 
-/** Pictures for a hotel's page: its own first, then its city. */
+const C = (file: string, alt: string, credit: string): Photo => ({ src: `/assets/hotels/${file}.webp`, alt, credit: `${credit} · Wikimedia Commons` });
+
+/** Open-licence photos of the hotels themselves (Wikimedia Commons; list in public/assets/hotels/CREDITS.md). */
+export const HOTEL_PHOTOS: Record<string, Photo[]> = {
+  [RIXOS_ASTANA_ID]: RIXOS_ASTANA_PHOTOS,
+  "ritz-almaty": [
+    C("ritz-almaty", "Esentai Tower с The Ritz-Carlton, Almaty", "Alexandru Panoiu · CC BY 2.0"),
+    C("ritz-almaty-night", "Esentai Tower вечером", "Xcite · CC0"),
+  ],
+  "ritz-astana": [C("ritz-astana", "Talan Towers, где находится The Ritz-Carlton, Astana", "Talgautb · CC BY-SA 4.0")],
+  "rixos-shymkent": [C("rixos-shymkent", "Rixos Khadisha Shymkent вечером", "Saken Kenzhebayev · CC BY 3.0")],
+  "intercontinental-almaty": [C("intercontinental-almaty", "InterContinental Almaty", "Kayhan Ertugrul · CC BY-SA 3.0")],
+  "royal-tulip-almaty": [C("royal-tulip-almaty", "Royal Tulip Almaty вечером", "Vladdie Litvinov · CC BY-SA 3.0")],
+  "bw-atakent": [C("bw-atakent", "Best Western Plus Atakent Park Hotel", "Vano111ru · CC BY-SA 4.0")],
+  "renaissance-aktau": [C("renaissance-aktau", "Renaissance Aktau Hotel", "Chmeruk Vladislav · CC BY-SA 3.0")],
+};
+
+/** Photos of the hotel itself; empty when there is no open-licence photo yet. */
+export const ownPhotos = (h: Hotel): Photo[] => HOTEL_PHOTOS[h.id] ?? [];
+export const cityPhotos = (h: Hotel): Photo[] => CITY_PHOTOS[h.city] ?? [];
+
+/** Pictures for a hotel's page: the hotel first, then its city (captions say which is which). */
 export function hotelPhotos(h: Hotel): Photo[] {
-  const own = h.id === RIXOS_ASTANA_ID ? RIXOS_ASTANA_PHOTOS : [];
-  return [...own, ...(CITY_PHOTOS[h.city] ?? [])];
+  return [...ownPhotos(h), ...cityPhotos(h)];
 }
 
 /* ---------- org chart (same skeleton for every hotel) ---------- */
