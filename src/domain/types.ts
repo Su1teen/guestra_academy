@@ -359,7 +359,7 @@ export interface EducationEntry {
   institution: string;
   degree: string;
   year: string;
-  /** Generalised label for the anonymous view, e.g. «Колледж · гостиничный сервис». */
+  /** Generalised label for the anonymous view, e.g. «Учебное заведение · гостиничный сервис». */
   levelLabel?: string;
 }
 
