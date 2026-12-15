@@ -41,9 +41,11 @@ must((await page.getByRole("dialog").innerText()).includes("не приглаш�
 await shot("match", false);
 await page.getByRole("link", { name: "Перейти в чат" }).click(); await page.waitForTimeout(400);
 t = await page.locator("main").innerText();
-must(t.includes("Вы «Мята»") && t.includes("Altyn Dala Hotel"), "chat: candidate stays anonymous, employer is named");
+must((t.includes("Вы «Мята»") || t.includes("остаётся анонимным")) && t.includes("Altyn Dala Hotel"), "chat: candidate stays anonymous, employer is named"); // phone: the thread alone is on screen, its banner says so
 await page.getByRole("button", { name: "Хотелось бы уточнить график и условия оплаты." }).click();
 await page.getByRole("button", { name: "Отправить" }).click(); await page.waitForTimeout(150);
+const tools = page.getByRole("button", { name: "Звонок, встреча, завершить" });
+if (await tools.isVisible()) await tools.click(); // phone: call, meeting and close sit behind one button
 await page.getByRole("button", { name: "Ссылка на звонок" }).click();
 must((await page.getByRole("dialog").innerText()).includes("может увидеть ваше имя"), "external link warns about anonymity");
 await page.getByRole("dialog").getByPlaceholder("https://meet.google.com/…").fill("https://meet.example.com/abc-def");
@@ -61,7 +63,7 @@ await shot("chat");
 // The other conversation keeps the alias
 await go("/talent?tab=chats"); await shot("chats");
 await page.getByRole("link", { name: /Burabay Pines Resort/ }).first().click(); await page.waitForTimeout(400);
-must((await text()).includes("Вы «Мята»"), "reveal applies to one employer only");
+{ const o = await text(); must(o.includes("Вы «Мята»") || (o.includes("остаётся анонимным") && !o.includes("Профиль открыт")), "reveal applies to one employer only"); }
 
 // Next card: skip with undo; activity states
 await go("/");

@@ -335,7 +335,7 @@ function Hero({ hotel, rixos, photo, onAsk }: { hotel: Hotel; rixos: boolean; ph
       {photo && <img src={photo.src} alt={photo.alt} className="absolute inset-0 size-full object-cover" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" aria-hidden />
       {photo && <span className="absolute bottom-2 right-3 z-[1] max-w-[70%] truncate rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur">Фото: {photo.credit}</span>}
-      <div className="relative flex min-h-[440px] flex-col justify-between p-5 pb-8 md:min-h-[480px] md:p-9">
+      <div className="relative flex min-h-[440px] flex-col justify-between gap-8 p-5 pb-8 md:min-h-[480px] md:p-9">
         <div className="flex items-center justify-between gap-3">
           <span className="glass inline-flex items-center gap-2 rounded-full py-1.5 pl-3 pr-3.5 text-[13px] font-semibold text-ink">
             <span className="size-2 rounded-full bg-accent" aria-hidden />
