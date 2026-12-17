@@ -97,7 +97,8 @@ export function WaterOrb({
       const css = canvas.clientWidth || size;
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const px = Math.round(css * dpr);
-      if (canvas.width !== px) {
+      // Check both sides: a fresh canvas is 300×150, so width alone can already match (e.g. 200 px at 1.5×).
+      if (canvas.width !== px || canvas.height !== px) {
         canvas.width = px;
         canvas.height = px;
       }

@@ -6,6 +6,17 @@
 import type { ComponentType, SVGProps } from "react";
 import {
   Archive as PArchive,
+  ForkKnife as PForkKnife,
+  Coffee as PCoffee,
+  Bed as PBed,
+  Confetti as PConfetti,
+  Mountains as PMountains,
+  ChartLineUp as PChartLineUp,
+  Key as PKey,
+  PersonSimpleWalk as PPersonSimpleWalk,
+  Path as PPath,
+  Pause as PPause,
+  HandWaving as PHandWaving,
   ArrowCounterClockwise as PArrowCounterClockwise,
   ArrowDown as PArrowDown,
   ArrowLeft as PArrowLeft,
@@ -237,5 +248,17 @@ export const History = wrap(PClockCounterClockwise);
 export const Download = wrap(PDownloadSimple);
 export const TrendUp = wrap(PTrendUp);
 export const Images = wrap(PImages);
+export const ForkKnife = wrap(PForkKnife);
+export const Coffee = wrap(PCoffee);
+export const Bed = wrap(PBed);
+export const Confetti = wrap(PConfetti);
+export const Mountains = wrap(PMountains);
+export const ChartLineUp = wrap(PChartLineUp);
+export const Key = wrap(PKey);
+export const PersonSimpleWalk = wrap(PPersonSimpleWalk);
+export const Route = wrap(PPath);
+export const Pause = wrap(PPause);
+export const SealCheck = wrap(PSealCheck);
+export const HandWaving = wrap(PHandWaving);
 /** Filled variants for active states. */
 export const fill = (I: AppIcon): AppIcon => (p: IconProps) => <I {...p} weight="fill" />;

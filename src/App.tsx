@@ -63,6 +63,8 @@ function RouteError() {
 }
 
 const router = createBrowserRouter([
+  /** Entry and «Знакомство» are full-screen, outside the app shell. */
+  { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
   {
     element: <Layout />,
     hydrateFallbackElement: (
@@ -87,6 +89,8 @@ const router = createBrowserRouter([
       { path: "/onboarding", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "OnboardingPage") },
       { path: "/brands", lazy: page(() => import("@/features/brands/BrandsPage"), "BrandsPage") },
       { path: "/brands/:id", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "HotelPage") },
+      { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
+      { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/guide/:id", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/skills", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },
