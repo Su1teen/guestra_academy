@@ -8,6 +8,7 @@ import { CatalogPage } from "@/features/learning/CatalogPage";
 import { LessonPage } from "@/features/learning/LessonPage";
 import { ProgramPage } from "@/features/learning/ProgramPage";
 import { RhythmRunner } from "@/features/rhythm/RhythmRunner";
+import { Celebrate } from "@/features/progress/Celebrate";
 import { usePath } from "@/features/path/pathStore";
 import { FIRST_OPEN_KEY } from "@/features/start/firstOpen";
 
@@ -29,6 +30,7 @@ function Layout() {
   return (
     <AppShell>
       <RhythmRunner />
+      <Celebrate />
       <Outlet />
     </AppShell>
   );
@@ -72,6 +74,7 @@ function RouteError() {
 const router = createBrowserRouter([
   /** Entry and «Знакомство» are full-screen, outside the app shell. */
   { path: "/today", lazy: page(() => import("@/features/rhythm/TodayPage"), "TodayPage") },
+  { path: "/recap/:key", lazy: page(() => import("@/features/recap/RecapPage"), "RecapPage") },
   { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
   {
     element: <Layout />,
@@ -98,6 +101,8 @@ const router = createBrowserRouter([
       { path: "/brands", lazy: page(() => import("@/features/brands/BrandsPage"), "BrandsPage") },
       { path: "/brands/:id", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "HotelPage") },
       { path: "/rhythm", lazy: page(() => import("@/features/rhythm/RhythmPage"), "RhythmPage") },
+      { path: "/progress", lazy: page(() => import("@/features/progress/ProgressPage"), "ProgressPage") },
+      { path: "/friends", lazy: page(() => import("@/features/friends/FriendsPage"), "FriendsPage") },
       { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
       { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },

@@ -10,6 +10,8 @@ import { FIELDS, GOALS, INSTITUTIONS, INTERESTS, LANGUAGES, LANG_LEVELS, LANG_LE
 import { Reveal } from "./Reveal";
 import { FIRST_OPEN_KEY } from "./firstOpen";
 import { signInReturning } from "./returning";
+import { peerByCode } from "@/engine/friends";
+import { useSocial } from "@/features/friends/socialStore";
 
 /**
  * Entry: animated start → phone and code → name, year, consents → «Знакомство» in three blocks → reveal.
@@ -166,6 +168,11 @@ export function StartPage() {
             <MeStep
               onNext={(a) => {
                 st.setAccount({ ...a, phone, at: new Date().toISOString() });
+                const inv = peerByCode(new URLSearchParams(location.search).get("invite") ?? "");
+                if (inv) {
+                  useSocial.getState().addFriend(inv.id);
+                  useSocial.getState().patch({ invitedBy: inv.id });
+                }
                 go("status");
               }}
             />
@@ -233,6 +240,7 @@ export function StartPage() {
 // ── Intro ───────────────────────────────────────────────────────────────────
 
 function Intro(props: { hasAccount: boolean; resumable: boolean; onStart: () => void; onLogin: () => void; onRestart: () => void; onResume: () => void; onHome: () => void }) {
+  const invitedBy = peerByCode(new URLSearchParams(location.search).get("invite") ?? "")?.name;
   const word = "Guestra";
   // The drop falls in, says hi with a hop, then breathes; a tap makes it jump.
   const [mood, setMood] = useState<OrbMood>(reduced() ? "idle" : "happy");
@@ -268,6 +276,11 @@ function Intro(props: { hasAccount: boolean; resumable: boolean; onStart: () => 
         <p className="anim-bubble mt-4 max-w-[30ch] text-[17px] text-ink-muted" style={{ animationDelay: "1050ms" }}>
           Найди своё место в сервисе. Мы проведём.
         </p>
+        {invitedBy && (
+          <p className="anim-bubble mt-4 rounded-full bg-surface px-4 py-2 text-[15px] font-semibold shadow-card" style={{ animationDelay: "1200ms" }}>
+            Тебя позвал(а) {invitedBy}
+          </p>
+        )}
         <div className="anim-bubble mt-9 flex w-full max-w-[340px] flex-col gap-2" style={{ animationDelay: "1300ms" }}>
           {props.hasAccount ? (
             <>

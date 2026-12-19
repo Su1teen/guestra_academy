@@ -24,7 +24,12 @@ export function RhythmPage() {
 
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-5 pb-16">
-      <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Ритм</h1>
+      <div className="flex items-end justify-between gap-3">
+        <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Ритм</h1>
+        <Link to="/progress" className="mb-1.5 inline-flex h-10 items-center gap-1 rounded-full bg-surface px-4 text-[14px] font-semibold shadow-card hover:bg-surface-muted">
+          Мой прогресс <ChevronRight className="size-4" aria-hidden />
+        </Link>
+      </div>
 
       <section className="flex flex-wrap items-center gap-5 rounded-[28px] bg-surface p-6 shadow-card">
         <WeekRing count={st.count} goal={st.goal} size={104} />

@@ -105,6 +105,10 @@ import {
   UserCircle as PUserCircle,
   UserGear as PUserGear,
   UserPlus as PUserPlus,
+  Fire as PFire,
+  HandsClapping as PHandsClapping,
+  Copy as PCopy,
+  Trophy as PTrophy,
   UsersThree as PUsersThree,
   Warning as PWarning,
   WarningCircle as PWarningCircle,
@@ -233,6 +237,10 @@ export const Upload = wrap(PUploadSimple);
 export const User = wrap(PUser);
 export const UserCog = wrap(PUserGear);
 export const UserPlus = wrap(PUserPlus);
+export const Flame = wrap(PFire);
+export const HandsClapping = wrap(PHandsClapping);
+export const Copy = wrap(PCopy);
+export const Trophy = wrap(PTrophy);
 export const UserRound = wrap(PUserCircle);
 export const UserRoundCog = wrap(PUserGear);
 export const Users = wrap(PUsersThree);

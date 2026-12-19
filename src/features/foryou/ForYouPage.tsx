@@ -23,6 +23,7 @@ import { Gallery } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { PathCard } from "@/features/path/PathCard";
 import { TodayCard, WeekCard, WelcomeBack } from "@/features/rhythm/ForYouRhythm";
+import { DeedsOffer, DuoCard, RecapBanner } from "@/features/recap/ForYouSocial";
 
 /*
  * «Для тебя» — the student's home (docs/redesign/PLAN.md §4.1).
@@ -183,10 +184,13 @@ export function ForYouPage() {
         </header>
 
         <div className="lg:mx-auto lg:max-w-[480px] xl:max-w-[820px]">
+          <RecapBanner />
           <PathCard />
           <TodayCard />
           <WeekCard />
           <WelcomeBack />
+          <DuoCard />
+          <DeedsOffer />
         </div>
 
         {notLooking ? (

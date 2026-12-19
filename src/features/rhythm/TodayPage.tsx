@@ -11,6 +11,7 @@ import { useRhythm } from "./rhythmStore";
 import { computeToday, ensureToday } from "./RhythmRunner";
 import { WeekRing } from "./WeekRing";
 import { drawRiddle, shareImage } from "./share";
+import { AskFriend } from "@/features/friends/AskFriend";
 
 /**
  * «Кейс дня» on the whole screen: situation → choice → why. One case a day; `?case=id` opens a solved one from the archive.
@@ -100,6 +101,7 @@ export function TodayPage() {
               )}
               <ShareRiddle c={c} />
             </div>
+            <AskFriend c={c} mine={pick} />
           </footer>
         )}
       </div>

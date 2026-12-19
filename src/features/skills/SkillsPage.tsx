@@ -11,6 +11,7 @@ import {
   Printer,
   Share2,
   TrendUp,
+  Trophy,
   type AppIcon,
 } from "@/ui/icons";
 import { WaterOrb } from "@/ui/WaterOrb";
@@ -28,6 +29,9 @@ import { CareerPath } from "./SkillsExtras";
 import { CompetencyHexagon } from "./CompetencyHexagon";
 import { TalentProfileTab } from "./TalentProfileTab";
 import { ActivityCard } from "./ActivityCard";
+import { useSnapshot } from "@/features/progress/progressData";
+import { levelOf } from "@/engine/progress";
+import { plural } from "@/engine/rhythm";
 import { ProfileHero } from "./ProfileHero";
 import { ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
 
@@ -171,6 +175,7 @@ export function SkillsPage() {
           </div>
           <nav aria-label="Разделы профиля">
             <ul className="flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card">
+              <ProgressDoor />
               <Door to="/skills/skills" icon={TrendUp} title="Навыки" sub={`подтверждено ${cov.confirmed} из ${cov.total}`} />
               <Door to="/skills/cv" icon={FileText} title="Резюме" sub="посмотреть и скачать PDF" />
               <Door
@@ -407,6 +412,13 @@ export function SkillsPage() {
       </Drawer>
     </div>
   );
+}
+
+/** «Мой прогресс»: level, XP and the week streak, in one line. */
+function ProgressDoor() {
+  const snap = useSnapshot();
+  const n = snap.streak.current;
+  return <Door to="/progress" icon={Trophy} title="Мой прогресс" sub={`уровень ${levelOf(snap.xp.total).n} · серия ${n} ${plural(n, ["неделя", "недели", "недель"])}`} />;
 }
 
 function Door({ to, icon: Icon, title, sub }: { to: string; icon: AppIcon; title: string; sub: string }) {
