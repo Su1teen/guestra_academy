@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { ArrowLeft, Check, Heart, X } from "@/ui/icons";
-import { WaterOrb } from "@/ui/WaterOrb";
+import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
 import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { archetypeOf } from "@/engine/path";
-import { FIELDS, GOALS, INSTITUTIONS, INTERESTS, LANGUAGES, LANG_LEVELS, PAIRS, PROFESSION_CARDS, SITUATION, STATUS_OPTIONS, YEARS } from "@/data/paths";
+import { FIELDS, GOALS, INSTITUTIONS, INTERESTS, LANGUAGES, LANG_LEVELS, LANG_LEVEL_HINT, PAIRS, PROFESSION_CARDS, SITUATION, STATUS_OPTIONS, YEARS } from "@/data/paths";
 import { Reveal } from "./Reveal";
+import { FIRST_OPEN_KEY } from "./firstOpen";
+import { signInReturning } from "./returning";
 
 /**
  * Entry: animated start → phone and code → name, year, consents → «Знакомство» in three blocks → reveal.
@@ -34,6 +36,7 @@ export function StartPage() {
   const [login, setLogin] = useState(false);
   const [phone, setPhone] = useState(st.account?.phone ?? "");
   const [echo, setEcho] = useState<{ you?: string; coach: string } | null>(null);
+  useEffect(() => localStorage.setItem(FIRST_OPEN_KEY, "1"), []);
 
   const go = (s: Stage) => {
     setEcho(null);
@@ -63,7 +66,7 @@ export function StartPage() {
   /** Echo the answer, let Coach react, then move on. */
   const answer = (you: string | undefined, coach: string) => {
     setEcho({ you, coach });
-    window.setTimeout(next, reduced() ? 300 : 1150);
+    window.setTimeout(next, replyHoldMs(coach));
   };
 
   const finish = () => {
@@ -150,9 +153,13 @@ export function StartPage() {
                 if (login && st.account?.phone === phone) {
                   if (st.portraitDone) nav("/");
                   else go("status");
+                } else if (login) {
+                  // A returning person on a new device: their account and path come back, «Знакомство» is not repeated.
+                  signInReturning(phone);
+                  nav("/");
                 } else go("me");
               }}
-              notFound={login && st.account?.phone !== phone}
+              notFound={false}
             />
           )}
           {stage === "me" && (
@@ -227,12 +234,29 @@ export function StartPage() {
 
 function Intro(props: { hasAccount: boolean; resumable: boolean; onStart: () => void; onLogin: () => void; onRestart: () => void; onResume: () => void; onHome: () => void }) {
   const word = "Guestra";
+  // The drop falls in, says hi with a hop, then breathes; a tap makes it jump.
+  const [mood, setMood] = useState<OrbMood>(reduced() ? "idle" : "happy");
+  useEffect(() => {
+    if (reduced()) return;
+    const t = window.setTimeout(() => setMood("idle"), 3200);
+    return () => clearTimeout(t);
+  }, []);
+  const poke = () => {
+    if (reduced()) return;
+    setMood("celebrate");
+    window.setTimeout(() => setMood("idle"), 1800);
+  };
   return (
     <main className="relative grid min-h-dvh place-items-center overflow-hidden px-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(60%_45%_at_50%_38%,color-mix(in_srgb,var(--color-accent)_22%,transparent),transparent_70%)]" />
       <div className="relative flex flex-col items-center text-center">
-        <div className="anim-rise">
-          <WaterOrb size={200} interactive={false} label="Coach" />
+        <div className="relative">
+          <button type="button" onClick={poke} aria-label="Coach" className="anim-drop-in block rounded-full outline-none focus-visible:ring-3 focus-visible:ring-accent">
+            <WaterOrb size={200} interactive={false} mood={mood} face level={0.46} />
+          </button>
+          <span aria-hidden className="anim-bubble-pop absolute -top-2 -right-10 rounded-[18px] rounded-bl-[6px] bg-surface px-3.5 py-2 text-[15px] font-semibold text-ink shadow-card sm:-right-14" style={{ animationDelay: "950ms" }}>
+            Привет!
+          </span>
         </div>
         <h1 className="mt-6 font-display text-[56px] leading-none font-bold tracking-[-0.04em] sm:text-[76px]" aria-label={word}>
           {word.split("").map((ch, i) => (
@@ -278,56 +302,105 @@ function Intro(props: { hasAccount: boolean; resumable: boolean; onStart: () => 
 
 // ── Coach chat bits ─────────────────────────────────────────────────────────
 
+/** How long Coach "types" a line: longer lines take longer, within reason. */
+const typeMs = (text: string) => Math.max(750, Math.min(1600, 500 + text.length * 16));
+/** How long the screen holds after an answer: the person reads the reply before moving on. */
+const replyHoldMs = (coach: string) => (reduced() ? 300 : 900 + 1800 + Math.min(coach.length * 20, 1200));
+
+/** Words appear one after another, like speech. */
+function Words({ text, base = 0 }: { text: string; base?: number }) {
+  if (reduced()) return <>{text}</>;
+  const words = text.split(/(\s+)/);
+  let n = 0;
+  return (
+    <>
+      {words.map((w, i) =>
+        /^\s+$/.test(w) ? (
+          w
+        ) : (
+          <span key={i} className="anim-word" style={{ animationDelay: `${base + Math.min(n++ * 38, 900)}ms` }}>
+            {w}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+function Dots() {
+  return (
+    <span className="anim-bubble-pop flex w-fit gap-1.5 rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-4 shadow-card" aria-label="Coach печатает">
+      {[0, 1, 2].map((d) => (
+        <span key={d} className="typing-dot size-1.5 rounded-full bg-ink-subtle" style={{ animationDelay: `${d * 170}ms` }} />
+      ))}
+    </span>
+  );
+}
+
 function Ask({ lines, echo, children }: { lines: string[]; echo: { you?: string; coach: string } | null; children: ReactNode }) {
   const [shown, setShown] = useState(() => (reduced() ? lines.length : 0));
-  const [typing, setTyping] = useState(!reduced());
   useEffect(() => {
     if (reduced()) return;
     let i = 0;
+    let t = 0;
     const tick = () => {
       i++;
       setShown(i);
-      if (i < lines.length) t = window.setTimeout(tick, 650);
-      else setTyping(false);
+      // a short beat to read, then the next line is typed
+      if (i < lines.length) t = window.setTimeout(tick, 450 + typeMs(lines[i]));
     };
-    let t = window.setTimeout(tick, 420);
+    t = window.setTimeout(tick, 250 + typeMs(lines[0]));
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines.length]);
   const ready = shown >= lines.length;
   return (
     <section className="flex flex-1 flex-col">
       <h1 className="sr-only">{lines[lines.length - 1]}</h1>
       <div className="flex items-end gap-3" aria-live="polite">
-        <WaterOrb size={44} mood={typing || echo ? "speaking" : "idle"} interactive={false} className="shrink-0" />
+        <WaterOrb size={44} mood={!ready ? "speaking" : echo ? "happy" : "idle"} face interactive={false} className="shrink-0" />
         <div className="flex min-w-0 flex-col gap-2">
           {lines.slice(0, shown).map((l, i) => (
-            <p key={i} className="anim-bubble w-fit max-w-[52ch] rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] leading-snug text-ink shadow-card sm:text-[17px]">
-              {l}
+            <p key={i} className="anim-bubble-pop w-fit max-w-[52ch] rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] leading-snug text-ink shadow-card sm:text-[17px]">
+              <Words text={l} />
             </p>
           ))}
-          {!ready && (
-            <span className="flex w-fit gap-1 rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-4 shadow-card" aria-label="Coach печатает">
-              {[0, 1, 2].map((d) => (
-                <span key={d} className="typing-dot size-1.5 rounded-full bg-ink-subtle" style={{ animationDelay: `${d * 160}ms` }} />
-              ))}
-            </span>
-          )}
+          {!ready && <Dots />}
         </div>
       </div>
-      {echo ? (
-        <div className="mt-6 flex flex-col gap-3" aria-live="polite">
-          {echo.you && <p className="anim-bubble ml-auto w-fit max-w-[44ch] rounded-[20px] rounded-br-[6px] bg-brand-900 px-4 py-3 text-[15px] text-on-brand">{echo.you}</p>}
-          <div className="anim-bubble flex items-end gap-3" style={{ animationDelay: "320ms" }}>
-            <span className="size-11 shrink-0" />
-            <p className="w-fit max-w-[52ch] rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] text-ink shadow-card">{echo.coach}</p>
-          </div>
-        </div>
-      ) : (
-        <div className={cx("mt-7 flex flex-col gap-5 transition-opacity duration-300", ready ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!ready}>
+      {echo ? <Echo echo={echo} /> : (
+        <div className={cx("mt-7 flex flex-col gap-5 transition-[opacity,transform] duration-500", ready ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0")} aria-hidden={!ready}>
           {children}
         </div>
       )}
     </section>
+  );
+}
+
+/** The person's answer, then Coach types and replies; the reply stays long enough to read. */
+function Echo({ echo }: { echo: { you?: string; coach: string } }) {
+  const [typed, setTyped] = useState(reduced());
+  useEffect(() => {
+    if (reduced()) return;
+    const t = window.setTimeout(() => setTyped(true), 900);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="mt-6 flex flex-col gap-3" aria-live="polite">
+      {echo.you && <p className="anim-bubble-pop-r ml-auto w-fit max-w-[44ch] rounded-[20px] rounded-br-[6px] bg-brand-900 px-4 py-3 text-[15px] text-on-brand">{echo.you}</p>}
+      <div className="flex items-end gap-3">
+        <span className="size-11 shrink-0" />
+        {typed ? (
+          <p className="anim-bubble-pop w-fit max-w-[52ch] rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] text-ink shadow-card">
+            <Words text={echo.coach} />
+          </p>
+        ) : (
+          <span className="anim-fade" style={{ animationDelay: "250ms" }}>
+            <Dots />
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -619,11 +692,14 @@ function LangStep({ onNext, echo }: { onNext: (label: string) => void; echo: { y
       {langs.length > 0 && (
         <ul className="flex flex-col gap-2">
           {langs.map((l) => (
-            <li key={l.code} className="anim-bubble flex flex-wrap items-center justify-between gap-2 rounded-[18px] bg-surface px-4 py-2.5 shadow-card">
-              <span className="text-[15px] font-semibold">{LANGUAGES.find((x) => x.v === l.code)?.label}</span>
-              <div role="radiogroup" aria-label="Уровень" className="flex rounded-full bg-surface-muted p-1">
+            <li key={l.code} className="anim-bubble flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-[18px] bg-surface px-4 py-3 shadow-card">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[15px] font-semibold">{LANGUAGES.find((x) => x.v === l.code)?.label}</span>
+                <span key={l.level} className="anim-why text-[12.5px] text-ink-subtle">{LANG_LEVEL_HINT[l.level]}</span>
+              </span>
+              <div role="radiogroup" aria-label={`Уровень: ${LANGUAGES.find((x) => x.v === l.code)?.label}`} className="flex rounded-full bg-surface-muted p-1">
                 {LANG_LEVELS.map((name, i) => (
-                  <button key={name} type="button" role="radio" aria-checked={l.level === i} onClick={() => level(l.code, i)} className={cx("h-8 rounded-full px-3 text-[13px] font-semibold transition-colors", l.level === i ? "bg-surface text-ink shadow-card" : "text-ink-subtle hover:text-ink")}>
+                  <button key={name} type="button" role="radio" aria-checked={l.level === i} onClick={() => level(l.code, i)} className={cx("h-8 rounded-full px-2.5 text-[13px] font-semibold transition-[color,background-color,box-shadow] duration-200 sm:px-3", l.level === i ? "bg-surface text-ink shadow-card" : "text-ink-subtle hover:text-ink")}>
                     {name}
                   </button>
                 ))}

@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
 import { usePath } from "./pathStore";
 import { NOT_MINE_REASONS, roleById, type PathTask, type RoleId } from "@/data/paths";
-import { simulations } from "@/data/programs";
-import { examById } from "@/data/exams";
-import { applyNeed, fitRoles, pathView, suggestNext, type StepView, type TaskState } from "@/engine/path";
+import { taskTitle } from "./taskTitle";
+import { ReminderSheet } from "@/features/rhythm/ReminderSheet";
+import { applyNeed, casesForRole, CASES_NEEDED, fitRoles, pathView, suggestNext, type StepView, type TaskState } from "@/engine/path";
+import { useRhythm } from "@/features/rhythm/rhythmStore";
+import { solvedSpheres } from "@/engine/today";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { Check, ChevronDown, PersonSimpleWalk, Plus, PlayCircle, Route, Undo2 } from "@/ui/icons";
@@ -16,6 +18,15 @@ export function PathPage() {
   const s = useApp();
   const nav = useNavigate();
   const [after, setAfter] = useState<{ dropped: RoleId; reason?: string } | null>(null);
+  // Ask once, right after the first path is chosen: when is it convenient to be reminded.
+  const asked = useRhythm((r) => r.reminders !== undefined);
+  const [remind, setRemind] = useState(false);
+  useEffect(() => {
+    if (st.active.length && !asked) {
+      const t = setTimeout(() => setRemind(true), 900);
+      return () => clearTimeout(t);
+    }
+  }, [st.active.length, asked]);
 
   if (!st.active.length) {
     return after ? <AfterDrop dropped={after.dropped} /> : <Invite done={!!st.portraitDone} />;
@@ -40,6 +51,7 @@ export function PathPage() {
             <Plus className="size-4" /> {st.active.length < 2 ? "Ещё направление" : "Все направления"}
           </Link>
         </div>
+      <ReminderSheet open={remind} onOpenChange={setRemind} />
       <OnePath
         key={roleId}
         roleId={roleId}
@@ -56,7 +68,8 @@ export function PathPage() {
 
 function OnePath({ roleId, state, onDrop }: { roleId: RoleId; state: ReturnType<typeof useApp.getState>; onDrop: (reason: string | undefined, notMine: boolean) => void }) {
   const st = usePath();
-  const v = useMemo(() => pathView(roleId, state, st.marks), [roleId, state, st.marks]);
+  const solved = useRhythm((r) => r.cases);
+  const v = useMemo(() => pathView(roleId, state, st.marks, { caseSpheres: solvedSpheres(solved) }), [roleId, state, st.marks, solved]);
   const prevDone = useRef(v.stepsDone);
   const [justClosed, setJustClosed] = useState<number | null>(null);
   useEffect(() => {
@@ -176,14 +189,6 @@ function Step({ view, roleId, snap }: { view: StepView; roleId: RoleId; snap: bo
 const plural = (n: number) => (n === 1 ? "задание" : n < 5 ? "задания" : "заданий");
 const cssId = (id: string) => id.replace(/[^a-z0-9]/gi, "-");
 
-function taskTitle(t: PathTask): string {
-  const lessons = useApp.getState().lessons;
-  if (t.kind === "lesson") return `Урок «${lessons.find((l) => l.id === t.ref)?.title ?? t.ref}»`;
-  if (t.kind === "simulation") return `Практика «${simulations.find((x) => x.id === t.ref)?.title ?? t.ref}»`;
-  if (t.kind === "exam") return `Экзамен «${examById[t.ref!]?.title ?? t.ref}»`;
-  return t.title;
-}
-
 function taskLink(t: PathTask): string | undefined {
   if (t.kind === "lesson") return `/learning/lesson/${t.ref}`;
   if (t.kind === "simulation") return `/simulation/${t.ref}`;
@@ -200,6 +205,8 @@ function Task({ task, state, roleId, muted }: { task: PathTask; state: TaskState
   const manual = irl || task.kind === "online";
   const link = taskLink(task);
   const apply = task.kind === "apply" ? applyNeed(roleById[roleId], s) : null;
+  const solved = useRhythm((r) => r.cases);
+  const casesDone = task.kind === "cases" ? Math.min(CASES_NEEDED, casesForRole(roleById[roleId], { caseSpheres: solvedSpheres(solved) })) : 0;
   const Icon = irl ? PersonSimpleWalk : PlayCircle;
 
   return (
@@ -215,6 +222,7 @@ function Task({ task, state, roleId, muted }: { task: PathTask; state: TaskState
             {task.shared && " · засчитается во всех путях"}
             {state.done && (state.by === "app" ? " · сделано в приложении" : " · отмечено тобой")}
             {apply && !state.done && apply.need > 0 && ` · отклики: ${apply.sent} из ${apply.need}`}
+            {task.kind === "cases" && !state.done && ` · решено ${casesDone} из ${CASES_NEEDED}, один кейс в день`}
           </p>
           {state.done && state.note && <p className="mt-2 text-[14px] text-ink-muted italic">«{state.note}»</p>}
         </div>

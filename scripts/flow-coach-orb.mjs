@@ -7,6 +7,16 @@ const BASE = process.env.BASE ?? "http://localhost:5173";
 const out = "qa-shots/flow-coach-orb";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  browser.newPage = async (o) => (await browser.newContext(o)).newPage();
+}
 const errors = [];
 let checks = 0;
 const must = (ok, what) => { checks++; if (!ok) errors.push("FAIL: " + what); };

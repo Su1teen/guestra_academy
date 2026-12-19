@@ -22,6 +22,7 @@ import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos
 import { Gallery } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { PathCard } from "@/features/path/PathCard";
+import { TodayCard, WeekCard, WelcomeBack } from "@/features/rhythm/ForYouRhythm";
 
 /*
  * «Для тебя» — the student's home (docs/redesign/PLAN.md §4.1).
@@ -183,6 +184,9 @@ export function ForYouPage() {
 
         <div className="lg:mx-auto lg:max-w-[480px] xl:max-w-[820px]">
           <PathCard />
+          <TodayCard />
+          <WeekCard />
+          <WelcomeBack />
         </div>
 
         {notLooking ? (

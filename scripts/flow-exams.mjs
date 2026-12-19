@@ -9,6 +9,16 @@ const src = readFileSync("src/data/questions.ts", "utf8");
 const correct = {};
 for (const m of src.matchAll(/id: "(Q\d+)"[\s\S]*?options: \[([\s\S]*?)\],\n/g)) correct[m[1]] = [...m[2].matchAll(/o\("(\w)", "([^"]+)", true\)/g)].map((x) => x[2]);
 const b = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  b.newPage = async (o) => (await b.newContext(o)).newPage();
+}
 const page = await (await b.newContext({ viewport: { width: W, height: W < 768 ? 844 : 900 }, locale: "ru-RU" })).newPage();
 const errs = []; page.on("console", (m) => m.type() === "error" && errs.push(m.text())); page.on("pageerror", (e) => errs.push(e.message));
 const shot = (n) => page.screenshot({ path: `${out}/${n}.png` });

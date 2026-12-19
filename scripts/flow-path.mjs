@@ -9,6 +9,16 @@ const B = process.env.BASE ?? "http://localhost:5173";
 const out = "qa-shots/p13path";
 mkdirSync(out, { recursive: true });
 const br = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = br.newContext.bind(br);
+  br.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  br.newPage = async (o) => (await br.newContext(o)).newPage();
+}
 const errors = [];
 const bad = [];
 let checks = 0;
@@ -22,6 +32,10 @@ async function run(tag, ctxOpts, { reduced = false, theme } = {}) {
   const p = await ctx.newPage();
   p.on("console", (m) => m.type() === "error" && errors.push(`${tag} console: ${m.text()}`));
   p.on("pageerror", (e) => errors.push(`${tag} pageerror: ${e.message}`));
+  // Phase 14 asks about reminders after the first path is chosen; this flow tests the path, so the answer is «не напоминать».
+  await p.addInitScript(() => {
+    if (!localStorage.getItem("guestra-rhythm")) localStorage.setItem("guestra-rhythm", JSON.stringify({ state: { reminders: null }, version: 1 }));
+  });
   if (theme) await p.addInitScript((t) => localStorage.setItem("guestra-appearance", JSON.stringify({ theme: t, mask: "ice" })), theme);
   const touch = !!ctxOpts.hasTouch;
   const click = (loc) => (touch ? loc.tap() : loc.click());
@@ -33,7 +47,7 @@ async function run(tag, ctxOpts, { reduced = false, theme } = {}) {
   const wait = (ms) => p.waitForTimeout(reduced ? 80 : ms);
   const answer = async (name) => {
     await click(p.getByRole("button", { name, exact: true }));
-    await wait(1400);
+    await wait(3400);
   };
 
   // 1. Intro
@@ -93,7 +107,8 @@ async function run(tag, ctxOpts, { reduced = false, theme } = {}) {
   await click(p.getByRole("button", { name: "Дальше" }));
   await wait(1600);
   for (const l of ["Қазақша", "Русский", "English"]) await click(p.getByRole("button", { name: l, exact: true }));
-  await click(p.getByRole("radio", { name: "Свободно" }).first());
+  await click(p.getByRole("radio", { name: "Свободный" }).first());
+  must(await p.getByText("Говорю и пишу без усилий").first().isVisible(), `${tag}: level meaning shown`);
   await shot("07-langs");
   await over("langs");
   await click(p.getByRole("button", { name: "Дальше" }));
@@ -138,6 +153,9 @@ async function run(tag, ctxOpts, { reduced = false, theme } = {}) {
   await p.getByRole("dialog", { name: "Твой портрет" }).waitFor();
   await wait(1200);
   await shot("12-reveal-hello");
+  await click(p.getByRole("button", { name: "Дальше" }));
+  await p.getByText("За эти две минуты:").waitFor();
+  must(await p.getByText(/^ответ/).first().isVisible(), `${tag}: real answer count story`);
   await click(p.getByRole("button", { name: "Дальше" }));
   await wait(2600);
   const archName = (await p.locator("h2[aria-label]").getAttribute("aria-label")) ?? "";

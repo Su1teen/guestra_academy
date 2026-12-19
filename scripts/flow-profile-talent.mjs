@@ -7,6 +7,16 @@ const BASE = process.env.BASE || "http://localhost:5173";
 const W = Number(process.env.W || 1440);
 const out = `qa-shots/flow-chains-${W}`; mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  b.newPage = async (o) => (await b.newContext(o)).newPage();
+}
 const page = await (await b.newContext({ viewport: { width: W, height: W < 768 ? 844 : 900 }, locale: "ru-RU" })).newPage();
 const errs = [];
 page.on("console", (m) => m.type() === "error" && errs.push(m.text()));

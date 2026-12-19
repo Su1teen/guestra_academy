@@ -166,9 +166,16 @@ export interface Mark {
   note?: string;
 }
 export type TaskState = { done: boolean; by?: "app" | "you"; at?: string; note?: string };
-type Ctx = { s: DataState; marks: Record<string, Mark>; role: Role };
+type Ctx = { s: DataState; marks: Record<string, Mark>; role: Role; extra?: PathExtra };
+/** State that lives outside the shared store: spheres of solved daily cases (one entry per case). */
+export interface PathExtra {
+  caseSpheres?: string[];
+}
+export const CASES_NEEDED = 3;
+/** Daily cases that count for this role: its sphere and general ones. */
+export const casesForRole = (role: Role, extra?: PathExtra) => (extra?.caseSpheres ?? []).filter((x) => x === role.sphere || x === "general").length;
 
-export function taskState(t: PathTask, { s, marks, role }: Ctx): TaskState {
+export function taskState(t: PathTask, { s, marks, role, extra }: Ctx): TaskState {
   const mine = marks[t.id];
   if (t.kind === "lesson") {
     const p = s.progress[LEARNER_ID]?.[t.ref!];
@@ -183,6 +190,9 @@ export function taskState(t: PathTask, { s, marks, role }: Ctx): TaskState {
     const ids = new Set(roleVacancies(role, s.vacancies).map((v) => v.id));
     const sent = s.applications.filter((a) => a.candidateId === "cand-learner" && a.candidateAction === "interested" && ids.has(a.vacancyId));
     if (sent.length >= Math.min(3, ids.size) && ids.size > 0) return { done: true, by: "app" };
+  } else if (t.kind === "cases") {
+    if (casesForRole(role, extra) >= CASES_NEEDED) return { done: true, by: "app" };
+    return { done: false };
   } else if (t.id === "shared:languages" && s.profile.languages.length > 0) {
     return { done: true, by: "app" };
   }
@@ -213,9 +223,9 @@ export interface PathView {
   reachedB: boolean;
 }
 
-export function pathView(roleId: RoleId, s: DataState, marks: Record<string, Mark>): PathView {
+export function pathView(roleId: RoleId, s: DataState, marks: Record<string, Mark>, extra?: PathExtra): PathView {
   const role = roleById[roleId];
-  const ctx = { s, marks, role };
+  const ctx = { s, marks, role, extra };
   let seenCurrent = false;
   let afterCurrent = 0;
   const steps: StepView[] = pathFor(role).map((step) => {

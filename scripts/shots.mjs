@@ -13,6 +13,16 @@ const out = `qa-shots/${label}${process.env.THEME ? "-" + process.env.THEME : ""
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  browser.newPage = async (o) => (await browser.newContext(o)).newPage();
+}
 const problems = [];
 for (const w of widths) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 844 : 900 }, deviceScaleFactor: 1, locale: "ru-RU" });

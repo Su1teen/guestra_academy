@@ -4,8 +4,9 @@ import { useApp } from "@/store/store";
 import { usePath } from "./pathStore";
 import { pathView } from "@/engine/path";
 import { roleById } from "@/data/paths";
-import { simulations } from "@/data/programs";
-import { examById } from "@/data/exams";
+import { taskTitle } from "./taskTitle";
+import { useRhythm } from "@/features/rhythm/rhythmStore";
+import { solvedSpheres } from "@/engine/today";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { ChevronRight } from "@/ui/icons";
 
@@ -14,7 +15,8 @@ export function PathCard() {
   const st = usePath();
   const s = useApp();
   const roleId = st.active[0];
-  const v = useMemo(() => (roleId ? pathView(roleId, s, st.marks) : null), [roleId, s, st.marks]);
+  const solved = useRhythm((r) => r.cases);
+  const v = useMemo(() => (roleId ? pathView(roleId, s, st.marks, { caseSpheres: solvedSpheres(solved) }) : null), [roleId, s, st.marks, solved]);
 
   if (!v) {
     const done = !!st.portraitDone;
@@ -34,16 +36,7 @@ export function PathCard() {
   }
 
   const t = v.next?.task;
-  const lessons = s.lessons;
-  const what = !t
-    ? "Точка Б достигнута"
-    : t.kind === "lesson"
-      ? `Урок «${lessons.find((l) => l.id === t.ref)?.title ?? ""}»`
-      : t.kind === "simulation"
-        ? `Практика «${simulations.find((x) => x.id === t.ref)?.title ?? ""}»`
-        : t.kind === "exam"
-          ? `Экзамен «${examById[t.ref!]?.title ?? ""}»`
-          : t.title;
+  const what = t ? taskTitle(t) : "Точка Б достигнута";
 
   return (
     <Link to="/path" className="group mb-4 flex items-center gap-4 rounded-[24px] bg-surface p-3 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5" aria-label={`Открыть путь: ${roleById[v.role.id].pointB}`}>

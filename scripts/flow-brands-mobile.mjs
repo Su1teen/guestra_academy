@@ -5,6 +5,16 @@ import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 const B = "http://localhost:5173"; const out = "qa-shots/p13"; mkdirSync(out, { recursive: true });
 const br = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = br.newContext.bind(br);
+  br.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  br.newPage = async (o) => (await br.newContext(o)).newPage();
+}
 const errs = []; const bad = [];
 for (const [name, vp] of [["390", { width: 390, height: 844 }], ["360", { width: 360, height: 740 }]]) {
   const ctx = await br.newContext({ ...devices["iPhone 13"], viewport: vp, locale: "ru-RU" });

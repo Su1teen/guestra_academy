@@ -66,6 +66,9 @@ import {
   Info as PInfo,
   Layout as PLayout,
   Lightbulb as PLightbulb,
+  Bell as PBell,
+  Snowflake as PSnowflake,
+  Scales as PScales,
   Link as PLink,
   ListBullets as PListBullets,
   LockSimple as PLockSimple,
@@ -191,6 +194,9 @@ export const Languages = wrap(PTranslate);
 export const LayoutList = wrap(PListBullets);
 export const LayoutTemplate = wrap(PLayout);
 export const Lightbulb = wrap(PLightbulb);
+export const Bell = wrap(PBell);
+export const Snowflake = wrap(PSnowflake);
+export const Scales = wrap(PScales);
 export const Link2 = wrap(PLink);
 export const Lock = wrap(PLockSimple);
 export const LogOut = wrap(PSignOut);

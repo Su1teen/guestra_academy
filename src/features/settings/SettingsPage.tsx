@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { organization, staff } from "@/data/org";
-import { Button, PageHeader, Panel } from "@/ui/primitives";
+import { Button, ButtonLink, PageHeader, Panel } from "@/ui/primitives";
 import { ConfirmDialog } from "@/ui/dialog";
 import { ROLE_LABEL } from "@/ui/nav";
 import type { DemoRole } from "@/domain/types";
@@ -23,6 +23,20 @@ export function SettingsPage() {
           <AppearanceControls showMask={s.role === "learner"} />
         </div>
       </Panel>
+
+      {s.role === "learner" && (
+        <Panel className="mb-6 p-5 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[16px] font-bold">Ритм</h2>
+              <p className="mt-1 text-[14px] text-ink-muted">Цель недели, напоминания в твоё время, режим сессии.</p>
+            </div>
+            <ButtonLink to="/rhythm" variant="secondary">
+              Открыть
+            </ButtonLink>
+          </div>
+        </Panel>
+      )}
 
       <Panel className="p-5 md:p-6">
         <h2 className="text-[16px] font-bold">Рабочее пространство</h2>

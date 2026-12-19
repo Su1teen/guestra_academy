@@ -13,6 +13,7 @@ import { Drawer } from "./dialog";
 import { Orb } from "./Orb";
 import { WaterOrb } from "./WaterOrb";
 import { MASK_COLORS, setMask, setTheme, useAppearance, type ThemePref } from "./theme";
+import { InboxButton } from "@/features/rhythm/Inbox";
 
 /* Shell — docs/redesign/DESIGN-SYSTEM.md §12: sidebar on desktop, glass tab capsule + round search on the phone. */
 
@@ -220,8 +221,9 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
   const hasSearchItem = nav.primary.some((i) => i.search);
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-line bg-sidebar px-3 pb-3 pt-5 print:hidden lg:flex">
-      <div className="px-2 pb-5">
+      <div className="flex items-center justify-between pr-1 pl-2 pb-5">
         <Logo />
+        <InboxButton />
       </div>
       <nav aria-label="Основная навигация" className="flex flex-col gap-0.5">
         {!hasSearchItem && (
@@ -256,6 +258,7 @@ function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
     <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between bg-canvas/80 px-4 backdrop-blur-xl print:hidden lg:hidden">
       <Logo compact />
       <div className="flex items-center gap-1.5">
+        <InboxButton />
         {hasWater && searchItem && (
           <Link
             to={searchItem.to}

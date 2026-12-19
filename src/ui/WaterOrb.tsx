@@ -11,10 +11,16 @@ import { cx } from "./primitives";
  *  idle     — calm surface, slow breathing
  *  thinking — the water swirls and rises a little
  *  speaking — the surface pulses like a voice level
+ *  happy    — little hops, the water sloshes, eyes smile (with `face`)
+ *  celebrate — jumps with squash and stretch, drops splash out
+ *  sleepy   — water settles low, eyes half closed (with `face`)
+ *
+ * `face` gives the drop two eyes: they blink, glance towards the pointer and change with the mood.
+ * It is the mascot form, used in «Знакомство», the reveal and the recaps; the Coach button stays faceless.
  *
  * Pauses when off screen; draws one still frame under reduced motion.
  */
-export type OrbMood = "idle" | "thinking" | "speaking";
+export type OrbMood = "idle" | "thinking" | "speaking" | "happy" | "celebrate" | "sleepy";
 
 function rgb(hex: string) {
   const n = parseInt(hex.replace("#", ""), 16);
@@ -34,6 +40,7 @@ export function WaterOrb({
   className,
   label,
   interactive = true,
+  face = false,
 }: {
   size?: number;
   mood?: OrbMood;
@@ -43,6 +50,8 @@ export function WaterOrb({
   label?: string;
   /** Highlight follows the pointer and the orb leans in on hover. */
   interactive?: boolean;
+  /** Mascot eyes. */
+  face?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const moodRef = useRef(mood);
@@ -110,21 +119,42 @@ export function WaterOrb({
       lx += (tx - lx) * 0.1;
       ly += (ty - ly) * 0.1;
       scale += (tScale - scale) * 0.14;
-      const targetEnergy = m === "speaking" ? 1 : m === "thinking" ? 0.65 : 0.12;
+      const targetEnergy = m === "speaking" || m === "celebrate" ? 1 : m === "thinking" ? 0.65 : m === "happy" ? 0.55 : m === "sleepy" ? 0.04 : 0.12;
       energy += (targetEnergy - energy) * 0.06;
-      const targetFill = Math.max(0.12, Math.min(0.9, levelRef.current + (m === "thinking" ? 0.06 : 0)));
+      const targetFill = Math.max(0.12, Math.min(0.9, levelRef.current + (m === "thinking" ? 0.06 : m === "sleepy" ? -0.1 : 0)));
       fill += (targetFill - fill) * 0.05;
 
       const t = now * 0.001 + phase;
       // a voice-like envelope while speaking
       const voice = m === "speaking" ? 0.55 + 0.45 * Math.abs(Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1)) : 0;
 
+      // hops: happy is a small periodic hop, celebrate a big jump with squash on landing
+      let hop = 0,
+        sx = 1,
+        sy = 1;
+      if (m === "happy" || m === "celebrate") {
+        const period = m === "celebrate" ? 0.9 : 1.6;
+        const ph = (t / period) % 1;
+        const air = m === "celebrate" ? 0.7 : 0.35;
+        if (ph < air) {
+          const u = ph / air;
+          hop = Math.sin(u * Math.PI) * r * (m === "celebrate" ? 0.16 : 0.07);
+          sx = 1 - 0.04 * Math.sin(u * Math.PI);
+          sy = 1 + 0.05 * Math.sin(u * Math.PI);
+        } else {
+          const u = (ph - air) / (1 - air);
+          const k = Math.sin(Math.min(1, u * 3) * Math.PI) * (m === "celebrate" ? 0.09 : 0.04);
+          sx = 1 + k;
+          sy = 1 - k;
+        }
+      }
       ctx.clearRect(0, 0, w, w);
       ctx.save();
-      ctx.translate(cx0, cy0);
+      // squash from the bottom pole, so the drop lands on its "feet"
+      ctx.translate(cx0, cy0 + r);
       const breathe = 1 + Math.sin(t * 1.1) * 0.008 + voice * 0.018;
-      ctx.scale(scale * breathe, scale * breathe);
-      ctx.translate(-cx0, -cy0);
+      ctx.scale(scale * breathe * sx, scale * breathe * sy);
+      ctx.translate(-cx0, -cy0 - r - hop / (sy || 1));
 
       // 1. contact glow under the sphere
       const glow = ctx.createRadialGradient(cx0, cy0 + r * 0.6, r * 0.1, cx0, cy0 + r * 0.5, r * 1.04);
@@ -248,6 +278,59 @@ export function WaterOrb({
       vig.addColorStop(1, dark ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.7)");
       ctx.fillStyle = vig;
       ctx.fillRect(cx0 - r, cy0 - r, r * 2, r * 2);
+
+      // 6b. mascot eyes
+      if (face) {
+        const ink = dark ? "rgba(240,244,255,0.92)" : "rgba(22,26,40,0.86)";
+        const gx = (lx - 0.34) * r * 0.22;
+        const gy = (ly - 0.24) * r * 0.16;
+        const ey = cy0 - r * 0.02 + gy;
+        const gap = r * 0.3;
+        // blink: a quick close every ~4 s, offset by the orb's own phase
+        const bt = (t * 1000) % 4200;
+        const blink = bt < 130 ? 1 - Math.sin((bt / 130) * Math.PI) : 1;
+        ctx.fillStyle = ink;
+        ctx.strokeStyle = ink;
+        ctx.lineCap = "round";
+        for (const side of [-1, 1]) {
+          const ex = cx0 + side * gap * 0.5 + gx;
+          if (m === "happy" || m === "celebrate") {
+            // smiling eyes: ^ ^
+            ctx.lineWidth = r * 0.055;
+            ctx.beginPath();
+            ctx.arc(ex, ey + r * 0.04, r * 0.075, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+          } else if (m === "sleepy") {
+            ctx.lineWidth = r * 0.045;
+            ctx.beginPath();
+            ctx.moveTo(ex - r * 0.07, ey + r * 0.02);
+            ctx.quadraticCurveTo(ex, ey + r * 0.07, ex + r * 0.07, ey + r * 0.02);
+            ctx.stroke();
+          } else {
+            const h = r * (m === "thinking" ? 0.08 : 0.1) * blink;
+            ctx.beginPath();
+            ctx.ellipse(ex, ey, r * 0.055, Math.max(h, r * 0.012), 0, 0, Math.PI * 2);
+            ctx.fill();
+            // tiny catch-light
+            if (blink > 0.6) {
+              ctx.fillStyle = dark ? "rgba(20,24,40,0.7)" : "rgba(255,255,255,0.9)";
+              ctx.beginPath();
+              ctx.arc(ex + r * 0.018, ey - r * 0.03, r * 0.016, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = ink;
+            }
+          }
+        }
+        // cheeks when happy
+        if (m === "happy" || m === "celebrate") {
+          ctx.fillStyle = rgba(mix(water, { r: 255, g: 120, b: 140 }, 0.6), 0.35);
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.ellipse(cx0 + side * gap * 0.95 + gx, ey + r * 0.13, r * 0.07, r * 0.04, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
       ctx.restore(); // clip
 
       // 7. chromatic rim
@@ -266,6 +349,23 @@ export function WaterOrb({
       ctx.arc(cx0, cy0, r - ctx.lineWidth * 0.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+
+      // 8. celebrate: drops splash out of the top and fall back
+      if (m === "celebrate") {
+        ctx.save();
+        for (let i = 0; i < 6; i++) {
+          const p = (t * 0.9 + i / 6) % 1;
+          const dir = (i % 2 ? 1 : -1) * (0.35 + (i % 3) * 0.22);
+          const x = cx0 + dir * r * 0.9 * p;
+          const y = cy0 - r * 0.55 - Math.sin(p * Math.PI) * r * 0.5 + p * p * r * 0.5 - hop;
+          ctx.globalAlpha = 1 - p;
+          ctx.fillStyle = rgba(water, 0.85);
+          ctx.beginPath();
+          ctx.arc(x, y, r * (0.04 - p * 0.015), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
     };
 
     const loop = (now: number) => {
@@ -289,7 +389,7 @@ export function WaterOrb({
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointerup", onUp);
     };
-  }, [mask, dark, size, interactive]);
+  }, [mask, dark, size, interactive, face]);
 
   return (
     <canvas

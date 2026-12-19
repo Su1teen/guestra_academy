@@ -140,7 +140,9 @@ export const LANGUAGES = [
   { v: "tr", label: "Türkçe" },
   { v: "zh", label: "中文" },
 ] as const;
-export const LANG_LEVELS = ["Понимаю", "Объяснюсь", "Свободно"] as const;
+export const LANG_LEVELS = ["Базовый", "Разговорный", "Свободный"] as const;
+/** What each level means, in the person's words: shown under the chosen level. */
+export const LANG_LEVEL_HINT = ["Понимаю простые фразы, меню, вывески", "Объяснюсь с гостем, поддержу разговор", "Говорю и пишу без усилий"] as const;
 
 export const INTERESTS = [
   "Кофе",
@@ -452,7 +454,7 @@ export const sphereById = Object.fromEntries(SPHERES.map((s) => [s.id, s])) as R
 
 // ── Путь: five steps from A to B ────────────────────────────────────────────
 
-export type TaskKind = "lesson" | "simulation" | "exam" | "apply" | "online" | "irl";
+export type TaskKind = "lesson" | "simulation" | "exam" | "apply" | "cases" | "online" | "irl";
 export interface PathTask {
   /** Shared tasks keep one id across all paths, so switching paths never loses them. */
   id: string;
@@ -497,6 +499,7 @@ export function pathFor(role: Role): PathStep[] {
         : { id: t(2, 1), kind: "online", title: "Разбери с Coach сложную ситуацию с гостем", to: "/guide" },
     ...(role.sims[0] && role.lessons[1] ? [lesson(role.lessons[1], 2, 2)] : []),
     { id: t(2, 3), kind: "irl", title: role.irl.tryIt, prompts: ["Что получилось?", "Что было неожиданно?"] },
+    { id: t(2, 4), kind: "cases", title: "Реши 3 кейса дня", to: "/today" },
   ];
 
   const s3: PathTask[] = [
