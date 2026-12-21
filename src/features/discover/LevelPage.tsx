@@ -443,37 +443,189 @@ function Likert({
         </div>
       )}
       {variant === "poles" && (
-        <div key={item.id} className="anim-rise my-auto flex flex-col py-6">
-          <p
-            className={cx(
-              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
-              picked !== null && picked < 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
-            )}
-          >
-            {item.text}
-          </p>
-          <div className="my-3 flex flex-col items-center gap-2" role="group" aria-label="Ответ">
+        <PolesSlider
+          key={item.id}
+          a={item.text}
+          b={item.b ?? ""}
+          scale={scale}
+          saved={value[item.id]}
+          picked={picked}
+          onPick={pick}
+        />
+      )}
+    </section>
+  );
+}
+
+/** Мобильный горизонтальный слайдер между двумя полюсами: можно тянуть пальцем, тапнуть точку или саму карточку. */
+function PolesSlider({
+  a,
+  b,
+  scale,
+  saved,
+  picked,
+  onPick,
+}: {
+  a: string;
+  b: string;
+  scale: readonly string[];
+  saved?: number;
+  picked: number | null;
+  onPick: (v: number) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const dragging = useRef(false);
+  const moved = useRef(false);
+
+  const active = drag !== null ? Math.round(drag) : picked !== null ? picked : saved ?? null;
+  const pos = drag !== null ? drag : active !== null ? active : 2;
+  const pct = (pos / 4) * 100;
+  const fillLeft = Math.min(50, pct);
+  const fillWidth = Math.abs(pct - 50);
+
+  const valueFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return 2;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return ratio * 4;
+  };
+
+  return (
+    <div className="anim-rise my-auto flex flex-col gap-3 py-4">
+      <button
+        type="button"
+        onClick={() => onPick(0)}
+        className={cx(
+          "rounded-[22px] p-4 text-left transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.99] sm:p-5",
+          active !== null && active < 2
+            ? active === 0
+              ? "bg-brand-900 text-on-brand shadow-pop"
+              : "bg-surface text-ink ring-2 ring-accent shadow-card"
+            : "bg-surface text-ink shadow-card",
+        )}
+      >
+        <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold", active === 0 ? "bg-white/15 text-on-brand" : "bg-surface-muted text-ink-muted")}>
+          ← Первое
+        </span>
+        <span className="mt-2 block font-display text-[20px] leading-snug font-bold tracking-tight sm:text-[24px]">{a}</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onPick(4)}
+        className={cx(
+          "rounded-[22px] p-4 text-left transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.99] sm:p-5",
+          active !== null && active > 2
+            ? active === 4
+              ? "bg-brand-900 text-on-brand shadow-pop"
+              : "bg-surface text-ink ring-2 ring-accent shadow-card"
+            : "bg-surface text-ink shadow-card",
+        )}
+      >
+        <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold", active === 4 ? "bg-white/15 text-on-brand" : "bg-surface-muted text-ink-muted")}>
+          Второе →
+        </span>
+        <span className="mt-2 block font-display text-[20px] leading-snug font-bold tracking-tight sm:text-[24px]">{b}</span>
+      </button>
+
+      <div className="mt-2 rounded-[24px] bg-surface px-5 pb-5 pt-4 shadow-card">
+        <p className="text-center text-[13.5px] font-semibold text-ink-muted">
+          {active !== null ? scale[active] : "Потяни ползунок или нажми точку"}
+        </p>
+
+        <div
+          ref={trackRef}
+          role="group"
+          aria-label="Ответ"
+          className="relative mt-4 flex h-14 touch-none select-none items-center"
+          onPointerDown={(e) => {
+            dragging.current = true;
+            moved.current = false;
+            (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+            setDrag(valueFromClientX(e.clientX));
+          }}
+          onPointerMove={(e) => {
+            if (!dragging.current) return;
+            moved.current = true;
+            setDrag(valueFromClientX(e.clientX));
+          }}
+          onPointerUp={(e) => {
+            if (!dragging.current) return;
+            dragging.current = false;
+            const snapped = Math.round(valueFromClientX(e.clientX));
+            setDrag(null);
+            onPick(snapped);
+          }}
+          onPointerCancel={() => {
+            dragging.current = false;
+            setDrag(null);
+          }}
+        >
+          {/* Base track */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-3 h-2.5 rounded-full bg-surface-sunken ring-1 ring-line" />
+          {/* Active fill from center */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute h-2.5 rounded-full bg-accent transition-[left,width] duration-75"
+            style={{
+              left: `calc(12px + (100% - 24px) * ${fillLeft / 100})`,
+              width: `calc((100% - 24px) * ${fillWidth / 100})`,
+            }}
+          />
+
+          {/* 5 accessible stop buttons */}
+          <div className="relative z-10 flex w-full items-center justify-between">
             {scale.map((label, v) => {
-              const on = picked === v || (picked === null && value[item.id] === v);
-              const size = v === 2 ? 22 : v === 1 || v === 3 ? 30 : 38;
+              const on = active === v;
               return (
-                <button key={label} type="button" onClick={() => pick(v)} aria-pressed={on} aria-label={label} className="grid h-11 w-24 place-items-center rounded-full active:scale-90">
-                  <span className={cx("rounded-full border-[3px] transition-colors duration-300", on ? "border-accent bg-accent" : "border-line-strong bg-surface")} style={{ width: size, height: size }} />
+                <button
+                  key={label}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPick(v);
+                  }}
+                  aria-pressed={on}
+                  aria-label={label}
+                  className="grid size-12 place-items-center rounded-full"
+                >
+                  <span
+                    className={cx(
+                      "rounded-full border-2 transition-transform duration-150",
+                      on
+                        ? "size-4 scale-110 border-accent bg-accent"
+                        : v === 2
+                          ? "size-3 border-line-strong bg-surface"
+                          : "size-3.5 border-line-strong bg-surface",
+                    )}
+                  />
                 </button>
               );
             })}
           </div>
-          <p
+
+          {/* Draggable thumb */}
+          <div
+            aria-hidden
             className={cx(
-              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
-              picked !== null && picked > 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
+              "pointer-events-none absolute top-1/2 z-20 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-surface shadow-pop transition-[transform,background-color] duration-150",
+              drag !== null ? "scale-115 bg-brand-900" : active !== null ? "bg-brand-900" : "bg-ink-muted",
             )}
+            style={{ left: `calc(24px + (100% - 48px) * ${pct / 100})` }}
           >
-            {item.b}
-          </p>
+            <span className="size-2.5 rounded-full bg-accent" />
+          </div>
         </div>
-      )}
-    </section>
+
+        <div aria-hidden className="mt-1 flex items-center justify-between text-[12px] font-semibold text-ink-subtle">
+          <span>← Первое</span>
+          <span>50/50</span>
+          <span>Второе →</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
