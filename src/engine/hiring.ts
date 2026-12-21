@@ -30,7 +30,8 @@ export interface CandidateMatch {
 }
 
 export function roleOf(vacancy: Vacancy) {
-  return roleProfiles.find((r) => r.id === vacancy.roleProfileId)!;
+  // Вакансии других компаний («mk-…»): модели навыков для них нет, требования не выдумываем.
+  return roleProfiles.find((r) => r.id === vacancy.roleProfileId) ?? { id: vacancy.roleProfileId, title: vacancy.title, departmentId: vacancy.departmentId, requiredSkillIds: [] };
 }
 
 export function matchCandidate(vacancy: Vacancy, candidate: TalentCandidate): CandidateMatch {

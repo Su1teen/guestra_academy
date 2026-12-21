@@ -447,17 +447,16 @@ function CandidateRow({
           <span className="block truncate text-[13px] text-ink-muted tabular">
             {c.view.headline} · {c.req.confirmed} из {c.req.total} подтверждено
           </span>
+          {c.app?.note && c.app.candidateAction === "interested" && <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink">«{c.app.note}»</span>}
         </span>
         {n > 0 && (
           <span className="grid size-5 place-items-center rounded-full bg-brass text-[11px] font-bold text-white">
             {n}
           </span>
         )}
-        <StateTag
-          state={c.state}
-          side="employer"
-          className="hidden sm:inline-flex"
-        />
+        <span className="hidden shrink-0 sm:block">
+          <StateTag state={c.state} side="employer" />
+        </span>
         <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
       </Link>
       {extra && (

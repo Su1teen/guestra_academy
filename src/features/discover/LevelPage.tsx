@@ -1,40 +1,42 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import {
-  BIG5_PAIRS,
-  CHARACTER_FACT,
-  TYPE_FACT,
-  VALUES_FACT,
   CITIES,
   CONDITIONS,
   DSPHERES,
+  INTEREST_ITEMS,
   LEVELS,
   LIKERT,
+  MAX_DIRECTIONS,
   MAX_STRENGTHS,
   MAX_TOP_VALUES,
   PROFESSIONS,
   STRENGTHS,
+  TYPE_FACT,
   TYPE_INFO,
+  VALUES_FACT,
   VALUE_CARDS,
   VALUE_INFO,
+  itemText,
   levelById,
   type Level,
   type LevelId,
+  type ProfId,
   type Profession,
 } from "@/data/discovery";
 import type { RoleId } from "@/data/paths";
 import {
   NOT_A_VERDICT,
+  STRENGTH_LABEL,
   archetypeFromCode,
+  directionPool,
   doneCount,
   fits as fitsOf,
   insight,
-  interestItemsFor,
   interimType,
   interimValue,
   isOpen,
   likeDeck,
-  matchDelta,
   matches as matchesOf,
   nextLevel,
   openFits,
@@ -47,18 +49,19 @@ import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { useGuide, newId } from "@/features/guide/guideStore";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
+import { useCv } from "@/features/cv/cvStore";
 import { applyNote, importantCards, useDiscovery } from "./discoveryStore";
 import { Famous, GrowthTree, ProfRow, Road, Teaser, Unlocks, money, profPay, profPhoto, profWord } from "./parts";
 import { Chips, reduced, Words } from "@/features/start/chat";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
-import { ArrowLeft, ArrowRight, Heart, Lock, Plus, RotateCcw, Send, X } from "@/ui/icons";
+import { ArrowLeft, ArrowRight, Check, Heart, Lock, Plus, RotateCcw, Send, X } from "@/ui/icons";
 
 /**
- * Один уровень «Открытий» (1–2 минуты): вопросы с промежуточным выводом → (уровень 2 — лайки профессий) →
- * «уровень пройден» → вывод: кто ты, известные люди, мэтчи, пятёрка профессий с вакансиями, что откроется дальше.
+ * Один раздел «Открытий» (1–2 минуты): вопросы с промежуточным выводом → «раздел пройден» → вывод и что дальше.
+ * Последний раздел — лайки профессий и выбор до трёх направлений; после него — резюме и биржа.
  */
-type Phase = "intro" | "play" | "likes" | "levelup" | "result";
+type Phase = "intro" | "play" | "levelup" | "result";
 
 export function LevelPage() {
   const { level: id } = useParams();
@@ -95,7 +98,7 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
               <X className="size-5" />
             </button>
             <p className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink-muted">
-              Уровень {L.n} из {LEVELS.length} · {L.title}
+              Раздел {L.n} из {LEVELS.length} · {L.title}
             </p>
             <Link to="/discover" className="h-10 shrink-0 rounded-full px-3 pt-[9px] text-[13.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
               Мой портрет
@@ -105,8 +108,7 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
       )}
       <main key={phase} className="anim-screen mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-5 pb-12 pt-20">
         {phase === "intro" && <Intro L={L} onStart={() => setPhase("play")} />}
-        {phase === "play" && <Play L={L} onDone={() => (L.id === "code" ? setPhase("likes") : finish())} />}
-        {phase === "likes" && <LikeDeck onDone={finish} />}
+        {phase === "play" && <Play L={L} onDone={finish} />}
         {phase === "levelup" && <LevelUp L={L} openedBefore={openedBefore} onNext={() => setPhase("result")} />}
         {phase === "result" && (
           <Result
@@ -122,7 +124,7 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
   );
 }
 
-/** После уровня: Coach открывает тред с одним вопросом; на уровне 2 появляется сервис-характер. */
+/** После уровня: Coach открывает тред с одним вопросом; после первого раздела появляется сервис-характер. */
 function afterLevel(L: Level) {
   const d = useDiscovery.getState();
   const ins = insight(L.id, d);
@@ -147,7 +149,7 @@ function afterLevel(L: Level) {
   });
   const p = usePath.getState();
   const sc = riasecScores(d);
-  if (L.id === "code" && sc && !p.portraitDone)
+  if (L.id === "spark" && sc && !p.portraitDone)
     p.finishPortrait({
       id: archetypeFromCode(topTypes(sc)),
       axes: { P: 0, L: 0, D: 0, C: 0 },
@@ -155,11 +157,10 @@ function afterLevel(L: Level) {
 }
 
 const COUNT: Record<LevelId, string> = {
-  spark: `${interestItemsFor("spark").length} занятий`,
-  code: `${interestItemsFor("code").length} занятий и 6 профессий`,
+  spark: `${INTEREST_ITEMS.length} занятий`,
   values: `${VALUE_CARDS.length} карточек`,
   strengths: "Три коротких выбора",
-  character: `${BIG5_PAIRS.length} пар — выбери, что ближе`,
+  directions: "6 профессий и твой выбор",
 };
 
 function Intro({ L, onStart }: { L: Level; onStart: () => void }) {
@@ -167,7 +168,7 @@ function Intro({ L, onStart }: { L: Level; onStart: () => void }) {
     <section className="flex flex-1 flex-col items-center justify-center text-center">
       <WaterOrb size={120} face mood="happy" interactive={false} />
       <p className="mt-6 text-[13.5px] font-semibold text-ink-subtle">
-        Уровень {L.n} · {L.minutes}
+        Раздел {L.n} · {L.minutes}
       </p>
       <h1 className="mt-1 font-display text-[36px] leading-tight font-bold tracking-tight sm:text-[44px]">{L.title}</h1>
       <p className="mt-3 max-w-[30ch] text-[17px] text-ink-muted">Откроется: {L.promise.charAt(0).toLowerCase() + L.promise.slice(1)}</p>
@@ -183,59 +184,24 @@ function Intro({ L, onStart }: { L: Level; onStart: () => void }) {
 
 function Play({ L, onDone }: { L: Level; onDone: () => void }) {
   const d = useDiscovery();
-  if (L.id === "spark" || L.id === "code") {
+  if (L.id === "spark") {
     return (
       <Likert
         title="Тебе бы понравилось…"
-        items={interestItemsFor(L.id).map((i) => ({ id: i.id, text: i.text }))}
+        items={INTEREST_ITEMS.map((i) => ({ id: i.id, text: itemText(i, d.age) }))}
         scale={LIKERT}
         value={d.interests}
-        onAnswer={(k, v) =>
-          d.patch({
-            interests: { ...useDiscovery.getState().interests, [k]: v },
-          })
-        }
-        variant={L.id === "code" ? "scale" : "list"}
-        interim={L.id === "code" ? () => <InterimType /> : undefined}
+        onAnswer={(k, v) => d.patch({ interests: { ...useDiscovery.getState().interests, [k]: v } })}
+        interim={() => <InterimType />}
         fact={() => TYPE_FACT[interimType(useDiscovery.getState())?.type ?? "S"]}
         onDone={onDone}
       />
     );
   }
-  if (L.id === "character") {
-    return (
-      <Likert
-        title="Ты скорее…"
-        variant="poles"
-        items={BIG5_PAIRS.map((p) => ({
-          id: p.a.id,
-          text: p.a.text,
-          b: p.b.text,
-        }))}
-        scale={POLES}
-        value={Object.fromEntries(BIG5_PAIRS.filter((p) => d.big5[p.a.id] !== undefined).map((p) => [p.a.id, 4 - d.big5[p.a.id]]))}
-        onAnswer={(id, v) => {
-          // v: 0 — точно верхнее утверждение, 4 — точно нижнее. Верхнее получает 4 − v, нижнее — v.
-          const p = BIG5_PAIRS.find((x) => x.a.id === id)!;
-          d.patch({
-            big5: {
-              ...useDiscovery.getState().big5,
-              [p.a.id]: 4 - v,
-              [p.b.id]: v,
-            },
-          });
-        }}
-        interim={() => <InterimCharacter />}
-        fact={() => CHARACTER_FACT}
-        onDone={onDone}
-      />
-    );
-  }
   if (L.id === "values") return <ValueSort onDone={onDone} />;
-  return <StrengthPick onDone={onDone} />;
+  if (L.id === "strengths") return <StrengthPick onDone={onDone} />;
+  return <Directions onDone={onDone} />;
 }
-
-const POLES = ["Точно верхнее", "Скорее верхнее", "Посередине", "Скорее нижнее", "Точно нижнее"];
 
 /** Промежуточный вывод посреди уровня: по центру экрана, с фактом внизу. */
 function Interim({ kicker, title, children, fact, onNext }: { kicker: string; title: string; children?: ReactNode; fact?: string; onNext: () => void }) {
@@ -276,22 +242,7 @@ function InterimType() {
     </>
   );
 }
-function InterimCharacter() {
-  const b = useDiscovery.getState().big5;
-  const e = b["t-E1"] ?? 2;
-  const a = b["t-A2"] ?? 2;
-  return (
-    <ul className="flex flex-col gap-2">
-      {[e >= 3 ? "Ты заряжаешься от людей" : e <= 1 ? "Ты бережёшь энергию для главного" : "Ты можешь и с людьми, и в тишине", a >= 3 ? "Людям с тобой тепло" : "Ты умеешь стоять на своём"].map((x, i) => (
-        <li key={x} className="anim-rise rounded-[18px] bg-surface px-4 py-3 text-[16px] font-semibold shadow-card" style={{ animationDelay: `${250 + i * 180}ms` }}>
-          {x}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Одно утверждение на экран, пять ответов, автопереход. Клавиши 1–5, ← назад. Посередине — промежуточный вывод. */
+/** Одно утверждение на экран, пять ответов, автопереход. Клавиши 1–5, ← назад. Посередине — вывод, после него ответы кругами. */
 function Likert({
   title,
   items,
@@ -301,17 +252,15 @@ function Likert({
   onDone,
   interim,
   fact,
-  variant = "list",
 }: {
   title: string;
-  items: { id: string; text: string; b?: string }[];
+  items: { id: string; text: string }[];
   scale: string[];
   value: Record<string, number>;
   onAnswer: (id: string, v: number) => void;
   onDone: () => void;
-  interim?: () => ReactNode;
-  fact?: () => string;
-  variant?: "list" | "scale" | "poles";
+  interim: () => ReactNode;
+  fact: () => string;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -319,6 +268,7 @@ function Likert({
   const [showInterim, setShowInterim] = useState(false);
   const [seenInterim, setSeenInterim] = useState(false);
   const item = items[i];
+  const variant = i < half ? "list" : "scale";
   const pick = (v: number) => {
     if (picked !== null || !item || showInterim) return;
     onAnswer(item.id, v);
@@ -327,7 +277,7 @@ function Likert({
       () => {
         setPicked(null);
         if (i === items.length - 1) return onDone();
-        if (interim && !seenInterim && i + 1 === half) setShowInterim(true);
+        if (!seenInterim && i + 1 === half) setShowInterim(true);
         setI(i + 1);
       },
       reduced() ? 0 : 520,
@@ -343,12 +293,12 @@ function Likert({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  if (showInterim && interim) {
+  if (showInterim) {
     return (
       <Interim
         kicker={`Половина пройдена · ${half} из ${items.length}`}
-        title={title.startsWith("Тебе") ? `Пока ты — ${TYPE_INFO[interimType(useDiscovery.getState())?.type ?? "S"].name}` : "Уже кое-что видно"}
-        fact={fact?.()}
+        title={`Пока ты — ${TYPE_INFO[interimType(useDiscovery.getState())?.type ?? "S"].name}`}
+        fact={fact()}
         onNext={() => {
           setShowInterim(false);
           setSeenInterim(true);
@@ -440,37 +390,6 @@ function Likert({
             <span>{scale[0]}</span>
             <span>{scale[scale.length - 1]}</span>
           </div>
-        </div>
-      )}
-      {variant === "poles" && (
-        <div key={item.id} className="anim-rise my-auto flex flex-col py-6">
-          <p
-            className={cx(
-              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
-              picked !== null && picked < 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
-            )}
-          >
-            {item.text}
-          </p>
-          <div className="my-3 flex flex-col items-center gap-2" role="group" aria-label="Ответ">
-            {scale.map((label, v) => {
-              const on = picked === v || (picked === null && value[item.id] === v);
-              const size = v === 2 ? 22 : v === 1 || v === 3 ? 30 : 38;
-              return (
-                <button key={label} type="button" onClick={() => pick(v)} aria-pressed={on} aria-label={label} className="grid h-11 w-24 place-items-center rounded-full active:scale-90">
-                  <span className={cx("rounded-full border-[3px] transition-colors duration-300", on ? "border-accent bg-accent" : "border-line-strong bg-surface")} style={{ width: size, height: size }} />
-                </button>
-              );
-            })}
-          </div>
-          <p
-            className={cx(
-              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
-              picked !== null && picked > 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
-            )}
-          >
-            {item.b}
-          </p>
         </div>
       )}
     </section>
@@ -645,7 +564,7 @@ function StrengthPick({ onDone }: { onDone: () => void }) {
       <div className="flex items-end gap-3">
         <WaterOrb size={40} face interactive={false} mood="idle" />
         <p className="rounded-[18px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] shadow-card">
-          <Words text={`В чём ты силён(на)? До ${MAX_STRENGTHS}.`} />
+          <Words text={`Что у тебя хорошо получается? До ${MAX_STRENGTHS}.`} />
         </p>
       </div>
       <Chips options={STRENGTHS.map((s) => ({ v: s.id, label: s.label }))} value={d.strengths} onChange={(v) => d.patch({ strengths: v.slice(-MAX_STRENGTHS) as typeof d.strengths })} />
@@ -672,38 +591,83 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Уровень 2: пролайкай профессии. Лайки не меняют баллы — мэтч, когда нравится тебе и подходит по ответам. */
+/** Последний раздел: сначала пролайкай шесть профессий, потом выбери до трёх направлений. */
+function Directions({ onDone }: { onDone: () => void }) {
+  const [step, setStep] = useState<"likes" | "pick">("likes");
+  return step === "likes" ? <LikeDeck onDone={() => setStep("pick")} /> : <DirectionPick onDone={onDone} />;
+}
+
+/** Выбор направлений: лайки и пятёрка по ответам наверху, остальные — по кнопке. */
+function DirectionPick({ onDone }: { onDone: () => void }) {
+  const d = useDiscovery();
+  const vacancies = useApp((s) => s.vacancies);
+  const [more, setMore] = useState(false);
+  const all = useMemo(() => fitsOf(useDiscovery.getState()), []);
+  const pool = useMemo(() => directionPool(useDiscovery.getState(), all), [all]);
+  const list = more ? [...pool, ...all.filter((f) => !pool.includes(f))] : pool;
+  const full = d.directions.length >= MAX_DIRECTIONS;
+  const toggle = (id: ProfId) => d.patch({ directions: d.directions.includes(id) ? d.directions.filter((x) => x !== id) : [...d.directions, id] });
+  return (
+    <section className="flex flex-1 flex-col gap-5">
+      <div className="flex items-end gap-3">
+        <WaterOrb size={40} face interactive={false} mood="happy" className="shrink-0" />
+        <h1 className="rounded-[18px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] font-medium tracking-normal shadow-card">Куда хочешь идти? Выбери до {MAX_DIRECTIONS} направлений.</h1>
+      </div>
+      <ul className="grid gap-2.5 sm:grid-cols-2" aria-label="Направления">
+        {list.map((f) => {
+          const on = d.directions.includes(f.prof.id);
+          const pay = profPay(f.prof, vacancies);
+          return (
+            <li key={f.prof.id}>
+              <button
+                type="button"
+                aria-pressed={on}
+                disabled={!on && full}
+                onClick={() => toggle(f.prof.id)}
+                className={cx("flex h-full w-full items-center gap-3 rounded-[22px] p-3 text-left transition-colors disabled:opacity-45", on ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card hover:bg-surface-sunken")}
+              >
+                <img src={profPhoto(f.prof)} alt="" className="size-16 shrink-0 rounded-[16px] object-cover" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-semibold opacity-70">{d.likes[f.prof.id] === "like" ? "Тебе понравилось" : STRENGTH_LABEL[f.strength]}</span>
+                  <span className="block font-display text-[16.5px] leading-tight font-bold">{f.prof.title}</span>
+                  {pay && <span className="mt-0.5 block text-[13px] opacity-80">до {money(pay.max)}</span>}
+                </span>
+                <span aria-hidden className={cx("grid size-7 shrink-0 place-items-center rounded-full border-2", on ? "border-accent bg-accent text-accent-ink" : "border-line-strong")}>{on && <Check className="size-4" />}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!more && (
+        <button type="button" onClick={() => setMore(true)} className="h-11 self-start rounded-full px-4 text-[14.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+          Показать все {PROFESSIONS.length}
+        </button>
+      )}
+      <div className="sticky bottom-4 flex items-center justify-end gap-3">
+        <span className="rounded-full bg-canvas/90 px-2.5 py-1 text-[13px] font-semibold tabular-nums text-ink-muted" aria-live="polite">
+          {d.directions.length} из {MAX_DIRECTIONS}
+        </span>
+        <Button size="lg" disabled={!d.directions.length} onClick={onDone}>
+          Готово
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/** Лайки профессий не меняют баллы: они поднимают профессию в выборе направлений и в мэтчах. */
 function LikeDeck({ onDone }: { onDone: () => void }) {
   const d = useDiscovery();
   const vacancies = useApp((s) => s.vacancies);
   const deck = useMemo(() => {
     const s = useDiscovery.getState();
-    // карточки — из того, что откроется после этого уровня
-    return likeDeck(openFits({ done: { ...s.done, code: "now" } }, fitsOf(s)));
+    return likeDeck(openFits(s, fitsOf(s)));
   }, []);
   const [i, setI] = useState(0);
   const p = deck[i];
-  const [intro, setIntro] = useState(true);
-  if (intro) {
-    return (
-      <section className="flex flex-1 flex-col items-center justify-center text-center">
-        <WaterOrb size={110} face mood="happy" interactive={false} />
-        <h1 className="mt-6 font-display text-[32px] leading-tight font-bold tracking-tight sm:text-[38px]">Теперь — профессии</h1>
-        <p className="mt-3 max-w-[30ch] text-[16.5px] text-ink-muted">Лайкай, что хочется попробовать. Нравится тебе и подходит по ответам — мэтч.</p>
-        <Button size="lg" className="mt-8 w-full max-w-[320px]" onClick={() => setIntro(false)}>
-          Смотреть {deck.length} {profWord(deck.length)}
-        </Button>
-      </section>
-    );
-  }
   if (!p) return <DeckEnd onDone={onDone} />;
   const pick = (yes: boolean) => {
-    d.patch({
-      likes: {
-        ...useDiscovery.getState().likes,
-        [p.id]: yes ? "like" : "skip",
-      },
-    });
+    d.patch({ likes: { ...useDiscovery.getState().likes, [p.id]: yes ? "like" : "skip" } });
     if (i < deck.length - 1) setI(i + 1);
     else onDone();
   };
@@ -738,7 +702,7 @@ function ProfCard({ p, pay }: { p: Profession; pay: { min: number; max: number }
   );
 }
 
-// ── Уровень пройден ──────────────────────────────────────────────────────────
+// ── Раздел пройден ──────────────────────────────────────────────────────────
 
 /** Короткий праздник между вопросами и выводом: что выросло и сколько открылось. Тап — дальше. */
 function LevelUp({ L, openedBefore, onNext }: { L: Level; openedBefore: number; onNext: () => void }) {
@@ -770,7 +734,7 @@ function LevelUp({ L, openedBefore, onNext }: { L: Level; openedBefore: number; 
           <WaterOrb size={120} face mood="celebrate" interactive={false} />
         </span>
         <span className="anim-rise mt-6 text-[15px] font-semibold opacity-75" style={{ animationDelay: "250ms" }}>
-          Уровень {L.n} из {LEVELS.length} пройден
+          Раздел {L.n} из {LEVELS.length} пройден
         </span>
         <span className="anim-rise mt-1 font-display text-[44px] leading-none font-bold tracking-tight sm:text-[56px]" style={{ animationDelay: "400ms" }}>
           {last ? "Портрет готов!" : L.title}
@@ -810,13 +774,6 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
   const all = fitsOf(d);
   const five = topFive(all, d);
   const m = matchesOf(d, all);
-  const [before] = useState(() => d.lastMatches);
-  const delta = matchDelta(before, m.mutual);
-  useEffect(() => {
-    useDiscovery.getState().patch({ lastMatches: m.mutual.map((f) => f.prof.id) });
-    // snapshot once per result
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const spheres = topSpheres(all);
   const next = nextLevel(d);
   const sc = riasecScores(d);
@@ -839,7 +796,7 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
           id: `discover:${next.id}`,
           kind: "step",
           personal: true,
-          title: `Уровень ${next.n}: ${next.title}`,
+          title: `Раздел ${next.n}: ${next.title}`,
           body: `${next.promise} · ${next.minutes}`,
           to: `/discover/${next.id}`,
           at: Date.now(),
@@ -848,7 +805,8 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
     }
     nav(path.active.length ? "/" : "/discover");
   };
-  const pointB = !next ? five.find((f) => f.prof.path) : undefined;
+  const last = L.id === "directions";
+  const rows = last ? d.directions.map((id) => all.find((f) => f.prof.id === id)!) : L.id === "spark" ? five.slice(0, 3) : five;
 
   return (
     <section className="flex flex-col gap-7">
@@ -870,21 +828,12 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
           </p>
         </div>
       )}
-      {(L.id === "spark" || L.id === "code") && sc && <Famous type={topTypes(sc, 1)[0]} />}
+      {L.id === "spark" && sc && <Famous type={topTypes(sc, 1)[0]} />}
 
-      {/* 2. Точка Б */}
-      {pointB && (
-        <div className="anim-rise rounded-[28px] bg-accent p-6 text-accent-ink" style={{ animationDelay: "200ms" }}>
-          <p className="text-[13.5px] font-bold opacity-80">Твоя точка Б</p>
-          <h2 className="mt-1 font-display text-[28px] leading-tight font-bold">{pointB.prof.title}</h2>
-          <p className="mt-2 text-[15.5px]">{pointB.reasons[0] ?? pointB.prof.day}</p>
-          <Button size="lg" className="mt-5 w-full" onClick={() => startPath(pointB.prof.id)}>
-            Сделать первый шаг
-          </Button>
-        </div>
-      )}
+      {/* 2. После выбора направлений — резюме, потом биржа */}
+      {last && d.directions.length > 0 && <CvStep />}
 
-      {/* 5. Рост: дерево, что открылось, дорога к точке Б */}
+      {/* 3. Рост: дерево, что открылось, дорога к точке Б */}
       <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "420ms" }}>
         <h2 className="font-display text-[19px] font-bold">Твой рост</h2>
         <GrowthTree
@@ -902,40 +851,15 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
       </div>
       {next && <Teaser d={d} all={all} vacancies={vacancies} onOpen={() => nav(`/discover/${next.id}`)} />}
 
-      {/* 6. Крючок */}
-      <Hook next={next} d={d} onLater={later} />
+      {/* 4. Крючок */}
+      {next && <Hook next={next} d={d} onLater={later} />}
 
-      {/* 3. Мэтчи */}
-      {L.id !== "spark" && Object.keys(d.likes).length > 0 && (
-        <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "250ms" }}>
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="inline-flex items-center gap-2 font-display text-[20px] font-bold">
-              <Heart className="size-5 text-accent" weight="fill" /> Мэтчи: {m.mutual.length}
-            </h2>
-            {delta.added.length > 0 && before && <span className="anim-pop rounded-full bg-accent px-2.5 py-1 text-[12.5px] font-bold text-accent-ink">+{delta.added.length} новый</span>}
-          </div>
-          {m.mutual.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {m.mutual.map((f) => (
-                <li key={f.prof.id} className={cx("rounded-full px-3.5 py-2 text-[14px] font-semibold", delta.added.some((x) => x.prof.id === f.prof.id) && before ? "bg-accent text-accent-ink" : "bg-surface-muted")}>
-                  {f.prof.title}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-[14.5px]">Пока ни одного — ищем дальше.</p>
-          )}
-          {delta.lost.length > 0 && before && <p className="mt-3 text-[13.5px] text-ink-muted">Отошли на второй план: {delta.lost.map((p) => p.title).join(", ")}.</p>}
-          {m.yours.length > 0 && <p className="mt-2 text-[13.5px] text-ink-muted">Нравится, но ответы пока сомневаются: {m.yours.map((f) => f.prof.title).join(", ")}.</p>}
-        </div>
-      )}
-
-      {/* 4. Профессии */}
+      {/* 5. Профессии */}
       <div className="anim-rise" style={{ animationDelay: "320ms" }}>
-        <h2 className="font-display text-[22px] font-bold">{L.id === "spark" ? "Твои первые профессии" : "Твоя пятёрка"}</h2>
+        <h2 className="font-display text-[22px] font-bold">{last ? "Выбранные направления" : L.id === "spark" ? "Твои первые профессии" : "Твоя пятёрка"}</h2>
         <p className="mt-1 text-[13.5px] text-ink-subtle">Нажми, чтобы посмотреть описание и вакансии{city ? ` · ${city}` : ""}.</p>
         <ol className="mt-3 flex flex-col gap-2.5">
-          {(L.id === "spark" ? five.slice(0, 3) : five).map((f, k) => (
+          {rows.map((f, k) => (
             <ProfRow
               key={f.prof.id}
               f={f}
@@ -949,10 +873,10 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
         </ol>
       </div>
 
-      {/* 7. Своё слово */}
+      {/* 6. Своё слово */}
       <OwnWord L={L} />
       <button type="button" onClick={onRetake} className="mx-auto inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-subtle hover:text-ink">
-        <RotateCcw className="size-4" /> Пройти уровень заново
+        <RotateCcw className="size-4" /> Пройти раздел заново
       </button>
     </section>
   );
@@ -978,7 +902,7 @@ function OwnWord({ L }: { L: Level }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15.5px] font-semibold">Добавить своё</span>
-          <span className="block text-[13px] text-ink-muted">{saved ? "Ты уже писал(а) — можно дополнить" : "Что любишь или чего точно не хочешь"}</span>
+          <span className="block text-[13px] text-ink-muted">{saved ? "Запись уже есть — можно дополнить" : "Что любишь или чего точно не хочешь"}</span>
         </span>
       </button>
     );
@@ -986,7 +910,7 @@ function OwnWord({ L }: { L: Level }) {
   return (
     <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card">
       <h2 className="font-display text-[18px] font-bold">Твоё слово</h2>
-      {saved && !reply && <p className="mt-3 whitespace-pre-line rounded-[16px] bg-surface-muted px-4 py-3 text-[14px] text-ink-muted">Ты писал(а): {saved}</p>}
+      {saved && !reply && <p className="mt-3 whitespace-pre-line rounded-[16px] bg-surface-muted px-4 py-3 text-[14px] text-ink-muted">Раньше: {saved}</p>}
       {reply && (
         <div className="mt-4 flex flex-col gap-3" aria-live="polite">
           <p className="anim-bubble-pop-r ml-auto w-fit max-w-[44ch] rounded-[20px] rounded-br-[6px] bg-brand-900 px-4 py-3 text-[15px] text-on-brand">{reply.you}</p>
@@ -1035,21 +959,30 @@ function OwnWord({ L }: { L: Level }) {
   );
 }
 
-function Hook({ next, d, onLater }: { next?: Level; d: Parameters<typeof doneCount>[0]; onLater: () => void }) {
+/** Мост к работе: резюме под выбранные направления, а если оно уже есть — сразу мэтчи. */
+function CvStep() {
+  const nav = useNavigate();
+  const cv = useCv((s) => s.cv);
+  return (
+    <div className="anim-rise rounded-[28px] bg-accent p-6 text-accent-ink" style={{ animationDelay: "200ms" }}>
+      <p className="text-[13.5px] font-bold opacity-80">{cv ? "Резюме готово" : "Следующий шаг"}</p>
+      <h2 className="mt-1 font-display text-[28px] leading-tight font-bold">{cv ? "Смотри мэтчи" : "Сделаем резюме"}</h2>
+      <p className="mt-2 text-[15.5px]">{cv ? "Вакансии по твоим направлениям уже ждут." : "Загрузи готовое или собери с Coach. Потом покажу вакансии, куда можно откликнуться."}</p>
+      <Button size="lg" className="mt-5 w-full" onClick={() => nav(cv ? "/talent?tab=match" : "/cv")}>
+        {cv ? "К вакансиям" : "К резюме"}
+      </Button>
+      {!cv && (
+        <button type="button" onClick={() => nav("/talent?tab=match")} className="mt-2 h-11 w-full rounded-full text-[14.5px] font-semibold hover:bg-black/5">
+          Сначала посмотреть вакансии
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Hook({ next, d, onLater }: { next: Level; d: Parameters<typeof doneCount>[0]; onLater: () => void }) {
   const nav = useNavigate();
   const vacancies = useApp((s) => s.vacancies);
-  if (!next) {
-    return (
-      <div className="anim-rise rounded-[28px] bg-brand-900 p-6 text-on-brand" style={{ animationDelay: "500ms" }}>
-        <p className="text-[13.5px] font-semibold opacity-75">Все {LEVELS.length} уровней</p>
-        <h2 className="mt-1 font-display text-[26px] leading-tight font-bold">Полный портрет готов</h2>
-        <p className="mt-2 text-[15px] opacity-85">Через полгода пройди код заново — посмотрим, что изменилось.</p>
-        <Button size="lg" variant="secondary" className="mt-5 w-full" onClick={() => nav("/discover")}>
-          Мой портрет
-        </Button>
-      </div>
-    );
-  }
   const unlock = PROFESSIONS.filter((p) => p.unlock === Math.max(1, doneCount(d)) + 1);
   const top = (ps: Profession[]) => Math.max(0, ...ps.map((p) => profPay(p, vacancies)?.max ?? 0));
   // зарплату показываем, только если следующий уровень правда открывает больше, чем уже открыто
@@ -1057,7 +990,7 @@ function Hook({ next, d, onLater }: { next?: Level; d: Parameters<typeof doneCou
   return (
     <div className="anim-rise rounded-[28px] bg-brand-900 p-6 text-on-brand" style={{ animationDelay: "500ms" }}>
       <p className="text-[13.5px] font-semibold opacity-75">
-        Уровень {next.n} · {next.minutes}
+        Раздел {next.n} · {next.minutes}
       </p>
       <h2 className="mt-1 font-display text-[28px] leading-tight font-bold">{next.title}</h2>
       <p className="mt-2 text-[15.5px] opacity-85">{next.promise}</p>

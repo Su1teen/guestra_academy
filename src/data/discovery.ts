@@ -59,30 +59,33 @@ export const TYPE_FACT: Record<Riasec, string> = {
   C: "Хороший отель держится на расписаниях и чек-листах — и на тех, кто их ведёт.",
 };
 export const VALUES_FACT = "То, что важно в работе, меняется с опытом. Через год ответы могут быть другими — это нормально.";
-export const CHARACTER_FACT = "В сервисе нужны разные характеры: кто-то заряжается от гостей, а кто-то лучше всех держит порядок за кадром.";
+
 
 export interface InterestItem {
   id: string;
   type: Riasec;
   text: string;
 }
-/** 18 занятий, по 3 на тип. Уровень 1 — по одному на тип, уровень 2 — остальные. */
+/** 12 бытовых утверждений, по 2 на тип (документ профориентатора, 22.12). Вывод посередине — после первых шести. */
 const RAW: Record<Riasec, string[]> = {
-  R: ["Собрать полку или починить велосипед своими руками", "Приготовить ужин для всей компании", "Весь день в движении, а не за партой"],
-  I: ["Понять, почему одни видео залетают, а другие нет", "Разобраться, как устроено приложение изнутри", "Искать ответ, пока не докопаешься до сути"],
-  A: ["Снять и смонтировать крутое видео", "Оформить зал так, чтобы все ахнули", "Придумать свой напиток или десерт"],
-  S: ["Показать город туристам, которые приехали впервые", "Поддержать друга, когда ему тяжело", "Научить младших тому, что умеешь"],
-  E: ["Уговорить всех поехать туда, куда хочешь ты", "Быть главным на большом празднике", "Продать что-то своё и заработать первые деньги"],
-  C: ["Составить план на неделю — и правда по нему жить", "Навести порядок в файлах, фото или шкафу", "Вести бюджет и знать, куда ушёл каждый тенге"],
+  R: ["Провести выходные на природе: поставить палатку, развести огонь", "Починить что-то дома своими руками"],
+  I: ["Разобраться, почему телефон так быстро разряжается", "Понять, почему одни видео залетают, а другие нет"],
+  A: ["Красиво упаковать подарок другу", "Придумать необычную тему для дня рождения"],
+  S: ["Выслушать друга, который поссорился с родными", "Показать город тем, кто приехал впервые"],
+  E: ["Продать что-то своё и заработать первые деньги", "Взять всё в свои руки, когда друзья не могут решить, что делать"],
+  C: ["Составить список покупок и купить ровно по нему", "Заранее купить билеты и расписать поездку по часам"],
 };
-const interleave = (from: number, to: number): InterestItem[] => {
-  const out: InterestItem[] = [];
-  for (let i = from; i < to; i++) RIASEC.forEach((t) => out.push({ id: `x-${t}${i + 1}`, type: t, text: RAW[t][i] }));
-  return out;
+/** 25+: то же занятие и тот же тип, но из взрослой жизни. Подсчёт не меняется. */
+const ADULT_TEXT: Record<string, string> = {
+  "x-I2": "Сравнить несколько вариантов и найти лучший по цифрам",
+  "x-A2": "Придумать, как украсить зал к празднику",
+  "x-S1": "Выслушать коллегу, у которого трудный день",
+  "x-S2": "Помочь новичку освоиться на работе",
+  "x-E1": "Договориться о скидке",
+  "x-E2": "Взять всё в свои руки, когда команда не может решить, что делать",
 };
-export const INTEREST_ITEMS_1 = interleave(0, 1);
-export const INTEREST_ITEMS_2 = interleave(1, 3);
-export const INTEREST_ITEMS = [...INTEREST_ITEMS_1, ...INTEREST_ITEMS_2];
+export const INTEREST_ITEMS: InterestItem[] = [0, 1].flatMap((i) => RIASEC.map((t) => ({ id: `x-${t}${i + 1}`, type: t, text: RAW[t][i] })));
+export const itemText = (i: InterestItem, age?: string) => ((age === "25–34" || age === "35+") && ADULT_TEXT[i.id]) || i.text;
 export const LIKERT = ["Совсем не моё", "Скорее нет", "Не знаю", "Скорее да", "Очень нравится"];
 
 // ── Ценности (O*NET Work Values) ─────────────────────────────────────────────
@@ -146,31 +149,6 @@ export const CONDITIONS: { id: ConditionId; label: string }[] = [
 export const CITIES = ["Астана", "Алматы", "Бурабай", "Актау", "Шымкент"];
 export const CONDITION_PENALTY = 10;
 
-// ── Big Five (10 утверждений, схема TIPI) ────────────────────────────────────
-
-export type TraitId = "E" | "C" | "A" | "O" | "N";
-export const TRAIT_INFO: Record<TraitId, { name: string; low: string; mid: string; high: string; lowShort: string; highShort: string }> = {
-  E: { name: "Общение", low: "Ты бережёшь энергию и силён(льна) там, где нужна сосредоточенность.", mid: "Ты можешь и с людьми, и в тишине над задачей.", high: "Ты заряжаешься от людей: шумная смена тебя бодрит.", lowShort: "в тишине", highShort: "среди людей" },
-  C: { name: "Собранность", low: "Ты гибкий(ая) и легко импровизируешь.", mid: "Ты держишь порядок там, где он важен.", high: "На тебя можно положиться: ничего не забыто.", lowShort: "импровизация", highShort: "план" },
-  A: { name: "Командность", low: "Ты умеешь отстоять своё — это ценно в переговорах.", mid: "Ты умеешь и договориться, и настоять.", high: "С тобой легко: ты чувствуешь людей.", lowShort: "сам(а)", highShort: "команда" },
-  O: { name: "Любопытство", low: "Ты ценишь проверенное и доводишь его до совершенства.", mid: "Ты открыт(а) новому без лишней суеты.", high: "Тебя тянет к новому: идеи, места, люди.", lowShort: "проверенное", highShort: "новое" },
-  N: { name: "Чувствительность", low: "Ты спокоен(на), когда вокруг напряжённо.", mid: "Ты замечаешь напряжение и справляешься с ним.", high: "Ты глубоко чувствуешь — поэтому понимаешь гостей. Важно уметь перезагружаться.", lowShort: "спокойствие", highShort: "чуткость" },
-};
-export const TRAITS: TraitId[] = ["E", "C", "A", "O", "N"];
-/** key: +1 — согласие повышает балл черты, −1 — понижает. */
-export const BIG5_ITEMS: Record<TraitId, { id: string; text: string; key: 1 | -1 }[]> = {
-  E: [{ id: "t-E1", text: "Мне легко заговорить с незнакомым человеком", key: 1 }, { id: "t-E2", text: "После шумной компании мне нужно побыть в тишине", key: -1 }],
-  A: [{ id: "t-A1", text: "В споре мне сложно уступить", key: -1 }, { id: "t-A2", text: "Друзья идут ко мне, когда им плохо", key: 1 }],
-  C: [{ id: "t-C1", text: "Обещания я выполняю, даже когда лень", key: 1 }, { id: "t-C2", text: "Часто откладываю всё на последний момент", key: -1 }],
-  N: [{ id: "t-N1", text: "Долго переживаю, если что-то пошло не так", key: 1 }, { id: "t-N2", text: "В стрессе мне удаётся сохранять спокойствие", key: -1 }],
-  O: [{ id: "t-O1", text: "Люблю пробовать новое: еду, места, занятия", key: 1 }, { id: "t-O2", text: "Мне спокойнее, когда всё по привычке", key: -1 }],
-};
-/** Порядок показа как в TIPI: сначала по одному утверждению на черту, потом вторые. */
-export const BIG5_ORDER = [0, 1].flatMap((k) => (["E", "A", "C", "N", "O"] as TraitId[]).map((t) => BIG5_ITEMS[t][k]));
-/** Уровень 5 показывает утверждения парами: два полюса одной черты, ответ — точка между ними. */
-export const BIG5_PAIRS = (["E", "A", "C", "N", "O"] as TraitId[]).map((t) => ({ trait: t, a: BIG5_ITEMS[t][0], b: BIG5_ITEMS[t][1] }));
-export const AGREE = ["Совсем не про меня", "Скорее нет", "Иногда", "Скорее да", "Точно про меня"];
-
 // ── Профессии ────────────────────────────────────────────────────────────────
 
 export type ProfId = RoleId | "cook" | "smm" | "hr" | "revenue" | "tour";
@@ -183,8 +161,6 @@ export interface Profession {
   /** Насколько работа даёт каждую ценность, 0–100. */
   values: Record<ValueId, number>;
   strengths: StrengthId[];
-  /** Желаемые уровни черт, 0–100 (рабочие стили O*NET → Big Five). */
-  styles: Partial<Record<TraitId, number>>;
   conditions: ConditionId[];
   /** Есть ли путь в Guestra: только у наших ролей. */
   path: boolean;
@@ -192,7 +168,7 @@ export interface Profession {
    * После скольких пройденных уровней профессию можно честно советовать: простые входные роли — сразу,
    * требовательные (и обычно лучше оплачиваемые) — когда мы знаем ценности и сильные стороны.
    */
-  unlock: 1 | 2 | 3 | 4;
+  unlock: 1 | 2 | 3;
   day: string;
 }
 export type DSphereId = "front" | "fnb" | "coffee" | "hk" | "events" | "travel" | "sales" | "kitchen" | "office";
@@ -211,22 +187,22 @@ const r = (R: number, I: number, A: number, S: number, E: number, C: number) => 
 const v = (achievement: number, independence: number, recognition: number, relationships: number, support: number, conditions: number) => ({ achievement, independence, recognition, relationships, support, conditions });
 
 export const PROFESSIONS: Profession[] = [
-  { id: "fo", unlock: 1, title: "Администратор ресепшна", sphere: "front", riasec: r(20, 15, 10, 75, 50, 80), values: v(55, 35, 50, 75, 70, 60), strengths: ["speaking", "caring", "organising", "languages"], styles: { E: 65, C: 70, A: 70 }, conditions: ["night", "standing"], path: true, day: "Заселяешь гостей, решаешь их просьбы, ведёшь брони" },
-  { id: "concierge", unlock: 3, title: "Консьерж и Guest Relations", sphere: "front", riasec: r(15, 20, 30, 85, 70, 45), values: v(65, 55, 65, 80, 60, 55), strengths: ["speaking", "caring", "languages", "organising"], styles: { E: 75, A: 75, O: 65 }, conditions: ["standing"], path: true, day: "Достаёшь «невозможное», знаешь город, встречаешь VIP" },
-  { id: "reservations", unlock: 2, title: "Специалист по бронированию", sphere: "front", riasec: r(5, 30, 5, 50, 50, 90), values: v(55, 40, 40, 55, 70, 70), strengths: ["organising", "maths", "digital", "languages"], styles: { C: 80, E: 45 }, conditions: ["calls"], path: true, day: "Принимаешь брони, следишь за тарифами и номерами" },
-  { id: "waiter", unlock: 1, title: "Официант и хостес", sphere: "fnb", riasec: r(55, 5, 15, 80, 50, 35), values: v(55, 30, 45, 75, 55, 55), strengths: ["speaking", "caring", "physical"], styles: { E: 70, A: 65 }, conditions: ["standing", "alcohol"], path: true, day: "Встречаешь гостей и ведёшь стол от аперитива до счёта" },
-  { id: "bartender", unlock: 2, title: "Бармен", sphere: "fnb", riasec: r(55, 15, 45, 70, 55, 30), values: v(65, 55, 55, 70, 45, 55), strengths: ["speaking", "visual", "physical", "technical"], styles: { E: 75, O: 60 }, conditions: ["night", "standing", "alcohol"], path: true, day: "Готовишь коктейли и общаешься с гостями у стойки" },
-  { id: "barista", unlock: 1, title: "Бариста", sphere: "coffee", riasec: r(65, 25, 45, 60, 35, 45), values: v(70, 45, 45, 65, 55, 50), strengths: ["technical", "visual", "caring", "physical"], styles: { C: 60, E: 55 }, conditions: ["standing"], path: true, day: "Варишь кофе, за которым возвращаются" },
-  { id: "housekeeping", unlock: 1, title: "Специалист хаускипинга", sphere: "hk", riasec: r(85, 5, 15, 30, 10, 75), values: v(70, 55, 30, 50, 65, 60), strengths: ["physical", "organising", "technical"], styles: { C: 80, E: 30 }, conditions: ["standing"], path: true, day: "Готовишь идеальный номер и замечаешь каждую мелочь" },
-  { id: "banquet", unlock: 3, title: "Банкетный менеджер", sphere: "events", riasec: r(30, 10, 45, 60, 80, 70), values: v(80, 50, 65, 65, 50, 60), strengths: ["organising", "leading", "speaking", "visual"], styles: { E: 75, C: 75 }, conditions: ["standing", "alcohol"], path: true, day: "Собираешь свадьбы и конференции под ключ" },
-  { id: "guide", unlock: 2, title: "Гид и экскурсовод", sphere: "travel", riasec: r(30, 45, 55, 80, 60, 20), values: v(70, 70, 60, 75, 40, 45), strengths: ["speaking", "languages", "performing", "caring"], styles: { E: 80, O: 75 }, conditions: ["standing"], path: true, day: "Показываешь город и делаешь его любимым для гостей" },
-  { id: "resort", unlock: 1, title: "Сезонная работа на курорте", sphere: "travel", riasec: r(50, 10, 50, 75, 55, 25), values: v(55, 45, 40, 80, 50, 55), strengths: ["physical", "caring", "performing", "speaking"], styles: { E: 70, O: 70 }, conditions: ["move", "standing"], path: true, day: "Сезон у озера или моря — с жильём и командой" },
-  { id: "sales", unlock: 4, title: "Менеджер по продажам отеля", sphere: "sales", riasec: r(5, 25, 20, 50, 90, 60), values: v(80, 60, 75, 55, 45, 70), strengths: ["speaking", "leading", "digital", "maths"], styles: { E: 80, C: 60 }, conditions: ["calls"], path: true, day: "Договариваешься с компаниями о конференциях и группах" },
-  { id: "cook", unlock: 1, title: "Повар", sphere: "kitchen", riasec: r(85, 20, 55, 20, 30, 50), values: v(80, 45, 50, 55, 55, 55), strengths: ["technical", "physical", "visual"], styles: { C: 70, N: 35 }, conditions: ["standing"], path: false, day: "Готовишь блюда, которые гости фотографируют" },
-  { id: "smm", unlock: 3, title: "SMM и контент отеля", sphere: "office", riasec: r(10, 35, 85, 40, 60, 40), values: v(75, 70, 65, 50, 45, 60), strengths: ["visual", "writing", "digital"], styles: { O: 80 }, conditions: [], path: false, day: "Снимаешь и рассказываешь, почему сюда хочется приехать" },
-  { id: "hr", unlock: 4, title: "HR в сервисе", sphere: "office", riasec: r(5, 30, 20, 80, 65, 65), values: v(65, 50, 55, 80, 65, 65), strengths: ["speaking", "caring", "organising", "writing"], styles: { A: 75, E: 65, C: 65 }, conditions: ["calls"], path: false, day: "Находишь и растишь людей для команды отеля" },
-  { id: "revenue", unlock: 4, title: "Revenue-аналитик", sphere: "office", riasec: r(5, 80, 10, 20, 50, 85), values: v(80, 65, 60, 40, 55, 75), strengths: ["maths", "digital", "organising"], styles: { C: 80, O: 65 }, conditions: [], path: false, day: "По цифрам решаешь, сколько стоит номер завтра" },
-  { id: "tour", unlock: 3, title: "Турменеджер", sphere: "travel", riasec: r(15, 30, 35, 70, 80, 60), values: v(70, 60, 60, 70, 50, 60), strengths: ["speaking", "organising", "languages", "digital"], styles: { E: 70, C: 65 }, conditions: ["calls"], path: false, day: "Собираешь путешествия для людей и групп" },
+  { id: "fo", unlock: 1, title: "Администратор ресепшна", sphere: "front", riasec: r(20, 15, 10, 75, 50, 80), values: v(55, 35, 50, 75, 70, 60), strengths: ["speaking", "caring", "organising", "languages"], conditions: ["night", "standing"], path: true, day: "Заселяешь гостей, решаешь их просьбы, ведёшь брони" },
+  { id: "concierge", unlock: 2, title: "Консьерж и Guest Relations", sphere: "front", riasec: r(15, 20, 30, 85, 70, 45), values: v(65, 55, 65, 80, 60, 55), strengths: ["speaking", "caring", "languages", "organising"], conditions: ["standing"], path: true, day: "Достаёшь «невозможное», знаешь город, встречаешь VIP" },
+  { id: "reservations", unlock: 2, title: "Специалист по бронированию", sphere: "front", riasec: r(5, 30, 5, 50, 50, 90), values: v(55, 40, 40, 55, 70, 70), strengths: ["organising", "maths", "digital", "languages"], conditions: ["calls"], path: true, day: "Принимаешь брони, следишь за тарифами и номерами" },
+  { id: "waiter", unlock: 1, title: "Официант и хостес", sphere: "fnb", riasec: r(55, 5, 15, 80, 50, 35), values: v(55, 30, 45, 75, 55, 55), strengths: ["speaking", "caring", "physical"], conditions: ["standing", "alcohol"], path: true, day: "Встречаешь гостей и ведёшь стол от аперитива до счёта" },
+  { id: "bartender", unlock: 2, title: "Бармен", sphere: "fnb", riasec: r(55, 15, 45, 70, 55, 30), values: v(65, 55, 55, 70, 45, 55), strengths: ["speaking", "visual", "physical", "technical"], conditions: ["night", "standing", "alcohol"], path: true, day: "Готовишь коктейли и общаешься с гостями у стойки" },
+  { id: "barista", unlock: 1, title: "Бариста", sphere: "coffee", riasec: r(65, 25, 45, 60, 35, 45), values: v(70, 45, 45, 65, 55, 50), strengths: ["technical", "visual", "caring", "physical"], conditions: ["standing"], path: true, day: "Варишь кофе, за которым возвращаются" },
+  { id: "housekeeping", unlock: 1, title: "Специалист хаускипинга", sphere: "hk", riasec: r(85, 5, 15, 30, 10, 75), values: v(70, 55, 30, 50, 65, 60), strengths: ["physical", "organising", "technical"], conditions: ["standing"], path: true, day: "Готовишь идеальный номер и замечаешь каждую мелочь" },
+  { id: "banquet", unlock: 2, title: "Банкетный менеджер", sphere: "events", riasec: r(30, 10, 45, 60, 80, 70), values: v(80, 50, 65, 65, 50, 60), strengths: ["organising", "leading", "speaking", "visual"], conditions: ["standing", "alcohol"], path: true, day: "Собираешь свадьбы и конференции под ключ" },
+  { id: "guide", unlock: 2, title: "Гид и экскурсовод", sphere: "travel", riasec: r(30, 45, 55, 80, 60, 20), values: v(70, 70, 60, 75, 40, 45), strengths: ["speaking", "languages", "performing", "caring"], conditions: ["standing"], path: true, day: "Показываешь город и делаешь его любимым для гостей" },
+  { id: "resort", unlock: 1, title: "Сезонная работа на курорте", sphere: "travel", riasec: r(50, 10, 50, 75, 55, 25), values: v(55, 45, 40, 80, 50, 55), strengths: ["physical", "caring", "performing", "speaking"], conditions: ["move", "standing"], path: true, day: "Сезон у озера или моря — с жильём и командой" },
+  { id: "sales", unlock: 3, title: "Менеджер по продажам отеля", sphere: "sales", riasec: r(5, 25, 20, 50, 90, 60), values: v(80, 60, 75, 55, 45, 70), strengths: ["speaking", "leading", "digital", "maths"], conditions: ["calls"], path: true, day: "Договариваешься с компаниями о конференциях и группах" },
+  { id: "cook", unlock: 1, title: "Повар", sphere: "kitchen", riasec: r(85, 20, 55, 20, 30, 50), values: v(80, 45, 50, 55, 55, 55), strengths: ["technical", "physical", "visual"], conditions: ["standing"], path: false, day: "Готовишь блюда, которые гости фотографируют" },
+  { id: "smm", unlock: 2, title: "SMM и контент отеля", sphere: "office", riasec: r(10, 35, 85, 40, 60, 40), values: v(75, 70, 65, 50, 45, 60), strengths: ["visual", "writing", "digital"], conditions: [], path: false, day: "Снимаешь и рассказываешь, почему сюда хочется приехать" },
+  { id: "hr", unlock: 3, title: "HR в сервисе", sphere: "office", riasec: r(5, 30, 20, 80, 65, 65), values: v(65, 50, 55, 80, 65, 65), strengths: ["speaking", "caring", "organising", "writing"], conditions: ["calls"], path: false, day: "Находишь и растишь людей для команды отеля" },
+  { id: "revenue", unlock: 3, title: "Revenue-аналитик", sphere: "office", riasec: r(5, 80, 10, 20, 50, 85), values: v(80, 65, 60, 40, 55, 75), strengths: ["maths", "digital", "organising"], conditions: [], path: false, day: "По цифрам решаешь, сколько стоит номер завтра" },
+  { id: "tour", unlock: 2, title: "Турменеджер", sphere: "travel", riasec: r(15, 30, 35, 70, 80, 60), values: v(70, 60, 60, 70, 50, 60), strengths: ["speaking", "organising", "languages", "digital"], conditions: ["calls"], path: false, day: "Собираешь путешествия для людей и групп" },
 ];
 export const profById = Object.fromEntries(PROFESSIONS.map((p) => [p.id, p])) as Record<ProfId, Profession>;
 
@@ -271,7 +247,7 @@ export const MARKET_JOBS: MarketJob[] = [
 
 // ── Уровни ───────────────────────────────────────────────────────────────────
 
-export type LevelId = "spark" | "code" | "values" | "strengths" | "character";
+export type LevelId = "spark" | "values" | "strengths" | "directions";
 export interface Level {
   id: LevelId;
   n: number;
@@ -285,23 +261,44 @@ export interface Level {
   ask: string;
 }
 export const LEVELS: Level[] = [
-  { id: "spark", n: 1, title: "Искра", promise: "Твой тип и первые профессии", minutes: "1 мин", weight: 25, ask: "Что из этого ты уже пробовал(а) — хоть раз, хоть дома?" },
-  { id: "code", n: 2, title: "Твой код", promise: "Код из трёх букв и мэтчи с профессиями", minutes: "2 мин", weight: 25, ask: "Какая профессия удивила — в хорошем или плохом смысле?" },
-  { id: "values", n: 3, title: "Что тебе важно", promise: "Что работа должна тебе давать", minutes: "1 мин", weight: 20, ask: "Где ты уже чувствовал(а) то, что поставил(а) на первое место?" },
-  { id: "strengths", n: 4, title: "Твоя сила", promise: "Сильные стороны и вакансии рядом", minutes: "1 мин", weight: 20, ask: "За что тебя чаще всего хвалят?" },
-  { id: "character", n: 5, title: "Твой характер", promise: "Какой ты в работе — и твоя точка Б", minutes: "40 сек", weight: 10, ask: "Что помогает тебе восстановиться после трудного дня?" },
+  { id: "spark", n: 1, title: "Интересы", promise: "Твой тип и первые профессии", minutes: "2 мин", weight: 30, ask: "Что из этого ты уже пробовал — хоть раз, хоть дома?" },
+  { id: "values", n: 2, title: "Работа", promise: "Что работа должна тебе давать", minutes: "1 мин", weight: 25, ask: "Где ты уже чувствовал то, что поставил на первое место?" },
+  { id: "strengths", n: 3, title: "Сила и условия", promise: "Что умеешь, где хочешь работать и чего не хочешь", minutes: "1 мин", weight: 20, ask: "За что тебя чаще всего хвалят?" },
+  { id: "directions", n: 4, title: "Направления", promise: "Выберешь, куда идти, — и начнём резюме", minutes: "1 мин", weight: 25, ask: "Что в выбранном направлении хочется попробовать первым?" },
 ];
+/** Сколько направлений можно выбрать в финале. */
+export const MAX_DIRECTIONS = 3;
 export const levelById = Object.fromEntries(LEVELS.map((l) => [l.id, l])) as Record<LevelId, Level>;
 
 // ── Вход ─────────────────────────────────────────────────────────────────────
 
 export const SUBJECTS = ["Гостиничное дело", "Туризм", "Иностранные языки", "Повар, кондитер", "Менеджмент"];
-export const STAGES = [
-  { v: "school", label: "Школа", school: true },
-  { v: "college", label: "Колледж" },
-  { v: "uni", label: "Вуз" },
-  { v: "done", label: "Не учусь" },
-] as const;
+/** Возраст — группой, а не датой: меньше личных данных, а ветка вопросов та же. */
+export const AGES = ["До 18", "18–24", "25–34", "35+"] as const;
+export type AgeBand = (typeof AGES)[number];
+
+/** Второй вопрос входа зависит от возраста: подростку — про учёбу, взрослому — про работу. */
+const STAGE_LABELS = {
+  school: "Школа",
+  college: "Колледж",
+  uni: "Вуз",
+  done: "Не учусь",
+  job: "Работаю",
+  search: "Ищу работу",
+  service: "Работаю в сервисе",
+  other: "Работаю в другой сфере",
+  study: "Учусь",
+} as const;
+export type StageId = keyof typeof STAGE_LABELS;
+const ADULT: StageId[] = ["service", "other", "search", "study"];
+const BY_AGE: Record<AgeBand, StageId[]> = {
+  "До 18": ["school", "college", "uni", "done"],
+  "18–24": ["college", "uni", "job", "search"],
+  "25–34": ADULT,
+  "35+": ADULT,
+};
+export const stagesFor = (age: AgeBand) => BY_AGE[age].map((v) => ({ v, label: STAGE_LABELS[v] }));
+export const isStudying = (v: string) => ["school", "college", "uni", "study"].includes(v);
 export const COURSES = ["1", "2", "3", "4"];
 
 /** Фото для соседних профессий (у наших ролей фото берётся из пути). */

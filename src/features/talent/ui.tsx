@@ -72,6 +72,7 @@ export function EmployerMark({
   className?: string;
 }) {
   const letters = employer.name
+    .replace(/[«»"]/g, "")
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0])

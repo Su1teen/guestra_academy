@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
@@ -14,6 +14,8 @@ import { useApp } from "@/store/store";
 import { CoachMemory } from "../guide/CoachMemory";
 import { employerById, employers } from "@/data/hiring";
 import { usePath } from "../path/pathStore";
+import { useDiscovery } from "../discover/discoveryStore";
+import { MatchFeed, useApply } from "./MatchFeed";
 import { roleById } from "@/data/paths";
 import type { Employer } from "@/domain/types";
 import {
@@ -76,8 +78,11 @@ export function SeekerTalent() {
   const self = useSelf();
   const [params, setParams] = useSearchParams();
   const raw = params.get("tab");
-  const tab = !raw || raw === "discover" ? "all" : raw;
-  const setTab = (v: string) => setParams((previous) => { const next = new URLSearchParams(previous); if (v === "all") next.delete("tab"); else next.set("tab", v); return next; }, { replace: true });
+  // Направления выбраны — биржа открывается с мэтчей; запрос или фильтр в адресе всегда ведёт в поиск.
+  const hasDirections = useDiscovery((x) => x.directions.length > 0);
+  const searching = ["q", "city", "dept", "housing", "intern", "fit"].some((k) => params.get(k));
+  const tab = raw && raw !== "discover" ? raw : hasDirections && !searching ? "match" : "all";
+  const setTab = (v: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("tab", v); return next; }, { replace: true });
   const [toast, setToast] = useState<Toast>(null);
   const [match, setMatch] = useState<{
     appId: string;
@@ -109,36 +114,30 @@ export function SeekerTalent() {
   );
   const status = SEARCH_STATUS[self.availability];
 
-  const doAct = (
-    c: VacancyCard,
-    action: "interested" | "saved" | "skipped",
-  ) => {
+  const showMatch = (c: VacancyCard, appId: string) => {
+    setMatch({ appId, title: `${c.employer.name} и вы`, sub: `${c.vacancy.title} · ${c.vacancy.place}`, photo: c.vacancy.photo, employer: c.employer });
+    setToast(null);
+  };
+  const doAct = (c: VacancyCard, action: "saved" | "skipped") => {
     const r = act("candidate", c.vacancy.id, self.id, action);
-    if (r.matched) {
-      setMatch({
-        appId: r.appId,
-        title: `${c.employer.name} и вы`,
-        sub: `${c.vacancy.title} · ${c.vacancy.place}`,
-        photo: c.vacancy.photo,
-        employer: c.employer,
-      });
-      setToast(null);
-      return;
-    }
+    if (r.matched) return showMatch(c, r.appId);
     const undo = () => {
       act("candidate", c.vacancy.id, self.id, "undo");
       setToast(null);
     };
-    setToast({
-      text:
-        action === "interested"
-          ? `Отклик отправлен в ${c.employer.name}. Чат откроется после ответа.`
-          : action === "saved"
-            ? "Сохранено. Работодатель об этом не узнает."
-            : "Пропущено.",
-      undo,
-    });
+    setToast({ text: action === "saved" ? "Сохранено. Работодатель об этом не узнает." : "Пропущено.", undo });
   };
+  const apply = useApply((c, r) =>
+    r.matched
+      ? showMatch(c, r.appId)
+      : setToast({
+          text: `Отклик отправлен в ${c.employer.name}. Ответ придёт в «Отклики».`,
+          undo: () => {
+            act("candidate", c.vacancy.id, self.id, "undo");
+            setToast(null);
+          },
+        }),
+  );
 
   const companies = employers.filter((e) => !self.talent.excludedEmployerIds.includes(e.id));
 
@@ -186,6 +185,9 @@ export function SeekerTalent() {
 
       <Tabs.Root value={tab} onValueChange={setTab}>
         <Tabs.List aria-label="Разделы поиска" className="no-scrollbar mb-5 flex gap-1.5 overflow-x-auto">
+          <Tabs.Trigger value="match" className={pillTab}>
+            Мэтчи
+          </Tabs.Trigger>
           <Tabs.Trigger value="all" className={pillTab}>
             Вакансии
           </Tabs.Trigger>
@@ -201,6 +203,10 @@ export function SeekerTalent() {
           </Tabs.Trigger>
         </Tabs.List>
 
+        <Tabs.Content value="match">
+          <MatchFeed cards={cards} onAct={doAct} onApply={apply.open} />
+        </Tabs.Content>
+
         <Tabs.Content value="companies">
           <Companies list={companies} wish={self.talent.wishlistEmployerIds} open={cards} />
         </Tabs.Content>
@@ -210,7 +216,7 @@ export function SeekerTalent() {
         </Tabs.Content>
 
         <Tabs.Content value="activity">
-          <Activity cards={cards} onInterest={(c) => doAct(c, "interested")} />
+          <Activity cards={cards} onInterest={apply.open} />
         </Tabs.Content>
 
         <Tabs.Content value="chats">
@@ -233,6 +239,7 @@ export function SeekerTalent() {
           <InternalCareers />
         </Tabs.Content>
       </Tabs.Root>
+      {apply.dialog}
 
       {match && (
         <MatchDialog
@@ -283,11 +290,9 @@ export function VacancyRow({
               : ` · не подходит: ${c.cond.misses.length}`}
           </span>
         </span>
-        <StateTag
-          state={c.state}
-          side="candidate"
-          className="hidden sm:inline-flex"
-        />
+        <span className="hidden shrink-0 sm:block">
+          <StateTag state={c.state} side="candidate" />
+        </span>
         <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
       </Link>
       {extra && (
@@ -410,10 +415,11 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
         if (value) next.set(key, value);
         else next.delete(key);
       }
+      next.set("tab", "all");
       return next;
     }, { replace: true });
   };
-  const reset = () => update({ q: "", city: "", dept: "", housing: "", intern: "", fit: "" });
+  const reset = () => { setText(""); update({ q: "", city: "", dept: "", housing: "", intern: "", fit: "" }); };
   const cities = [...new Set(cards.filter((c) => c.vacancy.status === "open").map((c) => c.vacancy.city))].sort((a, b) => a.localeCompare(b, "ru"));
   const open = cards.filter((c) => c.vacancy.status === "open");
   const query = useMemo(() => parseVacancySearch(q), [q]);
@@ -451,7 +457,10 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
   );
   const searchInput = useRef<HTMLInputElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(extraCount > 0);
-  const setQuery = (value: string) => update({ q: value });
+  // The field keeps its own text: the URL follows a moment later, and fast typing must not lose letters.
+  const [text, setText] = useState(q);
+  const setQuery = (value: string) => { setText(value); update({ q: value }); };
+  useEffect(() => { if (document.activeElement !== searchInput.current) setText(q); }, [q]);
   const resultLabel = `${list.length} ${plural(list.length, "вакансия", "вакансии", "вакансий")}`;
   return (
     <div>
@@ -464,14 +473,14 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
               ref={searchInput}
               id="vacancy-query"
               type="search"
-              value={q}
+              value={text}
               onChange={(e) => setQuery(e.target.value)}
               maxLength={180}
               placeholder="Что ты ищешь?"
               autoComplete="off"
               className="h-14 w-full min-w-0 appearance-none rounded-full bg-transparent px-3 text-[15px] text-ink outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden"
             />
-            {q && <button type="button" aria-label="Очистить поиск" onClick={() => { setQuery(""); searchInput.current?.focus(); }} className="mr-1.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"><X className="size-4.5" aria-hidden /></button>}
+            {text && <button type="button" aria-label="Очистить поиск" onClick={() => { setQuery(""); searchInput.current?.focus(); }} className="mr-1.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"><X className="size-4.5" aria-hidden /></button>}
           </div>
           <button type="button" aria-expanded={filtersOpen} aria-controls="vacancy-filters" aria-label={extraCount ? "Фильтры, выбрано " + extraCount : "Фильтры"} onClick={() => setFiltersOpen(!filtersOpen)} className={cx("flex h-14 shrink-0 items-center justify-center gap-2 rounded-full px-4 font-semibold transition-colors", extraCount ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink")}>
             <SlidersHorizontal className="size-5 shrink-0" aria-hidden />
@@ -569,7 +578,7 @@ function Activity({
       actions: (c) => (
         <>
           <Button size="sm" onClick={() => onInterest(c)}>
-            Интересно
+            Откликнуться
           </Button>
           <Button
             size="sm"
@@ -606,7 +615,7 @@ function Activity({
       actions: (c) => (
         <>
           <Button size="sm" onClick={() => onInterest(c)}>
-            Интересно
+            Откликнуться
           </Button>
           <Button
             size="sm"

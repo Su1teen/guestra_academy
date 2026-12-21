@@ -1,24 +1,27 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
-import { LEVELS, TYPE_INFO, levelById } from "@/data/discovery";
+import { LEVELS, TYPE_INFO, levelById, profById } from "@/data/discovery";
 import type { RoleId } from "@/data/paths";
 import { fits as fitsOf, insight, matches, nextLevel, riasecScores, topFive, topSpheres, topTypes, NOT_A_VERDICT } from "@/engine/discovery";
 import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { useDiscovery } from "./discoveryStore";
+import { CvCard } from "@/features/cv/CvCard";
+import { useCv } from "@/features/cv/cvStore";
 import { RESET_LIST, resetAll } from "./resetAll";
 import { AccuracyMeter, GrowthTree, ProfRow, Road, Teaser, Unlocks } from "./parts";
 import { ConfirmDialog } from "@/ui/dialog";
 import { Button, PageHeader, cx } from "@/ui/primitives";
-import { ArrowRight, Check, Heart, RotateCcw } from "@/ui/icons";
+import { ArrowRight, Check, RotateCcw } from "@/ui/icons";
 
-/** «Мой портрет»: дорога к точке Б, дерево, что открыто, мэтчи, пятёрка, своё слово и история версий. */
+/** «Мой портрет»: дорога к точке Б, дерево, резюме, направления, пятёрка, своё слово и история версий. */
 export function DiscoverPage() {
   const nav = useNavigate();
   const d = useDiscovery();
   const hasAccount = usePath((s) => !!s.account);
   const active = usePath((s) => s.active);
   const vacancies = useApp((s) => s.vacancies);
+  const cv = useCv((s) => s.cv);
   const [confirm, setConfirm] = useState(false);
   if (!hasAccount) return <Navigate to="/start" replace />;
 
@@ -40,7 +43,7 @@ export function DiscoverPage() {
 
   return (
     <div className="mx-auto w-full max-w-[880px]">
-      <PageHeader eyebrow="Открытия" title="Мой портрет" description="Пять коротких уровней до точки Б. С каждым — больше о тебе и больше профессий." />
+      <PageHeader eyebrow="Открытия" title="Мой портрет" description="Четыре коротких раздела, потом резюме и вакансии под тебя." />
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-5">
         <section className="rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
@@ -69,7 +72,7 @@ export function DiscoverPage() {
           {next && (
             <Link to={`/discover/${next.id}`} className="group rounded-[28px] bg-brand-900 p-6 text-on-brand">
               <p className="text-[13.5px] font-semibold opacity-75">
-                {d.done.spark ? "Следующий уровень" : "Начни отсюда"} · {next.minutes}
+                {d.done.spark ? "Следующий раздел" : "Начни отсюда"} · {next.minutes}
               </p>
               <h2 className="mt-1 font-display text-[26px] leading-tight font-bold">
                 {next.n}. {next.title}
@@ -80,6 +83,16 @@ export function DiscoverPage() {
               </span>
             </Link>
           )}
+          {(!next || cv) && <CvCard />}
+          {!next && (
+            <Link to="/talent?tab=match" className="group rounded-[28px] bg-brand-900 p-6 text-on-brand">
+              <p className="text-[13.5px] font-semibold opacity-75">По направлениям, резюме и условиям</p>
+              <h2 className="mt-1 font-display text-[26px] leading-tight font-bold">Мэтчи на вакансии</h2>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold">
+                Смотреть <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          )}
           <div className="rounded-[28px] bg-surface p-5 shadow-card">
             <Unlocks d={d} vacancies={vacancies} />
           </div>
@@ -87,9 +100,9 @@ export function DiscoverPage() {
         </section>
       </div>
 
-      {/* Уровни */}
+      {/* Разделы */}
       <section className="mt-8">
-        <h2 className="font-display text-[20px] font-bold">Уровни</h2>
+        <h2 className="font-display text-[20px] font-bold">Разделы</h2>
         <ol className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {LEVELS.map((l) => {
             const done = !!d.done[l.id];
@@ -118,25 +131,19 @@ export function DiscoverPage() {
         </ol>
       </section>
 
-      {/* Мэтчи и пятёрка — внизу: сверху то, что ведёт дальше */}
-      {Object.keys(d.likes).length > 0 && (
-        <div className="mt-10">
-          <div className="rounded-[28px] bg-surface p-5 shadow-card">
-            <h2 className="inline-flex items-center gap-2 font-display text-[19px] font-bold">
-              <Heart className="size-5 text-accent" weight="fill" /> Мэтчи: {m.mutual.length}
-            </h2>
-            <p className="mt-1 text-[13.5px] text-ink-subtle">Нравится тебе и подходит по ответам.</p>
-            {m.mutual.length > 0 && (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {m.mutual.map((f) => (
-                  <li key={f.prof.id} className="rounded-full bg-surface-muted px-3.5 py-2 text-[14px] font-semibold">
-                    {f.prof.title}
-                  </li>
-                ))}
-              </ul>
-            )}
+      {/* Направления — выбор человека; пятёрка ниже — что говорят ответы */}
+      {d.directions.length > 0 && (
+        <section className="mt-10 rounded-[28px] bg-surface p-5 shadow-card">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-[19px] font-bold">Мои направления</h2>
+            <Link to="/discover/directions" className="text-[14px] font-semibold text-ink-muted hover:text-ink">Изменить</Link>
           </div>
-        </div>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {d.directions.map((id) => (
+              <li key={id} className="rounded-full bg-surface-muted px-3.5 py-2 text-[14px] font-semibold">{profById[id].title}</li>
+            ))}
+          </ul>
+        </section>
       )}
       {/* Пятёрка */}
       {five.length > 0 && (
@@ -164,7 +171,7 @@ export function DiscoverPage() {
         <section className="mt-10 grid gap-4 lg:grid-cols-2">
           {notes.length > 0 && (
             <div className="rounded-[24px] bg-surface p-5 shadow-card">
-              <h2 className="font-display text-[18px] font-bold">Что ты дописал(а)</h2>
+              <h2 className="font-display text-[18px] font-bold">Твои слова</h2>
               <ul className="mt-3 flex flex-col gap-2.5">
                 {notes.map((l) => (
                   <li key={l.id} className="text-[14.5px]">
@@ -196,7 +203,7 @@ export function DiscoverPage() {
                       <span className="min-w-0">
                         {levelById[v.level].title}
                         {v.code ? ` · ${v.code}` : ""}
-                        {v.mutual.length ? ` · мэтчей: ${v.mutual.length}` : ""}
+                        
                       </span>
                     </li>
                   ))}
@@ -209,7 +216,7 @@ export function DiscoverPage() {
 
       <section className="mt-10 mb-6 flex flex-col items-start gap-2 border-t border-line pt-6">
         <h2 className="text-[15px] font-semibold">Начать с нуля</h2>
-        <p className="max-w-[60ch] text-[14px] text-ink-muted">Сотрёт имя, уровни, путь, ритм и друзей — и откроет знакомство заново.</p>
+        <p className="max-w-[60ch] text-[14px] text-ink-muted">Сотрёт имя, разделы, резюме, путь, ритм и друзей — и откроет знакомство заново.</p>
         <Button variant="danger" size="md" icon={RotateCcw} onClick={() => setConfirm(true)}>
           Начать с нуля
         </Button>

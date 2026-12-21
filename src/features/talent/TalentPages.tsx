@@ -10,7 +10,6 @@ import {
   ChevronRight,
   CircleAlert,
   CircleDot,
-  Heart,
   MapPin,
   MessageCircle,
 } from "@/ui/icons";
@@ -25,6 +24,7 @@ import {
 } from "@/engine/talent";
 import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { EvidenceMark } from "../careers/CareersPage";
+import { useApply } from "./MatchFeed";
 import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf, vacancyPhotos } from "./ui";
 
 const BackLink = ({
@@ -53,6 +53,7 @@ export function VacancyPage() {
   const act = useApp((x) => x.talentAct);
   const self = useSelf();
   const [match, setMatch] = useState<string | null>(null);
+  const apply = useApply((_, r) => r.matched && setMatch(r.appId));
   const v = s.vacancies.find((x) => x.id === id);
   if (!v)
     return (
@@ -65,10 +66,7 @@ export function VacancyPage() {
   const c = vacancyCard(v, self, s.applications);
   const e = c.employer;
   const hidden = self.talent.excludedEmployerIds.includes(e.id) && !v.internal;
-  const doAct = (a: "interested" | "saved" | "undo" | "declined") => {
-    const r = act("candidate", v.id, self.id, a);
-    if (r.matched) setMatch(r.appId);
-  };
+  const doAct = (a: "saved" | "undo" | "declined") => act("candidate", v.id, self.id, a);
 
   return (
     <div className="animate-in">
@@ -156,6 +154,7 @@ export function VacancyPage() {
             </ul>
           </section>
 
+          {c.req.total > 0 && (
           <details className="group rounded-[24px] bg-surface">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
               <span>
@@ -207,6 +206,7 @@ export function VacancyPage() {
               )}
             </div>
           </details>
+          )}
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[86px] lg:self-start">
@@ -253,10 +253,9 @@ export function VacancyPage() {
                   {c.state !== "outgoing" && (
                     <Button
                       size="lg"
-                      icon={Heart}
-                      onClick={() => doAct("interested")}
+                      onClick={() => apply.open(c)}
                     >
-                      Интересно
+                      Откликнуться
                     </Button>
                   )}
                   {c.state === "saved" ? (
@@ -286,10 +285,10 @@ export function VacancyPage() {
                     </Button>
                   )}
                 </div>
-                {self.talent.visibility === "anonymous" && (
+                {c.state !== "outgoing" && self.talent.visibility === "anonymous" && (
                   <p className="mt-3 text-[12.5px] text-ink-subtle">
-                    Работодатель увидит вас как «{self.talent.alias}»: без
-                    имени, мест работы и контактов.
+                    При отклике выберешь: отправить имя и резюме или
+                    остаться «{self.talent.alias}».
                   </p>
                 )}
               </>
@@ -310,6 +309,7 @@ export function VacancyPage() {
           </Link>
         </aside>
       </div>
+      {apply.dialog}
       {match && (
         <MatchDialog
           open

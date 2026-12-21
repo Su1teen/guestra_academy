@@ -7,7 +7,7 @@ import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { useDiscovery } from "@/features/discover/discoveryStore";
 import { resetAll } from "@/features/discover/resetAll";
-import { COURSES, STAGES, SUBJECTS } from "@/data/discovery";
+import { AGES, COURSES, SUBJECTS, isStudying, stagesFor, type AgeBand } from "@/data/discovery";
 import { FIRST_OPEN_KEY } from "./firstOpen";
 import { signInReturning } from "./returning";
 import { peerByCode } from "@/engine/friends";
@@ -15,7 +15,7 @@ import { useSocial } from "@/features/friends/socialStore";
 import { Ask, Chips, NextBar, reduced, replyHoldMs, type EchoMsg } from "./chat";
 
 /**
- * Entry (phase 18b): name → what you study → level 1 of «Открытия». Two short screens, few choices.
+ * Entry (phase 18d): name → age, then study or work depending on it → level 1 of «Открытия». Two short screens, few choices.
  * No phone, code or birth year (owner, 21.12.2026). Spec: docs/research/proforientation/02-milestones.md §2.
  */
 
@@ -163,14 +163,28 @@ function StudyStep({ name, echo, onNext }: { name: string; echo: EchoMsg | null;
   const d = useDiscovery();
   const st = usePath();
   const [subject, setSubject] = useState(d.subject ?? "");
-  const stage = STAGES.find((s) => s.v === d.stage);
+  const age = AGES.find((a) => a === d.age);
+  const stages = age ? stagesFor(age) : [];
+  const stage = stages.find((s) => s.v === d.stage);
   const needsCourse = d.stage === "college" || d.stage === "uni";
-  const ok = !!d.stage && (!needsCourse || (!!d.course && !!subject.trim()));
+  const ok = !!stage && (!needsCourse || (!!d.course && !!subject.trim()));
   return (
-    <Ask lines={[name ? `${name}, приятно познакомиться!` : "Приятно познакомиться!", "Чем сейчас занимаешься?"]} echo={echo}>
-      <section className="flex flex-col gap-3">
-        <Chips options={STAGES.map((s) => ({ v: s.v, label: s.label }))} value={d.stage ? [d.stage] : []} onChange={(v) => d.patch({ stage: v.filter((x) => x !== d.stage)[0] ?? d.stage, course: undefined })} />
-      </section>
+    <Ask lines={[name ? `${name}, приятно познакомиться!` : "Приятно познакомиться!", "Сколько тебе лет?"]} echo={echo}>
+      <Chips
+        options={AGES.map((a) => ({ v: a, label: a }))}
+        value={age ? [age] : []}
+        onChange={(v) => {
+          const next = v.filter((x) => x !== age)[0] as AgeBand | undefined;
+          // Другая ветка — прежний ответ про занятие к ней может не относиться.
+          if (next) d.patch({ age: next, stage: stagesFor(next).some((s) => s.v === d.stage) ? d.stage : undefined });
+        }}
+      />
+      {age && (
+        <section className="anim-screen flex flex-col gap-3">
+          <h2 className="text-[14px] font-semibold text-ink-muted">Чем сейчас занимаешься?</h2>
+          <Chips options={stages} value={stage ? [stage.v] : []} onChange={(v) => d.patch({ stage: v.filter((x) => x !== d.stage)[0] ?? d.stage, course: undefined })} />
+        </section>
+      )}
       {needsCourse && (
         <section className="anim-screen flex flex-col gap-3">
           <h2 className="text-[14px] font-semibold text-ink-muted">Курс</h2>
@@ -198,15 +212,15 @@ function StudyStep({ name, echo, onNext }: { name: string; echo: EchoMsg | null;
           </div>
         </section>
       )}
-      {stage && "school" in stage && <p className="text-[13.5px] text-ink-subtle">Покажи потом результат родителям — решать вместе проще.</p>}
+      {stage?.v === "school" && <p className="text-[13.5px] text-ink-subtle">Покажи потом результат родителям — решать вместе проще.</p>}
       <NextBar
         disabled={!ok}
         label="Поехали"
         onNext={() => {
-          const subj = subject.trim();
+          const subj = needsCourse ? subject.trim() : "";
           d.patch({ subject: subj || undefined });
-          st.setPortrait({ field: subj || undefined, year: d.course, status: d.stage === "done" ? "work" : "study" });
-          const label = [stage?.label, d.course && `${d.course} курс`, subj].filter(Boolean).join(", ");
+          st.setPortrait({ field: subj || undefined, year: needsCourse ? d.course : undefined, status: isStudying(stage!.v) ? "study" : "work" });
+          const label = [age, stage?.label, needsCourse && d.course && `${d.course} курс`, subj].filter(Boolean).join(", ");
           onNext(label, "Поехали! Первый уровень — 6 вопросов. Отвечай сердцем, а не головой.");
         }}
       />

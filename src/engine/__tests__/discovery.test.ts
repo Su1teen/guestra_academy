@@ -1,23 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { BIG5_ITEMS, BIG5_ORDER, INTEREST_ITEMS, INTEREST_ITEMS_1, LEVELS, PROFESSIONS, VALUE_CARDS } from "@/data/discovery";
-import { accuracy, emptyDiscovery, fits, insight, interestFlags, nextLevel, replyToNote, riasecScores, topSpheres, topFive, topTypes, isOpen, nextUnlock, traitScores, understand, valueScores, archetypeFromCode, type Discovery } from "../discovery";
+import { INTEREST_ITEMS, LEVELS, PROFESSIONS, VALUE_CARDS } from "@/data/discovery";
+import { accuracy, directionPool, emptyDiscovery, fits, insight, interestFlags, nextLevel, replyToNote, riasecScores, topSpheres, topFive, topTypes, isOpen, nextUnlock, understand, valueScores, archetypeFromCode, type Discovery } from "../discovery";
 
 const helper = (): Discovery => {
   const d = emptyDiscovery();
   INTEREST_ITEMS.forEach((i) => (d.interests[i.id] = i.type === "S" ? 4 : i.type === "C" ? 3 : i.type === "E" ? 2 : 0));
-  d.done = { spark: "x", code: "x" };
+  d.done = { spark: "x" };
   return d;
 };
 
 describe("discovery engine", () => {
   it("level weights sum to 100 and levels are ordered", () => {
     expect(LEVELS.reduce((x, l) => x + l.weight, 0)).toBe(100);
-    expect(LEVELS.map((l) => l.n)).toEqual([1, 2, 3, 4, 5]);
-    expect(INTEREST_ITEMS).toHaveLength(18);
-    expect(INTEREST_ITEMS_1).toHaveLength(6);
+    expect(LEVELS.map((l) => l.n)).toEqual([1, 2, 3, 4]);
+    expect(INTEREST_ITEMS).toHaveLength(12);
     expect(VALUE_CARDS).toHaveLength(12);
-    Object.values(BIG5_ITEMS).forEach((xs) => expect(xs).toHaveLength(2));
-    expect(BIG5_ORDER).toHaveLength(10);
   });
 
   it("scores interests and gives a code", () => {
@@ -55,24 +52,21 @@ describe("discovery engine", () => {
     expect(after.watch).toMatch(/ночные/);
   });
 
-  it("values and personality refine but need finished levels", () => {
+  it("values refine; the last section speaks only after a choice", () => {
     const d = helper();
     VALUE_CARDS.forEach((c) => (d.values[c.id] = c.value === "relationships" ? "yes" : "no"));
     d.top = ["w2", "w7"];
     expect(valueScores(d)!.relationships).toBe(100);
     d.done.values = "x";
     expect(insight("values", d)!.headline).toMatch(/^Люди/);
-    BIG5_ITEMS.E.forEach((i) => (d.big5[i.id] = i.key === 1 ? 4 : 0));
-    expect(traitScores(d).E).toBe(100);
-    expect(traitScores(d).C).toBeUndefined();
-    expect(insight("character", d)).toBeNull();
-    BIG5_ORDER.forEach((i) => (d.big5[i.id] ??= 2));
-    expect(insight("character", d)!.headline).toMatch(/среди людей/);
+    expect(insight("directions", d)).toBeNull();
+    d.directions = ["fo", "guide"];
+    expect(insight("directions", d)!.headline).toBe("Администратор ресепшна, Гид и экскурсовод");
   });
 
   it("accuracy and next level", () => {
     const d = helper();
-    expect(accuracy(d)).toBe(50);
+    expect(accuracy(d)).toBe(30);
     expect(nextLevel(d)!.id).toBe("values");
   });
 
@@ -80,10 +74,10 @@ describe("discovery engine", () => {
     const d = emptyDiscovery();
     const open = () => PROFESSIONS.filter((p) => isOpen(d, p)).length;
     expect(open()).toBe(6);
-    d.done = { spark: "x", code: "x" };
-    expect(open()).toBe(9);
-    expect(nextUnlock(d).map((p) => p.id)).toContain("banquet");
-    d.done = { spark: "x", code: "x", values: "x", strengths: "x" };
+    d.done = { spark: "x", values: "x" };
+    expect(open()).toBe(13);
+    expect(nextUnlock(d).map((p) => p.id)).toContain("sales");
+    d.done = { spark: "x", values: "x", strengths: "x" };
     expect(open()).toBe(PROFESSIONS.length);
     expect(nextUnlock(d)).toHaveLength(0);
   });
@@ -108,7 +102,7 @@ describe("discovery engine", () => {
 
 describe("matches", () => {
   it("mutual match = liked and fits by answers; likes never change scores", async () => {
-    const { likeDeck, matches, matchDelta } = await import("../discovery");
+    const { likeDeck, matches } = await import("../discovery");
     const d = helper();
     const all = fits(d);
     const deck = likeDeck(all);
@@ -121,6 +115,7 @@ describe("matches", () => {
     expect(m.mutual.map((f) => f.prof.id)).toEqual(["fo"]);
     expect(m.yours.map((f) => f.prof.id)).toEqual(["housekeeping"]);
     expect(m.ours.map((f) => f.prof.id)).not.toContain("concierge");
-    expect(matchDelta([], m.mutual).added).toHaveLength(1);
+    expect(directionPool(d, after)[0].prof.id).toBe("fo");
+    expect(directionPool(d, after).map((f) => f.prof.id)).not.toContain("concierge");
   });
 });

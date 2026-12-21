@@ -1,4 +1,5 @@
 import type { Application, TalentMessage, Employer, SopAck, Vacancy } from "@/domain/types";
+import { marketEmployers, marketVacancies } from "./market";
 
 /**
  * Guestra Talent marketplace fixtures. All employers, places, vacancies and amounts are fictional;
@@ -95,6 +96,7 @@ export const employers: Employer[] = [
     places: [{ name: "Caspian Breeze Resort", city: "Актау", format: "Курорт, 140 номеров и пляж" }],
     photo: "/assets/photos/stock-beach-restaurant.webp",
   },
+  ...marketEmployers,
 ];
 
 export const employerById = Object.fromEntries(employers.map((e) => [e.id, e]));
@@ -585,6 +587,7 @@ export const seedVacancies: Vacancy[] = [
     status: "open",
     photo: "/assets/photos/stock-beach-restaurant.webp",
   },
+  ...marketVacancies,
 ];
 
 /** @deprecated read vacancies from the store; kept for static lookups of seed data. */

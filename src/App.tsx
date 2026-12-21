@@ -104,6 +104,7 @@ const router = createBrowserRouter([
       { path: "/rhythm", lazy: page(() => import("@/features/rhythm/RhythmPage"), "RhythmPage") },
       { path: "/progress", lazy: page(() => import("@/features/progress/ProgressPage"), "ProgressPage") },
       { path: "/friends", lazy: page(() => import("@/features/friends/FriendsPage"), "FriendsPage") },
+      { path: "/cv", lazy: page(() => import("@/features/cv/CvPage"), "CvPage") },
       { path: "/discover", lazy: page(() => import("@/features/discover/DiscoverPage"), "DiscoverPage") },
       { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
       { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },

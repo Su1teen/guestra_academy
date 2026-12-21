@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { INTEREST_ITEMS_1, INTEREST_ITEMS_2, VALUE_CARDS, type LevelId, type ProfId } from "@/data/discovery";
+import { VALUE_CARDS, type LevelId, type ProfId } from "@/data/discovery";
 import { emptyDiscovery, fits, matches, replyToNote, riasecScores, topFive, topTypes, type Discovery } from "@/engine/discovery";
 
 /** Снимок списка после уровня: ничего не перезаписываем, перепрохождение добавляет новую версию. */
@@ -25,13 +25,10 @@ export interface DiscoveryState extends Discovery {
 const clearLevel = (s: Discovery, level: LevelId): Partial<Discovery> => {
   const done = { ...s.done };
   delete done[level];
-  if (level === "spark" || level === "code") {
-    const ids = new Set((level === "spark" ? INTEREST_ITEMS_1 : INTEREST_ITEMS_2).map((i) => i.id));
-    return { done, interests: Object.fromEntries(Object.entries(s.interests).filter(([k]) => !ids.has(k))), ...(level === "code" ? { likes: {} } : {}) };
-  }
+  if (level === "spark") return { done, interests: {} };
   if (level === "values") return { done, values: {}, top: [] };
   if (level === "strengths") return { done, strengths: [], reality: { formats: [], not: [] } };
-  return { done, big5: {} };
+  return { done, likes: {}, directions: [] };
 };
 
 export const useDiscovery = create<DiscoveryState>()(
@@ -61,9 +58,12 @@ export const useDiscovery = create<DiscoveryState>()(
     }),
     {
       name: "guestra-discovery",
-      // v2: пять уровней вместо десяти, новые вопросы — старые ответы к ним не подходят.
-      version: 2,
-      migrate: (old, v) => (v < 2 ? { ...emptyDiscovery(), history: [] } : old) as DiscoveryState,
+      // v3: четыре раздела и новые утверждения — старые ответы к ним не подходят. Возраст и занятие остаются.
+      version: 3,
+      migrate: (old, v) => {
+        const o = (old ?? {}) as Partial<DiscoveryState>;
+        return (v < 3 ? { ...emptyDiscovery(), history: [], age: o.age, stage: o.stage, course: o.course, subject: o.subject } : old) as DiscoveryState;
+      },
     },
   ),
 );

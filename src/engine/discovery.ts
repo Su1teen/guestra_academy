@@ -4,20 +4,15 @@
  * порядок профессий, кроме явного «точно не хочу» — это его собственное ограничение (T4).
  */
 import {
-  BIG5_ITEMS,
   CONDITION_PENALTY,
   CONDITIONS,
   DSPHERES,
   INTEREST_ITEMS,
-  INTEREST_ITEMS_1,
-  INTEREST_ITEMS_2,
   FAMOUS,
   LEVELS,
   PROFESSIONS,
   RIASEC,
   STRENGTHS,
-  TRAIT_INFO,
-  TRAITS,
   TYPE_INFO,
   VALUE_CARDS,
   VALUE_INFO,
@@ -29,7 +24,6 @@ import {
   type Profession,
   type Riasec,
   type StrengthId,
-  type TraitId,
   type ValueId,
 } from "@/data/discovery";
 import type { ArchetypeId } from "@/data/paths";
@@ -43,6 +37,8 @@ export interface Discovery {
   /** Профессия «в голове» — если человек сам её назвал (своё слово). */
   dream?: string;
   subject?: string;
+  /** Возрастная группа со входа. */
+  age?: string;
   stage?: string;
   course?: string;
   interests: Record<string, number>;
@@ -51,16 +47,15 @@ export interface Discovery {
   strengths: StrengthId[];
   langs: string[];
   reality: Reality;
-  big5: Record<string, number>;
-  /** Лайки профессий (уровень 2). Не меняют баллы: «мэтч» — когда нравится тебе и подходит по ответам. */
+  /** Направления, которые человек выбрал в финале: для них путь, резюме и мэтчи на вакансии. */
+  directions: ProfId[];
+  /** Лайки профессий (уровень 4). Не меняют баллы: «мэтч» — когда нравится тебе и подходит по ответам. */
   likes: Partial<Record<ProfId, "like" | "skip">>;
-  /** Мэтчи на момент прошлого уровня — чтобы показать, что изменилось. */
-  lastMatches?: ProfId[];
   /** Своё слово к каждому уровню — то, что человек дописал сам. */
   notes: Partial<Record<LevelId, string>>;
   done: Partial<Record<LevelId, string>>;
 }
-export const emptyDiscovery = (): Discovery => ({ interests: {}, values: {}, top: [], strengths: [], langs: [], reality: { formats: [], not: [] }, big5: {}, likes: {}, notes: {}, done: {} });
+export const emptyDiscovery = (): Discovery => ({ interests: {}, values: {}, top: [], strengths: [], langs: [], reality: { formats: [], not: [] }, directions: [], likes: {}, notes: {}, done: {} });
 
 // ── Интересы ─────────────────────────────────────────────────────────────────
 
@@ -149,23 +144,6 @@ export function strengthsFit(d: Pick<Discovery, "strengths" | "subject" | "langs
   return Math.round((0.6 * tags + 0.4 * subj) * 100);
 }
 
-export function traitScores(d: Pick<Discovery, "big5">): Partial<Scores<TraitId>> {
-  const out: Partial<Scores<TraitId>> = {};
-  TRAITS.forEach((t) => {
-    const items = BIG5_ITEMS[t].filter((i) => d.big5[i.id] !== undefined);
-    if (items.length < BIG5_ITEMS[t].length) return;
-    const sum = items.reduce((x, i) => x + (i.key === 1 ? d.big5[i.id] : 4 - d.big5[i.id]), 0);
-    out[t] = Math.round((sum / (items.length * 4)) * 100);
-  });
-  return out;
-}
-export const band = (x: number): "low" | "mid" | "high" => (x < 35 ? "low" : x > 65 ? "high" : "mid");
-function styleFit(t: Partial<Scores<TraitId>>, p: Profession) {
-  const keys = (Object.keys(p.styles) as TraitId[]).filter((k) => t[k] !== undefined);
-  if (!keys.length) return null;
-  return Math.round(100 - keys.reduce((x, k) => x + Math.abs(t[k]! - p.styles[k]!), 0) / keys.length);
-}
-
 // ── Подбор ───────────────────────────────────────────────────────────────────
 
 export type Strength = "very" | "fits" | "look";
@@ -184,7 +162,6 @@ export function fits(d: Discovery): ProfFit[] {
   const s = riasecScores(d);
   if (!s) return [];
   const vs = d.done.values ? valueScores(d) : null;
-  const ts = traitScores(d);
   const top = topTypes(s, 2);
   const topV = vs ? topValues(vs, 2) : [];
   const out = PROFESSIONS.map((p): ProfFit => {
@@ -198,11 +175,6 @@ export function fits(d: Discovery): ProfFit[] {
     if (d.done.strengths) {
       sum += 0.2 * strengthsFit(d, p);
       w += 0.2;
-    }
-    const P = styleFit(ts, p);
-    if (P !== null) {
-      sum += 0.1 * P;
-      w += 0.1;
     }
     const penalties = p.conditions.filter((c) => d.reality.not.includes(c));
     const total = Math.round(sum / w - penalties.length * CONDITION_PENALTY);
@@ -271,6 +243,11 @@ export function likeDeck(all: ProfFit[], n = 6): Profession[] {
   // чередуем: сильные и далёкие не идут подряд
   return deck.map((p, i) => ({ p, k: i % 2 ? n - i : i })).sort((a, b) => a.k - b.k).map((x) => x.p);
 }
+/** Что предложить в финале: сначала лайки, потом пятёрка по ответам. */
+export function directionPool(d: Discovery, all: ProfFit[]): ProfFit[] {
+  const liked = all.filter((f) => d.likes[f.prof.id] === "like");
+  return [...liked, ...topFive(all, d).filter((f) => !liked.includes(f) && d.likes[f.prof.id] !== "skip")].slice(0, 8);
+}
 export interface Matches {
   /** Нравится тебе и подходит по ответам. */
   mutual: ProfFit[];
@@ -288,13 +265,6 @@ export function matches(d: Pick<Discovery, "likes" | "done">, all: ProfFit[]): M
     ours: open.filter((f) => !d.likes[f.prof.id] && f.strength === "very").slice(0, 2),
   };
 }
-/** Что изменилось в мэтчах после уровня. */
-export function matchDelta(before: ProfId[] | undefined, now: ProfFit[]) {
-  const prev = new Set(before ?? []);
-  const ids = now.map((f) => f.prof.id);
-  return { added: now.filter((f) => !prev.has(f.prof.id)), lost: [...prev].filter((id) => !ids.includes(id)).map((id) => profById[id]) };
-}
-
 // ── Прогресс ─────────────────────────────────────────────────────────────────
 
 export const accuracy = (d: Pick<Discovery, "done">) => LEVELS.reduce((x, l) => x + (d.done[l.id] ? l.weight : 0), 0);
@@ -412,7 +382,7 @@ export function replyToNote(raw: string, d: Discovery): { lines: string[]; under
     const f = all.find((x) => x.prof.id === id);
     if (!f) return;
     const place = five.findIndex((x) => x.prof.id === id);
-    const where = place >= 0 ? `в твоей пятёрке на ${place + 1}-м месте` : isOpen(d, f.prof) ? "пока за пределами пятёрки" : `откроется на уровне ${f.prof.unlock}`;
+    const where = place >= 0 ? `в твоей пятёрке на ${place + 1}-м месте` : isOpen(d, f.prof) ? "пока за пределами пятёрки" : `откроется после раздела ${f.prof.unlock}`;
     lines.push(`«${f.prof.title}»: ${STRENGTH_LABEL[f.strength].toLowerCase()}, ${where}.${f.reasons[0] ? " " + f.reasons[0] + "." : ""}`);
   });
   if (u.not.length) lines.push(`Учёл, что тебе не подходит: ${u.not.map((c) => CONDITIONS.find((x) => x.id === c)!.label.toLowerCase()).join(", ")}. Такие профессии опустятся ниже.`);
@@ -432,25 +402,16 @@ export interface Insight {
 }
 export function insight(level: LevelId, d: Discovery): Insight | null {
   const s = riasecScores(d);
-  if (level === "spark" || level === "code") {
+  if (level === "spark") {
     if (!s) return null;
     const flags = interestFlags(s);
-    const code = topTypes(s, 3);
+    const [a, b] = topTypes(s, 2);
     const n = Object.keys(d.interests).length;
-    if (level === "spark") {
-      const [a, b] = code;
-      return {
-        kicker: "Твой тип",
-        headline: flags.flat ? "Тебе интересно понемногу всё" : `Ты — ${TYPE_INFO[a].name}`,
-        lines: flags.flat ? ["Так бывает часто. Следующий уровень покажет, что сильнее."] : [`${TYPE_INFO[a].line} А ещё в тебе есть ${TYPE_INFO[b].name.toLowerCase()}.`],
-        basis: `Первый набросок по ${n} ответам`,
-      };
-    }
     return {
-      kicker: "Твой код",
-      headline: `${code.join("")} · ${code.map((t) => TYPE_INFO[t].name).join(" · ")}`,
-      lines: [TYPE_INFO[code[0]].line],
-      basis: flags.lowAll ? `По ${n} ответам. Пока мало что откликнулось — это нормально` : `По ${n} ответам`,
+      kicker: "Твой тип",
+      headline: flags.flat ? "Тебе интересно понемногу всё" : `Ты — ${TYPE_INFO[a].name}`,
+      lines: flags.flat ? ["Так бывает часто. Следующий раздел покажет, что важнее."] : [`${TYPE_INFO[a].line} А ещё в тебе есть ${TYPE_INFO[b].name.toLowerCase()}.`],
+      basis: flags.lowAll ? `По ${n} ответам. Пока мало что откликнулось — это нормально` : `Первый набросок по ${n} ответам`,
     };
   }
   if (level === "values") {
@@ -465,18 +426,15 @@ export function insight(level: LevelId, d: Discovery): Insight | null {
       kicker: "Твоя сила",
       headline: labels.length ? labels.join(" · ") : "Сила ещё проявится",
       lines: [[d.reality.city, d.reality.not.length ? `без: ${d.reality.not.map((c) => CONDITIONS.find((x) => x.id === c)!.label.toLowerCase()).join(", ")}` : ""].filter(Boolean).join(" · ") || "Любой город, без ограничений — вариантов больше."],
-      basis: "Как ты отметил(а) сам(а)",
+      basis: "По твоим отметкам",
     };
   }
-  const t = traitScores(d);
-  if (Object.keys(t).length < TRAITS.length) return null;
-  const far = [...TRAITS].sort((a, b) => Math.abs(t[b]! - 50) - Math.abs(t[a]! - 50));
-  const word = (k: TraitId) => (t[k]! >= 50 ? TRAIT_INFO[k].highShort : TRAIT_INFO[k].lowShort);
+  if (!d.directions.length) return null;
   return {
-    kicker: "Твой характер",
-    headline: `Тебе ближе: ${word(far[0])} и ${word(far[1])}`,
-    lines: [TRAIT_INFO[far[0]][band(t[far[0]]!)]],
-    basis: "По 10 утверждениям. Ни один вариант не хуже другого",
+    kicker: d.directions.length > 1 ? "Твои направления" : "Твоё направление",
+    headline: d.directions.map((id) => profById[id].title).join(", "),
+    lines: ["Дальше — резюме под них и вакансии, которые тебе подходят."],
+    basis: "Твой выбор",
   };
 }
 
@@ -492,6 +450,5 @@ export function interimValue(d: Pick<Discovery, "values" | "top">): ValueId | nu
   return vs ? topValues(vs, 1)[0] : null;
 }
 
-export const interestItemsFor = (level: "spark" | "code") => (level === "spark" ? INTEREST_ITEMS_1 : INTEREST_ITEMS_2);
 export const NOT_A_VERDICT = "Это описание твоих ответов сегодня — начало разговора, а не приговор.";
 export { profById };

@@ -20,6 +20,10 @@ const deptAliases: Record<string, { label: string; pattern: string }> = {
   fb: { label: "Рестораны и бары", pattern: "ресторан[а-я]*|рестик[а-я]*|кафе|restaurant[s]?|общепит[а-я]*|f b" },
   hk: { label: "Хаускипинг", pattern: "хаускипинг[а-я]*|housekeeping|уборк[а-я]* номеров" },
   res: { label: "Бронирование", pattern: "бронирован[а-я]*|reservation[s]?" },
+  kitchen: { label: "Кухня", pattern: "кухн[а-я]*" },
+  events: { label: "Ивенты и банкеты", pattern: "ивент[а-я]*|свадьб[а-я]*" },
+  travel: { label: "Туризм и сезон", pattern: "туризм[а-я]*|курорт[а-я]*" },
+  office: { label: "Офис отеля", pattern: "работ[а-я]* в офисе|офис отеля" },
   ops: { label: "Менеджмент", pattern: "менеджмент[а-я]*|управлен[а-я]* отел[а-я]*" },
 };
 export const SEARCH_DEPARTMENTS = Object.entries(deptAliases).map(([id, { label }]) => ({ id, label }));
@@ -28,6 +32,7 @@ const cityAliases: Record<string, string> = {
   Алматы: "алматы|алмат[ауеы]|almaty|алма ата[ае]?",
   Бурабай: "бураба[йеяю]|burabay|борово[еом]+",
   Актау: "актау|aktau",
+  Шымкент: "шымкент[а-я]*|shymkent",
 };
 const perkAliases: Record<PerkKey, string> = {
   housing: "жиль[а-я]*|проживан[а-я]*|общежити[а-я]*|housing",

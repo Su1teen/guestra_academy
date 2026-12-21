@@ -3,7 +3,7 @@ import type { LearnerProfile, TalentCandidate } from "@/domain/types";
 export const defaultLearnerProfile: LearnerProfile = {
   fullName: "Алия Муратова",
   headline: "Front Office Specialist · Guest Service & Reservations",
-  city: "Алматы",
+  city: "Астана",
   phone: "+7 (707) 555-01-42",
   email: "aliya.muratova@example.com",
   telegram: "@aliya_frontoffice",
@@ -29,7 +29,7 @@ export const defaultLearnerProfile: LearnerProfile = {
   },
   endorsements: [
     { id: "e-l-1", kind: "skill", text: "Алия спокойно ведёт сложные переносы: сначала проверяет тариф, потом обещает гостю.", author: "Айгерим Н.", authorRole: "Дежурный менеджер, наставник", org: "City Hotel", orgType: "Городской бизнес-отель 4★", date: "2026-11-18", verified: true, skillId: "K03", status: "published" },
-    { id: "e-l-2", kind: "work", text: "Подтверждаем работу администратором ресепшн с июня 2024 по август 2025 года.", author: "Отдел персонала", authorRole: "HR", org: "Almaty Boutique Inn", orgType: "Бутик-отель", date: "2025-09-02", verified: true, status: "published" },
+    { id: "e-l-2", kind: "work", text: "Подтверждаем работу администратором ресепшн с июня 2024 по август 2025 года.", author: "Отдел персонала", authorRole: "HR", org: "Astana Boutique Inn", orgType: "Бутик-отель", date: "2025-09-02", verified: true, status: "published" },
   ],
   desiredRole: "Старший администратор Front Office",
   targetRoleId: "rp-fos",
@@ -41,15 +41,15 @@ export const defaultLearnerProfile: LearnerProfile = {
       id: "exp-1",
       role: "Front Office Specialist",
       company: "City Hotel", companyType: "Городской бизнес-отель 4★", duration: "1 год+",
-      city: "Алматы",
+      city: "Астана",
       period: "Сентябрь 2025 — настоящее время",
       highlights: "Приём и размещение гостей, ведение бронирований и переносов в CRM, разрешение нестандартных ситуаций на стойке и координация с Housekeeping.",
     },
     {
       id: "exp-2",
       role: "Администратор ресепшн (стажёр → junior)",
-      company: "Almaty Boutique Inn", companyType: "Бутик-отель", duration: "1 год",
-      city: "Алматы",
+      company: "Astana Boutique Inn", companyType: "Бутик-отель", duration: "1 год",
+      city: "Астана",
       period: "Июнь 2024 — Август 2025",
       highlights: "Встреча гостей, обработка входящих запросов по телефону и мессенджерам, подготовка отчётов ночной и дневной смен.",
     },
@@ -57,9 +57,9 @@ export const defaultLearnerProfile: LearnerProfile = {
   education: [
     {
       id: "edu-1",
-      institution: "Алматинский колледж туризма и индустрии гостеприимства", levelLabel: "Учебное заведение · гостиничный сервис",
-      degree: "Организация обслуживания в гостиничных хозяйствах",
-      year: "2024",
+      institution: "Astana IT University (AITU)", levelLabel: "Вуз · IT и менеджмент",
+      degree: "IT Management, бакалавриат, 3 курс",
+      year: "2028",
     },
   ],
 };

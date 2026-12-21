@@ -12,8 +12,8 @@ import { INTEREST_ITEMS, VALUE_CARDS, type Riasec } from "@/data/discovery";
  */
 const RETURNING_PORTRAIT: Portrait = {
   status: "both",
-  institution: "Колледж сервиса и туризма, Астана",
-  field: "Гостиничное дело",
+  institution: "Astana IT University (AITU)",
+  field: "IT Management",
   year: "3",
   goals: ["firstjob", "practice"],
   languages: [
@@ -45,7 +45,7 @@ export function signInReturning() {
   if (r.reminders === undefined) r.setReminders({ days: [1, 3, 5], window: "evening", system: false });
 }
 
-/** Алия прошла четыре уровня «Открытий» из пяти на старом устройстве: дальше у неё — «Твой характер». */
+/** Алия прошла три раздела «Открытий» из четырёх на старом устройстве: дальше у неё — «Направления», резюме и биржа. */
 function seedDiscovery(at: string) {
   const like: Record<Riasec, number> = { S: 4, C: 3, E: 3, I: 2, A: 1, R: 1 };
   const interests = Object.fromEntries(INTEREST_ITEMS.map((i, n) => [i.id, Math.max(0, like[i.type] - (n % 3 === 2 ? 1 : 0))]));
@@ -53,8 +53,9 @@ function seedDiscovery(at: string) {
   const d = useDiscovery.getState();
   d.reset();
   d.patch({
-    subject: "Гостиничное дело",
-    stage: "college",
+    subject: "IT Management",
+    age: "18–24",
+    stage: "uni",
     course: "3",
     interests,
     values,
@@ -62,8 +63,7 @@ function seedDiscovery(at: string) {
     strengths: ["speaking", "caring", "languages"],
     langs: ["Казахский", "Русский", "Английский"],
     reality: { city: "Астана", formats: ["Подработка", "Практика"], not: ["night"] },
-    likes: { fo: "like", concierge: "like", guide: "like", barista: "skip", housekeeping: "skip" },
   });
-  (["spark", "code", "values", "strengths"] as const).forEach((l) => d.finish(l));
-  useDiscovery.setState({ lastMatches: undefined, notes: { code: "Люблю общаться с гостями, английский на среднем уровне" }, done: Object.fromEntries((["spark", "code", "values", "strengths"] as const).map((l) => [l, at])) });
+  (["spark", "values", "strengths"] as const).forEach((l) => d.finish(l));
+  useDiscovery.setState({ notes: { spark: "Люблю общаться с гостями, английский на среднем уровне" }, done: Object.fromEntries((["spark", "values", "strengths"] as const).map((l) => [l, at])) });
 }

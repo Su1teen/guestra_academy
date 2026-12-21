@@ -110,7 +110,7 @@ export function reasonsFor(cond: ConditionsFit, req: CandidateMatch, v: Vacancy)
   const out: { text: string; tone: "good" | "note" }[] = [];
   if (cond.misses.length === 0) out.push({ text: `Подходят ваши условия: ${cond.met} из ${cond.total}`, tone: "good" });
   else out.push({ text: cond.misses.map((m) => m.label).join("; "), tone: "note" });
-  out.push({
+  if (req.total) out.push({
     text: `${req.confirmed} из ${req.total} требований роли подтверждены${req.practice ? `, ещё ${req.practice} — практикой` : ""}`,
     tone: req.confirmed >= Math.ceil(req.total / 2) ? "good" : "note",
   });
@@ -186,7 +186,7 @@ export interface EmployerView {
   contacts?: { phone?: string; email?: string; telegram?: string };
 }
 
-const yearsLabel = (y: number) => (y === 0 ? "без опыта работы" : y === 1 ? "1 год опыта" : y < 5 ? `${y} года опыта` : `${y} лет опыта`);
+const yearsLabel = (y: number, worked: boolean) => (y === 0 ? (worked ? "опыт меньше года" : "без опыта работы") : y === 1 ? "1 год опыта" : y < 5 ? `${y} года опыта` : `${y} лет опыта`);
 
 export const ENDORSEMENT_LABEL: Record<string, string> = {
   work: "Подтверждение работы",
@@ -208,12 +208,12 @@ export function employerView(c: TalentCandidate, a?: Application): EmployerView 
     anonymous: !open,
     name: open ? c.name : c.talent.alias,
     mark: open ? c.initials : c.talent.alias.slice(0, 1).toUpperCase(),
-    headline: `${c.roleTitle} · ${yearsLabel(c.yearsExperience)}`,
+    headline: `${c.roleTitle} · ${yearsLabel(c.yearsExperience, c.experience.length > 0)}`,
     city: c.city,
     experience: c.experience.map((e) =>
       open
         ? { title: e.role, where: `${e.company}, ${e.city}`, when: e.period, text: e.highlights }
-        : { title: e.role, where: e.companyType ?? "Отель", when: e.duration ?? "" },
+        : { title: e.role, where: e.companyType ?? "Компания", when: e.duration ?? "" },
     ),
     education: c.education.map((e) => (open ? { title: e.institution, detail: `${e.degree}, ${e.year}` } : { title: e.levelLabel ?? "Профильное образование" })),
     endorsements: published.map((e) =>

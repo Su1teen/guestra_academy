@@ -38,7 +38,7 @@ export function AccuracyMeter({ d, className }: { d: Pick<Discovery, "done">; cl
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[14px] font-semibold">{accuracyLabel(a)}</p>
         <p className="text-[13px] tabular-nums text-ink-subtle">
-          {doneCount(d)} из {LEVELS.length} уровней
+          {doneCount(d)} из {LEVELS.length} разделов
         </p>
       </div>
       <div className="mt-2 flex gap-1" aria-hidden>
@@ -51,8 +51,8 @@ export function AccuracyMeter({ d, className }: { d: Pick<Discovery, "done">; cl
 }
 
 /**
- * Дерево растёт с уровнями: ствол (1) → ветки-сферы и листья-профессии (2, мэтчи закрашены) →
- * корни-ценности (3) → плоды-вакансии (4) → крона-характер (5). Закрытое — пунктиром.
+ * Дерево растёт с разделами: ствол, ветки-сферы и листья-профессии (1, мэтчи закрашены) →
+ * корни-ценности (2) → плоды-сила (3) → крона-направления (4). Закрытое — пунктиром.
  */
 export function GrowthTree({ d, spheres, leaves, fresh, className }: { d: Pick<Discovery, "done">; spheres: { id: DSphereId; name: string }[]; leaves: { id: string; mutual: boolean }[]; fresh?: string; className?: string }) {
   const has = (id: keyof Discovery["done"]) => !!d.done[id];
@@ -64,7 +64,7 @@ export function GrowthTree({ d, spheres, leaves, fresh, className }: { d: Pick<D
     <figure className={cx("relative mx-auto w-full max-w-[300px]", className)}>
       <svg viewBox="0 0 240 170" className="w-full" role="img" aria-label={`Твоё дерево: ${spheres.map((s) => s.name).join(", ") || "пока росток"}`}>
         {/* крона-характер */}
-        <circle cx="120" cy="62" r="56" className={cx("fill-none", has("character") ? "stroke-accent" : "stroke-line", l("character"))} strokeWidth={has("character") ? 2.5 : 1} strokeDasharray={has("character") ? undefined : "2 6"} />
+        <circle cx="120" cy="62" r="56" className={cx("fill-none", has("directions") ? "stroke-accent" : "stroke-line", l("directions"))} strokeWidth={has("directions") ? 2.5 : 1} strokeDasharray={has("directions") ? undefined : "2 6"} />
         {/* корни-ценности */}
         {["M120 150 C 108 156, 96 158, 84 164", "M120 150 C 132 156, 144 158, 156 164"].map((p, i) => (
           <path key={p} d={p} pathLength={1} className={cx("fill-none", has("values") ? "stroke-ink" : "stroke-line-strong", has("values") && g("values"))} style={{ animationDelay: `${i * 160}ms` }} strokeWidth={has("values") ? 4 : 2} strokeDasharray={has("values") ? undefined : "4 6"} strokeLinecap="round" />
@@ -79,9 +79,9 @@ export function GrowthTree({ d, spheres, leaves, fresh, className }: { d: Pick<D
           ),
         )}
         {leafPos.map(([x, y], i) => {
-          const leaf = has("code") ? leaves[i] : undefined;
+          const leaf = has("spark") ? leaves[i] : undefined;
           return leaf ? (
-            <g key={i} className={l("code")} style={{ animationDelay: `${i * 110}ms` }}>
+            <g key={i} className={l("spark")} style={{ animationDelay: `${i * 110}ms` }}>
               <ellipse cx={x} cy={y} rx="12" ry="8" transform={`rotate(${i % 2 ? 30 : -30} ${x} ${y})`} className={leaf.mutual ? "fill-accent" : "fill-surface stroke-ink"} strokeWidth={2} />
               {leaf.mutual && <path d={`M${x - 4} ${y - 1} a2.5 2.5 0 0 1 4 -2 a2.5 2.5 0 0 1 4 2 l-4 4 z`} className="fill-accent-ink" />}
             </g>
@@ -172,12 +172,17 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
               <h4 className="mt-4 text-[13px] font-semibold text-ink-subtle">Другие компании</h4>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {market.map((j) => (
-                  <li key={j.id} className="rounded-[16px] border border-line p-3">
-                    <p className="text-[14px] font-semibold">{j.title}</p>
-                    <p className="text-[12.5px] text-ink-muted">
-                      {j.company} · {j.city} · {money(j.min)} – {money(j.max)}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-snug">{j.summary}</p>
+                  <li key={j.id}>
+                    <Link to={`/talent/vacancy/mk-${j.id}`} className="flex items-center gap-3 rounded-[16px] border border-line p-3 hover:bg-surface-sunken">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] font-semibold">{j.title}</span>
+                        <span className="block text-[12.5px] text-ink-muted">
+                          {j.company} · {j.city} · {money(j.min)} – {money(j.max)}
+                        </span>
+                        <span className="mt-1 block text-[13px] leading-snug">{j.summary}</span>
+                      </span>
+                      <ArrowRight className="size-4 shrink-0" />
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -222,7 +227,7 @@ export function Unlocks({ d, vacancies, className }: { d: Pick<Discovery, "done"
       {next.length > 0 && (
         <div className="mt-4 rounded-[18px] border border-dashed border-line-strong p-3.5">
           <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
-            <Lock className="size-4" /> Уровень {lvl} откроет ещё {next.length}
+            <Lock className="size-4" /> Раздел {lvl} откроет ещё {next.length}
             {nextMax > nowMax && <span className="ml-auto rounded-full bg-accent px-2.5 py-0.5 text-[12.5px] font-bold text-accent-ink">до {money(nextMax)}</span>}
           </p>
           <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Закрытые профессии">
@@ -280,23 +285,23 @@ export function Teaser({ d, all, vacancies, onOpen, className }: { d: Pick<Disco
       <img src={profPhoto(pick.prof)} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-md" />
       <div className="relative p-5">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-bold backdrop-blur">
-          <Lock className="size-3.5" /> Откроется после уровня {pick.prof.unlock}
+          <Lock className="size-3.5" /> Откроется после раздела {pick.prof.unlock}
         </p>
         <p aria-hidden className="mt-3 select-none font-display text-[26px] leading-tight font-bold blur-[7px]">
           {pick.prof.title}
         </p>
-        <p className="sr-only">Название откроется после уровня {pick.prof.unlock}</p>
+        <p className="sr-only">Название откроется после раздела {pick.prof.unlock}</p>
         <p className="mt-1 font-display text-[30px] leading-tight font-bold">до {money(pay.max)}</p>
         <p className="mt-1 text-[14.5px] opacity-85">По твоим ответам — {STRENGTH_LABEL[pick.strength].toLowerCase()}. Чтобы честно её советовать, нам нужно знать о тебе чуть больше.</p>
         <Button size="lg" variant="secondary" className="mt-4 w-full" onClick={() => onOpen(pick.prof.unlock)}>
-          Ближе к ней — уровень {Math.max(1, doneCount(d)) + 1}
+          Ближе к ней — раздел {Math.max(1, doneCount(d)) + 1}
         </Button>
       </div>
     </div>
   );
 }
 
-/** Дорога к точке Б: пять уровней и финиш. */
+/** Дорога к точке Б: четыре раздела и финиш. */
 export function Road({ d, className }: { d: Pick<Discovery, "done">; className?: string }) {
   const at = doneCount(d);
   return (
