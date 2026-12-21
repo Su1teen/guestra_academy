@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Vacancy } from "@/domain/types";
-import { FAMOUS, FAMOUS_NOTE, LEVELS, NEIGHBOUR_PHOTO, PROFESSIONS, type Profession, type DSphereId, type Riasec } from "@/data/discovery";
+import { FAMOUS, FAMOUS_NOTE, LEVELS, MARKET_JOBS, NEIGHBOUR_PHOTO, PROFESSIONS, type Profession, type DSphereId, type Riasec } from "@/data/discovery";
 import { roleById, type RoleId } from "@/data/paths";
 import { roleVacancies, salaryRange } from "@/engine/path";
 import { STRENGTH_LABEL, accuracy, accuracyLabel, doneCount, isOpen, nextUnlock, type Discovery, type ProfFit } from "@/engine/discovery";
+import { Button } from "@/ui/primitives";
 import { ArrowRight, Check, ChevronDown, Heart, Lock } from "@/ui/icons";
 import { cx } from "@/ui/primitives";
 
@@ -16,8 +17,15 @@ export function profVacancies(p: Profession, vacancies: Vacancy[], city?: string
   const all = roleVacancies(roleById[p.id as RoleId], vacancies);
   return city ? all.filter((v) => v.city.includes(city)) : all;
 }
-/** Зарплата — только из открытых вакансий; нет вакансий — нет цифры. */
-export const profPay = (p: Profession, vacancies: Vacancy[]) => (p.path ? salaryRange(roleById[p.id as RoleId], vacancies) : null);
+export const marketJobs = (p: Profession, city?: string) => MARKET_JOBS.filter((j) => j.prof === p.id && (!city || j.city === city));
+/** Зарплата — только из открытых вакансий (наших и других компаний); нет вакансий — нет цифры. */
+export function profPay(p: Profession, vacancies: Vacancy[]): { min: number; max: number } | null {
+  const own = p.path ? salaryRange(roleById[p.id as RoleId], vacancies) : null;
+  const ms = marketJobs(p);
+  const mins = [...(own ? [own.min] : []), ...ms.map((j) => j.min)];
+  const maxs = [...(own ? [own.max] : []), ...ms.map((j) => j.max)];
+  return mins.length ? { min: Math.min(...mins), max: Math.max(...maxs) } : null;
+}
 export const money = (n: number) => `${Math.round(n / 1000)} 000 ₸`;
 export const vacWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "вакансия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "вакансии" : "вакансий");
 export const profWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "профессия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "профессии" : "профессий");
@@ -105,6 +113,7 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
   const [open, setOpen] = useState(false);
   const pay = profPay(f.prof, vacancies);
   const list = profVacancies(f.prof, vacancies, city);
+  const market = marketJobs(f.prof);
   const id = `prof-${f.prof.id}`;
   return (
     <li className="rounded-[22px] bg-surface shadow-card">
@@ -122,7 +131,7 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
           </span>
           <span className="mt-0.5 block font-display text-[17px] leading-tight font-bold tracking-tight">{f.prof.title}</span>
           {!compact && <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-muted">{f.reasons[0] ?? f.prof.day}</span>}
-          <span className="mt-1.5 block text-[13px] font-semibold">{pay ? `${money(pay.min)} – ${money(pay.max)}` : f.prof.path ? "Зарплата: нет данных" : "Соседняя сфера"}</span>
+          <span className="mt-1.5 block text-[13px] font-semibold">{pay ? `${money(pay.min)} – ${money(pay.max)}` : "Зарплата: нет данных"}</span>
         </span>
         <ChevronDown className={cx("mt-1 size-5 shrink-0 text-ink-subtle transition-transform duration-300", open && "rotate-180")} />
       </button>
@@ -135,9 +144,9 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
             </p>
           ))}
           {f.watch && <p className="mt-1.5 text-[13.5px] text-ink-subtle">На что посмотреть: {f.watch.charAt(0).toLowerCase() + f.watch.slice(1)}</p>}
-          {f.prof.path ? (
+          {f.prof.path && (
             <>
-              <h4 className="mt-4 text-[13px] font-semibold text-ink-subtle">{list.length ? `${list.length} ${vacWord(list.length)} сейчас${city ? ` · ${city}` : ""}` : `Открытых вакансий${city ? ` в городе ${city}` : ""} сейчас нет`}</h4>
+              <h4 className="mt-4 text-[13px] font-semibold text-ink-subtle">{list.length ? `В Guestra: ${list.length} ${vacWord(list.length)}${city ? ` · ${city}` : ""}` : `В Guestra вакансий${city ? ` в городе ${city}` : ""} пока нет`}</h4>
               {list.length > 0 && (
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {list.slice(0, 3).map((v) => (
@@ -156,15 +165,30 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
                   ))}
                 </ul>
               )}
-              {onPath && (
-                <button type="button" onClick={onPath} className="mt-3 h-11 w-full rounded-full bg-ink text-[14.5px] font-semibold text-canvas hover:opacity-90">
-                  Начать путь
-                </button>
-              )}
             </>
-          ) : (
-            <p className="mt-3 text-[13.5px] text-ink-subtle">Соседняя сфера: пути и вакансий в Guestra пока нет.</p>
           )}
+          {market.length > 0 && (
+            <>
+              <h4 className="mt-4 text-[13px] font-semibold text-ink-subtle">Другие компании</h4>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {market.map((j) => (
+                  <li key={j.id} className="rounded-[16px] border border-line p-3">
+                    <p className="text-[14px] font-semibold">{j.title}</p>
+                    <p className="text-[12.5px] text-ink-muted">
+                      {j.company} · {j.city} · {money(j.min)} – {money(j.max)}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-snug">{j.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {onPath && f.prof.path && (
+            <button type="button" onClick={onPath} className="mt-3 h-11 w-full rounded-full bg-ink text-[14.5px] font-semibold text-canvas hover:opacity-90">
+              Начать путь
+            </button>
+          )}
+          {!f.prof.path && <p className="mt-3 text-[13px] text-ink-subtle">Пути в Guestra для этой профессии пока нет — только вакансии других компаний.</p>}
         </div>
       )}
     </li>
@@ -214,28 +238,60 @@ export function Unlocks({ d, vacancies, className }: { d: Pick<Discovery, "done"
   );
 }
 
-/** «Похожий склад»: известные люди, которых зажигало то же. */
+/** «Похожий склад»: известные люди, которых зажигало то же. Вертикальные карточки; фон — сцена из их мира, не портрет. */
 export function Famous({ type, className }: { type: Riasec; className?: string }) {
   return (
     <div className={className}>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-2.5">
         {FAMOUS[type].map((p, i) => (
-          <li key={p.name} className="anim-rise flex items-center gap-3 rounded-[18px] bg-surface p-3 shadow-card" style={{ animationDelay: `${250 + i * 180}ms` }}>
-            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-900 font-display text-[15px] font-bold text-on-brand">
+          <li key={p.name} className="anim-rise relative aspect-[3/4] overflow-hidden rounded-[22px] bg-brand-900 shadow-card" style={{ animationDelay: `${250 + i * 180}ms` }}>
+            <img src={p.photo} alt="" className="absolute inset-0 size-full object-cover" />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+            <span aria-hidden className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-white/90 font-display text-[15px] font-bold text-ink">
               {p.name
                 .split(" ")
                 .map((w) => w[0])
                 .slice(0, 2)
                 .join("")}
             </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold">{p.name}</span>
-              <span className="block text-[13px] leading-snug text-ink-muted">{p.fact}</span>
+            <span className="absolute inset-x-0 bottom-0 p-3.5 text-white">
+              <span className="block font-display text-[18px] leading-tight font-bold">{p.name}</span>
+              <span className="mt-1 block text-[13px] leading-snug text-white/85">{p.fact}</span>
             </span>
           </li>
         ))}
       </ul>
       <p className="mt-2 text-[12px] text-ink-subtle">{FAMOUS_NOTE}</p>
+    </div>
+  );
+}
+
+/**
+ * Одна закрытая профессия, которая тебе подходит и платит больше открытых: название размыто, зарплата видна.
+ * Открывается не кнопкой, а уровнем — честно: для неё нужно знать о тебе больше.
+ */
+export function Teaser({ d, all, vacancies, onOpen, className }: { d: Pick<Discovery, "done">; all: ProfFit[]; vacancies: Vacancy[]; onOpen: (level: number) => void; className?: string }) {
+  const openMax = Math.max(0, ...all.filter((f) => isOpen(d, f.prof)).map((f) => profPay(f.prof, vacancies)?.max ?? 0));
+  const pick = all.filter((f) => !isOpen(d, f.prof) && f.strength !== "look" && (profPay(f.prof, vacancies)?.max ?? 0) > openMax)[0];
+  if (!pick) return null;
+  const pay = profPay(pick.prof, vacancies)!;
+  return (
+    <div className={cx("anim-rise relative overflow-hidden rounded-[26px] bg-brand-900 text-on-brand shadow-card", className)}>
+      <img src={profPhoto(pick.prof)} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-md" />
+      <div className="relative p-5">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-bold backdrop-blur">
+          <Lock className="size-3.5" /> Откроется после уровня {pick.prof.unlock}
+        </p>
+        <p aria-hidden className="mt-3 select-none font-display text-[26px] leading-tight font-bold blur-[7px]">
+          {pick.prof.title}
+        </p>
+        <p className="sr-only">Название откроется после уровня {pick.prof.unlock}</p>
+        <p className="mt-1 font-display text-[30px] leading-tight font-bold">до {money(pay.max)}</p>
+        <p className="mt-1 text-[14.5px] opacity-85">По твоим ответам — {STRENGTH_LABEL[pick.strength].toLowerCase()}. Чтобы честно её советовать, нам нужно знать о тебе чуть больше.</p>
+        <Button size="lg" variant="secondary" className="mt-4 w-full" onClick={() => onOpen(pick.prof.unlock)}>
+          Ближе к ней — уровень {Math.max(1, doneCount(d)) + 1}
+        </Button>
+      </div>
     </div>
   );
 }

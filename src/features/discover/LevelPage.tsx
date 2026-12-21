@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import {
-  AGREE,
-  BIG5_ORDER,
+  BIG5_PAIRS,
+  CHARACTER_FACT,
+  TYPE_FACT,
+  VALUES_FACT,
   CITIES,
   CONDITIONS,
   DSPHERES,
@@ -46,7 +48,7 @@ import { usePath } from "@/features/path/pathStore";
 import { useGuide, newId } from "@/features/guide/guideStore";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
 import { applyNote, importantCards, useDiscovery } from "./discoveryStore";
-import { Famous, GrowthTree, ProfRow, Road, Unlocks, money, profPay, profPhoto, profWord } from "./parts";
+import { Famous, GrowthTree, ProfRow, Road, Teaser, Unlocks, money, profPay, profPhoto, profWord } from "./parts";
 import { Chips, reduced, Words } from "@/features/start/chat";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
@@ -131,14 +133,25 @@ function afterLevel(L: Level) {
     from: "guide",
     at: new Date().toISOString(),
     blocks: [
-      ...(ins ? [{ kind: "text" as const, text: `${ins.kicker}: ${ins.headline.charAt(0).toLowerCase()}${ins.headline.slice(1)}.` }] : []),
+      ...(ins
+        ? [
+            {
+              kind: "text" as const,
+              text: `${ins.kicker}: ${ins.headline.charAt(0).toLowerCase()}${ins.headline.slice(1)}.`,
+            },
+          ]
+        : []),
       { kind: "text" as const, text: L.ask },
       { kind: "text" as const, text: "Ответь как хочешь — я пойму и учту." },
     ],
   });
   const p = usePath.getState();
   const sc = riasecScores(d);
-  if (L.id === "code" && sc && !p.portraitDone) p.finishPortrait({ id: archetypeFromCode(topTypes(sc)), axes: { P: 0, L: 0, D: 0, C: 0 } });
+  if (L.id === "code" && sc && !p.portraitDone)
+    p.finishPortrait({
+      id: archetypeFromCode(topTypes(sc)),
+      axes: { P: 0, L: 0, D: 0, C: 0 },
+    });
 }
 
 const COUNT: Record<LevelId, string> = {
@@ -146,7 +159,7 @@ const COUNT: Record<LevelId, string> = {
   code: `${interestItemsFor("code").length} занятий и 6 профессий`,
   values: `${VALUE_CARDS.length} карточек`,
   strengths: "Три коротких выбора",
-  character: `${BIG5_ORDER.length} утверждений`,
+  character: `${BIG5_PAIRS.length} пар — выбери, что ближе`,
 };
 
 function Intro({ L, onStart }: { L: Level; onStart: () => void }) {
@@ -177,8 +190,14 @@ function Play({ L, onDone }: { L: Level; onDone: () => void }) {
         items={interestItemsFor(L.id).map((i) => ({ id: i.id, text: i.text }))}
         scale={LIKERT}
         value={d.interests}
-        onAnswer={(k, v) => d.patch({ interests: { ...useDiscovery.getState().interests, [k]: v } })}
+        onAnswer={(k, v) =>
+          d.patch({
+            interests: { ...useDiscovery.getState().interests, [k]: v },
+          })
+        }
+        variant={L.id === "code" ? "scale" : "list"}
         interim={L.id === "code" ? () => <InterimType /> : undefined}
+        fact={() => TYPE_FACT[interimType(useDiscovery.getState())?.type ?? "S"]}
         onDone={onDone}
       />
     );
@@ -186,12 +205,28 @@ function Play({ L, onDone }: { L: Level; onDone: () => void }) {
   if (L.id === "character") {
     return (
       <Likert
-        title="Насколько это про тебя?"
-        items={BIG5_ORDER.map((i) => ({ id: i.id, text: i.text }))}
-        scale={AGREE}
-        value={d.big5}
-        onAnswer={(k, v) => d.patch({ big5: { ...useDiscovery.getState().big5, [k]: v } })}
+        title="Ты скорее…"
+        variant="poles"
+        items={BIG5_PAIRS.map((p) => ({
+          id: p.a.id,
+          text: p.a.text,
+          b: p.b.text,
+        }))}
+        scale={POLES}
+        value={Object.fromEntries(BIG5_PAIRS.filter((p) => d.big5[p.a.id] !== undefined).map((p) => [p.a.id, 4 - d.big5[p.a.id]]))}
+        onAnswer={(id, v) => {
+          // v: 0 — точно верхнее утверждение, 4 — точно нижнее. Верхнее получает 4 − v, нижнее — v.
+          const p = BIG5_PAIRS.find((x) => x.a.id === id)!;
+          d.patch({
+            big5: {
+              ...useDiscovery.getState().big5,
+              [p.a.id]: 4 - v,
+              [p.b.id]: v,
+            },
+          });
+        }}
         interim={() => <InterimCharacter />}
+        fact={() => CHARACTER_FACT}
         onDone={onDone}
       />
     );
@@ -200,19 +235,28 @@ function Play({ L, onDone }: { L: Level; onDone: () => void }) {
   return <StrengthPick onDone={onDone} />;
 }
 
-/** Промежуточный вывод посреди уровня. */
-function Interim({ kicker, title, children, onNext }: { kicker: string; title: string; children?: ReactNode; onNext: () => void }) {
+const POLES = ["Точно верхнее", "Скорее верхнее", "Посередине", "Скорее нижнее", "Точно нижнее"];
+
+/** Промежуточный вывод посреди уровня: по центру экрана, с фактом внизу. */
+function Interim({ kicker, title, children, fact, onNext }: { kicker: string; title: string; children?: ReactNode; fact?: string; onNext: () => void }) {
   return (
     <section className="flex flex-1 flex-col">
-      <div className="anim-rise flex items-center gap-3">
-        <WaterOrb size={44} face interactive={false} mood="celebrate" />
-        <p className="text-[14px] font-semibold text-ink-muted">{kicker}</p>
+      <div className="my-auto py-6">
+        <div className="anim-rise flex items-center gap-3">
+          <WaterOrb size={44} face interactive={false} mood="celebrate" />
+          <p className="text-[14px] font-semibold text-ink-muted">{kicker}</p>
+        </div>
+        <h1 className="anim-rise mt-5 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance sm:text-[38px]" style={{ animationDelay: "120ms" }}>
+          {title}
+        </h1>
+        <div className="mt-5">{children}</div>
+        {fact && (
+          <p className="anim-rise mt-6 rounded-[20px] border border-dashed border-line-strong px-4 py-3.5 text-[14.5px] leading-snug text-ink-muted" style={{ animationDelay: "700ms" }}>
+            <b className="font-semibold text-ink">Факт.</b> {fact}
+          </p>
+        )}
       </div>
-      <h1 className="anim-rise mt-5 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance sm:text-[38px]" style={{ animationDelay: "120ms" }}>
-        {title}
-      </h1>
-      <div className="mt-5">{children}</div>
-      <div className="mt-auto flex justify-end pt-8">
+      <div className="flex justify-end pt-4">
         <Button size="lg" onClick={onNext} iconRight={ArrowRight}>
           Дальше
         </Button>
@@ -248,7 +292,27 @@ function InterimCharacter() {
 }
 
 /** Одно утверждение на экран, пять ответов, автопереход. Клавиши 1–5, ← назад. Посередине — промежуточный вывод. */
-function Likert({ title, items, scale, value, onAnswer, onDone, interim }: { title: string; items: { id: string; text: string }[]; scale: string[]; value: Record<string, number>; onAnswer: (id: string, v: number) => void; onDone: () => void; interim?: () => ReactNode }) {
+function Likert({
+  title,
+  items,
+  scale,
+  value,
+  onAnswer,
+  onDone,
+  interim,
+  fact,
+  variant = "list",
+}: {
+  title: string;
+  items: { id: string; text: string; b?: string }[];
+  scale: string[];
+  value: Record<string, number>;
+  onAnswer: (id: string, v: number) => void;
+  onDone: () => void;
+  interim?: () => ReactNode;
+  fact?: () => string;
+  variant?: "list" | "scale" | "poles";
+}) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const half = Math.floor(items.length / 2);
@@ -284,6 +348,7 @@ function Likert({ title, items, scale, value, onAnswer, onDone, interim }: { tit
       <Interim
         kicker={`Половина пройдена · ${half} из ${items.length}`}
         title={title.startsWith("Тебе") ? `Пока ты — ${TYPE_INFO[interimType(useDiscovery.getState())?.type ?? "S"].name}` : "Уже кое-что видно"}
+        fact={fact?.()}
         onNext={() => {
           setShowInterim(false);
           setSeenInterim(true);
@@ -297,7 +362,13 @@ function Likert({ title, items, scale, value, onAnswer, onDone, interim }: { tit
   return (
     <section className="flex flex-1 flex-col">
       <div className="flex items-center gap-3">
-        <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Предыдущий вопрос" className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-muted disabled:opacity-0">
+        <button
+          type="button"
+          disabled={i === 0}
+          onClick={() => setI(i - 1)}
+          aria-label="Предыдущий вопрос"
+          className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-muted disabled:opacity-0"
+        >
           <ArrowLeft className="size-4" />
         </button>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-strong" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={i} aria-label="Прогресс уровня">
@@ -311,34 +382,97 @@ function Likert({ title, items, scale, value, onAnswer, onDone, interim }: { tit
         <WaterOrb size={40} face interactive={false} mood={picked !== null && picked >= 3 ? "happy" : "idle"} />
         <p className="text-[14.5px] font-semibold text-ink-muted">{title}</p>
       </div>
-      <h1 key={item.id} className="anim-rise mt-6 min-h-[3.6em] font-display text-[27px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[32px]">
-        {item.text}
-      </h1>
-      <div className="mt-4 flex flex-col gap-2" role="group" aria-label="Ответ">
-        {scale.map((label, v) => {
-          const on = picked === v || (picked === null && value[item.id] === v);
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => pick(v)}
-              aria-pressed={on}
-              className={cx(
-                "flex min-h-[52px] items-center gap-3 rounded-[18px] px-4 text-left text-[16px] font-semibold transition-[background-color,transform] duration-300 active:scale-[0.98]",
-                on ? "scale-[1.02] bg-brand-900 text-on-brand" : "bg-surface text-ink shadow-card hover:bg-surface-sunken",
-              )}
-            >
-              <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full border-2", on ? "border-on-brand" : "border-line-strong")} style={{ width: 14 + v * 3, height: 14 + v * 3 }}>
-                {on && <span className="size-1.5 rounded-full bg-on-brand" />}
-              </span>
-              {label}
-              <kbd aria-hidden className="ml-auto hidden text-[12px] font-semibold text-ink-subtle sm:inline">
-                {v + 1}
-              </kbd>
-            </button>
-          );
-        })}
-      </div>
+      {variant === "list" && (
+        <>
+          <h1 key={item.id} className="anim-rise mt-6 min-h-[3.6em] font-display text-[27px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[32px]">
+            {item.text}
+          </h1>
+          <div className="mt-4 flex flex-col gap-2" role="group" aria-label="Ответ">
+            {scale.map((label, v) => {
+              const on = picked === v || (picked === null && value[item.id] === v);
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => pick(v)}
+                  aria-pressed={on}
+                  className={cx(
+                    "flex min-h-[52px] items-center gap-3 rounded-[18px] px-4 text-left text-[16px] font-semibold transition-[background-color,transform] duration-300 active:scale-[0.98]",
+                    on ? "scale-[1.02] bg-brand-900 text-on-brand" : "bg-surface text-ink shadow-card hover:bg-surface-sunken",
+                  )}
+                >
+                  <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full border-2", on ? "border-on-brand" : "border-line-strong")} style={{ width: 14 + v * 3, height: 14 + v * 3 }}>
+                    {on && <span className="size-1.5 rounded-full bg-on-brand" />}
+                  </span>
+                  {label}
+                  <kbd aria-hidden className="ml-auto hidden text-[12px] font-semibold text-ink-subtle sm:inline">
+                    {v + 1}
+                  </kbd>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {variant === "scale" && (
+        <div className="my-auto py-6">
+          <div key={item.id} className="anim-card-in grid min-h-[200px] place-items-center rounded-[30px] bg-brand-900 p-7 text-center text-on-brand shadow-pop">
+            <h1 className="font-display text-[27px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[32px]">{item.text}</h1>
+          </div>
+          <div className="mt-8 flex items-center justify-between gap-1" role="group" aria-label="Ответ">
+            {scale.map((label, v) => {
+              const on = picked === v || (picked === null && value[item.id] === v);
+              const size = 40 + v * 7;
+              return (
+                <button key={label} type="button" onClick={() => pick(v)} aria-pressed={on} aria-label={label} className="grid size-[72px] place-items-center rounded-full active:scale-90">
+                  <span
+                    className={cx(
+                      "rounded-full border-[3px] transition-[background-color,transform] duration-300",
+                      on ? "scale-110 border-accent bg-accent" : v < 2 ? "border-ink-subtle/60 bg-surface" : v === 2 ? "border-line-strong bg-surface" : "border-accent bg-surface",
+                    )}
+                    style={{ width: size, height: size }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <div aria-hidden className="mt-2 flex justify-between text-[13px] font-semibold text-ink-muted">
+            <span>{scale[0]}</span>
+            <span>{scale[scale.length - 1]}</span>
+          </div>
+        </div>
+      )}
+      {variant === "poles" && (
+        <div key={item.id} className="anim-rise my-auto flex flex-col py-6">
+          <p
+            className={cx(
+              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
+              picked !== null && picked < 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
+            )}
+          >
+            {item.text}
+          </p>
+          <div className="my-3 flex flex-col items-center gap-2" role="group" aria-label="Ответ">
+            {scale.map((label, v) => {
+              const on = picked === v || (picked === null && value[item.id] === v);
+              const size = v === 2 ? 22 : v === 1 || v === 3 ? 30 : 38;
+              return (
+                <button key={label} type="button" onClick={() => pick(v)} aria-pressed={on} aria-label={label} className="grid h-11 w-24 place-items-center rounded-full active:scale-90">
+                  <span className={cx("rounded-full border-[3px] transition-colors duration-300", on ? "border-accent bg-accent" : "border-line-strong bg-surface")} style={{ width: size, height: size }} />
+                </button>
+              );
+            })}
+          </div>
+          <p
+            className={cx(
+              "rounded-[24px] p-5 font-display text-[22px] leading-tight font-bold transition-colors duration-300 sm:text-[26px]",
+              picked !== null && picked > 2 ? "bg-brand-900 text-on-brand" : "bg-surface shadow-card",
+            )}
+          >
+            {item.b}
+          </p>
+        </div>
+      )}
     </section>
   );
 }
@@ -365,7 +499,14 @@ function SwipeCard({ onPick, children, className }: { onPick: (yes: boolean) => 
   return (
     <div
       className={cx("anim-card-in touch-pan-y select-none", leaving === "r" && "anim-out-right", leaving === "l" && "anim-out-left", className)}
-      style={dx && !leaving ? { transform: `translateX(${dx}px) rotate(${dx / 24}deg)`, transition: "none" } : undefined}
+      style={
+        dx && !leaving
+          ? {
+              transform: `translateX(${dx}px) rotate(${dx / 24}deg)`,
+              transition: "none",
+            }
+          : undefined
+      }
       onPointerDown={(e) => {
         start.current = e.clientX;
         (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -383,7 +524,13 @@ function SwipeCard({ onPick, children, className }: { onPick: (yes: boolean) => 
       }}
     >
       {children}
-      <span aria-hidden className={cx("pointer-events-none absolute top-5 rounded-full px-3 py-1 text-[13px] font-bold transition-opacity", dx > 30 ? "right-5 bg-accent text-accent-ink opacity-100" : dx < -30 ? "left-5 bg-ink text-canvas opacity-100" : "opacity-0")}>
+      <span
+        aria-hidden
+        className={cx(
+          "pointer-events-none absolute top-5 rounded-full px-3 py-1 text-[13px] font-bold transition-opacity",
+          dx > 30 ? "right-5 bg-accent text-accent-ink opacity-100" : dx < -30 ? "left-5 bg-ink text-canvas opacity-100" : "opacity-0",
+        )}
+      >
         {dx > 30 ? "Да" : "Нет"}
       </span>
     </div>
@@ -427,7 +574,12 @@ function ValueSort({ onDone }: { onDone: () => void }) {
   if (interim) {
     const v = interimValue(d);
     return (
-      <Interim kicker={`Половина пройдена · ${half} из ${VALUE_CARDS.length}`} title={v ? `Пока на первом месте — ${VALUE_INFO[v].name.toLowerCase()}` : "Уже кое-что видно"} onNext={() => setInterim(false)}>
+      <Interim
+        kicker={`Половина пройдена · ${half} из ${VALUE_CARDS.length}`}
+        title={v ? `Пока на первом месте — ${VALUE_INFO[v].name.toLowerCase()}` : "Уже кое-что видно"}
+        fact={VALUES_FACT}
+        onNext={() => setInterim(false)}
+      >
         {v && (
           <p className="anim-rise text-[16.5px] text-ink-muted" style={{ animationDelay: "200ms" }}>
             Тебе важно, чтобы {VALUE_INFO[v].want}. Посмотрим, что скажут остальные карточки.
@@ -438,7 +590,12 @@ function ValueSort({ onDone }: { onDone: () => void }) {
   }
   if (card) {
     const pick = (yes: boolean) => {
-      d.patch({ values: { ...useDiscovery.getState().values, [card.id]: yes ? "yes" : "no" } });
+      d.patch({
+        values: {
+          ...useDiscovery.getState().values,
+          [card.id]: yes ? "yes" : "no",
+        },
+      });
       if (i + 1 === half) setInterim(true);
       setI(i + 1);
     };
@@ -541,7 +698,12 @@ function LikeDeck({ onDone }: { onDone: () => void }) {
   }
   if (!p) return <DeckEnd onDone={onDone} />;
   const pick = (yes: boolean) => {
-    d.patch({ likes: { ...useDiscovery.getState().likes, [p.id]: yes ? "like" : "skip" } });
+    d.patch({
+      likes: {
+        ...useDiscovery.getState().likes,
+        [p.id]: yes ? "like" : "skip",
+      },
+    });
     if (i < deck.length - 1) setI(i + 1);
     else onDone();
   };
@@ -592,7 +754,15 @@ function LevelUp({ L, openedBefore, onNext }: { L: Level; openedBefore: number; 
     <button type="button" onClick={onNext} className="fixed inset-0 z-30 grid place-items-center bg-brand-900 px-6 text-center text-on-brand" aria-label="Смотреть результат">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0">
         {Array.from({ length: 22 }, (_, k) => (
-          <span key={k} className="anim-confetti absolute top-10 size-2.5 rounded-[3px]" style={{ left: `${3 + k * 4.4}%`, animationDelay: `${(k % 6) * 80}ms`, background: k % 3 ? "var(--color-accent)" : "white" }} />
+          <span
+            key={k}
+            className="anim-confetti absolute top-10 size-2.5 rounded-[3px]"
+            style={{
+              left: `${3 + k * 4.4}%`,
+              animationDelay: `${(k % 6) * 80}ms`,
+              background: k % 3 ? "var(--color-accent)" : "white",
+            }}
+          />
         ))}
       </div>
       <span className="flex flex-col items-center">
@@ -613,7 +783,13 @@ function LevelUp({ L, openedBefore, onNext }: { L: Level; openedBefore: number; 
         <span className="mt-8 flex w-[min(320px,80vw)] gap-1.5" aria-hidden>
           {LEVELS.map((l, i) => (
             <span key={l.id} className="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
-              <span className={cx("block h-full rounded-full bg-accent", l.id === L.id ? "anim-fill" : d.done[l.id] ? "" : "w-0")} style={{ width: d.done[l.id] && l.id !== L.id ? "100%" : undefined, animationDelay: `${600 + i * 0}ms` }} />
+              <span
+                className={cx("block h-full rounded-full bg-accent", l.id === L.id ? "anim-fill" : d.done[l.id] ? "" : "w-0")}
+                style={{
+                  width: d.done[l.id] && l.id !== L.id ? "100%" : undefined,
+                  animationDelay: `${600 + i * 0}ms`,
+                }}
+              />
             </span>
           ))}
         </span>
@@ -658,7 +834,17 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
   };
   const later = () => {
     if (next) {
-      useRhythm.getState().push([{ id: `discover:${next.id}`, kind: "step", personal: true, title: `Уровень ${next.n}: ${next.title}`, body: `${next.promise} · ${next.minutes}`, to: `/discover/${next.id}`, at: Date.now() }]);
+      useRhythm.getState().push([
+        {
+          id: `discover:${next.id}`,
+          kind: "step",
+          personal: true,
+          title: `Уровень ${next.n}: ${next.title}`,
+          body: `${next.promise} · ${next.minutes}`,
+          to: `/discover/${next.id}`,
+          at: Date.now(),
+        },
+      ]);
     }
     nav(path.active.length ? "/" : "/discover");
   };
@@ -698,6 +884,27 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
         </div>
       )}
 
+      {/* 5. Рост: дерево, что открылось, дорога к точке Б */}
+      <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "420ms" }}>
+        <h2 className="font-display text-[19px] font-bold">Твой рост</h2>
+        <GrowthTree
+          d={d}
+          spheres={spheres}
+          leaves={five.map((f) => ({
+            id: f.prof.id,
+            mutual: m.mutual.some((x) => x.prof.id === f.prof.id),
+          }))}
+          fresh={L.id}
+          className="mt-2"
+        />
+        <Road d={d} className="mt-4" />
+        <Unlocks d={d} vacancies={vacancies} className="mt-5" />
+      </div>
+      {next && <Teaser d={d} all={all} vacancies={vacancies} onOpen={() => nav(`/discover/${next.id}`)} />}
+
+      {/* 6. Крючок */}
+      <Hook next={next} d={d} onLater={later} />
+
       {/* 3. Мэтчи */}
       {L.id !== "spark" && Object.keys(d.likes).length > 0 && (
         <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "250ms" }}>
@@ -729,21 +936,18 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
         <p className="mt-1 text-[13.5px] text-ink-subtle">Нажми, чтобы посмотреть описание и вакансии{city ? ` · ${city}` : ""}.</p>
         <ol className="mt-3 flex flex-col gap-2.5">
           {(L.id === "spark" ? five.slice(0, 3) : five).map((f, k) => (
-            <ProfRow key={f.prof.id} f={f} n={k + 1} liked={d.likes[f.prof.id] === "like" && f.strength !== "look"} vacancies={vacancies} city={city} onPath={path.active[0] === f.prof.id ? undefined : () => startPath(f.prof.id)} />
+            <ProfRow
+              key={f.prof.id}
+              f={f}
+              n={k + 1}
+              liked={d.likes[f.prof.id] === "like" && f.strength !== "look"}
+              vacancies={vacancies}
+              city={city}
+              onPath={path.active[0] === f.prof.id ? undefined : () => startPath(f.prof.id)}
+            />
           ))}
         </ol>
       </div>
-
-      {/* 5. Рост: дерево, что открылось, дорога к точке Б */}
-      <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "420ms" }}>
-        <h2 className="font-display text-[19px] font-bold">Твой рост</h2>
-        <GrowthTree d={d} spheres={spheres} leaves={five.map((f) => ({ id: f.prof.id, mutual: m.mutual.some((x) => x.prof.id === f.prof.id) }))} fresh={L.id} className="mt-2" />
-        <Road d={d} className="mt-4" />
-        <Unlocks d={d} vacancies={vacancies} className="mt-5" />
-      </div>
-
-      {/* 6. Крючок */}
-      <Hook next={next} d={d} onLater={later} />
 
       {/* 7. Своё слово */}
       <OwnWord L={L} />

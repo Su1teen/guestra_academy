@@ -93,6 +93,7 @@ async function fresh(tag, opts, motion) {
   must(await seen(p.getByText("Цезарь Ритц")), `${tag}: famous people for the type`);
   must(await seen(p.getByText(/Открыто 6 из 16/)), `${tag}: six professions open after level 1`);
   must(await seen(p.getByText(/Уровень 2 откроет ещё 3/)), `${tag}: next level unlock teaser`);
+  must(await seen(p.getByRole("button", { name: /^Ближе к ней — уровень 2/ })), `${tag}: one locked, better-paid profession to aim for`);
   must((await p.getByRole("list", { name: "Закрытые профессии" }).count()) === 1, `${tag}: locked professions shown`);
   await shot("04-spark-result", true);
   await over("spark result");
@@ -109,6 +110,7 @@ async function fresh(tag, opts, motion) {
   await click(p.getByRole("button", { name: "Начать" }));
   await p.getByRole("group", { name: "Ответ" }).waitFor();
   must(await p.getByText("1 из 12").first().isVisible(), `${tag}: level 2 has 12 activities`);
+  await shot("06a-scale");
   const mid = await answerLikert(p, click, 12, sc, () => shot("06-mid-result"));
   must(mid, `${tag}: mid-level result inside level 2`);
   await click(p.getByRole("button", { name: /Смотреть 6 профессий/ }));
@@ -126,6 +128,7 @@ async function fresh(tag, opts, motion) {
   await click(p.locator("button[aria-expanded]").first());
   must(await seen(p.getByRole("button", { name: "Начать путь" })), `${tag}: start a path from the details`);
   must(await seen(p.locator('a[href^="/talent/vacancy/"]')), `${tag}: vacancy details are one tap away`);
+  must(await seen(p.getByText("Другие компании")), `${tag}: vacancies of other companies too`);
   await shot("08-code-result", true);
   await over("code result");
   // «Потом» → reminder and Coach thread exist
@@ -179,7 +182,12 @@ async function returning(tag, opts) {
   await over("hub returning");
   await p.goto(B + "/discover/character", { waitUntil: "networkidle" });
   await click(p.getByRole("button", { name: "Начать" }));
-  const mid = await answerLikert(p, click, 10, (i) => (i % 2 ? "Скорее нет" : "Точно про меня"));
+  must(await seen(p.getByText("1 из 5")), `${tag}: character comes as five pairs`);
+  await shot("14b-poles");
+  const mid = await answerLikert(p, click, 5, (i) => (i % 2 ? "Скорее нижнее" : "Точно верхнее"), async () => {
+    must(await seen(p.getByText(/^Факт\./)), `${tag}: mid screen has a fact`);
+    await shot("14a-character-mid");
+  });
   must(mid, `${tag}: mid-level result inside character`);
   must(await seen(p.getByText("Твоя точка Б")), `${tag}: point B after the last level`);
   must(await seen(p.getByRole("button", { name: "Сделать первый шаг" })), `${tag}: first step from point B`);
