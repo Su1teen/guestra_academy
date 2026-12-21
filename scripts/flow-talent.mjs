@@ -102,14 +102,17 @@ await page.locator("label", { hasText: "Guestra Hospitality" }).first().click();
 // Employer: sees the employee only as an alias, expresses interest
 await role(/Руководитель/);
 await go("/talent?vacancy=vac-01"); await shot("employer-discover");
-t = await text(); must(t.includes("Откликнулся на эту вакансию") && t.includes("Специалист «"), "employer deck starts with candidates who applied");
+t = await text(); must(t.includes("Новый отклик") && t.includes("«Мандарин»"), "employer desk starts with candidates who applied");
+must(!t.includes("Муратова") && !t.includes("Меруерт"), "anonymous candidates are not named on the desk");
+await go("/talent?vacancy=vac-01&tab=discover"); t = await text();
 must(!t.includes("Муратова") && !t.includes("Меруерт"), "anonymous candidates are not named in discovery");
 await go("/talent/candidate/cand-learner?vacancy=vac-01"); await shot("employer-candidate");
 t = await text(); must(t.includes("Специалист «Мята»") && !t.includes("Муратова") && !t.includes("City Hotel,"), "candidate page hides identity and workplaces");
-await page.getByRole("button", { name: "Проявить интерес" }).click(); await page.waitForTimeout(150);
+await page.getByRole("button", { name: "Пригласить", exact: true }).click(); await page.waitForTimeout(150);
 must((await text()).includes("Интерес отправлен"), "employer interest sent, no chat yet");
-await go("/talent?vacancy=vac-01&tab=activity"); await shot("employer-activity");
-await page.getByRole("button", { name: "Проявить интерес" }).first().click(); await page.waitForTimeout(250);
+await go("/talent?vacancy=vac-01&stage=new"); await shot("employer-activity");
+await page.getByRole("listitem").filter({ hasText: "«Мандарин»" }).locator("a,button").first().click(); await page.waitForTimeout(400);
+await page.getByRole("button", { name: "В отбор", exact: true }).click(); await page.waitForTimeout(250);
 must(await page.getByRole("dialog").getByText("Взаимный интерес").count(), "answering an applicant creates a match");
 await page.keyboard.press("Escape");
 
@@ -134,10 +137,10 @@ await go("/talent");
 await page.getByRole("button", { name: "Новая вакансия" }).click();
 const d = page.getByRole("dialog");
 await d.getByPlaceholder("Например: Супервайзер зала").fill("Супервайзер зала");
-await d.locator("textarea").fill("Ведение смены зала, брифинг перед открытием, работа с банкетами.");
+await d.getByLabel("Коротко о работе").fill("Ведение смены зала, брифинг перед открытием, работа с банкетами.");
 await shot("new-vacancy", false);
 await d.getByRole("button", { name: "Опубликовать" }).click(); await page.waitForTimeout(300);
-must((await page.locator("nav[aria-label='Вакансии']").innerText()).includes("Супервайзер зала"), "new vacancy published and selected");
+must((await page.locator("main h1").innerText()).includes("Супервайзер зала"), "new vacancy published and selected");
 await go("/talent/company/emp-gh"); await shot("own-company");
 
 console.log("errors:", errs.length ? errs : "none");

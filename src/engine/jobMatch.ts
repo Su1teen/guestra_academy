@@ -1,7 +1,7 @@
 import { profById, type ConditionId, type ProfId } from "@/data/discovery";
-import type { Vacancy } from "@/domain/types";
 import { STRENGTH_LABEL, fits, subjectProfs, type Discovery, type Strength } from "./discovery";
-import { cvRoles, cvSkillsFor, roleOfTitle, type Cv } from "./cv";
+import { cvRoles, cvSkillsFor, type Cv } from "./cv";
+import { profOfVacancy } from "./profOfVacancy";
 import type { VacancyCard } from "./talent";
 
 /**
@@ -9,12 +9,7 @@ import type { VacancyCard } from "./talent";
  * город и «точно не хочу», начатый путь, отклики и пропуски. Порядок — по сумме, но наружу выходят
  * только слова и причины: процентов «совпадения» нет (DESIGN-SYSTEM §11).
  */
-export function profOfVacancy(v: Pick<Vacancy, "title" | "roleProfileId">): ProfId {
-  if (v.roleProfileId.startsWith("mk-")) return v.roleProfileId.slice(3) as ProfId;
-  if (/официант|хостес/i.test(v.title)) return "waiter";
-  if (/консьерж|guest relations/i.test(v.title)) return "concierge";
-  return roleOfTitle(v.title) ?? (v.roleProfileId.startsWith("rp-hk") ? "housekeeping" : "fo");
-}
+export { profOfVacancy };
 
 export type ReasonKind = "interest" | "cv" | "place" | "growth" | "study" | "behaviour";
 export interface JobMatch {

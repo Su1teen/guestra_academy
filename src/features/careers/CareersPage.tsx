@@ -4,9 +4,10 @@ import { useApp } from "@/store/store";
 import { LEARNER_ID, people } from "@/data/org";
 import { skillById } from "@/data/skills";
 import { learnerAsTalentCandidate } from "@/engine/rating";
-import { STAGE_LABEL, matchCandidate, type EvidenceLevel } from "@/engine/hiring";
+import { matchCandidate, type EvidenceLevel } from "@/engine/hiring";
 import { Button, ButtonLink, Panel, cx } from "@/ui/primitives";
 import { LINK_LABEL, fmtSalary, linkState } from "@/engine/talent";
+import { ApplicationTrack } from "../talent/ApplicationTrack";
 
 export const EVIDENCE: Record<EvidenceLevel, { label: string; icon: typeof Circle; cls: string }> = {
   confirmed: { label: "Подтверждено", icon: CheckCircle2, cls: "text-success" },
@@ -38,7 +39,7 @@ export function InternalCareers() {
   return (
     <section aria-label="Вакансии в моей компании">
       <p className="mb-5 max-w-[68ch] text-[14.5px] text-ink-muted">
-        Роли Guestra Hospitality, куда можно перейти. Здесь вы откликаетесь под своим именем — руководитель увидит ваши подтверждённые навыки.
+        Роли Guestra Hospitality, куда можно перейти. Здесь ты откликаешься под своим именем, и руководитель увидит твои подтверждённые навыки.
       </p>
       <ul className="grid gap-5 lg:grid-cols-2">
         {sorted.map((v) => {
@@ -73,17 +74,19 @@ export function InternalCareers() {
                     {st === "none" || st === "saved" ? (
                       <Button onClick={() => apply(v.id)}>Откликнуться</Button>
                     ) : st === "match" && app ? (
-                      <>
-                        <span className="text-[13.5px] font-semibold text-success">Взаимный интерес · {STAGE_LABEL[app.stage]}</span>
-                        <ButtonLink to={`/talent/chat/${app.id}`} variant="secondary" size="sm">
+                      <div className="w-full">
+                        <ApplicationTrack app={app} />
+                        <ButtonLink to={`/talent/chat/${app.id}`} variant="secondary" size="sm" className="mt-3">
                           Чат
                         </ButtonLink>
-                      </>
+                      </div>
+                    ) : app && (st === "outgoing" || st === "declined") ? (
+                      <div className="w-full"><ApplicationTrack app={app} /></div>
                     ) : (
                       <span className="text-[13.5px] font-semibold text-ink-muted">{LINK_LABEL.candidate[st]}</span>
                     )}
                     {isGoal ? (
-                      <span className="text-[13px] font-semibold text-brand-900">Ваша карьерная цель</span>
+                      <span className="text-[13px] font-semibold text-brand-900">Твоя карьерная цель</span>
                     ) : (
                       <Button variant="ghost" onClick={() => updateProfile({ targetRoleId: v.roleProfileId })}>
                         Сделать целью

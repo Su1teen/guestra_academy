@@ -27,6 +27,8 @@ import type { Application, TalentMessage } from "@/domain/types";
 import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
 import { ConfirmDialog, Modal } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
+import { seekerLine, seekerTask } from "@/engine/pipeline";
+import { ApplicationTask } from "./ApplicationTrack";
 import { EmployerMark, PersonMark, useCandidates, useDesktop } from "./ui";
 
 const time = (iso: string) => iso.slice(11, 16);
@@ -304,6 +306,12 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
         )}
       </header>
 
+      {side === "candidate" && !ended && (seekerTask(a) || a.interview?.confirmedAt) && (
+        <div className="border-b border-line px-4 py-3 md:px-6">
+          <p className="text-[15px] font-bold">{seekerLine(a)}</p>
+          <ApplicationTask app={a} className="mt-2" />
+        </div>
+      )}
       <ol
         className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-canvas/60 px-3.5 py-4 md:px-6 md:py-5"
         aria-label="Сообщения"

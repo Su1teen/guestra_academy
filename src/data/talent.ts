@@ -1,4 +1,5 @@
 import type { LearnerProfile, TalentCandidate } from "@/domain/types";
+import { moreCandidates } from "./talentMore";
 
 export const defaultLearnerProfile: LearnerProfile = {
   fullName: "Алия Муратова",
@@ -504,4 +505,5 @@ export const talentSeed: TalentCandidate[] = [
     endorsements: [],
     stats: { lessons: 5, simulations: 3, examsPassed: 1, verifiedSkills: 1 },
   },
+  ...moreCandidates,
 ];

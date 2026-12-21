@@ -23,28 +23,28 @@ export const TYPE_INFO: Record<Riasec, { name: string; line: string; short: stri
 /** Известные люди, которых зажигало то же. Не «твой тип» — просто пример, куда это может привести. */
 export const FAMOUS: Record<Riasec, { name: string; fact: string; photo: string }[]> = {
   R: [
-    { name: "Гордон Рамзи", fact: "шеф-повар, рестораны по всему миру", photo: "/assets/photos/dining-evening.webp" },
-    { name: "Стив Возняк", fact: "своими руками собрал первый компьютер Apple", photo: "/assets/photos/crm-desk.webp" },
+    { name: "Гордон Рамзи", fact: "Начинал с мытья посуды — собрал 17 звёзд Мишлен", photo: "/assets/famous/gordon-ramsay.webp" },
+    { name: "Стив Возняк", fact: "В одиночку спаял первый Apple — просто потому что мог", photo: "/assets/famous/steve-wozniak.webp" },
   ],
   I: [
-    { name: "Аль-Фараби", fact: "учёный из Отрара, «второй учитель» после Аристотеля", photo: "/assets/cities/turkistan-aerial.webp" },
-    { name: "Мария Кюри", fact: "Нобелевские премии по двум разным наукам", photo: "/assets/photos/room-check.webp" },
+    { name: "Аль-Фараби", fact: "Учёный из Отрара, которого мир назвал «Вторым учителем»", photo: "/assets/famous/al-farabi.webp" },
+    { name: "Мария Кюри", fact: "Единственная в истории взяла Нобелевку в двух разных науках", photo: "/assets/famous/marie-curie.webp" },
   ],
   A: [
-    { name: "Димаш Кудайберген", fact: "певец из Актобе, которого слушает весь мир", photo: "/assets/cities/astana-night.webp" },
-    { name: "Коко Шанель", fact: "придумала стиль, который носят до сих пор", photo: "/assets/photos/stock-ballroom.webp" },
+    { name: "Димаш Кудайберген", fact: "Голос из Актобе в шесть октав, собирающий стадионы по миру", photo: "/assets/famous/dimash-qudaibergen.webp" },
+    { name: "Коко Шанель", fact: "Отменила корсеты и создала стиль, который носят уже сто лет", photo: "/assets/famous/coco-chanel.webp" },
   ],
   S: [
-    { name: "Цезарь Ритц", fact: "начинал официантом, а создал отели Ritz", photo: "/assets/photos/stock-lobby-bright.webp" },
-    { name: "Опра Уинфри", fact: "умеет разговорить и поддержать любого", photo: "/assets/photos/front-desk-talk.webp" },
+    { name: "Цезарь Ритц", fact: "Начинал официантом, а его фамилия стала синонимом роскоши", photo: "/assets/famous/cesar-ritz.webp" },
+    { name: "Опра Уинфри", fact: "Построила медиаимперию на умении слушать и слышать людей", photo: "/assets/famous/oprah-winfrey.webp" },
   ],
   E: [
-    { name: "Конрад Хилтон", fact: "купил один отель в 1919-м — из него вырос Hilton", photo: "/assets/photos/stock-reception-lobby.webp" },
-    { name: "Ричард Брэнсон", fact: "от магазина пластинок до своей авиакомпании", photo: "/assets/cities/aktau-coast.webp" },
+    { name: "Конрад Хилтон", fact: "Купил один отель в Техасе — и превратил его в империю Hilton", photo: "/assets/famous/conrad-hilton.webp" },
+    { name: "Ричард Брэнсон", fact: "Начал с журнала в подвале, а дошёл до авиакомпании и космоса", photo: "/assets/famous/richard-branson.webp" },
   ],
   C: [
-    { name: "Рэй Крок", fact: "сделал McDonald's одинаковым в каждом городе мира", photo: "/assets/photos/restaurant-astana.webp" },
-    { name: "Уоррен Баффетт", fact: "считает каждую цифру — один из самых известных инвесторов", photo: "/assets/photos/stock-reservations-headset.webp" },
+    { name: "Рэй Крок", fact: "Превратил один ресторанчик в систему McDonald's по всему миру", photo: "/assets/famous/ray-kroc.webp" },
+    { name: "Уоррен Баффетт", fact: "Читает отчёты как детективы — и стал легендой инвестиций", photo: "/assets/famous/warren-buffett.webp" },
   ],
 };
 export const FAMOUS_NOTE = "Не значит, что ты как они — просто их тоже зажигало это.";
@@ -146,7 +146,7 @@ export const CONDITIONS: { id: ConditionId; label: string }[] = [
   { id: "calls", label: "Много звонков" },
   { id: "move", label: "Переезд" },
 ];
-export const CITIES = ["Астана", "Алматы", "Бурабай", "Актау", "Шымкент"];
+export const CITIES = ["Астана", "Алматы", "Бурабай", "Актау", "Шымкент", "Караганда", "Атырау"];
 export const CONDITION_PENALTY = 10;
 
 // ── Профессии ────────────────────────────────────────────────────────────────
@@ -243,6 +243,14 @@ export const MARKET_JOBS: MarketJob[] = [
   { id: "m21", prof: "revenue", title: "Младший revenue-аналитик", company: "Сеть отелей «Номад Сити»", city: "Астана", min: 400000, max: 600000, summary: "Цены на номера по спросу, отчёты в Excel и Power BI." },
   { id: "m22", prof: "tour", title: "Турменеджер по Казахстану", company: "Турагентство «Шёлковый маршрут»", city: "Алматы", min: 300000, max: 450000, summary: "Собираешь туры по Чарыну, Кольсаю и Туркестану." },
   { id: "m23", prof: "tour", title: "Менеджер групповых туров", company: "Турагентство «Шёлковый маршрут»", city: "Астана", min: 350000, max: 500000, summary: "Школьные и корпоративные группы: маршрут, отели, транспорт." },
+  { id: "m24", prof: "guide", title: "Горный гид-стажёр (выходные)", company: "Almaty Trek Club", city: "Алматы", min: 240000, max: 360000, summary: "Однодневные маршруты на БАО, Кок-Жайляу и Чарын. Обучение первой помощи и треккингу." },
+  { id: "m25", prof: "concierge", title: "Агент VIP-лаунжа аэропорта", company: "SkyLounge Astana", city: "Астана", min: 340000, max: 430000, summary: "Встреча пассажиров бизнес-класса, фаст-трек, тихий сервис 24/7. Нужен английский." },
+  { id: "m26", prof: "resort", title: "Хост глэмпинга на озере", company: "Glamp Burabay", city: "Бурабай", min: 270000, max: 350000, summary: "Встреча гостей в купольных домах, костровые вечера и сапборды. Жильё в лесу включено." },
+  { id: "m27", prof: "cook", title: "Помощник кондитера", company: "Пекарня «Слой»", city: "Алматы", min: 230000, max: 310000, summary: "Утренние круассаны, тарты и десерты для витрины. Берут без опыта после пробной смены." },
+  { id: "m28", prof: "smm", title: "Рилсмейкер ресторанной группы", company: "Dastarkhan Media", city: "Астана", min: 320000, max: 460000, summary: "Снимаешь подачу блюд, шефов и атмосферу залов — 15 коротких роликов в месяц." },
+  { id: "m29", prof: "banquet", title: "Продюсер бранчей и фестивалей", company: "Городской маркет «Атмосфера»", city: "Алматы", min: 380000, max: 540000, summary: "Собираешь гастрофестивали, поп-ап ужины и площадки для локальных брендов." },
+  { id: "m30", prof: "revenue", title: "Стажёр ценообразования (Revenue)", company: "Nomad Hospitality Group", city: "Астана", min: 260000, max: 340000, summary: "Анализируешь загрузку отелей и цены конкурентов в Excel. Отличный старт в аналитике." },
+  { id: "m31", prof: "sales", title: "Менеджер корпоративных ретритов", company: "Qazaq Events & Travel", city: "Алматы", min: 420000, max: 650000, summary: "Организуешь выездные сессии в горах и на озёрах для IT-команд и банков." },
 ];
 
 // ── Уровни ───────────────────────────────────────────────────────────────────

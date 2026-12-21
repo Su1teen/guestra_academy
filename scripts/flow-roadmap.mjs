@@ -68,7 +68,7 @@ for(const width of [390,1440]){
  await chat.getByLabel("Вопрос Coach").fill("Коротко о материале"); await chat.getByLabel("Вопрос Coach").press("Enter");
  await chat.getByText("Коротко о материале",{exact:true}).waitFor();
  await chat.getByRole("link",{name:"Открыть чат"}).click(); await p.waitForURL(/\/guide\/g-/);
- must(await p.getByText("Коротко о материале",{exact:true}).count()>0,"quick chat shared");
+ await p.getByText("Коротко о материале",{exact:true}).first().waitFor({timeout:8000}); must(true,"quick chat shared");
  await goto("/skills/materials"); await p.getByLabel("Выбрать файл").setInputFiles({name:"resume.pdf",mimeType:"application/pdf",buffer:Buffer.from("fake test file")});
  await p.getByRole("button",{name:"Добавить в список"}).click(); await p.getByText("resume.pdf",{exact:true}).waitFor();
  await p.reload(); await p.getByText("resume.pdf",{exact:true}).waitFor(); await shot("materials");

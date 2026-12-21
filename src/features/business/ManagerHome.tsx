@@ -34,6 +34,7 @@ export function ManagerHome() {
   const own = s.applications.filter((a) => vacOf(a.vacancyId)?.employerId === "emp-gh");
   const apps = own.filter((a) => !a.employerAction && linkState(a, "employer", vacOf(a.vacancyId)) === "incoming");
   const chats = own.filter((a) => linkState(a, "employer", vacOf(a.vacancyId)) === "match" && unreadCount(s.messages, a, "employer") > 0);
+  const agreed = own.filter((a) => a.stage === "offer" && a.offer?.answer === "accepted");
   // Names respect the candidate's privacy: an anonymous candidate stays under their alias.
   const candName = (a: (typeof own)[number]) => {
     const c = a.candidateId === "cand-learner" ? learnerAsTalentCandidate(s) : talentSeed.find((x) => x.id === a.candidateId);
@@ -86,20 +87,32 @@ export function ManagerHome() {
     })),
     ...chats.map((a) => ({
       key: `chat-${a.id}`,
-      kind: "Talent",
+      kind: "Подбор",
       tone: "neutral" as const,
       title: `${candName(a)} · ${vacOf(a.vacancyId)?.title}`,
       meta: `Новые сообщения: ${unreadCount(s.messages, a, "employer")}`,
       to: `/talent/chat/${a.id}`,
     })),
-    ...apps.map((a) => ({
-      key: a.id,
-      kind: "Talent",
-      tone: "neutral" as const,
+    ...agreed.map((a) => ({
+      key: `offer-${a.id}`,
+      kind: "Подбор",
+      tone: "warning" as const,
       title: `${candName(a)} · ${vacOf(a.vacancyId)?.title}`,
-      meta: `Откликнулся · ${fmtDate(a.candidateAt ?? a.createdAt)}`,
+      meta: "Предложение принято, оформите приём",
       to: `/talent/candidate/${a.candidateId}?vacancy=${a.vacancyId}`,
     })),
+    // Отклики одной вакансии — одной строкой: десять строк подряд прятали бы остальные задачи.
+    ...[...new Set(apps.map((a) => a.vacancyId))].map((id) => {
+      const list = apps.filter((a) => a.vacancyId === id);
+      return {
+        key: `apps-${id}`,
+        kind: "Подбор",
+        tone: "neutral" as const,
+        title: `${vacOf(id)?.title} · ${list.length} ${plural(list.length, "новый отклик", "новых отклика", "новых откликов")}`,
+        meta: list.map(candName).join(", "),
+        to: `/talent?vacancy=${id}&stage=new`,
+      };
+    }),
   ];
   const total = rows.length;
 

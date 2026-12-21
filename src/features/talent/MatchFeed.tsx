@@ -4,6 +4,8 @@ import { profById, type ProfId } from "@/data/discovery";
 import { draftLetter, jobMatches, profOfVacancy, type JobMatch, type ReasonKind } from "@/engine/jobMatch";
 import { STRENGTH_LABEL } from "@/engine/discovery";
 import { fmtSalary, type VacancyCard } from "@/engine/talent";
+import type { SharedPortrait } from "@/domain/types";
+import { portraitOf } from "@/engine/pipeline";
 import { useApp } from "@/store/store";
 import { useDiscovery } from "@/features/discover/discoveryStore";
 import { usePath } from "@/features/path/pathStore";
@@ -94,7 +96,7 @@ function MatchCard({ m, onApply, onSave, onSkip }: { m: JobMatch; onApply: () =>
 }
 
 /** Отклик: резюме, короткое письмо (Coach набросал, человек правит) и выбор — с именем или без. */
-function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: () => void; onSend: (note: string, named: boolean) => void }) {
+function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: () => void; onSend: (note: string, named: boolean, portrait?: SharedPortrait) => void }) {
   const cv = useCv((s) => s.cv);
   const always = useApp((s) => s.profile.talent.visibility === "named");
   const v = card.vacancy;
@@ -102,6 +104,10 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
   const draft = (n: boolean) => draftLetter({ title: v.title, company: card.employer.name }, cv, profOfVacancy(v), n);
   const [own, setOwn] = useState<string | null>(null);
   const note = own ?? draft(named);
+  const d = useDiscovery();
+  const portrait = portraitOf(d, new Date().toISOString());
+  // Портрет уходит только с явного согласия на этот отклик.
+  const [share, setShare] = useState(false);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title="Отклик" description={`${v.title} · ${card.employer.name}`}>
       <div className="flex flex-col gap-4">
@@ -120,7 +126,16 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
           Пара слов от тебя
           <textarea value={note} onChange={(e) => setOwn(e.target.value.slice(0, 600))} rows={5} className="w-full rounded-[16px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] font-normal text-ink outline-none focus-visible:ring-3 focus-visible:ring-accent" />
         </label>
-        <Button size="lg" onClick={() => onSend(note.trim(), named)}>Отправить отклик</Button>
+        {portrait && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-surface-muted p-4">
+            <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-brand-900)]" />
+            <span>
+              <span className="block text-[15px] font-semibold">Приложить портрет</span>
+              <span className="block text-[13.5px] leading-snug text-ink-muted">{[...portrait.types, ...portrait.values, ...portrait.strengths].join(", ")}. Увидит только эта компания.</span>
+            </span>
+          </label>
+        )}
+        <Button size="lg" onClick={() => onSend(note.trim(), named, share && portrait ? portrait : undefined)}>Отправить отклик</Button>
       </div>
     </Modal>
   );
@@ -135,8 +150,8 @@ export function useApply(onSent: (c: VacancyCard, r: { appId: string; matched: b
       key={card.vacancy.id}
       card={card}
       onClose={() => setCard(null)}
-      onSend={(note, named) => {
-        const r = applyTo(card.vacancy.id, note, named);
+      onSend={(note, named, portrait) => {
+        const r = applyTo(card.vacancy.id, note, named, portrait);
         setCard(null);
         onSent(card, r);
       }}

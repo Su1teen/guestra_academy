@@ -15,6 +15,8 @@ import { CoachMemory } from "../guide/CoachMemory";
 import { employerById, employers } from "@/data/hiring";
 import { usePath } from "../path/pathStore";
 import { useDiscovery } from "../discover/discoveryStore";
+import { seekerTask } from "@/engine/pipeline";
+import { ApplicationTrack } from "./ApplicationTrack";
 import { MatchFeed, useApply } from "./MatchFeed";
 import { roleById } from "@/data/paths";
 import type { Employer } from "@/domain/types";
@@ -196,7 +198,7 @@ export function SeekerTalent() {
           </Tabs.Trigger>
           <Tabs.Trigger value="activity" className={pillTab}>
             Отклики
-            <TabCount n={incoming.length} tone="alert" />
+            <TabCount n={incoming.length + by("match").filter((c) => seekerTask(c.app!)).length} tone="alert" />
           </Tabs.Trigger>
           <Tabs.Trigger value="inside" className={pillTab}>
             Моя компания
@@ -280,7 +282,7 @@ export function VacancyRow({
           <span className="block truncate text-[12.5px] font-semibold text-ink-subtle">
             {c.employer.name} · {v.city}
           </span>
-          <span className="block truncate text-[15.5px] font-bold text-ink">
+          <span className="block text-[15.5px] leading-snug font-bold text-ink">
             {v.title}
           </span>
           <span className="block truncate text-[13px] text-ink-muted tabular">
@@ -296,13 +298,19 @@ export function VacancyRow({
         <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
       </Link>
       {extra && (
-        <div className="flex flex-wrap gap-2 border-t border-line px-3.5 py-3">
+        <div className="flex flex-wrap gap-2 px-4 pt-1 pb-4">
           {extra}
         </div>
       )}
     </li>
   );
 }
+
+const ChatLink = ({ c }: { c: VacancyCard }) => (
+  <Link to={`/talent/chat/${c.app!.id}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14.5px] font-semibold text-ink hover:underline">
+    <MessageCircle className="size-4.5" aria-hidden /> Открыть чат
+  </Link>
+);
 
 function ChatRow({ c }: { c: VacancyCard }) {
   const s = useApp();
@@ -409,8 +417,9 @@ function AllVacancies({ cards }: { cards: VacancyCard[] }) {
   const intern = params.get("intern") === "1";
   const onlyFit = params.get("fit") === "1";
   const update = (values: Record<string, string>) => {
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
+    // Берём адрес из строки браузера: при большом списке страница отстаёт, и прошлый запрос возвращался бы обратно.
+    setParams(() => {
+      const next = new URLSearchParams(window.location.search);
       for (const [key, value] of Object.entries(values)) {
         if (value) next.set(key, value);
         else next.delete(key);
@@ -563,6 +572,7 @@ function Activity({
 }) {
   const act = useApp((x) => x.talentAct);
   const by = (st: string) => cards.filter((c) => c.state === st);
+  const live = by("match").filter((c) => c.app!.stage !== "rejected");
   const groups: {
     id: string;
     title: string;
@@ -593,18 +603,31 @@ function Activity({
       ),
     },
     {
+      id: "tasks",
+      title: "Нужен твой ответ",
+      hint: "",
+      items: live.filter((c) => seekerTask(c.app!)),
+      actions: (c) => <div className="w-full"><ApplicationTrack app={c.app!} /><ChatLink c={c} /></div>,
+    },
+    {
+      id: "active",
+      title: "В работе",
+      hint: "",
+      items: live.filter((c) => !seekerTask(c.app!)),
+      actions: (c) => <div className="w-full"><ApplicationTrack app={c.app!} /><ChatLink c={c} /></div>,
+    },
+    {
       id: "outgoing",
       title: "Ждут ответа",
       hint: "Вы откликнулись. Чата нет, пока работодатель не ответит интересом.",
       items: by("outgoing"),
       actions: (c) => (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => act("candidate", c.vacancy.id, "cand-learner", "undo")}
-        >
-          Отозвать отклик
-        </Button>
+        <div className="w-full">
+          <ApplicationTrack app={c.app!} />
+          <Button size="sm" variant="ghost" className="mt-2 -ml-3" onClick={() => act("candidate", c.vacancy.id, "cand-learner", "undo")}>
+            Отозвать отклик
+          </Button>
+        </div>
       ),
     },
     {
@@ -633,7 +656,13 @@ function Activity({
       id: "done",
       title: "Завершённые",
       hint: "Вакансия закрыта или одна из сторон не продолжила.",
-      items: [...by("closed"), ...by("declined")],
+      items: [...by("match").filter((c) => c.app!.stage === "rejected"), ...by("closed"), ...by("declined")],
+      actions: (c) => (
+        <>
+          <span className="sm:hidden"><StateTag state={c.state === "match" ? "declined" : c.state} side="candidate" /></span>
+          {c.app?.reply && <p className="w-full text-[14.5px] leading-snug text-ink">«{c.app.reply}»</p>}
+        </>
+      ),
     },
   ];
   const any = groups.some((g) => g.items.length);

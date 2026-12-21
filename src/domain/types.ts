@@ -603,6 +603,31 @@ export interface Vacancy {
   employment: "full" | "seasonal" | "internship";
   startWhen: string;
   photo: string;
+  /** Подробное описание. Нет — берём обычное для профессии (data/vacancyDetails). */
+  details?: VacancyDetails;
+}
+
+export interface VacancyDetails {
+  duties: string[];
+  must: string[];
+  nice: string[];
+}
+
+/** Портрет из «Открытий», который человек сам показал одной компании. Описание интересов, а не оценка. */
+export interface SharedPortrait {
+  types: string[];
+  values: string[];
+  strengths: string[];
+  directions: string[];
+  at: ISODate;
+}
+
+export interface JobOffer {
+  salary: number;
+  start: string;
+  text?: string;
+  answer?: "accepted" | "declined";
+  answerAt?: ISODate;
 }
 
 export type ApplicationStage = "new" | "screening" | "training" | "interview" | "offer" | "hired" | "rejected";
@@ -616,7 +641,18 @@ export interface Application {
   updatedAt: ISODate;
   source: "applied" | "invited";
   note?: string;
-  interview?: { format: "online" | "onsite"; date: string };
+  /** slots — время на выбор; date/time заполнены, когда время согласовано. */
+  interview?: { format: "online" | "onsite"; date: string; time?: string; place?: string; slots?: string[]; confirmedAt?: ISODate };
+  offer?: JobOffer;
+  /** Работодатель открыл отклик. Кандидат это видит. */
+  viewedAt?: ISODate;
+  history?: { stage: ApplicationStage; at: ISODate }[];
+  /** Ответ кандидату при отказе. */
+  reply?: string;
+  /** Заметка работодателя, кандидату не видна. */
+  employerNote?: string;
+  /** Портрет, который кандидат приложил к этому отклику. */
+  portrait?: SharedPortrait;
   /** Train-to-hire: programs offered to close the gap before the interview. */
   trainingProgramIds?: ID[];
   hiredPersonId?: ID;

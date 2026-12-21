@@ -11,7 +11,7 @@ import { Modal } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
 
 const ALIASES = ["Мята", "Латте", "Эспрессо", "Барбарис", "Шалфей", "Специалист #2041"];
-const CITIES = ["Астана", "Алматы", "Бурабай", "Шымкент"];
+const CITIES = ["Астана", "Алматы", "Бурабай", "Шымкент", "Актау", "Караганда", "Атырау", "Туркестан"];
 const field = "h-10 rounded-[14px] border border-line-strong bg-surface px-3 text-[14px]";
 const chip = (on: boolean) =>
   cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-on-brand" : "border-line-strong bg-surface text-ink-muted hover:text-ink");

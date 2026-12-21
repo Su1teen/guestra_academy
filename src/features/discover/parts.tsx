@@ -243,22 +243,15 @@ export function Unlocks({ d, vacancies, className }: { d: Pick<Discovery, "done"
   );
 }
 
-/** «Похожий склад»: известные люди, которых зажигало то же. Вертикальные карточки; фон — сцена из их мира, не портрет. */
+/** «Похожий склад»: известные люди, которых зажигало то же. Вертикальные карточки с портретами. */
 export function Famous({ type, className }: { type: Riasec; className?: string }) {
   return (
     <div className={className}>
       <ul className="grid grid-cols-2 gap-2.5">
         {FAMOUS[type].map((p, i) => (
           <li key={p.name} className="anim-rise relative aspect-[3/4] overflow-hidden rounded-[22px] bg-brand-900 shadow-card" style={{ animationDelay: `${250 + i * 180}ms` }}>
-            <img src={p.photo} alt="" className="absolute inset-0 size-full object-cover" />
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
-            <span aria-hidden className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-white/90 font-display text-[15px] font-bold text-ink">
-              {p.name
-                .split(" ")
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
+            <img src={p.photo} alt={p.name} className="absolute inset-0 size-full object-cover object-top" />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
             <span className="absolute inset-x-0 bottom-0 p-3.5 text-white">
               <span className="block font-display text-[18px] leading-tight font-bold">{p.name}</span>
               <span className="mt-1 block text-[13px] leading-snug text-white/85">{p.fact}</span>

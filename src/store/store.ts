@@ -93,6 +93,15 @@ export interface Actions {
   inviteToVacancy: (vacancyId: string, candidateId: string) => string;
   moveApplication: (id: string, stage: ApplicationStage, patch?: Partial<Application>) => void;
   hireApplication: (id: string, programIds: string[]) => string | null;
+  /** Работодатель открыл отклик: кандидат увидит «Просмотрен». */
+  viewApplication: (id: string) => void;
+  /** Решение работодателя. Ведёт к взаимному интересу, если кандидат откликнулся сам; текст уходит кандидату. */
+  decideApplication: (id: string, stage: Exclude<ApplicationStage, "new" | "hired">, input?: { text?: string; interview?: Application["interview"]; offer?: Application["offer"]; trainingProgramIds?: string[] }) => { matched: boolean };
+  /** Кандидат выбрал время («2026-12-11T15:00»), либо работодатель отметил согласованное. */
+  confirmInterview: (id: string, slot: string, by: "candidate" | "employer") => void;
+  answerOffer: (id: string, answer: "accepted" | "declined", by: "candidate" | "employer") => void;
+  setEmployerNote: (id: string, text: string) => void;
+  updateVacancy: (id: string, patch: Partial<Vacancy>) => void;
   createFinding: (f: Omit<QualityFinding, "id" | "status" | "history" | "cause" | "foundAt">) => string;
   decideFinding: (id: string, input: { cause: FindingCause; ownerPersonId: string; dueDate: string; action: string; programId?: string }) => void;
   completeFindingAction: (id: string) => void;
@@ -100,7 +109,7 @@ export interface Actions {
   /** Marketplace intent of one side for (vacancy, candidate). Returns the record id and whether it became a match. */
   talentAct: (side: "candidate" | "employer", vacancyId: string, candidateId: string, action: TalentAction | "undo") => { appId: string; matched: boolean };
   /** Отклик с письмом; named — компания сразу видит имя и резюме. */
-  applyWithCv: (vacancyId: string, note: string, named: boolean) => { appId: string; matched: boolean };
+  applyWithCv: (vacancyId: string, note: string, named: boolean, portrait?: Application["portrait"]) => { appId: string; matched: boolean };
   revealProfile: (appId: string) => void;
   sendMessage: (appId: string, from: "candidate" | "employer", msg: Pick<TalentMessage, "kind" | "text" | "url" | "when" | "place">) => void;
   markRead: (appId: string, side: "candidate" | "employer") => void;
@@ -490,9 +499,9 @@ export const useApp = create<AppState>()(
           return { appId: next.id, matched };
         },
 
-        applyWithCv: (vacancyId, note, named) => {
+        applyWithCv: (vacancyId, note, named, portrait) => {
           const r = get().talentAct("candidate", vacancyId, "cand-learner", "interested");
-          set((s) => ({ applications: s.applications.map((a) => (a.id === r.appId ? { ...a, note: note || undefined, revealed: named || a.revealed } : a)) }));
+          set((s) => ({ applications: s.applications.map((a) => (a.id === r.appId ? { ...a, note: note || undefined, revealed: named || a.revealed, portrait: portrait ?? a.portrait } : a)) }));
           return r;
         },
 
@@ -553,6 +562,57 @@ export const useApp = create<AppState>()(
           set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, ...patch, stage, updatedAt: nowISO() } : a)) }));
           log({ type: "application.moved", subjectId: id, objectId: stage, actor: MANAGER_ID });
         },
+
+        viewApplication: (id) => {
+          const a = get().applications.find((x) => x.id === id);
+          if (!a || a.viewedAt || a.candidateAction !== "interested") return;
+          set((s) => ({ applications: s.applications.map((x) => (x.id === id ? { ...x, viewedAt: nowISO() } : x)) }));
+        },
+
+        decideApplication: (id, stage, input = {}) => {
+          const app = get().applications.find((x) => x.id === id);
+          if (!app) return { matched: false };
+          const wasMatched = app.candidateAction === "interested" && app.employerAction === "interested";
+          let matched = false;
+          if (stage !== "rejected" && !wasMatched) matched = get().talentAct("employer", app.vacancyId, app.candidateId, "interested").matched;
+          const at = nowISO();
+          const { text, ...rest } = input;
+          set((s) => ({
+            applications: s.applications.map((a) =>
+              a.id === id
+                ? {
+                    ...a,
+                    ...rest,
+                    stage,
+                    viewedAt: a.viewedAt ?? at,
+                    updatedAt: at,
+                    history: a.stage === stage ? a.history : [...(a.history ?? []), { stage, at }],
+                    ...(stage === "rejected" ? { reply: text, ...(wasMatched ? {} : { employerAction: "declined" as const, employerAt: at }) } : { reply: undefined }),
+                  }
+                : a,
+            ),
+          }));
+          if (text && (matched || wasMatched)) get().sendMessage(id, "employer", { kind: "text", text });
+          log({ type: "application.moved", subjectId: id, objectId: stage, actor: MANAGER_ID });
+          return { matched };
+        },
+
+        confirmInterview: (id, slot, by) => {
+          const [date, time] = slot.split("T");
+          const at = nowISO();
+          set((s) => ({ applications: s.applications.map((a) => (a.id === id && a.interview ? { ...a, updatedAt: at, interview: { ...a.interview, date, time, confirmedAt: at } } : a)) }));
+          if (by === "candidate") get().sendMessage(id, "candidate", { kind: "text", text: `Подтверждаю интервью: ${date.slice(8)}.${date.slice(5, 7)} в ${time}.` });
+        },
+
+        answerOffer: (id, answer, by) => {
+          const at = nowISO();
+          set((s) => ({ applications: s.applications.map((a) => (a.id === id && a.offer ? { ...a, updatedAt: at, offer: { ...a.offer, answer, answerAt: at } } : a)) }));
+          if (by === "candidate") get().sendMessage(id, "candidate", { kind: "text", text: answer === "accepted" ? "Принимаю предложение. Готовлюсь к выходу." : "Спасибо за предложение, но я откажусь." });
+        },
+
+        setEmployerNote: (id, text) => set((s) => ({ applications: s.applications.map((a) => (a.id === id ? { ...a, employerNote: text || undefined } : a)) })),
+
+        updateVacancy: (id, patch) => set((s) => ({ vacancies: s.vacancies.map((v) => (v.id === id ? { ...v, ...patch, id } : v)) })),
 
         hireApplication: (id, programIds) => {
           const st = get();

@@ -180,6 +180,11 @@ export interface EmployerView {
   headline: string;
   city: string;
   experience: { title: string; where: string; when: string; text?: string }[];
+  /** О себе — только после раскрытия: по тексту можно узнать человека. */
+  bio?: string;
+  skills: string[];
+  languages: string[];
+  tools: string[];
   education: { title: string; detail?: string }[];
   endorsements: { kind: string; text?: string; author?: string; source: string; verified: boolean }[];
   certificates: { title: string; issuer: string; code?: string }[];
@@ -210,6 +215,10 @@ export function employerView(c: TalentCandidate, a?: Application): EmployerView 
     mark: open ? c.initials : c.talent.alias.slice(0, 1).toUpperCase(),
     headline: `${c.roleTitle} · ${yearsLabel(c.yearsExperience, c.experience.length > 0)}`,
     city: c.city,
+    bio: open ? c.bio : undefined,
+    skills: c.specializations,
+    languages: c.languages,
+    tools: c.talent.tools,
     experience: c.experience.map((e) =>
       open
         ? { title: e.role, where: `${e.company}, ${e.city}`, when: e.period, text: e.highlights }
@@ -334,7 +343,8 @@ export function talentBadge(s: { role: string; applications: Application[]; vaca
     const mine = s.applications.filter((a) => a.candidateId === "cand-learner");
     return mine.reduce((t, a) => {
       const st = linkState(a, "candidate", vac(a.vacancyId));
-      return t + (st === "incoming" ? 1 : st === "match" ? unreadCount(s.messages, a, "candidate") : 0);
+      const waits = (a.stage === "interview" && a.interview?.slots?.length && !a.interview.confirmedAt) || (a.stage === "offer" && a.offer && !a.offer.answer);
+      return t + (st === "incoming" ? 1 : st === "match" ? Math.max(waits ? 1 : 0, unreadCount(s.messages, a, "candidate")) : 0);
     }, 0);
   }
   if (s.role === "manager") {

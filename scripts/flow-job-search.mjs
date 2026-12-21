@@ -50,7 +50,7 @@ try {
   must(await links.count()===0,"no fabricated results "+tag);
   await page.getByRole("button",{name:"Показать все вакансии"}).click(); await input.waitFor(); must(await holds(input,""),"reset query "+tag);
   await page.getByRole("button",{name:"Фильтры",exact:true}).click(); await page.getByLabel("Город",{exact:true}).selectOption("Бурабай");
-  await page.getByRole("button",{name:"С проживанием",exact:true}).click(); await results.waitFor(); must(await links.count()>0,"advanced filters "+tag); await shot("filters"); await noOverflow();
+  await page.getByRole("button",{name:"С проживанием",exact:true}).click(); await links.first().waitFor({timeout:8000}); must(await links.count()>0,"advanced filters "+tag); await shot("filters"); await noOverflow();
   await page.getByRole("button",{name:"Убрать фильтры",exact:true}).click(); await page.getByRole("button",{name:"Фильтры",exact:true}).click();
   await page.getByRole("button",{name:"Стажировка",exact:true}).click();
   must(await holds(input,"Стажировка"),"click suggestion "+tag);

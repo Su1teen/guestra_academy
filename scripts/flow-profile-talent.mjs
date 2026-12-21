@@ -60,25 +60,26 @@ must(t.includes("Астана") && /подтверждённые навыки/i.
 await page.goto(BASE + "/careers"); await page.waitForTimeout(400); await shot("careers");
 must(page.url().includes("tab=inside") && (await text()).includes("Старший администратор Front Office"), "old /careers opens Talent → in my company");
 await page.getByRole("button", { name: "Откликнуться" }).first().click();
-must((await text()).includes("ждём ответа"), "employee applied under own name");
+must((await text()).includes("Отклик отправлен"), "employee applied under own name");
 
 // manager: inbox, hiring per requirement, hire with train-to-hire
 await role(/Руководитель/);
 await page.goto(BASE + "/"); await page.waitForTimeout(400); await shot("manager-home");
 t = await text();
-must(t.includes("Требует решения") && t.includes("Качество") && t.includes("Talent"), "manager inbox mixes review, quality, Talent");
+must(t.includes("Требует решения") && t.includes("Качество") && t.includes("Подбор"), "manager inbox mixes review, quality, hiring");
 await page.goto(BASE + "/talent?vacancy=vac-01&tab=compare"); await page.waitForTimeout(400); await shot("hiring");
 t = await text();
 must(t.includes("Требование роли") && t.includes("Не оценено"), "vacancy comparison per requirement");
 must(!/\b\d{3}\s*\/\s*1000\b/.test(t), "no 0–1000 rating in hiring");
 await page.goto(BASE + "/talent/candidate/cand-01?vacancy=vac-01"); await page.waitForTimeout(300);
-for (let i = 0; i < 6; i++) {
-  const btn = page.getByRole("button", { name: /^Этап «|^Оформить приём/ });
-  if (!(await btn.count())) break;
-  const label = await btn.innerText();
-  await btn.click(); await page.waitForTimeout(150);
-  if (/Интервью/.test(label)) { await page.getByRole("dialog").getByRole("button", { name: "Отметить" }).click(); await page.waitForTimeout(150); }
-  if (/Оформить/.test(label)) { await shot("hire-dialog", false); await page.getByRole("dialog").getByRole("button", { name: "Принять на работу" }).click(); await page.waitForTimeout(400); break; }
+const dialog = page.getByRole("dialog");
+const first = page.locator("main").getByRole("button", { name: /^(Позвать на интервью|Назначить интервью|Отметить время|Сделать предложение|Отметить согласие|Оформить приём)$/ });
+for (let i = 0; i < 8 && !page.url().includes("/business/people/"); i++) {
+  const label = (await first.first().innerText()).trim();
+  await first.first().click(); await page.waitForTimeout(250);
+  const submit = { "Позвать на интервью": "Отправить приглашение", "Назначить интервью": "Отправить приглашение", "Отметить время": "Сохранить", "Сделать предложение": "Отправить предложение", "Оформить приём": "Принять на работу" }[label];
+  if (submit) { if (label === "Оформить приём") await shot("hire-dialog", false); await dialog.getByRole("button", { name: submit }).click(); await page.waitForTimeout(350); }
+  if (await dialog.getByText("Взаимный интерес").count()) { await page.keyboard.press("Escape"); await page.waitForTimeout(150); }
 }
 t = await text();
 must(page.url().includes("/business/people/") && t.includes("адаптация"), "hired candidate becomes an onboarding employee");

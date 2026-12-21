@@ -24,8 +24,11 @@ import {
 } from "@/engine/talent";
 import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { EvidenceMark } from "../careers/CareersPage";
+import { similarVacancies } from "@/engine/pipeline";
+import { ApplicationTrack } from "./ApplicationTrack";
 import { useApply } from "./MatchFeed";
-import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf, vacancyPhotos } from "./ui";
+import { VacancyBody } from "./VacancyBody";
+import { EmployerMark, MatchDialog, PerkList, StateTag, VacancyTile, useSelf, vacancyPhotos } from "./ui";
 
 const BackLink = ({
   to,
@@ -65,6 +68,7 @@ export function VacancyPage() {
     );
   const c = vacancyCard(v, self, s.applications);
   const e = c.employer;
+  const similar = similarVacancies(v, s.vacancies.filter((x) => !self.talent.excludedEmployerIds.includes(x.employerId)));
   const hidden = self.talent.excludedEmployerIds.includes(e.id) && !v.internal;
   const doAct = (a: "saved" | "undo" | "declined") => act("candidate", v.id, self.id, a);
 
@@ -109,19 +113,13 @@ export function VacancyPage() {
             </div>
           </Gallery>
 
+          {c.app && c.state !== "saved" && c.state !== "skipped" && c.state !== "none" && c.state !== "incoming" && (
+            <Panel className="p-5 md:p-6"><ApplicationTrack app={c.app} /></Panel>
+          )}
+          <VacancyBody v={v} />
           <section>
-            <p className="max-w-[70ch] text-[16px] leading-relaxed text-ink">
-              {v.summary}
-            </p>
-            <div className="mt-4">
-              <PerkList
-                perks={v.perks}
-                highlight={[
-                  ...self.talent.mustHave,
-                  ...self.talent.niceToHave,
-                ].filter((p) => v.perks.includes(p))}
-              />
-            </div>
+            <h2 className="mb-2.5 text-[19px] font-bold text-ink">Компания даёт</h2>
+            <PerkList perks={v.perks} highlight={[...self.talent.mustHave, ...self.talent.niceToHave].filter((p) => v.perks.includes(p))} />
           </section>
 
           <section aria-labelledby="cond-t">
@@ -206,6 +204,15 @@ export function VacancyPage() {
               )}
             </div>
           </details>
+          )}
+
+          {similar.length > 0 && (
+            <section aria-labelledby="sim-t">
+              <h2 id="sim-t" className="mb-3 text-[19px] font-bold text-ink">Похожие вакансии</h2>
+              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {similar.map((x) => <VacancyTile key={x.id} c={vacancyCard(x, self, s.applications)} />)}
+              </ul>
+            </section>
           )}
         </div>
 
