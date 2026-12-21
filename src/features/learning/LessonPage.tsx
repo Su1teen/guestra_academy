@@ -209,7 +209,14 @@ export function LessonPage() {
             ))}
           </div>
 
-          <ComprehensionCheck lessonId={lesson.id} />
+          {isLearner && <section className="mt-8 rounded-[24px] bg-surface p-4 shadow-card" aria-label="Coach по этому уроку">
+            <p className="text-[15px] font-bold text-ink">Coach · этот урок</p>
+            <p className="mt-1 text-[13.5px] text-ink-muted">Разбери материал в своём темпе.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[["Главное за минуту", "Коротко о материале"], ["Как закрепить?", "Как закрепить материал?"], ["Что дальше?", "Что дальше?"]].map(([label, ask]) => <Link key={ask} to={"/guide?lesson=" + encodeURIComponent(lesson.id) + "&ask=" + encodeURIComponent(ask)} className="inline-flex min-h-10 items-center rounded-full bg-surface-muted px-3.5 text-[13.5px] font-semibold text-ink hover:bg-accent-soft">{label} <ArrowRight className="ml-2 size-4" aria-hidden /></Link>)}
+            </div>
+          </section>}
+          <ComprehensionCheck key={lesson.id} lessonId={lesson.id} />
 
           {/* Completion */}
           {isLearner && (

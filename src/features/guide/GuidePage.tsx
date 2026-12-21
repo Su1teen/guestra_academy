@@ -22,8 +22,13 @@ import { useApp } from "@/store/store";
 import { cx } from "@/ui/primitives";
 import { Drawer } from "@/ui/dialog";
 import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
-import { TOPICS, greeting, nudge, reply, threadTitle, type GuideBlock, type GuideMsg, type GuideThread } from "@/engine/guide";
+import { TOPICS, greeting, nudge, threadTitle, type GuideBlock, type GuideMsg, type GuideThread } from "@/engine/guide";
 import { newId, useGuide } from "./guideStore";
+import { contextualReply } from "./contextualReply";
+import { usePath } from "../path/pathStore";
+import { CoachMemory } from "./CoachMemory";
+import { useRhythm } from "../rhythm/rhythmStore";
+import { solvedSpheres } from "@/engine/today";
 
 /*
  * Navigator — the student's career guide (docs/handoff/PHASE-8.md).
@@ -50,6 +55,7 @@ export function GuidePage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const s = useApp();
+  const path = usePath();
   const threads = useGuide((g) => g.threads);
   const create = useGuide((g) => g.create);
   const push = useGuide((g) => g.push);
@@ -58,8 +64,8 @@ export function GuidePage() {
   const [typing, setTyping] = useState<{ msgId: string; chars: number; total: number } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const busy = mood !== "idle";
-  const [params, setParams] = useSearchParams();
-  const asked = useRef(false);
+  const [params] = useSearchParams();
+  const asked = useRef("");
 
   // an unknown id (deleted thread) falls back to a fresh start
   useEffect(() => {
@@ -70,15 +76,16 @@ export function GuidePage() {
     const textIn = input.trim();
     if (!textIn || busy) return;
     let tid = thread?.id;
-    const r = reply(s, thread, textIn);
+    const context = thread?.context ?? (params.get("lesson") ? { lessonId: params.get("lesson")! } : undefined);
+    const r = contextualReply(s, path, thread, textIn, context, { caseSpheres: solvedSpheres(useRhythm.getState().cases) });
     if (!tid) {
-      tid = create(r.topic, threadTitle(r.topic, textIn));
+      tid = create(r.topic, context?.lessonId ? "Урок · " + (s.lessons.find((l) => l.id === context.lessonId)?.title ?? "Материал") : threadTitle(r.topic, textIn), context);
       navigate(`/guide/${tid}`, { replace: !!id });
     }
     push(tid, { id: newId("m"), from: "me", at: now(), blocks: [{ kind: "text", text: textIn }] });
     const total = r.blocks.reduce((n, b) => n + (b.kind === "text" ? b.text.length : 24), 0);
     const msg: GuideMsg = { id: newId("m"), from: "guide", at: now(), blocks: r.blocks };
-    const patch = { flow: r.flow ?? null, ...(thread && thread.topic === "free" && r.topic !== "free" ? { topic: r.topic, title: threadTitle(r.topic, textIn) } : {}) };
+    const patch = { flow: r.flow ?? null, ...(thread && thread.topic === "free" && r.topic !== "free" ? { topic: r.topic, title: thread.context || thread.title.startsWith("Coach ·") ? thread.title : threadTitle(r.topic, textIn) } : {}) };
     if (reduced()) {
       push(tid, msg, patch);
       return;
@@ -95,9 +102,10 @@ export function GuidePage() {
   // /guide?ask=… starts a conversation with that question (links from other pages)
   useEffect(() => {
     const ask = params.get("ask");
-    if (!ask || asked.current || id) return;
-    asked.current = true;
-    setParams({}, { replace: true });
+    if (!ask || id) { asked.current = ""; return; }
+    const key = params.toString();
+    if (asked.current === key) return;
+    asked.current = key;
     send(ask);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, id]);
@@ -123,10 +131,11 @@ export function GuidePage() {
       </aside>
 
       <div className="mx-auto w-full max-w-[760px]">
+        {!thread && <CoachMemory context="guide" className="mb-4" />}
         {thread ? (
           <Conversation thread={thread} mood={mood} typing={typing} onSend={send} onHistory={() => setHistoryOpen(true)} busy={busy} />
         ) : (
-          <Welcome mood={mood} onSend={send} onHistory={() => setHistoryOpen(true)} hasHistory={threads.length > 0} greet={greeting(s)} nudge={nudge(s)} />
+          <Welcome mood={mood} onSend={send} onHistory={() => setHistoryOpen(true)} hasHistory={threads.length > 0} greet={greeting(s)} nudge={path.active.length ? { label: "Продолжим твой путь?", send: "Что мне делать дальше?" } : nudge(s)} />
         )}
       </div>
 
@@ -183,7 +192,7 @@ function Welcome({
       </div>
 
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {TOPICS.slice(0, 6).map((t, i) => {
+        {TOPICS.slice(0, 3).map((t, i) => {
           const Icon = ICON[t.id];
           return (
             <li key={t.id} className="anim-card-in" style={{ animationDelay: `${i * 40}ms` }}>
@@ -202,22 +211,13 @@ function Welcome({
           );
         })}
       </ul>
-      <button
-        type="button"
-        onClick={() => onSend(TOPICS[7].send)}
-        className="group mt-2 flex w-full items-center gap-3 overflow-hidden rounded-[20px] bg-surface p-2 pr-4 text-left shadow-card transition-transform hover:-translate-y-0.5 sm:rounded-[22px]"
-      >
-        <img src="/assets/rixos/brand-sea.webp" alt="" className="h-12 w-16 shrink-0 rounded-[14px] object-cover sm:h-14 sm:w-20" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-semibold leading-tight text-ink">{TOPICS[7].label}</span>
-          <span className="block truncate text-[12.5px] text-ink-subtle">{TOPICS[7].hint}</span>
-        </span>
-        <ArrowRight className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </button>
-      <button type="button" onClick={() => onSend(TOPICS[6].send)} className="mx-auto mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink">
-        <Wind className="size-4" aria-hidden />
-        Волнуюсь — помоги успокоиться
-      </button>
+      <details className="mt-2 rounded-[20px] bg-surface px-4 py-3 shadow-card">
+        <summary className="cursor-pointer text-[14px] font-semibold text-ink">Ещё темы</summary>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {TOPICS.slice(3).map((t) => <button key={t.id} type="button" onClick={() => onSend(t.send)} className="rounded-full bg-surface-muted px-3 py-2 text-[13.5px] font-semibold text-ink">{t.label}</button>)}
+        </div>
+      </details>
+
 
       <Composer onSend={onSend} busy={mood !== "idle"} sticky={false} />
     </div>

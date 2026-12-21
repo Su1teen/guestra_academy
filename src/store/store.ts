@@ -123,6 +123,17 @@ export function nowISO() {
   return `${DEMO_TODAY}T${hh}:${mm}:${ss}`;
 }
 
+/** The virtual clock can be earlier than fixture messages (especially in the morning).
+ * Read cursors cover the entire visible thread, and newly sent messages follow its latest cursor. */
+function conversationTimestamp(s: DataState, appId: string, next: boolean): string {
+  const app = s.applications.find((a) => a.id === appId);
+  const current = nowISO();
+  const latest = [app?.readAt?.candidate ?? "", app?.readAt?.employer ?? "", ...s.messages.filter((m) => m.appId === appId).map((m) => m.at)].sort().at(-1) ?? "";
+  if (current > latest) return current;
+  if (!next) return latest;
+  return new Date(new Date(latest.slice(0, 19) + "Z").getTime() + 1000).toISOString().slice(0, 19);
+}
+
 export function initialData(): DataState {
   const seed = buildSeed();
   return {
@@ -487,7 +498,7 @@ export const useApp = create<AppState>()(
         },
 
         sendMessage: (appId, from, msg) => {
-          const at = nowISO();
+          const at = conversationTimestamp(get(), appId, true);
           set((s) => ({
             messages: [...s.messages, { id: `msg-${s.counter}-${s.messages.length}`, appId, from, at, ...msg }],
             applications: s.applications.map((a) => (a.id === appId ? { ...a, updatedAt: at, readAt: { ...a.readAt, [from]: at } } : a)),
@@ -496,7 +507,7 @@ export const useApp = create<AppState>()(
         },
 
         markRead: (appId, side) =>
-          set((s) => ({ applications: s.applications.map((a) => (a.id === appId ? { ...a, readAt: { ...a.readAt, [side]: nowISO() } } : a)) })),
+          set((s) => ({ applications: s.applications.map((a) => (a.id === appId ? { ...a, readAt: { ...a.readAt, [side]: conversationTimestamp(s, appId, false) } } : a)) })),
 
         closeConversation: (appId, by) => {
           const at = nowISO();

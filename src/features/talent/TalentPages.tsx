@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Gallery } from "@/ui/Gallery";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import {
   ArrowLeft,
   Bookmark,
@@ -46,6 +46,9 @@ const BackLink = ({
 /** Full vacancy for the candidate: conditions against own requirements, role requirements against own evidence. */
 export function VacancyPage() {
   const { id = "" } = useParams();
+  const location = useLocation();
+  const fromSearch = (location.state as { fromSearch?: string } | null)?.fromSearch;
+  const backToSearch = typeof fromSearch === "string" && (fromSearch === "/talent" || fromSearch.startsWith("/talent?")) ? fromSearch : "/talent?tab=all";
   const s = useApp();
   const act = useApp((x) => x.talentAct);
   const self = useSelf();
@@ -69,7 +72,7 @@ export function VacancyPage() {
 
   return (
     <div className="animate-in">
-      <BackLink to="/talent?tab=all">Вакансии</BackLink>
+      <BackLink to={backToSearch}>{fromSearch ? "Результаты поиска" : "Вакансии"}</BackLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-7">
           <Gallery photos={vacancyPhotos(v, e)} rounded="rounded-[28px]" className="min-h-[420px] md:min-h-[480px]">

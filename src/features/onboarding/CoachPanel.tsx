@@ -4,14 +4,18 @@ import { ArrowUp, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { cx } from "@/ui/primitives";
 import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
-import { ONB_CHIPS, TOPICS, reply, type GuideMsg, type GuideThread } from "@/engine/guide";
-import { newId } from "../guide/guideStore";
+import { ONB_CHIPS, TOPICS, type GuideContext, type GuideMsg } from "@/engine/guide";
+import { newId, useGuide } from "../guide/guideStore";
+import { usePath } from "../path/pathStore";
+import { contextualReply } from "../guide/contextualReply";
+import { useRhythm } from "../rhythm/rhythmStore";
+import { solvedSpheres } from "@/engine/today";
 import { GuideAnswer } from "../guide/GuidePage";
 
 /*
  * Coach next to the onboarding page: the same answers as /guide, but in a small chat that stays
  * beside the content (desktop) or in a sheet (phone). The orb thinks and «speaks» like in the full chat.
- * The conversation lives only while the page is open: the full history is in /guide.
+ * Conversations share the private persisted history with /guide.
  */
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,41 +39,48 @@ const hello = (mode: CoachMode): GuideMsg => ({
 
 export type CoachChat = ReturnType<typeof useCoachChat>;
 
-/** The conversation lives in the page, so it survives opening and closing the sheet. */
-export function useCoachChat(mode: CoachMode = "onboard") {
+/** The same private thread opens in the full chat, even after reload. */
+export function useCoachChat(mode: CoachMode = "onboard", context?: GuideContext) {
   const s = useApp();
-  // the thread carries the running flow (interview, orientation) from one answer to the next
-  const threadRef = useRef<GuideThread>({ id: "quick", title: "Coach", topic: mode === "onboard" ? "onboard" : "free", updatedAt: "", msgs: [] });
-  const [msgs, setMsgs] = useState<GuideMsg[]>(() => [hello(mode)]);
+  const path = usePath();
+  const title = context?.lessonId ? "Coach · " + (s.lessons.find((l) => l.id === context.lessonId)?.title ?? context.lessonId) : context?.examId ? "Coach · проверка " + context.examId : mode === "onboard" ? "Coach · знакомство с Rixos" : "Coach · быстрый чат";
+  const thread = useGuide((g) => g.threads.find((t) => t.title === title && t.context?.lessonId === context?.lessonId && t.context?.examId === context?.examId));
   const [mood, setMood] = useState<OrbMood>("idle");
   const [typing, setTyping] = useState<{ msgId: string; chars: number; total: number } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
   const busy = mood !== "idle";
+  const initial = context?.lessonId ? { ...hello(mode), blocks: [{ kind: "text" as const, text: "Разберём этот урок вместе. Могу выделить главное или предложить практику." }, {kind:"chips" as const,items:[{label:"Главное",send:"Коротко о материале"},{label:"Как закрепить?",send:"Как закрепить материал?"}]}] } : context?.examId ? { ...hello(mode), blocks: [{kind:"text" as const,text:"Во время проверки помогу с навигацией и правилами, но не с ответами."}] } : hello(mode);
+  const msgs = [initial, ...(thread?.msgs ?? [])].filter((m) => mood !== "thinking" || m.id !== typing?.msgId);
   const last = [...msgs].reverse().find((m) => m.from === "guide");
+
+  useEffect(() => {
+    setMood("idle");
+    setTyping(null);
+    return () => window.clearTimeout(timer.current);
+  }, [title]);
 
   const send = (input: string) => {
     const t = input.trim();
     if (!t || busy) return;
-    const r = reply(s, threadRef.current, t);
-    threadRef.current = { ...threadRef.current, flow: r.flow, topic: mode === "onboard" || r.topic !== "free" ? r.topic : threadRef.current.topic };
-    const me: GuideMsg = { id: newId("m"), from: "me", at: "", blocks: [{ kind: "text", text: t }] };
-    const msg: GuideMsg = { id: newId("m"), from: "guide", at: "", blocks: r.blocks };
+    const g = useGuide.getState();
+    const tid = thread?.id ?? g.create(mode === "onboard" ? "onboard" : "free", title, context);
+    const current = g.threads.find((x) => x.id === tid) ?? useGuide.getState().threads.find((x) => x.id === tid);
+    const r = contextualReply(s, path, current, t, context, { caseSpheres: solvedSpheres(useRhythm.getState().cases) });
+    const at = new Date().toISOString();
+    const me: GuideMsg = { id: newId("m"), from: "me", at, blocks: [{ kind: "text", text: t }] };
+    const msg: GuideMsg = { id: newId("m"), from: "guide", at, blocks: r.blocks };
     const total = r.blocks.reduce((n, b) => n + (b.kind === "text" ? b.text.length : 24), 0);
-    setMsgs((x) => [...x, me]);
-    if (reduced()) {
-      setMsgs((x) => [...x, msg]);
-      return;
-    }
+    g.push(tid, me);
+    g.push(tid, msg, { flow: r.flow ?? null, topic: mode === "onboard" ? "onboard" : r.topic });
+    if (reduced()) return;
     setMood("thinking");
-    window.setTimeout(() => {
-      setMsgs((x) => [...x, msg]);
-      setMood("speaking");
-      setTyping({ msgId: msg.id, chars: 0, total });
-    }, 600);
+    setTyping({ msgId: msg.id, chars: 0, total });
+    timer.current = window.setTimeout(() => setMood("speaking"), 600);
   };
 
   // reveal the answer at a speaking pace, then settle
   useEffect(() => {
-    if (!typing) return;
+    if (!typing || mood !== "speaking") return;
     if (typing.chars >= typing.total) {
       setTyping(null);
       setMood("idle");
@@ -77,9 +88,9 @@ export function useCoachChat(mode: CoachMode = "onboard") {
     }
     const t = window.setTimeout(() => setTyping((x) => x && { ...x, chars: Math.min(x.total, x.chars + 6) }), 16);
     return () => window.clearTimeout(t);
-  }, [typing]);
+  }, [typing, mood]);
 
-  return { mode, msgs, mood, typing, busy, last, send };
+  return { mode, msgs, mood, typing, busy, last, send, threadId: thread?.id };
 }
 
 export function CoachPanel({ chat, onClose, className, fullHref }: { chat: CoachChat; onClose?: () => void; className?: string; fullHref?: string }) {
@@ -108,7 +119,7 @@ export function CoachPanel({ chat, onClose, className, fullHref }: { chat: Coach
           </p>
         </div>
         {fullHref && (
-          <Link to={fullHref} onClick={onClose} className="hidden h-9 items-center rounded-full bg-surface-muted px-3.5 text-[13px] font-semibold text-ink hover:bg-accent hover:text-accent-ink sm:inline-flex">
+          <Link to={chat.threadId ? "/guide/" + chat.threadId : fullHref} onClick={onClose} className="inline-flex h-9 items-center rounded-full bg-surface-muted px-3 text-[12.5px] font-semibold text-ink hover:bg-accent hover:text-accent-ink">
             Открыть чат
           </Link>
         )}

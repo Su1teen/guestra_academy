@@ -76,6 +76,7 @@ const router = createBrowserRouter([
   { path: "/today", lazy: page(() => import("@/features/rhythm/TodayPage"), "TodayPage") },
   { path: "/recap/:key", lazy: page(() => import("@/features/recap/RecapPage"), "RecapPage") },
   { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
+  { path: "/discover/:level", lazy: page(() => import("@/features/discover/LevelPage"), "LevelPage") },
   {
     element: <Layout />,
     hydrateFallbackElement: (
@@ -103,6 +104,7 @@ const router = createBrowserRouter([
       { path: "/rhythm", lazy: page(() => import("@/features/rhythm/RhythmPage"), "RhythmPage") },
       { path: "/progress", lazy: page(() => import("@/features/progress/ProgressPage"), "ProgressPage") },
       { path: "/friends", lazy: page(() => import("@/features/friends/FriendsPage"), "FriendsPage") },
+      { path: "/discover", lazy: page(() => import("@/features/discover/DiscoverPage"), "DiscoverPage") },
       { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
       { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },

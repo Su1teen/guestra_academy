@@ -4,6 +4,7 @@ import { useApp } from "@/store/store";
 import { organization, staff } from "@/data/org";
 import { Button, ButtonLink, PageHeader, Panel } from "@/ui/primitives";
 import { ConfirmDialog } from "@/ui/dialog";
+import { RESET_LIST, resetAll } from "@/features/discover/resetAll";
 import { ROLE_LABEL } from "@/ui/nav";
 import type { DemoRole } from "@/domain/types";
 import { AppearanceControls } from "@/ui/AppShell";
@@ -12,6 +13,7 @@ export function SettingsPage() {
   const s = useApp();
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
+  const [wipe, setWipe] = useState(false);
   return (
     <div className="animate-in max-w-[760px]">
       <PageHeader title="Настройки" />
@@ -37,6 +39,29 @@ export function SettingsPage() {
           </div>
         </Panel>
       )}
+
+      {s.role === "learner" && (
+        <Panel className="mb-6 p-5 md:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-[16px] font-bold">Начать с нуля</h2>
+              <p className="mt-1 text-[14px] text-ink-muted">Пройти знакомство и все уровни заново, как в первый раз.</p>
+            </div>
+            <Button variant="danger" icon={RotateCcw} onClick={() => setWipe(true)} className="shrink-0">
+              Начать с нуля
+            </Button>
+          </div>
+        </Panel>
+      )}
+      <ConfirmDialog
+        open={wipe}
+        onOpenChange={setWipe}
+        title="Начать с нуля?"
+        description={`Удалится с этого устройства: ${RESET_LIST.join("; ").toLowerCase()}. Вернуть не получится.`}
+        confirmLabel="Стереть и начать"
+        danger
+        onConfirm={resetAll}
+      />
 
       <Panel className="p-5 md:p-6">
         <h2 className="text-[16px] font-bold">Рабочее пространство</h2>

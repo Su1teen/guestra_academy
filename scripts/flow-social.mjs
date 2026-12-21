@@ -184,6 +184,7 @@ async function journey(tag, opts) {
 
   // Duo card on «Для тебя»
   await go("/");
+  await p.getByText("Мой ритм и друзья", { exact: true }).click();
   must(await p.getByRole("link", { name: /^Дуэт с Айгерим/ }).isVisible(), `${tag}: duo on «Для тебя»`);
   await shot("11-foryou-duo");
 

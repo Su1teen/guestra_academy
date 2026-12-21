@@ -8,8 +8,9 @@ import { activeAssignments, examAvailability, examStatusFor, programById } from 
 import { formatScore } from "@/engine/rubric";
 import { EmptyState, PageHeader, Panel, StatusLabel, cx } from "@/ui/primitives";
 import { dueLabel, fmtDateTime, plural } from "@/ui/format";
+import { LearningNav } from "../learning/LearningNav";
 
-export function AssessmentList() {
+export function AssessmentList({ embedded = false }: { embedded?: boolean } = {}) {
   const s = useApp();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") ?? "available";
@@ -49,8 +50,10 @@ export function AssessmentList() {
 
   return (
     <div className="animate-in mx-auto max-w-[1180px]">
-      <PageHeader title="Экзамены" description="Проверка знаний, практические экзамены и аттестация для получения сертификатов." />
-      <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
+      {!embedded && <PageHeader title="Экзамены" description="Проверка знаний, практические экзамены и аттестация для получения сертификатов." />}
+      {s.role === "learner" && !embedded && <LearningNav selected="checks" />}
+      {embedded && <p className="mb-4 text-[14px] text-ink-muted">Проверки знаний и экзамены для получения сертификатов.</p>}
+      <Tabs.Root value={tab} onValueChange={(v) => setParams({ ...(embedded ? { view: "checks" } : {}), tab: v }, { replace: true })}>
         <Tabs.List className="mb-5 no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Экзамены">
           <Tabs.Trigger value="available" className={tabCls}>
             Доступные

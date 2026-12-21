@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { GuideFlow, GuideMsg, GuideThread, GuideTopic } from "@/engine/guide";
+import type { GuideContext, GuideFlow, GuideMsg, GuideThread, GuideTopic } from "@/engine/guide";
 
 /**
  * Navigator chat history. Kept apart from the business store: conversations are the
@@ -8,7 +8,7 @@ import type { GuideFlow, GuideMsg, GuideThread, GuideTopic } from "@/engine/guid
  */
 interface GuideState {
   threads: GuideThread[];
-  create: (topic: GuideTopic, title: string) => string;
+  create: (topic: GuideTopic, title: string, context?: GuideContext) => string;
   push: (id: string, msg: GuideMsg, patch?: { topic?: GuideTopic; title?: string; flow?: GuideFlow | null }) => void;
   remove: (id: string) => void;
   clear: () => void;
@@ -21,9 +21,9 @@ export const useGuide = create<GuideState>()(
   persist(
     (set) => ({
       threads: [],
-      create: (topic, title) => {
+      create: (topic, title, context) => {
         const id = newId("g");
-        set((s) => ({ threads: [{ id, title, topic, updatedAt: new Date().toISOString(), msgs: [] }, ...s.threads] }));
+        set((s) => ({ threads: [{ id, title, topic, updatedAt: new Date().toISOString(), msgs: [], context }, ...s.threads] }));
         return id;
       },
       push: (id, msg, patch) =>

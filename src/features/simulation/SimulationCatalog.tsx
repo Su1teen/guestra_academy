@@ -7,6 +7,7 @@ import { finishedRuns } from "@/engine/derive";
 import { formatScore } from "@/engine/rubric";
 import type { Simulation } from "@/domain/types";
 import { PageHeader, cx } from "@/ui/primitives";
+import { LearningNav } from "../learning/LearningNav";
 
 export const PHOTO: Record<string, string> = {
   S01: "/assets/articles/03-guest-complaint.webp",
@@ -19,7 +20,7 @@ export const PHOTO: Record<string, string> = {
 };
 
 /** Practice: one card per situation — photo, what happens, how long, last result. */
-export function SimulationCatalog() {
+export function SimulationCatalog({ embedded = false }: { embedded?: boolean } = {}) {
   const s = useApp();
   const isLearner = s.role === "learner";
   const last = (id: string) => finishedRuns(s, LEARNER_ID, id).pop();
@@ -35,7 +36,9 @@ export function SimulationCatalog() {
 
   return (
     <div className="animate-in">
-      <PageHeader title="Практика" description="Реальные ситуации смены. Ошибаться здесь можно." />
+      {!embedded && <PageHeader title="Практика" description="Реальные ситуации смены. Ошибаться здесь можно." />}
+      {isLearner && !embedded && <LearningNav selected="practice" />}
+      {embedded && <p className="mb-4 text-[14px] text-ink-muted">Реальные ситуации смены. Ошибаться здесь можно.</p>}
 
       <Link to={`/simulation/${hero.id}`} className="group relative mb-8 block min-h-[420px] overflow-hidden rounded-[32px] bg-video-bg md:min-h-[460px]">
         <img src={PHOTO[hero.id]} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />

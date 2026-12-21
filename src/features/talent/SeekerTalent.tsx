@@ -1,23 +1,31 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useMemo, useRef, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   ChevronRight,
   EyeOff,
   MessageCircle,
   Search,
+  SlidersHorizontal,
+  X,
   Undo2,
 } from "@/ui/icons";
 import { useApp } from "@/store/store";
+import { CoachMemory } from "../guide/CoachMemory";
 import { employerById, employers } from "@/data/hiring";
+import { usePath } from "../path/pathStore";
+import { roleById } from "@/data/paths";
 import type { Employer } from "@/domain/types";
 import {
+  EMPLOYMENT_LABEL,
+  PERK_LABEL,
   SEARCH_STATUS,
   fmtSalary,
   unreadCount,
   vacancyCard,
   type VacancyCard,
 } from "@/engine/talent";
+import { parseVacancySearch, searchVacancies, SEARCH_DEPARTMENTS, type VacancySearch } from "@/engine/vacancySearch";
 import { Button, EmptyState, cx } from "@/ui/primitives";
 import { fmtDate, plural } from "@/ui/format";
 import { InternalCareers } from "../careers/CareersPage";
@@ -69,7 +77,7 @@ export function SeekerTalent() {
   const [params, setParams] = useSearchParams();
   const raw = params.get("tab");
   const tab = !raw || raw === "discover" ? "all" : raw;
-  const setTab = (v: string) => setParams(v === "all" ? {} : { tab: v }, { replace: true });
+  const setTab = (v: string) => setParams((previous) => { const next = new URLSearchParams(previous); if (v === "all") next.delete("tab"); else next.set("tab", v); return next; }, { replace: true });
   const [toast, setToast] = useState<Toast>(null);
   const [match, setMatch] = useState<{
     appId: string;
@@ -345,14 +353,6 @@ function ChatRow({ c }: { c: VacancyCard }) {
   );
 }
 
-const DEPTS: { id: string; label: string }[] = [
-  { id: "fo", label: "Ресепшн и гости" },
-  { id: "fb", label: "Рестораны и бары" },
-  { id: "hk", label: "Хаускипинг" },
-  { id: "res", label: "Бронирование" },
-  { id: "ops", label: "Менеджмент" },
-];
-
 function Row({ title, hint, cards }: { title: string; hint?: string; cards: VacancyCard[] }) {
   if (cards.length < 2) return null;
   return (
@@ -376,7 +376,7 @@ function Featured({ c }: { c: VacancyCard }) {
     <Link to={`/talent/vacancy/${v.id}`} className="group relative mb-2 block h-[260px] overflow-hidden rounded-[28px] bg-video-bg md:h-[300px]">
       <img src={v.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
       <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden />
-      <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-ink">Лучше всего подходит тебе</span>
+      <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-ink">По твоим условиям</span>
       <span className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white">
         <span className="min-w-0">
           <span className="block truncate text-[13.5px] text-white/80">{c.employer.name}</span>
@@ -396,122 +396,146 @@ function Featured({ c }: { c: VacancyCard }) {
 }
 
 function AllVacancies({ cards }: { cards: VacancyCard[] }) {
-  const [q, setQ] = useState("");
-  const [city, setCity] = useState("");
-  const [dept, setDept] = useState("");
-  const [housing, setHousing] = useState(false);
-  const [intern, setIntern] = useState(false);
-  const [onlyFit, setOnlyFit] = useState(false);
-  const cities = [...new Set(cards.map((c) => c.vacancy.city))];
+  const [params, setParams] = useSearchParams();
+  const q = params.get("q") ?? "";
+  const city = params.get("city") ?? "";
+  const dept = params.get("dept") ?? "";
+  const housing = params.get("housing") === "1";
+  const intern = params.get("intern") === "1";
+  const onlyFit = params.get("fit") === "1";
+  const update = (values: Record<string, string>) => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      for (const [key, value] of Object.entries(values)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      return next;
+    }, { replace: true });
+  };
+  const reset = () => update({ q: "", city: "", dept: "", housing: "", intern: "", fit: "" });
+  const cities = [...new Set(cards.filter((c) => c.vacancy.status === "open").map((c) => c.vacancy.city))].sort((a, b) => a.localeCompare(b, "ru"));
   const open = cards.filter((c) => c.vacancy.status === "open");
-  const filtering = !!(q.trim() || city || dept || housing || intern || onlyFit);
-  const list = cards
-    .filter((c) => c.vacancy.status === "open" || c.app)
-    .filter(
-      (c) =>
-        !q.trim() ||
-        `${c.vacancy.title} ${c.employer.name} ${c.vacancy.summary}`
-          .toLowerCase()
-          .includes(q.trim().toLowerCase()),
-    )
-    .filter((c) => !city || c.vacancy.city === city)
-    .filter((c) => !dept || c.vacancy.departmentId === dept)
-    .filter((c) => !housing || c.vacancy.perks.includes("housing"))
-    .filter((c) => !intern || c.vacancy.employment === "internship")
-    .filter((c) => !onlyFit || c.cond.misses.length === 0)
-    .sort(
-      (a, b) =>
-        Number(a.vacancy.status !== "open") -
-          Number(b.vacancy.status !== "open") ||
-        b.vacancy.openedAt.localeCompare(a.vacancy.openedAt),
-    );
+  const query = useMemo(() => parseVacancySearch(q), [q]);
+  const extraCount = Number(!!city) + Number(!!dept) + Number(housing) + Number(intern) + Number(onlyFit);
+  const filtering = !!(q.trim() || extraCount);
+  const eligible = filtering ? searchVacancies(cards, query) : [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt));
+  const list = eligible.filter((c) =>
+    (!city || c.vacancy.city === city) &&
+    (!dept || c.vacancy.departmentId === dept) &&
+    (!housing || c.vacancy.perks.includes("housing")) &&
+    (!intern || c.vacancy.employment === "internship") &&
+    (!onlyFit || c.cond.misses.length === 0)
+  );
 
-  // collections: a few ways in for someone who does not know yet what to type
+  // Suggestions are generated from the available catalog, not fictional popular searches.
+  const activeRole = usePath((p) => p.active[0]);
+  const roleQuery = activeRole ? roleById[activeRole]?.title.split(" и ")[0] : undefined;
+  const personalExample = roleQuery && searchVacancies(open, parseVacancySearch(roleQuery)).length > 0 ? roleQuery : undefined;
+  const examples = [...new Set([personalExample, "Стажировка", "Работа с жильём", "Ресепшн 2/2", "Ресторан", "Работа в Астане", "Без опыта"].filter((example): example is string => !!example))]
+    .filter((example) => searchVacancies(open, parseVacancySearch(example)).length > 0)
+    .slice(0, 4);
   const fresh = [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt));
   const freshest = fresh[0]?.vacancy.openedAt ?? "";
   const best = [...open]
     .filter((c) => c.state === "none" || c.state === "incoming")
     .sort((a, b) => b.cond.met / b.cond.total - a.cond.met / a.cond.total || b.vacancy.salaryMax - a.vacancy.salaryMax)[0];
   const rows = [
-    { title: "Новые за последние дни", cards: fresh.filter((c) => c.vacancy.openedAt >= shiftDays(freshest, -2)).slice(0, 8) },
-    { title: "Без опыта: стажировки и подработка", cards: open.filter((c) => c.vacancy.trains && c.vacancy.employment !== "full") },
-    { title: "С жильём и питанием", cards: open.filter((c) => c.vacancy.perks.includes("housing")) },
-    { title: "Высокие зарплаты", cards: [...open].sort((a, b) => b.vacancy.salaryMax - a.vacancy.salaryMax).slice(0, 6) },
+    { title: "Новые вакансии", cards: fresh.filter((c) => c.vacancy.openedAt >= shiftDays(freshest, -2)).slice(0, 8) },
+    { title: "Готовы обучать", cards: open.filter((c) => c.vacancy.trains && c.vacancy.employment !== "full") },
+    { title: "С проживанием", cards: open.filter((c) => c.vacancy.perks.includes("housing")) },
   ];
-  const chip = (on: boolean) =>
-    cx(
-      "h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors",
-      on
-        ? "border-transparent bg-brand-900 text-on-brand"
-        : "border-transparent bg-surface-muted text-ink-muted hover:text-ink",
-    );
+  const chip = (on: boolean) => cx(
+    "inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-semibold transition-colors",
+    on ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink",
+  );
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [filtersOpen, setFiltersOpen] = useState(extraCount > 0);
+  const setQuery = (value: string) => update({ q: value });
+  const resultLabel = `${list.length} ${plural(list.length, "вакансия", "вакансии", "вакансий")}`;
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label className="relative w-full sm:max-w-[380px] sm:flex-1">
-          <span className="sr-only">Поиск по вакансиям</span>
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
-            aria-hidden
-          />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Должность или работодатель"
-            className="h-11 w-full rounded-full bg-surface pl-10 pr-4 text-[15px] text-ink shadow-card placeholder:text-ink-subtle"
-          />
-        </label>
-        <label className="sr-only" htmlFor="city-f">
-          Город
-        </label>
-        <select
-          id="city-f"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className="h-9 rounded-full border-0 bg-surface-muted px-3 text-[13.5px] font-semibold text-ink-muted"
-        >
-          <option value="">Все города</option>
-          {cities.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <button type="button" aria-pressed={onlyFit} className={chip(onlyFit)} onClick={() => setOnlyFit(!onlyFit)}>
-          Мои условия
-        </button>
-        <button type="button" aria-pressed={housing} className={chip(housing)} onClick={() => setHousing(!housing)}>
-          С проживанием
-        </button>
-        <button type="button" aria-pressed={intern} className={chip(intern)} onClick={() => setIntern(!intern)}>
-          Стажировки
-        </button>
-      </div>
-      <div role="group" aria-label="Направление" className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
-        {DEPTS.map((d) => (
-          <button key={d.id} type="button" aria-pressed={dept === d.id} className={chip(dept === d.id)} onClick={() => setDept(dept === d.id ? "" : d.id)}>
-            {d.label}
+      <section aria-label="Поиск вакансий" className="mb-6">
+        <form role="search" className="flex min-w-0 items-center gap-2" onSubmit={(e) => { e.preventDefault(); searchInput.current?.blur(); }}>
+          <div className="relative flex min-w-0 flex-1 items-center rounded-full bg-surface shadow-card focus-within:ring-2 focus-within:ring-brand-900/30">
+            <label htmlFor="vacancy-query" className="sr-only">Поиск по вакансиям</label>
+            <Search className="pointer-events-none ml-4 size-5 shrink-0 text-ink-subtle" aria-hidden />
+            <input
+              ref={searchInput}
+              id="vacancy-query"
+              type="search"
+              value={q}
+              onChange={(e) => setQuery(e.target.value)}
+              maxLength={180}
+              placeholder="Что ты ищешь?"
+              autoComplete="off"
+              className="h-14 w-full min-w-0 appearance-none rounded-full bg-transparent px-3 text-[15px] text-ink outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden"
+            />
+            {q && <button type="button" aria-label="Очистить поиск" onClick={() => { setQuery(""); searchInput.current?.focus(); }} className="mr-1.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"><X className="size-4.5" aria-hidden /></button>}
+          </div>
+          <button type="button" aria-expanded={filtersOpen} aria-controls="vacancy-filters" aria-label={extraCount ? "Фильтры, выбрано " + extraCount : "Фильтры"} onClick={() => setFiltersOpen(!filtersOpen)} className={cx("flex h-14 shrink-0 items-center justify-center gap-2 rounded-full px-4 font-semibold transition-colors", extraCount ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink")}>
+            <SlidersHorizontal className="size-5 shrink-0" aria-hidden />
+            <span className="hidden text-[14px] sm:inline">Фильтры</span>
+            {extraCount > 0 && <span className="text-[13px] tabular">{extraCount}</span>}
           </button>
-        ))}
-      </div>
+        </form>
+        {filtersOpen && <div id="vacancy-filters" className="mt-3 rounded-[22px] bg-surface p-4 shadow-card">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-muted">Город<select aria-label="Город" value={city} onChange={(e) => update({ city: e.target.value })} className="min-h-11 w-full rounded-[14px] border border-line bg-surface px-3 text-[14px] text-ink"><option value="">Все города</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+            <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-muted">Направление<select aria-label="Направление" value={dept} onChange={(e) => update({ dept: e.target.value })} className="min-h-11 w-full rounded-[14px] border border-line bg-surface px-3 text-[14px] text-ink"><option value="">Все направления</option>{SEARCH_DEPARTMENTS.map((d) => <option value={d.id} key={d.id}>{d.label}</option>)}</select></label>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" aria-pressed={onlyFit} className={chip(onlyFit)} onClick={() => update({ fit: onlyFit ? "" : "1" })}>Мои условия</button>
+            <button type="button" aria-pressed={housing} className={chip(housing)} onClick={() => update({ housing: housing ? "" : "1" })}>С проживанием</button>
+            <button type="button" aria-pressed={intern} className={chip(intern)} onClick={() => update({ intern: intern ? "" : "1" })}>Стажировки</button>
+            {extraCount > 0 && <button type="button" className="min-h-11 rounded-full px-3 text-[13px] font-semibold text-ink-muted hover:text-ink" onClick={() => update({city:"",dept:"",fit:"",housing:"",intern:""})}>Убрать фильтры</button>}
+          </div>
+        </div>}
+        {!filtering && !filtersOpen && examples.length > 0 && <div aria-label="Попробуй поискать" className="mt-3 flex flex-wrap gap-2">
+          {examples.map((example) => <button type="button" key={example} title={example === personalExample ? "По твоему карьерному пути" : undefined} className={chip(false)} onClick={() => setQuery(example)}>{example}</button>)}
+        </div>}
+        {q.trim() && query.labels.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted"><span>Учитываю:</span>{query.labels.map((label, i) => <span key={label + i} className="rounded-full bg-surface-muted px-3 py-1.5 font-medium text-ink">{label}</span>)}</p>}
+      </section>
 
+      {!filtering && <CoachMemory context="jobs" className="mb-5" />}
       {!filtering && best && <Featured c={best} />}
       {!filtering && rows.map((r) => <Row key={r.title} {...r} />)}
 
-      <section aria-label="Все вакансии" className={filtering ? undefined : "mt-10"}>
-        {!filtering && (
-          <h2 className="mb-3 font-display text-[20px] font-bold tracking-tight text-ink md:text-[22px]">Все вакансии</h2>
-        )}
+      <section aria-label={filtering ? "Результаты поиска" : "Все вакансии"} className={filtering ? undefined : "mt-10"}>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-display text-[20px] font-bold tracking-tight text-ink md:text-[22px]">{filtering ? "Результаты" : "Все вакансии"}</h2>
+          {filtering && <p aria-live="polite" role="status" className="text-[13.5px] font-medium tabular text-ink-muted">{resultLabel}</p>}
+          {extraCount > 0 && (!filtersOpen || !!q.trim()) && <button type="button" className="min-h-11 rounded-full px-3 text-[13.5px] font-semibold text-ink-muted hover:text-ink" onClick={reset}>Сбросить</button>}
+        </div>
         {list.length === 0 ? (
-          <EmptyState title="Ничего не нашлось" text="Попробуйте убрать фильтры или изменить запрос." />
+          <EmptyState icon={Search} title="Ничего не нашлось" text="Попробуй короткий запрос — название роли, город или условие. Можно убрать один из фильтров." action={<Button variant="secondary" onClick={reset}>Показать все вакансии</Button>} />
+        ) : filtering ? (
+          <ul className="grid max-w-[1100px] grid-cols-1 gap-2.5 xl:grid-cols-2">{list.map((c) => <SearchResult key={c.vacancy.id} c={c} query={query} />)}</ul>
         ) : (
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
-            {list.map((c) => (
-              <VacancyTile key={c.vacancy.id} c={c} />
-            ))}
+            {list.map((c) => <VacancyTile key={c.vacancy.id} c={c} />)}
           </ul>
         )}
       </section>
     </div>
   );
+}
+
+function SearchResult({ c, query }: { c: VacancyCard; query: VacancySearch }) {
+  const v = c.vacancy;
+  const { pathname, search } = useLocation();
+  return <li className="min-w-0 rounded-[22px] bg-surface shadow-card transition-colors hover:bg-surface-sunken">
+    <Link to={`/talent/vacancy/${v.id}`} state={{ fromSearch: pathname + search }} className="group flex min-h-[112px] items-center gap-3.5 rounded-[22px] p-3.5">
+      <img src={v.photo} alt="" className="size-[72px] shrink-0 rounded-[14px] object-cover sm:size-20" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12.5px] font-medium leading-snug text-ink-muted">{c.employer.name} · {v.city}</span>
+        <span className="mt-1 block text-[16px] leading-snug font-bold text-ink">{v.title}</span>
+        <span className="mt-1 block text-[14px] font-semibold tabular text-ink">{fmtSalary(v)}</span>
+        <span className="mt-1 block text-[12.5px] leading-snug text-ink-muted">{[v.schedule, EMPLOYMENT_LABEL[v.employment], v.perks.includes("housing") && "Жильё", v.trains && "Обучают", ...query.perks.filter((perk) => perk !== "housing").map((perk) => PERK_LABEL[perk])].filter(Boolean).join(" · ")}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
+    </Link>
+  </li>;
 }
 
 function shiftDays(iso: string, d: number) {

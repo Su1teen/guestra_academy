@@ -4,6 +4,7 @@ import { useApp } from "@/store/store";
 import { cx } from "@/ui/primitives";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { CoachPanel, useCoachChat } from "../onboarding/CoachPanel";
+import { contextForPath } from "./contextualReply";
 
 /*
  * Coach everywhere: a water orb stays in the corner (wide screens) or in the tab bar (phone);
@@ -19,7 +20,7 @@ const ownsCoach = (p: string) => p.startsWith("/guide") || p.startsWith("/onboar
 export function CoachLauncher() {
   const role = useApp((s) => s.role);
   const { pathname } = useLocation();
-  const chat = useCoachChat("general");
+  const chat = useCoachChat("general", contextForPath(pathname));
   const [open, setOpen] = useState(false);
   const here = useRef(pathname);
   here.current = pathname;

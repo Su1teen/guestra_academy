@@ -534,3 +534,20 @@
 ::view-transition-old(.chain) {
   animation-duration: 160ms;
 }
+
+/* «Открытия»: дерево растёт, листья появляются (фаза 18). */
+@keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.anim-grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: grow 900ms var(--ease-out) both; }
+@keyframes leaf { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+.anim-leaf { transform-box: fill-box; transform-origin: center; animation: leaf 520ms var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.anim-rise { animation: rise 560ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .anim-rise, .anim-leaf, .anim-grow { animation-delay: 0ms !important; } }
+/* «Открытия» v2: уровень пройден — капля подпрыгивает, полоска уровня заполняется, бейдж выпрыгивает. */
+@keyframes levelup { 0% { transform: scale(0.4) translateY(40px); opacity: 0; } 55% { transform: scale(1.12) translateY(-10px); opacity: 1; } 75% { transform: scale(0.96); } 100% { transform: none; } }
+.anim-levelup { display: inline-block; animation: levelup 900ms var(--ease-out) both; }
+@keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+.anim-pop { display: inline-block; animation: pop 600ms var(--ease-out) both; }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+.anim-fill { animation: fill 1100ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .anim-levelup, .anim-pop { animation: none; } .anim-fill { animation: none; width: 100%; } }

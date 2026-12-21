@@ -9,7 +9,8 @@ import { emptyPortrait, type ArchetypeResult, type Mark, type Portrait } from "@
  * Saved on the device at once, so a real-life task marked outside with poor signal is never lost.
  */
 export interface Account {
-  phone: string;
+  /** С фазы 18 вход только по имени; номер остался у старых аккаунтов. */
+  phone?: string;
   name: string;
   birthYear?: number;
   consentEmployers: boolean;

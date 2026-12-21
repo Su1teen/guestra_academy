@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
 import { usePath } from "./pathStore";
+import { CoachMemory } from "../guide/CoachMemory";
+import { Journey } from "./Journey";
 import { NOT_MINE_REASONS, roleById, type PathTask, type RoleId } from "@/data/paths";
 import { taskTitle } from "./taskTitle";
 import { ReminderSheet } from "@/features/rhythm/ReminderSheet";
@@ -29,7 +31,7 @@ export function PathPage() {
   }, [st.active.length, asked]);
 
   if (!st.active.length) {
-    return after ? <AfterDrop dropped={after.dropped} /> : <Invite done={!!st.portraitDone} />;
+    return <div className="mx-auto max-w-[880px]"><CoachMemory context="path" className="mb-4" />{after ? <AfterDrop dropped={after.dropped} /> : <Invite done={!!st.portraitDone} />}<Journey /></div>;
   }
   const roleId = st.active[0];
   return (
@@ -50,7 +52,11 @@ export function PathPage() {
           <Link to="/path/tree" className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
             <Plus className="size-4" /> {st.active.length < 2 ? "Ещё направление" : "Все направления"}
           </Link>
+          <Link to="/discover" className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+            Мой портрет
+          </Link>
         </div>
+      <CoachMemory context="path" className="mb-4" />
       <ReminderSheet open={remind} onOpenChange={setRemind} />
       <OnePath
         key={roleId}
@@ -121,6 +127,8 @@ function OnePath({ roleId, state, onDrop }: { roleId: RoleId; state: ReturnType<
           </div>
         </div>
       </section>
+
+      <Journey />
 
       {justClosed && (
         <div role="status" className="anim-bubble glass fixed inset-x-4 bottom-[100px] z-30 mx-auto flex max-w-[460px] items-center gap-3 rounded-[22px] p-4 shadow-pop lg:bottom-8">
@@ -395,17 +403,17 @@ function Invite({ done }: { done: boolean }) {
       <WaterOrb size={150} interactive={false} />
       <h1 className="font-display text-[31px] leading-tight font-bold tracking-tight lg:text-[38px]">{done ? "Выбери направление" : "Найди своё направление в сервисе"}</h1>
       <p className="max-w-[44ch] text-[15.5px] text-ink-muted">
-        {done ? "Знакомство пройдено. Осталось выбрать один или два пути — дальше поведу по шагам." : "Две минуты знакомства — и покажу, кто ты в сервисе, куда идти и что сделать уже сегодня."}
+        {done ? "Твои профессии готовы. Выбери одну — дальше поведу по шагам." : "Полторы минуты — и покажу, что тебя зажигает, куда идти и какие есть вакансии."}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         {done ? (
-          <ButtonLink to="/path/tree" size="lg" icon={Route}>
-            Открыть направления
+          <ButtonLink to="/discover" size="lg" icon={Route}>
+            Мой портрет и профессии
           </ButtonLink>
         ) : (
           <>
             <ButtonLink to="/start" size="lg">
-              Начать знакомство
+              Начать первый уровень
             </ButtonLink>
             <ButtonLink to="/path/tree" size="lg" variant="secondary">
               Все направления

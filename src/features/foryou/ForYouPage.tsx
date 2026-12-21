@@ -22,6 +22,7 @@ import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos
 import { Gallery } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { PathCard } from "@/features/path/PathCard";
+import { DiscoverCard } from "@/features/discover/DiscoverCard";
 import { TodayCard, WeekCard, WelcomeBack } from "@/features/rhythm/ForYouRhythm";
 import { DeedsOffer, DuoCard, RecapBanner } from "@/features/recap/ForYouSocial";
 
@@ -120,7 +121,7 @@ export function ForYouPage() {
     if (view !== "deck") return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(el.tagName))) return;
+      if (!el?.closest("[data-vacancy-deck]") || el.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
       if (document.querySelector('[role="dialog"]')) return;
       if (e.key === "ArrowLeft") fly("left");
       if (e.key === "ArrowRight") fly("right");
@@ -133,16 +134,38 @@ export function ForYouPage() {
 
   return (
     <div className="relative">
-      {/* The place's photo, softly behind the page (desktop) */}
-      {view === "deck" && top && (
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 hidden overflow-hidden lg:left-[240px] lg:block">
-          <img key={top.vacancy.photo} src={top.vacancy.photo} alt="" className="anim-photo-in size-full scale-110 object-cover opacity-[0.16] blur-[60px] [:root[data-theme=dark]_&]:opacity-[0.3]" />
-        </div>
-      )}
-
       <div className="relative">
-        <header className="mb-3 flex items-center gap-2 lg:mb-5">
-          <h1 className="sr-only lg:not-sr-only lg:mr-3 lg:font-display lg:text-[28px] lg:font-bold lg:tracking-tight lg:text-ink">Для тебя</h1>
+        <section className="mx-auto mb-8 max-w-[820px]" aria-labelledby="today-heading">
+          <h1 id="today-heading" className="mb-4 font-display text-[30px] font-bold tracking-tight text-ink">Для тебя</h1>
+          <RecapBanner />
+          <div className="grid gap-3 md:grid-cols-2 md:items-stretch [&>*]:min-w-0 [&>*]:!mb-0">
+            <PathCard />
+            <TodayCard />
+            <DiscoverCard />
+          </div>
+          <ContinueLearning className="mt-3" />
+          <WelcomeBack />
+          <WeekCard />
+          <DeedsOffer />
+          <details className="mt-3 rounded-[22px] bg-surface px-4 py-3 shadow-card">
+            <summary className="cursor-pointer text-[14px] font-semibold text-ink">Мой ритм и друзья</summary>
+            <div className="mt-3">
+              <DuoCard />
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <Link to="/progress" className="inline-flex py-2 text-[14px] font-semibold text-brand-900 hover:underline">Весь прогресс →</Link>
+                <Link to="/friends" className="inline-flex py-2 text-[14px] font-semibold text-brand-900 hover:underline">Друзья →</Link>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section aria-labelledby="opportunities-heading" className="mx-auto mb-3 flex max-w-[820px] flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="opportunities-heading" className="font-display text-[23px] font-bold tracking-tight text-ink">Возможности</h2>
+            <p className="text-[13px] text-ink-muted">Работа и стажировки по твоим условиям</p>
+          </div>
+          <Link to="/talent" className="py-2 text-[13.5px] font-semibold text-brand-900 hover:underline">Все вакансии →</Link>
+        </section>
+        <header className="mx-auto mb-3 flex max-w-[820px] items-center gap-2 lg:mb-5">
           <div role="radiogroup" aria-label="Что показывать" className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-0.5">
             {MODES.map((m) => (
               <button
@@ -182,16 +205,6 @@ export function ForYouPage() {
             ))}
           </div>
         </header>
-
-        <div className="lg:mx-auto lg:max-w-[480px] xl:max-w-[820px]">
-          <RecapBanner />
-          <PathCard />
-          <TodayCard />
-          <WeekCard />
-          <WelcomeBack />
-          <DuoCard />
-          <DeedsOffer />
-        </div>
 
         {notLooking ? (
           <Quiet
@@ -234,7 +247,7 @@ export function ForYouPage() {
           </div>
         )}
 
-        <ContinueLearning className={cx(view === "deck" && "xl:hidden", "mx-auto mt-5 lg:max-w-[480px] xl:max-w-none")} />
+
       </div>
 
       {toast && (
@@ -292,7 +305,7 @@ function Deck({
   const open = () => navigate(`/talent/vacancy/${v.id}`);
   const photos = vacancyPhotos(v, e);
   return (
-    <div>
+    <div data-vacancy-deck tabIndex={0} aria-label="Карточка вакансии: стрелки для выбора">
       <div className="relative">
         {/* the next card peeks behind */}
         {next && (
@@ -397,7 +410,7 @@ function Deck({
         </RoundBtn>
       </div>
       <p className="mt-2 hidden text-center text-[12px] text-ink-subtle lg:block">
-        <kbd className="font-sans">←</kbd> пропустить · <kbd className="font-sans">→</kbd> интересно
+        На карточке: <kbd className="font-sans">←</kbd> пропустить · <kbd className="font-sans">→</kbd> интересно
       </p>
     </div>
   );
@@ -456,7 +469,7 @@ function SidePanel({ queue }: { queue: VacancyCard[] }) {
         </section>
       )}
 
-      <ContinueLearning compact />
+
     </aside>
   );
 }

@@ -43,6 +43,7 @@ export interface GuideFlow {
   answers: string[];
 }
 
+export interface GuideContext { lessonId?: string; examId?: string; /** «Открытия»: тред после уровня — ответы человека Coach разбирает как своё слово. */ discovery?: string; }
 export interface GuideThread {
   id: string;
   title: string;
@@ -50,6 +51,7 @@ export interface GuideThread {
   updatedAt: string;
   msgs: GuideMsg[];
   flow?: GuideFlow;
+  context?: GuideContext;
 }
 
 export const TOPICS: { id: Exclude<GuideTopic, "free">; label: string; hint: string; send: string }[] = [

@@ -22,13 +22,13 @@ export function PathCard() {
     const done = !!st.portraitDone;
     return (
       <Link
-        to={done ? "/path/tree" : "/start"}
+        to={done ? "/discover" : "/start"}
         className="group mb-4 flex items-center gap-4 rounded-[24px] bg-surface p-3 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5"
       >
         <WaterOrb size={56} interactive={false} className="shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-bold">{done ? "Выбери своё направление" : "Найди своё направление в сервисе"}</span>
-          <span className="block text-[13.5px] text-ink-muted">{done ? "Знакомство пройдено — осталось выбрать путь" : "Знакомство · 2 минуты"}</span>
+          <span className="block text-[13.5px] text-ink-muted">{done ? "Твои профессии готовы — выбери, с чего начать путь" : "Первый уровень · полторы минуты"}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" />
       </Link>

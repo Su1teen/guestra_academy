@@ -14,7 +14,7 @@ import {
   Trophy,
   type AppIcon,
 } from "@/ui/icons";
-import { WaterOrb } from "@/ui/WaterOrb";
+
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -33,6 +33,8 @@ import { useSnapshot } from "@/features/progress/progressData";
 import { levelOf } from "@/engine/progress";
 import { plural } from "@/engine/rhythm";
 import { ProfileHero } from "./ProfileHero";
+import { CoachMemory } from "../guide/CoachMemory";
+import { Materials } from "./Materials";
 import { ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
 
 function scaleLabel(score: number) {
@@ -78,7 +80,7 @@ function SkillRow({ st, onOpen }: { st: SkillState; onOpen: () => void }) {
  * «Я» — docs/handoff/PHASE-8.md. One calm overview (orb, hexagon, six doors);
  * every detailed part opens as its own page under /skills/:section.
  */
-const SECTIONS = ["skills", "cv", "certificates", "history", "visibility", "path", "edit"] as const;
+const SECTIONS = ["skills", "cv", "certificates", "history", "visibility", "path", "edit", "materials"] as const;
 type Section = (typeof SECTIONS)[number];
 const OLD_TAB: Record<string, Section> = { certificates: "certificates", talent: "visibility", cv: "cv", edit: "edit" };
 const SECTION_TITLE: Record<Section, string> = {
@@ -89,6 +91,7 @@ const SECTION_TITLE: Record<Section, string> = {
   visibility: "Видимость и поиск",
   path: "Карьерный трек",
   edit: "Данные профиля",
+  materials: "Материалы",
 };
 
 export function SkillsPage() {
@@ -167,17 +170,13 @@ export function SkillsPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-3">
             <CompetencyHexagon axes={axes} title="Твои навыки" subtitle="Экзамены и практика против цели роли" planText={planText} />
-            <Link to="/guide" className="group flex items-center gap-3 rounded-[22px] bg-surface p-2.5 pr-4 shadow-card transition-transform hover:-translate-y-0.5">
-              <WaterOrb size={44} interactive={false} />
-              <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-ink">Что прокачать дальше? Спроси Coach</span>
-              <ChevronRight className="size-4 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
+            <CoachMemory context="profile" />
           </div>
           <nav aria-label="Разделы профиля">
             <ul className="flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card">
               <ProgressDoor />
               <Door to="/skills/skills" icon={TrendUp} title="Навыки" sub={`подтверждено ${cov.confirmed} из ${cov.total}`} />
-              <Door to="/skills/cv" icon={FileText} title="Резюме" sub="посмотреть и скачать PDF" />
+              <Door to="/skills/materials" icon={FileText} title="Материалы" sub="резюме, сертификаты, портфолио" />
               <Door
                 to="/skills/certificates"
                 icon={Award}
@@ -211,6 +210,7 @@ export function SkillsPage() {
       </Link>
       <h1 className="mb-6 font-display text-[28px] font-bold tracking-tight text-ink md:text-[34px]">{SECTION_TITLE[sec]}</h1>
 
+        {sec === "materials" && <Materials />}
         {sec === "skills" && (
           <div className="flex flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-6">

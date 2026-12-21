@@ -1,0 +1,11 @@
+import { FIRST_OPEN_KEY } from "@/features/start/firstOpen";
+
+/** Everything personal this device keeps: «Знакомство», levels, path, rhythm, friends, Coach chats. */
+export const PERSONAL_KEYS = ["guestra-path", "guestra-discovery", "guestra-rhythm", "guestra-friends", "guestra-guide", "guestra-self-checks", "guestra-materials", FIRST_OPEN_KEY];
+export const RESET_LIST = ["Имя и ответы знакомства", "Все уровни «Открытий», мэтчи и своё слово", "Выбранный путь и отметки", "Ритм, серию и напоминания", "Друзей и переписку с Coach"];
+
+/** «Начать с нуля»: for tests and presenting. Wipes the person's data and opens the entry screen. */
+export function resetAll() {
+  PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
+  window.location.assign("/start");
+}

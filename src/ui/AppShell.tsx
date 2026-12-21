@@ -2,7 +2,7 @@ import { CoachLauncher, COACH_OPEN } from "@/features/guide/CoachLauncher";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import * as DM from "@radix-ui/react-dropdown-menu";
-import { Check, Monitor, Moon, Search, Sun, X } from "@/ui/icons";
+import { Check, ChatsCircle, Monitor, Moon, Search, Sun, X } from "@/ui/icons";
 import { useApp, storageIsPersistent } from "@/store/store";
 import { staff } from "@/data/org";
 import type { DemoRole } from "@/domain/types";
@@ -251,6 +251,7 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
 
 function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
   const role = useApp((s) => s.role);
+  const badge = useApp(talentBadge);
   const { pathname } = useLocation();
   const searchItem = NAV[role].primary.find((i) => i.search);
   const hasWater = NAV[role].primary.some((i) => i.water);
@@ -259,6 +260,10 @@ function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
       <Logo compact />
       <div className="flex items-center gap-1.5">
         <InboxButton />
+        {role === "learner" && <Link to="/talent/chat" aria-label={badge ? "Чаты, новых: " + badge : "Чаты"} aria-current={pathname.startsWith("/talent/chat") ? "page" : undefined} className="relative grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-muted">
+          <ChatsCircle className="size-[21px]" aria-hidden />
+          {badge > 0 && <span className="absolute right-1 top-1 size-2.5 rounded-full bg-accent ring-2 ring-canvas" aria-hidden />}
+        </Link>}
         {hasWater && searchItem && (
           <Link
             to={searchItem.to}

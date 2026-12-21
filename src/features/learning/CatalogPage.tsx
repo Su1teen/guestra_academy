@@ -11,6 +11,11 @@ import { Button, EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives
 import { formatLabel, levelLabel, plural } from "@/ui/format";
 import { Cover } from "../common";
 import { LearningHero } from "./LearningHero";
+import { LearningNav } from "./LearningNav";
+import { CoachMemory } from "../guide/CoachMemory";
+import { lazy, Suspense } from "react";
+const SimulationCatalog = lazy(() => import("../simulation/SimulationCatalog").then((m) => ({ default: m.SimulationCatalog })));
+const AssessmentList = lazy(() => import("../assessment/AssessmentList").then((m) => ({ default: m.AssessmentList })));
 
 const SECTIONS = ["F&B", "Reservations", "Front Office", "Housekeeping", "Hotel Operations"];
 
@@ -90,6 +95,17 @@ export function CatalogPage() {
 
   const anyFilter = !!(q || section || format || level || status);
   const myPrograms = activeAssignments(s, LEARNER_ID).map((a) => ({ a, p: programProgress(s, LEARNER_ID, a.programId) }));
+  const view = params.get("view");
+  if (isLearner && (view === "practice" || view === "checks")) {
+    return <div className="animate-in">
+      <PageHeader title="Учёба" />
+      <LearningNav selected={view} />
+      <CoachMemory context="learning" className="mb-5" />
+      <Suspense fallback={<p role="status" className="py-10 text-center text-[14px] text-ink-muted">Загрузка…</p>}>
+        {view === "practice" ? <SimulationCatalog embedded /> : <AssessmentList embedded />}
+      </Suspense>
+    </div>;
+  }
   const fieldCls =
     "h-10 rounded-full border-0 bg-surface-muted px-4 text-[13.5px] font-semibold text-ink hover:bg-line";
 
@@ -97,6 +113,8 @@ export function CatalogPage() {
     <div className="animate-in">
       <PageHeader title={isLearner ? "Учёба" : "Обучение"} description={isLearner ? undefined : "Короткие уроки и видео с практикой после каждого."} />
 
+      {isLearner && <LearningNav />}
+      {isLearner && <CoachMemory context="learning" className="mb-5" />}
       {isLearner && myPrograms.length > 0 && <LearningHero />}
 
       <section aria-labelledby="catalog-title">

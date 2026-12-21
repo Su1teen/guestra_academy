@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Check, ClipboardCheck, Gamepad2 } from "@/ui/icons";
+import { ArrowRight, Check } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { activeAssignments, assignmentState, weekActivity } from "@/engine/derive";
@@ -51,7 +51,7 @@ export function LearningHero() {
         </div>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="min-w-0 rounded-[32px] bg-surface p-5 shadow-card md:p-7">
           <div className="flex items-center gap-5">
             <Orb size={96} follow className="md:!size-[112px]" label={`Пройдено ${current.done} из ${current.total}`}>
@@ -118,26 +118,12 @@ export function LearningHero() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-          <Link to="/simulation" className="group flex flex-col justify-between rounded-[24px] bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover">
-            <Gamepad2 className="size-6 text-ink" aria-hidden />
-            <span className="mt-4">
-              <span className="block text-[15px] font-semibold text-ink">Практика</span>
-              <span className="block text-[12.5px] text-ink-subtle">Диалоги с гостем и учебная CRM</span>
-            </span>
-          </Link>
-          <Link to="/assessment" className="group flex flex-col justify-between rounded-[24px] bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover">
-            <ClipboardCheck className="size-6 text-ink" aria-hidden />
-            <span className="mt-4">
-              <span className="block text-[15px] font-semibold text-ink">Экзамены</span>
-              <span className="block text-[12.5px] text-ink-subtle">Подтверждают навыки в профиле</span>
-            </span>
-          </Link>
-          <div className="col-span-2 rounded-[24px] bg-surface p-4 shadow-card lg:col-span-1" aria-label={`Активность на этой неделе: ${week.activeDays} из 7 дней`}>
+        <div className="max-w-full">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-surface px-4 py-3 shadow-card" aria-label={`Активность на этой неделе: ${week.activeDays} из 7 дней`}>
             <p className="text-[13px] font-semibold text-ink-subtle">
               Эта неделя · {week.activeDays} {plural(week.activeDays, "день", "дня", "дней")}
             </p>
-            <ol className="mt-2.5 flex justify-between gap-1">
+            <ol className="flex flex-wrap justify-between gap-1">
               {week.days.map((d) => (
                 <li
                   key={d.date}
