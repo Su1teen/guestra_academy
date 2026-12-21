@@ -69,7 +69,7 @@ export type ArticleBlock =
   | { kind: "case"; title: string; text: string };
 
 export interface VideoSource {
-  kind: "drive" | "youtube";
+  kind: "drive" | "youtube" | "file"; // file — ролик лежит в public/, url — путь к нему
   id: string;
   url: string;
   author?: string;

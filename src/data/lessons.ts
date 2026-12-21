@@ -13,7 +13,7 @@ export const lessons: Lesson[] = [
   {
     id: "L01",
     title: "Подготовка ресторана и встреча гостей",
-    summary: "Подготовка зала, брифинг команды и первая встреча гостя.",
+    summary: "Обслуживание завтрака: подготовка зала и буфета, работа с гостями и итоги смены.",
     format: "ai-video",
     section: "F&B",
     departmentId: "fb",
@@ -26,9 +26,9 @@ export const lessons: Lesson[] = [
     cover: `${P}/restaurant-welcome.webp`,
     coverAlt: "Официанты сервируют столы в ресторане перед открытием",
     video: {
-      kind: "drive",
-      id: "1H3QhR7XY5CBr7yYi54OraWXZYW0soD53",
-      url: "https://drive.google.com/file/d/1H3QhR7XY5CBr7yYi54OraWXZYW0soD53/view",
+      kind: "file",
+      id: "breakfast-service",
+      url: "/assets/video/breakfast-service.mp4",
     },
     relatedIds: ["L02", "L03"],
     practiceId: "S03",
@@ -102,8 +102,8 @@ export const lessons: Lesson[] = [
     coverAlt: "Менеджер по бронированию работает за компьютером",
     video: {
       kind: "drive",
-      id: "1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci",
-      url: "https://drive.google.com/file/d/1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci/view",
+      id: "1H3QhR7XY5CBr7yYi54OraWXZYW0soD53",
+      url: "https://drive.google.com/file/d/1H3QhR7XY5CBr7yYi54OraWXZYW0soD53/view",
       clip: "/assets/video/reservation-change.webm",
     },
     relatedIds: ["L05"],

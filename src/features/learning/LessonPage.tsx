@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { LESSON_GUIDES } from "@/data/lessonTutor";
+import { LessonTutor } from "./LessonTutor";
 import { Link, useParams } from "react-router";
 import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, Info, PlayCircle } from "@/ui/icons";
 import { useApp } from "@/store/store";
@@ -12,13 +14,17 @@ import { formatLabel, levelLabel } from "@/ui/format";
 import { activityInfo, Cover, useLesson } from "../common";
 import { ComprehensionCheck } from "./ComprehensionCheck";
 
-function VideoPlayer({ lesson }: { lesson: Lesson }) {
+function VideoPlayer({ lesson, player }: { lesson: Lesson; player: React.RefObject<HTMLVideoElement | null> }) {
   const v = lesson.video!;
   const [loaded, setLoaded] = useState(false);
   const src =
     v.kind === "youtube"
       ? `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1`
       : `https://drive.google.com/file/d/${v.id}/preview`;
+  if (v.kind === "file")
+    return (
+      <video ref={player} src={v.url} poster={v.url.replace(/\.mp4$/, ".webp")} controls playsInline preload="metadata" aria-label={lesson.title} className="aspect-video w-full scroll-mt-24 rounded-[28px] bg-video-bg shadow-pop" />
+    );
   return (
     <div>
       <div className="relative aspect-video overflow-hidden rounded-[28px] bg-video-bg shadow-pop">
@@ -103,6 +109,14 @@ export function LessonPage() {
   const openLesson = useApp((x) => x.openLesson);
   const completeLesson = useApp((x) => x.completeLesson);
   const isLearner = s.role === "learner";
+  const player = useRef<HTMLVideoElement>(null);
+  const seek = (t: number) => {
+    const v = player.current;
+    if (!v) return;
+    v.currentTime = t;
+    v.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    void v.play().catch(() => {});
+  };
 
   useEffect(() => {
     if (lesson && isLearner && lesson.status === "published") openLesson(lesson.id);
@@ -174,7 +188,7 @@ export function LessonPage() {
 
           <div className="mt-6">
             {lesson.video ? (
-              <VideoPlayer lesson={lesson} />
+              <VideoPlayer lesson={lesson} player={player} />
             ) : (
               <figure className="overflow-hidden rounded-[28px] bg-surface-muted">
                 <div className="aspect-[16/7]">
@@ -209,7 +223,8 @@ export function LessonPage() {
             ))}
           </div>
 
-          {isLearner && <section className="mt-8 rounded-[24px] bg-surface p-4 shadow-card" aria-label="Coach по этому уроку">
+          {isLearner && LESSON_GUIDES[lesson.id] && <LessonTutor key={`tutor-${lesson.id}`} lessonId={lesson.id} practiceId={lesson.practiceId} onSeek={seek} />}
+          {isLearner && !LESSON_GUIDES[lesson.id] && <section className="mt-8 rounded-[24px] bg-surface p-4 shadow-card" aria-label="Coach по этому уроку">
             <p className="text-[15px] font-bold text-ink">Coach · этот урок</p>
             <p className="mt-1 text-[13.5px] text-ink-muted">Разбери материал в своём темпе.</p>
             <div className="mt-3 flex flex-wrap gap-2">

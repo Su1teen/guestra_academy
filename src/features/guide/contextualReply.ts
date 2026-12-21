@@ -1,6 +1,8 @@
 import { reply, type GuideBlock, type GuideContext, type GuideReply, type GuideThread } from "@/engine/guide";
 import type { DataState } from "@/store/store";
 import { skillById } from "@/data/skills";
+import { LESSON_GUIDES, clock } from "@/data/lessonTutor";
+import { findNote } from "@/engine/tutor";
 import { roleById } from "@/data/paths";
 import { fitRoles, recommended, pathView, roleVacancies } from "@/engine/path";
 import { candidateQueue, fmtSalary, vacancyCard } from "@/engine/talent";
@@ -58,7 +60,12 @@ export function contextualReply(s: DataState, path: Pick<PathState, "portrait" |
   if (lesson) {
     const links: GuideBlock = { kind: "links", items: [{ title: lesson.title, sub: lesson.source, to: "/learning/lesson/" + lesson.id }, ...(lesson.practiceId ? [{ title: "Попробовать в практике", to: "/simulation/" + lesson.practiceId }] : [])] };
     const common: GuideBlock = { kind: "chips", items: [{ label: "Главное", send: "Коротко о материале" }, { label: "Как закрепить?", send: "Как закрепить материал?" }, { label: "Что дальше?", send: "Что дальше?" }] };
+    // Есть заметки по ролику — отвечаем по ним, с таймкодом.
+    const guide = LESSON_GUIDES[lesson.id];
+    const note = guide && findNote(guide, input);
+    if (guide && note) return { topic: "skills", blocks: [text(note.text + " Это в ролике на " + clock(note.at) + "."), links, common] };
     if (/закреп|практик|дальше|следующ|провер/.test(q)) return { topic: "skills", blocks: [text("Попробуй объяснить своими словами главное правило и придумать, как применить его на смене. Затем пройди самопроверку под уроком."), text("Навыки этого материала: " + lesson.skillIds.map((id) => skillById[id]?.name ?? id).join(", ") + "."), links, common] };
+    if (guide && /главн|кратк|коротко|объясни|суть|материал|урок/.test(q)) return { topic: "skills", blocks: [text(lesson.summary), { kind: "checklist", items: guide.notes.filter((_, i) => [2, 3, 4, 5, 9, 11].includes(i)).map((n) => ({ text: clock(n.at) + " · " + n.text, ok: false })) }, links, common] };
     const excerpt = lesson.intro ?? lesson.body?.find((b) => b.kind === "p")?.text ?? lesson.summary;
     const steps = lesson.body?.find((b) => b.kind === "steps");
     if (/главн|кратк|коротко|объясни|суть|материал|урок/.test(q)) return { topic: "skills", blocks: [text(lesson.title + ": " + excerpt), ...(steps?.kind === "steps" ? [text(steps.title), { kind: "checklist" as const, items: steps.steps.map((t) => ({ text: t, ok: false })) }] : []), ...(lesson.video ? [text("Использую описание урока; расшифровки и таймкодов видео у меня пока нет.")] : []), links, common] };
