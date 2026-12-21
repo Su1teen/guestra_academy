@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import {
   ArrowLeft,
   CalendarClock,
@@ -9,8 +9,9 @@ import {
   Link2,
   MapPin,
   MessageCircle,
+  Plus,
   Send,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employerById } from "@/data/hiring";
 import {
@@ -26,7 +27,7 @@ import type { Application, TalentMessage } from "@/domain/types";
 import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
 import { ConfirmDialog, Modal } from "@/ui/dialog";
 import { fmtDate } from "@/ui/format";
-import { EmployerMark, PersonMark, useCandidates } from "./ui";
+import { EmployerMark, PersonMark, useCandidates, useDesktop } from "./ui";
 
 const time = (iso: string) => iso.slice(11, 16);
 
@@ -70,6 +71,13 @@ export function ChatPage() {
   const { appId } = useParams();
   const threads = useThreads(side);
   const current = threads.find((t) => t.a.id === appId);
+  const navigate = useNavigate();
+  const desktop = useDesktop();
+  // on a wide screen an empty right pane is wasted: open the latest conversation
+  const firstId = threads[0]?.a.id;
+  useEffect(() => {
+    if (desktop && !appId && firstId) navigate(`/talent/chat/${firstId}`, { replace: true });
+  }, [desktop, appId, firstId, navigate]);
 
   if (role === "creator")
     return (
@@ -80,8 +88,13 @@ export function ChatPage() {
     );
 
   return (
-    <div className="animate-in">
-      <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[22px] border border-line bg-surface shadow-card lg:h-[calc(100dvh-140px)] lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className={cx(!current && "animate-in", current && "max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:bg-surface")}>
+      <div
+        className={cx(
+          "grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] bg-surface shadow-card lg:h-[calc(100dvh-140px)] lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)]",
+          current && "max-lg:h-full max-lg:rounded-none max-lg:shadow-none",
+        )}
+      >
         <aside
           className={cx(
             "border-line lg:flex lg:flex-col lg:border-r",
@@ -90,7 +103,7 @@ export function ChatPage() {
           aria-label="Разговоры"
         >
           <div className="border-b border-line px-5 py-4">
-            <h1 className="text-[20px] font-extrabold text-ink">Чаты</h1>
+            <h1 className="text-[20px] font-bold text-ink">Чаты</h1>
           </div>
           {threads.length === 0 ? (
             <p className="p-5 text-[14px] text-ink-muted">
@@ -112,8 +125,8 @@ export function ChatPage() {
                       to={`/talent/chat/${t.a.id}`}
                       aria-current={t.a.id === appId ? "page" : undefined}
                       className={cx(
-                        "flex items-center gap-3 border-b border-line/70 px-4 py-3.5 hover:bg-surface-sunken",
-                        t.a.id === appId && "bg-brand-50/60",
+                        "flex items-center gap-3.5 border-b border-line/70 px-4 py-4 hover:bg-surface-sunken",
+                        t.a.id === appId && "bg-accent-soft",
                       )}
                     >
                       {side === "candidate" ? (
@@ -151,7 +164,7 @@ export function ChatPage() {
                         </span>
                       </span>
                       {t.unread > 0 && (
-                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-brass text-[11px] font-bold text-white">
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-accent-ink">
                           {t.unread}
                         </span>
                       )}
@@ -199,6 +212,12 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
   const state = linkState(a, side, v);
   const ended = state === "closed" && !!a.closedBy;
   const anonymous = !isRevealed(c, a);
+  const canReveal = side === "candidate" && anonymous && !ended;
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const chipCls = cx(
+    "inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-bold sm:size-auto sm:px-3 sm:py-1",
+    anonymous ? "bg-brass-soft text-brass-ink" : "bg-emerald-50 text-emerald-700",
+  );
 
   useEffect(() => {
     markRead(a.id, side);
@@ -220,74 +239,52 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
 
   return (
     <section
-      className="flex min-h-[70dvh] flex-col lg:min-h-0"
+      className="flex h-full min-h-0 flex-col"
       aria-label={`Чат: ${other}`}
     >
-      <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3.5 md:px-5">
+      <header className="flex items-center gap-2.5 border-b border-line px-2.5 py-2.5 md:px-5 md:py-3.5 lg:gap-3">
         <Link
           to="/talent/chat"
-          className="grid size-9 place-items-center rounded-full hover:bg-surface-sunken lg:hidden"
+          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-surface-sunken lg:hidden"
           aria-label="Все чаты"
         >
-          <ArrowLeft className="size-4.5" aria-hidden />
+          <ArrowLeft className="size-5" aria-hidden />
         </Link>
         {side === "candidate" ? (
           <EmployerMark employer={e} />
         ) : (
-          <PersonMark
-            mark={view.mark}
-            anonymous={view.anonymous}
-            className="size-11"
-          />
+          <PersonMark mark={view.mark} anonymous={view.anonymous} className="size-11" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-bold text-ink">
+          <p className="truncate text-[15.5px] font-bold leading-tight text-ink lg:text-[16px]">
             {side === "candidate" ? (
               <Link to={`/talent/company/${e.id}`} className="hover:underline">
                 {other}
               </Link>
             ) : (
-              <Link
-                to={`/talent/candidate/${c.id}?vacancy=${v.id}`}
-                className="hover:underline"
-              >
+              <Link to={`/talent/candidate/${c.id}?vacancy=${v.id}`} className="hover:underline">
                 {other}
               </Link>
             )}
           </p>
-          <p className="truncate text-[13px] text-ink-muted tabular">
-            <Link
-              to={
-                side === "candidate"
-                  ? `/talent/vacancy/${v.id}`
-                  : `/talent?vacancy=${v.id}`
-              }
-              className="hover:underline"
-            >
+          <p className="mt-0.5 truncate text-[12.5px] text-ink-muted tabular lg:text-[13px]">
+            <Link to={side === "candidate" ? `/talent/vacancy/${v.id}` : `/talent?vacancy=${v.id}`} className="hover:underline">
               {v.title}
-            </Link>{" "}
-            · {fmtSalary(v)} · {v.schedule}
-            {v.status !== "open" && (
-              <span className="font-semibold text-danger">
-                {" "}
-                · вакансия {v.status === "closed" ? "закрыта" : "на паузе"}
-              </span>
-            )}
+            </Link>
+            <span className="hidden sm:inline">
+              {" "}
+              · {fmtSalary(v)} · {v.schedule}
+            </span>
+            {v.status !== "open" && <span className="font-semibold text-danger"> · вакансия {v.status === "closed" ? "закрыта" : "на паузе"}</span>}
           </p>
         </div>
-        <span
-          className={cx(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[12.5px] font-bold sm:px-3",
-            anonymous
-              ? "bg-brass-soft text-brass-ink"
-              : "bg-emerald-50 text-emerald-700",
-          )}
-        >
-          {anonymous ? (
-            <EyeOff className="size-3.5" aria-hidden />
-          ) : (
-            <Eye className="size-3.5" aria-hidden />
-          )}
+        {canReveal && (
+          <button type="button" onClick={() => setRevealOpen(true)} aria-label="Открыть профиль этой компании" className={cx(chipCls, "lg:hidden")}>
+            <EyeOff className="size-4" aria-hidden />
+          </button>
+        )}
+        <span className={cx(chipCls, canReveal && "max-lg:hidden")}>
+          {anonymous ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
           <span className="sr-only sm:not-sr-only">
             {side === "candidate"
               ? anonymous
@@ -298,15 +295,17 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
                 : "Профиль открыт"}
           </span>
         </span>
-        {side === "candidate" && anonymous && !ended && (
-          <Button size="sm" onClick={() => setRevealOpen(true)}>
-            Открыть профиль
-          </Button>
+        {canReveal && (
+          <span className="hidden lg:block">
+            <Button size="sm" onClick={() => setRevealOpen(true)}>
+              Открыть профиль
+            </Button>
+          </span>
         )}
       </header>
 
       <ol
-        className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-canvas/60 px-4 py-5 md:px-6"
+        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-canvas/60 px-3.5 py-4 md:px-6 md:py-5"
         aria-label="Сообщения"
       >
         {msgs.map((m) => (
@@ -320,17 +319,14 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
           Общение завершено. История сохранена, новые сообщения не отправляются.
         </p>
       ) : (
-        <div className="border-t border-line px-4 py-3 md:px-5">
-          <div
-            className="-mx-1 mb-2.5 flex gap-1.5 overflow-x-auto px-1 pb-1"
-            aria-label="Шаблоны"
-          >
+        <div className="border-t border-line bg-surface px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 md:px-5 md:pb-3 md:pt-3">
+          <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" aria-label="Шаблоны">
             {TEMPLATES[side].map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setText(t)}
-                className="shrink-0 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-ink-muted hover:border-brand-900/40 hover:text-ink"
+                className="max-w-[72vw] shrink-0 truncate rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-ink-muted hover:border-brand-900/40 hover:text-ink"
               >
                 {t}
               </button>
@@ -343,6 +339,15 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
               submit();
             }}
           >
+            <button
+              type="button"
+              aria-label="Звонок, встреча, завершить"
+              aria-expanded={toolsOpen}
+              onClick={() => setToolsOpen((o) => !o)}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-muted text-ink lg:hidden"
+            >
+              <Plus className={cx("size-5 transition-transform duration-200", toolsOpen && "rotate-45")} aria-hidden />
+            </button>
             <label className="sr-only" htmlFor="chat-input">
               Сообщение
             </label>
@@ -358,39 +363,40 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
                 }
               }}
               placeholder="Сообщение"
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-[14px] border border-line-strong bg-surface px-3.5 py-2.5 text-[14.5px]"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-line-strong bg-surface px-4 py-2.5 text-[15px]"
             />
-            <Button
+            <button
               type="submit"
-              size="lg"
-              icon={Send}
               aria-label="Отправить"
               disabled={!text.trim()}
-              className="px-3.5"
-            />
-          </form>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <button
-              type="button"
-              onClick={() => setLinkOpen("call")}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-900 text-on-brand transition-opacity disabled:opacity-30"
             >
+              <Send className="size-[18px]" aria-hidden />
+            </button>
+          </form>
+          {toolsOpen && (
+            <div className="mt-2 flex flex-wrap gap-2 anim-pop-in lg:hidden">
+              <ToolBtn icon={Link2} onClick={() => (setToolsOpen(false), setLinkOpen("call"))}>
+                Ссылка на звонок
+              </ToolBtn>
+              <ToolBtn icon={MapPin} onClick={() => (setToolsOpen(false), setLinkOpen("meeting"))}>
+                Встреча
+              </ToolBtn>
+              <ToolBtn onClick={() => (setToolsOpen(false), setCloseOpen(true))} danger>
+                Завершить общение
+              </ToolBtn>
+            </div>
+          )}
+          <div className="mt-2.5 hidden flex-wrap items-center gap-x-4 gap-y-1 lg:flex">
+            <button type="button" onClick={() => setLinkOpen("call")} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink">
               <Link2 className="size-4" aria-hidden />
               Ссылка на звонок
             </button>
-            <button
-              type="button"
-              onClick={() => setLinkOpen("meeting")}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink"
-            >
+            <button type="button" onClick={() => setLinkOpen("meeting")} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink">
               <MapPin className="size-4" aria-hidden />
               Встреча
             </button>
-            <button
-              type="button"
-              onClick={() => setCloseOpen(true)}
-              className="ml-auto text-[13px] font-semibold text-ink-subtle hover:text-danger"
-            >
+            <button type="button" onClick={() => setCloseOpen(true)} className="ml-auto text-[13px] font-semibold text-ink-subtle hover:text-danger">
               Завершить общение
             </button>
           </div>
@@ -429,6 +435,19 @@ function Thread({ side, thread }: { side: Side; thread: ThreadT }) {
   );
 }
 
+function ToolBtn({ icon: Icon, onClick, children, danger }: { icon?: typeof Link2; onClick: () => void; children: React.ReactNode; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cx("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold", danger ? "bg-danger-soft text-danger" : "bg-surface-muted text-ink")}
+    >
+      {Icon && <Icon className="size-4" aria-hidden />}
+      {children}
+    </button>
+  );
+}
+
 function Bubble({
   m,
   mine,
@@ -440,7 +459,7 @@ function Bubble({
 }) {
   if (m.from === "system")
     return (
-      <li className="my-1 self-center rounded-full bg-surface-muted px-3.5 py-1.5 text-center text-[12.5px] font-semibold text-ink-muted">
+      <li className="my-1 max-w-[94%] self-center rounded-[16px] bg-surface-muted px-3.5 py-1.5 text-center text-[12px] font-semibold leading-snug text-ink-muted">
         {m.text} · {fmtDate(m.at)}
       </li>
     );
@@ -456,8 +475,8 @@ function Bubble({
         className={cx(
           "rounded-[18px] px-4 py-2.5 text-[14.5px] leading-snug",
           mine
-            ? "rounded-br-md bg-brand-900 text-white"
-            : "rounded-bl-md border border-line bg-surface text-ink",
+            ? "rounded-br-md bg-brand-900 text-on-brand"
+            : "rounded-bl-md bg-surface-muted text-ink",
         )}
       >
         <p>{m.text}</p>
@@ -485,7 +504,7 @@ function Bubble({
                 rel="noopener noreferrer"
                 className={cx(
                   "mt-1.5 inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline",
-                  mine ? "text-white" : "text-brand-900",
+                  mine ? "text-on-brand" : "text-ink",
                 )}
               >
                 {m.url.replace(/^https?:\/\//, "")}
@@ -595,7 +614,7 @@ function LinkDialog({
               onChange={(ev) => setUrl(ev.target.value)}
               placeholder="https://meet.google.com/…"
               inputMode="url"
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             />
           </label>
         ) : (
@@ -605,7 +624,7 @@ function LinkDialog({
               value={place}
               onChange={(ev) => setPlace(ev.target.value)}
               placeholder="Адрес, вход, к кому обратиться"
-              className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+              className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
             />
           </label>
         )}
@@ -615,7 +634,7 @@ function LinkDialog({
             value={when}
             onChange={(ev) => setWhen(ev.target.value)}
             placeholder="Например: пятница, 15:00"
-            className="h-10 rounded-[11px] border border-line-strong bg-surface px-3"
+            className="h-10 rounded-[14px] border border-line-strong bg-surface px-3"
           />
         </label>
         {side === "candidate" && anonymous && (

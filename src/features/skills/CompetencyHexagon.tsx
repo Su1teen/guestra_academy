@@ -100,7 +100,7 @@ export function CompetencyHexagon({
     <section
       className={cx(
         "flex flex-col",
-        !bare && "rounded-[20px] border border-line bg-surface p-6 shadow-card",
+        !bare && "rounded-[24px] bg-surface p-6 shadow-card",
         className,
       )}
       aria-label={title}

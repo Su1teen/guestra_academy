@@ -1,20 +1,15 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   Bookmark,
-  Check,
-  CircleAlert,
   Heart,
-  MapPin,
   MessageCircle,
-  Sparkles,
   X,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { talentSeed } from "@/data/talent";
 import { learnerAsTalentCandidate } from "@/engine/rating";
 import {
-  EMPLOYMENT_LABEL,
   LINK_LABEL,
   PERK_LABEL,
   fmtSalary,
@@ -25,7 +20,8 @@ import {
 } from "@/engine/talent";
 import type { Employer, PerkKey, TalentCandidate } from "@/domain/types";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
-import { Modal } from "@/ui/dialog";
+import * as D from "@radix-ui/react-dialog";
+import { Orb } from "@/ui/Orb";
 
 /** The employee as a marketplace candidate plus external candidates. */
 export function useCandidates() {
@@ -39,6 +35,25 @@ export function useSelf(): TalentCandidate {
 }
 
 export { talentBadge } from "@/engine/talent";
+
+/** Photos for a vacancy: its own, then the employer's (no duplicates). */
+export function vacancyPhotos(v: { photo: string }, e?: { photo: string }): string[] {
+  // collages (owner mosaics) read badly as a full photo, so they stay on the company page only
+  return [...new Set([v.photo, e?.photo].filter((x): x is string => !!x && !x.includes("mosaic")))];
+}
+
+/** True on desktop widths (lg). Used where touch and mouse need different gestures. */
+export function useDesktop(): boolean {
+  const q = "(min-width: 1024px)";
+  const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return m;
+}
 
 const TONES = [
   "bg-brass-soft text-brass-ink",
@@ -65,7 +80,7 @@ export function EmployerMark({
     <span
       aria-hidden
       className={cx(
-        "grid size-11 shrink-0 place-items-center rounded-[12px] text-[15px] font-extrabold",
+        "grid size-11 shrink-0 place-items-center rounded-[12px] text-[15px] font-bold",
         toneFor(employer.id),
         className,
       )}
@@ -84,17 +99,15 @@ export function PersonMark({
   anonymous: boolean;
   className?: string;
 }) {
+  /* An anonymous person is shown as the mask orb — the same visual as the student's own profile. */
+  if (anonymous)
+    return (
+      <span aria-hidden className={cx("orb grid size-12 shrink-0 place-items-center rounded-full text-[16px] font-bold text-ink", className)}>
+        <span className="relative z-[4]">{mark}</span>
+      </span>
+    );
   return (
-    <span
-      aria-hidden
-      className={cx(
-        "grid size-12 shrink-0 place-items-center rounded-full text-[16px] font-extrabold",
-        anonymous
-          ? "bg-brass-soft text-brass-ink ring-1 ring-brass/25"
-          : "bg-brand-50 text-brand-900",
-        className,
-      )}
-    >
+    <span aria-hidden className={cx("grid size-12 shrink-0 place-items-center rounded-full bg-surface-muted text-[16px] font-bold text-ink", className)}>
       {mark}
     </span>
   );
@@ -169,7 +182,7 @@ export function StateTag({
 }
 
 /** Pointer swipe on touch devices; every action is also a regular button. */
-function useSwipe(onLeft: () => void, onRight: () => void) {
+export function useSwipe(onLeft: () => void, onRight: () => void) {
   const start = useRef<number | null>(null);
   const [dx, setDx] = useState(0);
   return {
@@ -198,7 +211,7 @@ function useSwipe(onLeft: () => void, onRight: () => void) {
 }
 
 const roundBtn =
-  "grid shrink-0 place-items-center rounded-full shadow-card transition-[transform,background-color] hover:scale-[1.05] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900";
+  "grid shrink-0 place-items-center rounded-full shadow-card transition-[transform,background-color] hover:scale-[1.05] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Big round actions under a deck card: skip · save · interested. Names stay readable for screen readers. */
 export function RoundActions({
@@ -223,10 +236,10 @@ export function RoundActions({
         title="Пропустить"
         className={cx(
           roundBtn,
-          "size-16 border border-line bg-surface text-ink-muted hover:bg-surface-sunken",
+          "size-16 border border-line bg-surface text-ink",
         )}
       >
-        <X className="size-7" aria-hidden />
+        <X className="size-7" weight="bold" aria-hidden />
       </button>
       <button
         type="button"
@@ -247,160 +260,36 @@ export function RoundActions({
         title={interestLabel}
         className={cx(
           roundBtn,
-          "size-16 bg-brand-900 text-white hover:bg-brand-800",
+          "size-16 bg-accent text-accent-ink",
         )}
       >
-        <Heart className="size-7" aria-hidden />
+        <Heart className="size-7" weight="fill" aria-hidden />
       </button>
     </div>
   );
 }
 
-/** Photo-first vacancy card: the place, the role, the pay — and one honest line about your conditions. */
-export function VacancyDeckCard({
-  card,
-  onSkip,
-  onSave,
-  onInterest,
-}: {
-  card: VacancyCard;
-  onSkip: () => void;
-  onSave: () => void;
-  onInterest: () => void;
-}) {
-  const { vacancy: v, employer: e, cond } = card;
-  const sw = useSwipe(onSkip, onInterest);
-  const fit = cond.misses.length === 0;
-  return (
-    <div>
-      <article
-        aria-labelledby={`deck-${v.id}`}
-        className="relative touch-pan-y overflow-hidden rounded-[28px] bg-ink shadow-pop"
-        style={{
-          transform: sw.dx
-            ? `translateX(${sw.dx}px) rotate(${sw.dx / 40}deg)`
-            : undefined,
-          transition: sw.dx ? "none" : "transform 200ms ease-out",
-        }}
-        {...sw.handlers}
-      >
-        <img
-          src={v.photo}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          draggable={false}
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-          aria-hidden
-        />
-        <div className="relative flex min-h-[440px] flex-col justify-between p-5 text-white sm:min-h-[520px] md:min-h-[600px] md:p-7">
-          <div className="flex items-start justify-between gap-3">
-            {card.state === "incoming" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-brass-ink">
-                <Sparkles className="size-3.5" aria-hidden />
-                {e.name} уже заинтересованы в вас
-              </span>
-            ) : (
-              <span />
-            )}
-            {v.trains && (
-              <span className="shrink-0 rounded-full bg-black/40 px-3 py-1.5 text-[12.5px] font-semibold backdrop-blur-sm">
-                Обучают
-              </span>
-            )}
-          </div>
-          <div>
-            <Link
-              to={`/talent/company/${e.id}`}
-              className="inline-flex items-center gap-2.5 text-[14.5px] font-semibold text-white/90 hover:text-white"
-            >
-              <EmployerMark
-                employer={e}
-                className="size-9 rounded-[10px] text-[13px]"
-              />
-              {e.name}
-            </Link>
-            <h2
-              id={`deck-${v.id}`}
-              className="mt-3 text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[38px]"
-            >
-              <Link to={`/talent/vacancy/${v.id}`} className="hover:underline">
-                {v.title}
-              </Link>
-            </h2>
-            <p className="mt-2 text-[18px] font-bold tabular">{fmtSalary(v)}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[14.5px] text-white/80">
-              <MapPin className="size-4" aria-hidden />
-              {v.city} · {v.schedule} ·{" "}
-              {EMPLOYMENT_LABEL[v.employment].toLowerCase()}
-            </p>
-            <p
-              className={cx(
-                "mt-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold",
-                fit ? "bg-emerald-500/90 text-white" : "bg-white/90 text-ink",
-              )}
-            >
-              {fit ? (
-                <Check className="size-4" aria-hidden />
-              ) : (
-                <CircleAlert className="size-4 text-brass" aria-hidden />
-              )}
-              {fit
-                ? `Подходят ваши условия: ${cond.met} из ${cond.total}`
-                : cond.misses.map((m) => m.label).join("; ")}
-            </p>
-          </div>
-        </div>
-      </article>
-      <RoundActions onSkip={onSkip} onSave={onSave} onInterest={onInterest} />
-    </div>
-  );
-}
-
-/** Large photo tile for the vacancy list. */
-export function VacancyTile({ c }: { c: VacancyCard }) {
+/** Square photo tile for the vacancy list: photo first, the essentials on a glass label. */
+export function VacancyTile({ c, className }: { c: VacancyCard; className?: string }) {
   const v = c.vacancy;
   return (
-    <li>
-      <Link
-        to={`/talent/vacancy/${v.id}`}
-        className="group relative block overflow-hidden rounded-[22px] bg-ink"
-      >
-        <img
-          src={v.photo}
-          alt=""
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"
-          aria-hidden
-        />
-        <div className="relative flex min-h-[340px] flex-col justify-between p-5 text-white">
-          <div className="flex justify-between gap-2">
-            <StateTag state={c.state} side="candidate" />
-            {v.status !== "open" && c.state !== "closed" && (
-              <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[12px] font-bold">
-                {v.status === "closed" ? "Закрыта" : "На паузе"}
-              </span>
-            )}
-          </div>
-          <div>
-            <p className="text-[13.5px] font-semibold text-white/85">
-              {c.employer.name}
-            </p>
-            <h3 className="mt-1 text-[22px] font-extrabold leading-tight">
-              {v.title}
-            </h3>
-            <p className="mt-1.5 text-[15px] font-bold tabular">
-              {fmtSalary(v)}
-            </p>
-            <p className="text-[13.5px] text-white/80">
-              {v.city} · {v.schedule}
-              {c.cond.misses.length === 0 ? " · ваши условия" : ""}
-            </p>
-          </div>
-        </div>
+    <li className={cx("anim-card-in", className)}>
+      <Link to={`/talent/vacancy/${v.id}`} className="group relative block aspect-square overflow-hidden rounded-[22px] bg-video-bg">
+        <img src={v.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+        <span className="absolute inset-x-1.5 top-1.5 flex justify-between gap-1">
+          {c.state !== "none" ? <StateTag state={c.state} side="candidate" /> : <span />}
+          {v.status !== "open" && c.state !== "closed" && (
+            <span className="glass rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold text-ink">{v.status === "closed" ? "Закрыта" : "На паузе"}</span>
+          )}
+        </span>
+        <span className="glass absolute inset-x-1.5 bottom-1.5 rounded-[16px] px-3 py-2 text-ink">
+          <span className="block truncate text-[12px] text-ink-muted">{c.employer.name}</span>
+          <span className="block truncate text-[14px] font-semibold leading-tight sm:text-[15px]">{v.title}</span>
+          <span className="block truncate text-[12px] text-ink-muted">
+            <span className="tabular">{fmtSalary(v)}</span> · {v.city}
+            {c.cond.misses.length === 0 ? " · твои условия" : ""}
+          </span>
+        </span>
       </Link>
     </li>
   );
@@ -426,7 +315,7 @@ export function CandidateDeckCard({
     <div>
       <article
         aria-labelledby={`cand-${c.id}`}
-        className="touch-pan-y overflow-hidden rounded-[28px] border border-line bg-surface shadow-card"
+        className="touch-pan-y overflow-hidden rounded-[32px] bg-surface shadow-card"
         style={{
           transform: sw.dx
             ? `translateX(${sw.dx}px) rotate(${sw.dx / 40}deg)`
@@ -437,8 +326,8 @@ export function CandidateDeckCard({
       >
         <div className="p-6 md:p-7">
           {card.state === "incoming" && (
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brass-soft px-3 py-1 text-[12.5px] font-bold text-brass-ink">
-              <Sparkles className="size-3.5" aria-hidden />
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-[12.5px] font-semibold text-ink">
+              <span className="size-2 rounded-full bg-accent" aria-hidden />
               Откликнулся на эту вакансию
             </p>
           )}
@@ -451,7 +340,7 @@ export function CandidateDeckCard({
             <div className="min-w-0">
               <h2
                 id={`cand-${c.id}`}
-                className="truncate text-[21px] font-extrabold tracking-tight text-ink"
+                className="truncate font-display text-[22px] font-bold tracking-tight text-ink"
               >
                 <Link
                   to={`/talent/candidate/${c.id}?vacancy=${vacancyId}`}
@@ -471,7 +360,7 @@ export function CandidateDeckCard({
             {c.relocationReady ? ", готов к переезду" : ""} · выход{" "}
             {c.talent.startWhen}
           </p>
-          <div className="mt-5 rounded-[16px] bg-surface-sunken p-4">
+          <div className="mt-5 rounded-[20px] bg-surface-muted p-4">
             <p className="text-[15px] font-bold text-ink tabular">
               Подтверждено {req.confirmed} из {req.total} требований
             </p>
@@ -481,7 +370,7 @@ export function CandidateDeckCard({
                 .map((r) => (
                   <li
                     key={r.skillId}
-                    className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12.5px] font-semibold text-emerald-700"
+                    className="rounded-full bg-accent px-2.5 py-1 text-[12.5px] font-semibold text-accent-ink"
                   >
                     {r.name}
                   </li>
@@ -494,7 +383,7 @@ export function CandidateDeckCard({
             </ul>
           </div>
           {cond.misses.length > 0 && (
-            <p className="mt-3 text-[13.5px] text-brass-ink">
+            <p className="mt-3 text-[13.5px] text-warning">
               Уточнить:{" "}
               {cond.misses.map((m) => m.label.toLowerCase()).join("; ")}
             </p>
@@ -514,7 +403,7 @@ export function CandidateDeckCard({
   );
 }
 
-/** The mutual-interest moment: clear, warm, and honest about what it does not mean. */
+/** The mutual-interest moment: two marks meet over the place's photo. Clear, warm, and honest about what it does not mean. */
 export function MatchDialog({
   open,
   onOpenChange,
@@ -522,6 +411,8 @@ export function MatchDialog({
   subtitle,
   anonymous,
   appId,
+  photo,
+  employer,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -529,41 +420,55 @@ export function MatchDialog({
   subtitle: string;
   anonymous: boolean;
   appId: string;
+  /** The vacancy photo, shown blurred behind the moment. */
+  photo?: string;
+  /** Shown as the second mark (candidate side). */
+  employer?: Employer;
 }) {
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Взаимный интерес">
-      <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-          <Heart className="size-7" aria-hidden />
-        </span>
-        <p className="mt-4 text-[20px] font-extrabold tracking-tight text-ink">
-          {title}
-        </p>
-        <p className="mt-1 text-[14.5px] text-ink-muted">{subtitle}</p>
-        <p className="mt-4 max-w-[42ch] text-[13.5px] text-ink-muted">
-          {anonymous
-            ? "Личность пока не раскрыта: кандидат сам решит, когда открыть профиль. "
-            : ""}
-          Это начало разговора, а не приглашение на работу.
-        </p>
-        <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-          <ButtonLink
-            to={`/talent/chat/${appId}`}
-            icon={MessageCircle}
-            size="lg"
-          >
-            Перейти в чат
-          </ButtonLink>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => onOpenChange(false)}
-          >
-            Продолжить просмотр
-          </Button>
-        </div>
-      </div>
-    </Modal>
+    <D.Root open={open} onOpenChange={onOpenChange}>
+      <D.Portal>
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm data-[state=open]:animate-in" />
+        <D.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-24px)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[32px] bg-surface shadow-pop focus:outline-none anim-pop-in">
+          <div className="relative h-[220px] overflow-hidden bg-video-bg">
+            {photo && <img src={photo} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-80 blur-[18px]" />}
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-surface" aria-hidden />
+            <div className="relative flex h-full items-center justify-center gap-0 pt-4">
+              <Orb size={96} className="anim-orb-left -mr-3" />
+              {employer ? (
+                <span className="anim-orb-right">
+                  <EmployerMark employer={employer} className="size-[96px] rounded-full text-[28px] ring-4 ring-surface" />
+                </span>
+              ) : (
+                <span className="anim-orb-right grid size-[96px] place-items-center rounded-full bg-accent text-accent-ink ring-4 ring-surface">
+                  <Heart className="size-10" weight="fill" aria-hidden />
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col items-center px-6 pb-6 text-center">
+            <D.Title className="font-display text-[26px] font-bold tracking-tight text-ink">Взаимный интерес</D.Title>
+            <D.Description className="mt-1 text-[15px] font-semibold text-ink">{title}</D.Description>
+            <p className="text-[14px] text-ink-subtle">{subtitle}</p>
+            <p className="mt-3 max-w-[38ch] text-[13px] text-ink-subtle">
+              {anonymous ? "Личность пока не раскрыта: кандидат сам решит, когда открыть профиль. " : ""}
+              Это начало разговора, а не приглашение на работу.
+            </p>
+            <div className="mt-5 flex w-full flex-col gap-2">
+              <ButtonLink to={`/talent/chat/${appId}`} icon={MessageCircle} size="lg">
+                Перейти в чат
+              </ButtonLink>
+              <Button variant="ghost" size="lg" onClick={() => onOpenChange(false)}>
+                Продолжить просмотр
+              </Button>
+            </div>
+          </div>
+          <D.Close aria-label="Закрыть" className="glass absolute right-3 top-3 grid size-9 place-items-center rounded-full text-ink">
+            <X className="size-4" />
+          </D.Close>
+        </D.Content>
+      </D.Portal>
+    </D.Root>
   );
 }
 
@@ -590,4 +495,4 @@ export function TabCount({
 }
 
 export const tabCls =
-  "relative inline-flex h-11 shrink-0 items-center px-1 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full data-[state=active]:after:bg-brand-900";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";

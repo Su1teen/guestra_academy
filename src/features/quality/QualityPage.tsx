@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Plus } from "lucide-react";
+import { Plus } from "@/ui/icons";
 import { useApp, defaultDue } from "@/store/store";
 import { DEMO_TODAY, sites } from "@/data/org";
 import { programs } from "@/data/programs";
@@ -67,7 +67,7 @@ function Quality() {
             key={k}
             onClick={() => setStatus(k)}
             aria-pressed={status === k}
-            className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", status === k ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-sunken")}
+            className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", status === k ? "bg-ink text-on-brand" : "text-ink-muted hover:bg-surface-sunken")}
           >
             {k === "active" ? "Открытые" : STATUS[k]} · {k === "active" ? s.findings.filter((f) => f.status !== "closed").length : s.findings.filter((f) => f.status === k).length}
           </button>
@@ -127,7 +127,7 @@ function FindingPanel({ f, onDone }: { f: QualityFinding; onDone: (m: string) =>
   const deptPrograms = programs.filter((p) => p.departmentId === f.departmentId);
   const [programId, setProgramId] = useState(deptPrograms[0]?.id ?? programs[0].id);
   const [note, setNote] = useState("");
-  const field = "h-10 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[14px]";
+  const field = "h-10 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px]";
 
   return (
     <Panel className="p-5 md:p-6">
@@ -283,7 +283,7 @@ function CreateFinding({ open, onOpenChange, onDone }: { open: boolean; onOpenCh
   const [description, setDescription] = useState("");
   const [evidence, setEvidence] = useState("");
   const [severity, setSeverity] = useState<QualityFinding["severity"]>("major");
-  const field = "h-10 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[14px]";
+  const field = "h-10 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px]";
   const ok = area.trim().length >= 3 && description.trim().length >= 10 && !!sop;
 
   return (

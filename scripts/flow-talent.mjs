@@ -7,6 +7,16 @@ const BASE = process.env.BASE || "http://localhost:5173";
 const W = Number(process.env.W || 1440);
 const out = `qa-shots/flow-talent-${W}`; mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  b.newPage = async (o) => (await b.newContext(o)).newPage();
+}
 const page = await (await b.newContext({ viewport: { width: W, height: W < 768 ? 844 : 900 }, locale: "ru-RU" })).newPage();
 const errs = [];
 page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
@@ -19,7 +29,7 @@ const go = async (p) => { await page.goto(BASE + p); await page.waitForTimeout(4
 
 await go("/"); await page.evaluate(() => localStorage.clear()); await go("/");
 let t = await text();
-must(t.includes("Altyn Dala Hotel заинтересованы в вас"), "home: employer offer surfaces in the Talent card");
+must(t.includes("Altyn Dala Hotel уже заинтересованы в тебе"), "home («Для тебя»): the employer offer is the first card");
 must(!/Ознакомьтесь|Вопрос по работе|Закрыть пробелы/.test(t), "home: standards and extra blocks moved out");
 await shot("home");
 
@@ -28,21 +38,24 @@ await go("/simulation"); await shot("practice");
 t = await text(); must(!/Видеоверсия|таймкод|Simulation/.test(t), "practice: no internal wording");
 await go("/learning"); await shot("learning");
 
-// Candidate discovery: offer first → interest → match → chat
-await go("/talent"); await shot("seeker-discover");
+// Candidate discovery (Phase 7: the deck lives on «Для тебя»): offer first → interest → match → chat
+await go("/talent"); t = await text();
+must(t.includes("Вы «Мята»"), "privacy status is visible on top of Search");
+await go("/"); await shot("seeker-discover");
 t = await text();
-must(t.includes("Вы «Мята»"), "privacy status is visible on top");
-must(t.includes("уже заинтересованы в вас") && t.includes("Подходят ваши условия"), "first card is the offer with explainable reasons");
+must(t.includes("уже заинтересованы в тебе") && t.includes("Подходят твои условия"), "first card is the offer with explainable reasons");
 must(!/\d{2,3}\s?%\s*(match|совпад)/i.test(t), "no decorative match percentage");
-await page.getByRole("button", { name: "Интересно" }).first().click(); await page.waitForTimeout(250);
+await page.getByRole("button", { name: "Интересно" }).first().click(); await page.waitForTimeout(700);
 must(await page.getByRole("dialog").getByText("Взаимный интерес").count(), "mutual interest moment");
 must((await page.getByRole("dialog").innerText()).includes("не приглашение на работу"), "match is not presented as a job offer");
 await shot("match", false);
 await page.getByRole("link", { name: "Перейти в чат" }).click(); await page.waitForTimeout(400);
 t = await page.locator("main").innerText();
-must(t.includes("Вы «Мята»") && t.includes("Altyn Dala Hotel"), "chat: candidate stays anonymous, employer is named");
+must((t.includes("Вы «Мята»") || t.includes("остаётся анонимным")) && t.includes("Altyn Dala Hotel"), "chat: candidate stays anonymous, employer is named"); // phone: the thread alone is on screen, its banner says so
 await page.getByRole("button", { name: "Хотелось бы уточнить график и условия оплаты." }).click();
 await page.getByRole("button", { name: "Отправить" }).click(); await page.waitForTimeout(150);
+const tools = page.getByRole("button", { name: "Звонок, встреча, завершить" });
+if (await tools.isVisible()) await tools.click(); // phone: call, meeting and close sit behind one button
 await page.getByRole("button", { name: "Ссылка на звонок" }).click();
 must((await page.getByRole("dialog").innerText()).includes("может увидеть ваше имя"), "external link warns about anonymity");
 await page.getByRole("dialog").getByPlaceholder("https://meet.google.com/…").fill("https://meet.example.com/abc-def");
@@ -60,11 +73,11 @@ await shot("chat");
 // The other conversation keeps the alias
 await go("/talent?tab=chats"); await shot("chats");
 await page.getByRole("link", { name: /Burabay Pines Resort/ }).first().click(); await page.waitForTimeout(400);
-must((await text()).includes("Вы «Мята»"), "reveal applies to one employer only");
+{ const o = await text(); must(o.includes("Вы «Мята»") || (o.includes("остаётся анонимным") && !o.includes("Профиль открыт")), "reveal applies to one employer only"); }
 
 // Next card: skip with undo; activity states
-await go("/talent");
-await page.getByRole("button", { name: "Пропустить" }).first().click(); await page.waitForTimeout(150);
+await go("/");
+await page.getByRole("button", { name: "Пропустить" }).first().click(); await page.waitForTimeout(600);
 must((await text()).includes("Пропущено"), "skip with undo");
 await page.getByRole("button", { name: "Отменить" }).click();
 await go("/talent?tab=activity"); await shot("activity");

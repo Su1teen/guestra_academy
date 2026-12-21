@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
-import { ArrowRight, CalendarRange, CheckCircle2, Hourglass, NotebookPen, Send, UserRoundCog } from "lucide-react";
+import { ArrowRight, CalendarRange, CheckCircle2, Hourglass, NotebookPen, Send, UserRoundCog } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { CrmState, SimulationRun } from "@/domain/types";
 import { addNote, applyTransfer, DEMO_MANAGERS, escalate, fmtRange, POLICY, quoteTransfer, REFUND_REASONS, requestRefund, rub, S02_SLOTS, type CrmResult } from "@/engine/crm";
@@ -14,7 +14,7 @@ const STATUS: Record<CrmState["status"], { label: string; tone: "brand" | "warni
 
 const fieldCls = "w-full rounded-[9px] border border-line-strong bg-surface px-3 py-2.5 text-[14.5px] text-ink focus:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-600";
 const tabCls =
-  "relative h-10 shrink-0 px-1 text-[14px] font-semibold text-ink-muted data-[state=active]:text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:after:bg-brand-600";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
 
 function Feedback({ error, ok }: { error: string | null; ok: string | null }) {
   if (error)
@@ -107,7 +107,7 @@ export function CrmSandbox({ run, guestName }: { run: SimulationRun; guestName: 
       </div>
 
       <Tabs.Root value={tab} onValueChange={setTab} className="p-4 md:p-5">
-        <Tabs.List className="-mx-1 mb-4 flex gap-5 overflow-x-auto border-b border-line px-1" aria-label="Действия в CRM">
+        <Tabs.List className="-mx-1 mb-4 px-1 no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Действия в CRM">
           <Tabs.Trigger value="transfer" className={tabCls}>
             Перенос
           </Tabs.Trigger>

@@ -1,5 +1,5 @@
 import { useState, type ComponentType, type ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Check, CheckCircle2, Clock3, Flag, GripVertical, Minus, Plus, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, CheckCircle2, Clock3, Flag, GripVertical, Minus, Plus, Wrench } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { Mechanic, RubricResult, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
@@ -78,7 +78,7 @@ function Frame({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">{children}</div>
       <aside className="flex flex-col gap-4 lg:sticky lg:top-[84px] lg:self-start">
-        <div className="rounded-xl border border-line bg-surface p-5">
+        <div className="rounded-[24px] bg-surface shadow-card p-5">
           <p className="text-[12.5px] font-semibold text-ink-muted">{exam ? "Экзаменационная часть · без подсказок" : "Тренировка"}</p>
           <p className="mt-2 text-[14px] leading-relaxed text-ink">{situation ?? sim.situation}</p>
           <h3 className="mt-4 text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">Цель</h3>
@@ -112,7 +112,7 @@ function Readiness({ run, onFinished }: MechanicProps) {
       run={run}
       canFinish={p.plan.length > 0}
       finishHelp="Добавьте в план хотя бы одну задачу."
-      confirmText={p.confirmed ? "План и подтверждение готовности будут оценены. После завершения вы увидите последствия решений." : "Готовность зала не подтверждена — это будет учтено в оценке."}
+      confirmText={p.confirmed ? "План и подтверждение готовности будут оценены. После завершения ты увидишь последствия решений." : "Готовность зала не подтверждена — это будет учтено в оценке."}
       onFinish={() => finish(run, evaluateReadiness(p, run.mode), onFinished)}
       situation={exam ? S03_EXAM_TWIST : undefined}
     >
@@ -123,7 +123,7 @@ function Readiness({ run, onFinished }: MechanicProps) {
         </p>
       )}
       <div className="grid gap-5 xl:grid-cols-2">
-        <section aria-labelledby="pool" className="rounded-xl border border-line bg-surface p-4 md:p-5">
+        <section aria-labelledby="pool" className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
           <h2 id="pool" className="text-[16px] font-bold">
             Задачи
           </h2>
@@ -138,7 +138,7 @@ function Readiness({ run, onFinished }: MechanicProps) {
                     aria-pressed={inPlan}
                     className={cx("flex w-full items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors", inPlan ? "border-brand-600 bg-brand-50/60" : "border-line hover:border-line-strong")}
                   >
-                    <span className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", inPlan ? "border-brand-900 bg-brand-900 text-white" : "border-line-strong")} aria-hidden>
+                    <span className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", inPlan ? "border-brand-900 bg-brand-900 text-on-brand" : "border-line-strong")} aria-hidden>
                       {inPlan ? <Check className="size-3.5" /> : <Plus className="size-3.5 text-ink-subtle" />}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ function Readiness({ run, onFinished }: MechanicProps) {
           </ul>
         </section>
 
-        <section aria-labelledby="plan" className="rounded-xl border border-line bg-surface p-4 md:p-5">
+        <section aria-labelledby="plan" className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="plan" className="text-[16px] font-bold">
               План подготовки
@@ -219,7 +219,7 @@ function Inspection({ run, onFinished }: MechanicProps) {
     <Frame
       run={run}
       canFinish={p.verdict !== null}
-      finishHelp="Примите решение о готовности номера."
+      finishHelp="Прими решение о готовности номера."
       confirmText="Зарегистрированные дефекты, действия и решение о готовности номера будут оценены."
       onFinish={() => finish(run, evaluateInspection(p), onFinished)}
       aside={
@@ -229,11 +229,11 @@ function Inspection({ run, onFinished }: MechanicProps) {
       }
     >
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-labelledby="plan-title" className="rounded-xl border border-line bg-surface p-4 md:p-5">
+        <section aria-labelledby="plan-title" className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
           <h2 id="plan-title" className="text-[16px] font-bold">
             Номер 312 · учебная схема
           </h2>
-          <p className="mt-1 text-[13px] text-ink-muted">Выберите зону, прочитайте наблюдение и сравните со стандартом.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Выбери зону, прочитай наблюдение и сравни со стандартом.</p>
           <div className="relative mt-4 aspect-[4/3] rounded-lg border-2 border-ink/70 bg-canvas" role="group" aria-label="Зоны номера">
             <span className="absolute -bottom-[2px] left-[70%] h-[3px] w-[18%] bg-surface" aria-hidden />
             {S04_ZONES.map((z) => {
@@ -266,7 +266,7 @@ function Inspection({ run, onFinished }: MechanicProps) {
           <p className="mt-2 text-[12px] text-ink-subtle">Схема условная: дефекты описаны текстом наблюдения, а не нарисованы.</p>
         </section>
 
-        <section aria-live="polite" className="rounded-xl border border-line bg-surface p-4 md:p-5">
+        <section aria-live="polite" className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
           {!zone ? (
             <p className="text-[14px] text-ink-muted">Выберите зону на схеме, чтобы увидеть наблюдение.</p>
           ) : (
@@ -319,7 +319,7 @@ function Inspection({ run, onFinished }: MechanicProps) {
         </section>
       </div>
 
-      <fieldset className="mt-5 rounded-xl border border-line bg-surface p-4 md:p-5">
+      <fieldset className="mt-5 rounded-[24px] bg-surface shadow-card p-4 md:p-5">
         <legend className="sr-only">Решение о готовности номера</legend>
         <p className="text-[16px] font-bold" aria-hidden>
           Решение о готовности номера
@@ -361,7 +361,7 @@ function Sequence({ run, onFinished }: MechanicProps) {
       confirmText="Порядок шагов будет проверен по зависимостям. Проверка условий и доступности может идти в любом порядке между собой."
       onFinish={() => finish(run, evaluateSequence(p.order, p.moves), onFinished)}
     >
-      <section aria-labelledby="seq" className="rounded-xl border border-line bg-surface p-4 md:p-5">
+      <section aria-labelledby="seq" className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
         <h2 id="seq" className="text-[16px] font-bold">
           Обработка запроса на перенос
         </h2>
@@ -428,7 +428,7 @@ function Shift({ run, onFinished }: MechanicProps) {
     <Frame
       run={run}
       canFinish={p.log.length > 0}
-      finishHelp="Выполните хотя бы одно действие."
+      finishHelp="Выполни хотя бы одно действие."
       finishLabel="Завершить смену"
       confirmText={`Виртуальное время ${clockLabel(p.clock)}. Незакрытые задачи и просрочки будут учтены в оценке.`}
       onFinish={() => finish(run, evaluateShift(p), onFinished)}
@@ -500,7 +500,7 @@ function Shift({ run, onFinished }: MechanicProps) {
           );
         })}
       </ul>
-      <section aria-labelledby="events" className="mt-5 rounded-xl border border-line bg-surface p-4 md:p-5">
+      <section aria-labelledby="events" className="mt-5 rounded-[24px] bg-surface shadow-card p-4 md:p-5">
         <h2 id="events" className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted">
           Журнал смены
         </h2>
@@ -535,7 +535,7 @@ function CaseStudy({ run, onFinished }: MechanicProps) {
     <Frame
       run={run}
       canFinish={idx === -1}
-      finishHelp="Пройдите все остановки кейса."
+      finishHelp="Пройди все остановки кейса."
       confirmText="Решения на трёх остановках будут оценены."
       onFinish={() => finish(run, evaluateCase(p.answers), onFinished)}
     >
@@ -544,7 +544,7 @@ function CaseStudy({ run, onFinished }: MechanicProps) {
           const ans = s.options.find((o) => o.id === p.answers[s.id]);
           if (!ans && s !== current) return null;
           return (
-            <li key={s.id} className="rounded-xl border border-line bg-surface p-4 md:p-5">
+            <li key={s.id} className="rounded-[24px] bg-surface shadow-card p-4 md:p-5">
               <p className="text-[12.5px] font-semibold text-ink-muted tabular">
                 Остановка {i + 1} из {S07_STOPS.length} · {s.time}
               </p>
@@ -575,7 +575,7 @@ function CaseStudy({ run, onFinished }: MechanicProps) {
                   >
                     Принять решение
                   </Button>
-                  {!exam && <p className="mt-2 text-[12.5px] text-ink-subtle">Решение нельзя изменить: как и в смене, вы увидите последствия.</p>}
+                  {!exam && <p className="mt-2 text-[12.5px] text-ink-subtle">Решение нельзя изменить: как и в смене, ты увидишь последствия.</p>}
                 </fieldset>
               )}
             </li>

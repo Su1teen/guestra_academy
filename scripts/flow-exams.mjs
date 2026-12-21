@@ -9,6 +9,16 @@ const src = readFileSync("src/data/questions.ts", "utf8");
 const correct = {};
 for (const m of src.matchAll(/id: "(Q\d+)"[\s\S]*?options: \[([\s\S]*?)\],\n/g)) correct[m[1]] = [...m[2].matchAll(/o\("(\w)", "([^"]+)", true\)/g)].map((x) => x[2]);
 const b = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  b.newPage = async (o) => (await b.newContext(o)).newPage();
+}
 const page = await (await b.newContext({ viewport: { width: W, height: W < 768 ? 844 : 900 }, locale: "ru-RU" })).newPage();
 const errs = []; page.on("console", (m) => m.type() === "error" && errs.push(m.text())); page.on("pageerror", (e) => errs.push(e.message));
 const shot = (n) => page.screenshot({ path: `${out}/${n}.png` });
@@ -98,7 +108,9 @@ await shot("e05-s06");
 await dlg().getByRole("button", { name: /^Завершить смену$/ }).click(); await confirmFinish(); await page.waitForTimeout(200);
 await submit("e05");
 await page.goto(BASE + "/skills"); await page.screenshot({ path: `${out}/passport.png`, fullPage: true });
+await page.goto(BASE + "/skills/skills"); await page.waitForTimeout(300);
 console.log("passport:", (await page.locator("main").innerText()).match(/Оценено[^\n]+/)?.[0]);
+await page.goto(BASE + "/skills/certificates"); await page.waitForTimeout(300);
 await page.locator('a[href^="/skills/credential/"]').first().click(); await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/credential.png`, fullPage: true });
 await page.getByRole("button", { name: "Проверка образца" }).click();

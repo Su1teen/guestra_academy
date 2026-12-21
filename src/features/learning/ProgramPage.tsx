@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -23,7 +23,7 @@ export function ProgramPage() {
     <div className="animate-in">
       <nav aria-label="Навигация" className="mb-5 flex items-center gap-1.5 text-[13px] text-ink-muted">
         <Link to="/learning" className="font-semibold hover:text-ink">
-          Learning
+          {isLearner ? "Учёба" : "Обучение"}
         </Link>
         <ChevronRight className="size-3.5" aria-hidden />
         <span>Программа</span>
@@ -31,19 +31,21 @@ export function ProgramPage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <div className="overflow-hidden rounded-xl bg-surface-muted">
-            <div className="aspect-[16/6]">
-              <Cover src={program.cover} alt="" priority />
+          <div className="relative overflow-hidden rounded-[32px] bg-video-bg">
+            <div className="aspect-[4/3] sm:aspect-[16/7]">
+              <Cover src={program.cover} alt="" priority className="anim-photo-in" />
+            </div>
+            <div className="glass absolute inset-x-3 bottom-3 rounded-[24px] p-4 md:p-5">
+              <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight text-ink md:text-[32px]">{program.title}</h1>
+              <p className="mt-1 line-clamp-2 max-w-[64ch] text-[14.5px] text-ink-muted">{program.summary}</p>
             </div>
           </div>
-          <h1 className="mt-6 text-[26px] font-bold leading-tight md:text-[30px]">{program.title}</h1>
-          <p className="mt-2 max-w-[64ch] text-[16px] text-ink-muted">{program.summary}</p>
 
           <section className="mt-8" aria-labelledby="steps">
-            <h2 id="steps" className="mb-3 text-[18px] font-bold">
+            <h2 id="steps" className="mb-3 font-display text-[20px] font-bold tracking-tight">
               Порядок прохождения
             </h2>
-            <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+            <ol className="divide-y divide-line overflow-hidden rounded-[24px] bg-surface shadow-card">
               {steps.map((a, i) => {
                 const info = activityInfo(a, s.lessons);
                 const Icon = info.icon;
@@ -51,9 +53,9 @@ export function ProgramPage() {
                 const locked = a.kind === "exam" ? examAvailability(s, LEARNER_ID, a.id).locked : null;
                 return (
                   <li key={a.kind + a.id}>
-                    <Link to={info.to} className={cx("flex items-center gap-4 px-4 py-4 hover:bg-canvas md:px-5", isNext && isLearner && "bg-brand-50/60")}>
+                    <Link to={info.to} className={cx("flex items-center gap-4 px-4 py-4 hover:bg-surface-sunken md:px-5", isNext && isLearner && "bg-accent-soft")}>
                       <span className="w-5 shrink-0 text-[13px] font-bold text-ink-subtle tabular">{i + 1}</span>
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-muted text-ink-muted" aria-hidden>
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-ink-muted" aria-hidden>
                         <Icon className="size-[18px]" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -85,7 +87,7 @@ export function ProgramPage() {
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[84px] lg:self-start">
           {isLearner && (
-            <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="rounded-[24px] bg-surface p-5 shadow-card">
               <div className="flex items-baseline justify-between text-[13.5px]">
                 <span className="font-semibold">Прогресс</span>
                 <span className="tabular text-ink-muted">
@@ -106,11 +108,11 @@ export function ProgramPage() {
               )}
             </div>
           )}
-          <div className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-[14px] font-bold">Навыки программы</h2>
-            <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">
+          <div className="rounded-[24px] bg-surface p-5 shadow-card">
+            <h2 className="text-[13px] font-semibold text-ink-subtle">Навыки программы</h2>
+            <ul className="mt-2 flex flex-wrap gap-1.5 text-[13px]">
               {program.skillIds.map((k) => (
-                <li key={k}>{skillById[k].name}</li>
+                <li key={k} className="rounded-full border border-dashed border-line-strong px-3 py-1.5 font-medium text-ink-muted">{skillById[k].name}</li>
               ))}
             </ul>
           </div>

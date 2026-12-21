@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Gallery } from "@/ui/Gallery";
 import { Link, useParams } from "react-router";
 import {
   ArrowLeft,
@@ -12,7 +13,7 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-} from "lucide-react";
+} from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employerById } from "@/data/hiring";
 import { skillById } from "@/data/skills";
@@ -24,7 +25,7 @@ import {
 } from "@/engine/talent";
 import { Button, ButtonLink, EmptyState, Panel, cx } from "@/ui/primitives";
 import { EvidenceMark } from "../careers/CareersPage";
-import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf } from "./ui";
+import { EmployerMark, MatchDialog, PerkList, StateTag, useSelf, vacancyPhotos } from "./ui";
 
 const BackLink = ({
   to,
@@ -71,17 +72,12 @@ export function VacancyPage() {
       <BackLink to="/talent?tab=all">Вакансии</BackLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-7">
-          <div className="relative overflow-hidden rounded-[28px] bg-ink">
-            <img
-              src={v.photo}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-            />
+          <Gallery photos={vacancyPhotos(v, e)} rounded="rounded-[28px]" className="min-h-[420px] md:min-h-[480px]">
             <div
               className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
               aria-hidden
             />
-            <div className="relative flex min-h-[420px] flex-col justify-between p-6 text-white md:min-h-[480px] md:p-8">
+            <div className="relative flex h-full min-h-[420px] flex-col justify-between p-6 text-white md:min-h-[480px] md:p-8">
               <div className="flex justify-end">
                 <StateTag state={c.state} side="candidate" />
               </div>
@@ -96,7 +92,7 @@ export function VacancyPage() {
                   />
                   {e.name}
                 </Link>
-                <h1 className="mt-3 text-[32px] font-extrabold leading-[1.1] tracking-tight md:text-[42px]">
+                <h1 className="mt-3 text-[32px] font-bold leading-[1.1] tracking-tight md:text-[42px]">
                   {v.title}
                 </h1>
                 <p className="mt-2 text-[20px] font-bold tabular">
@@ -110,7 +106,7 @@ export function VacancyPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </Gallery>
 
           <section>
             <p className="max-w-[70ch] text-[16px] leading-relaxed text-ink">
@@ -157,7 +153,7 @@ export function VacancyPage() {
             </ul>
           </section>
 
-          <details className="group rounded-[20px] border border-line bg-surface">
+          <details className="group rounded-[24px] bg-surface">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block text-[17px] font-bold text-ink">
@@ -350,7 +346,7 @@ export function CompanyPage() {
   return (
     <div className="animate-in">
       <BackLink to="/talent">Talent</BackLink>
-      <section className="relative overflow-hidden rounded-[24px] bg-ink">
+      <section className="relative overflow-hidden rounded-[24px] bg-video-bg">
         <img
           src={e.photo}
           alt=""
@@ -360,7 +356,7 @@ export function CompanyPage() {
           <p className="text-[13.5px] font-semibold text-white/80">
             {e.kind} · {e.city}
           </p>
-          <h1 className="text-[32px] font-extrabold leading-tight tracking-tight md:text-[44px]">
+          <h1 className="text-[32px] font-bold leading-tight tracking-tight md:text-[44px]">
             {e.name}
           </h1>
           <p className="max-w-[60ch] text-[15.5px] text-white/90">{e.about}</p>
@@ -423,7 +419,7 @@ export function CompanyPage() {
           {e.places.map((p) => (
             <li
               key={p.name}
-              className="rounded-[16px] border border-line bg-surface p-4 shadow-card"
+              className="rounded-[20px] bg-surface p-4 shadow-card"
             >
               <p className="font-bold text-ink">{p.name}</p>
               <p className="text-[13.5px] text-ink-muted">
@@ -453,7 +449,7 @@ export function CompanyPage() {
                       : `/talent?vacancy=${v.id}`
                   }
                   className={cx(
-                    "flex items-center gap-3.5 rounded-[16px] border border-line bg-surface p-3.5 shadow-card hover:border-line-strong",
+                    "flex items-center gap-3.5 rounded-[20px] bg-surface p-3.5 shadow-card hover:border-line-strong",
                   )}
                 >
                   <img

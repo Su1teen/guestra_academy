@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Award, Briefcase, Check, GraduationCap, Languages, Mail, MapPin, Phone, Plus, Printer, Send, Trash2 } from "lucide-react";
+import { Award, Briefcase, Check, GraduationCap, Languages, Mail, MapPin, Phone, Plus, Printer, Send, Trash2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { AvailabilityStatus, LearnerProfile, TalentCandidate } from "@/domain/types";
 import { Button, Panel, Pill, cx } from "@/ui/primitives";
@@ -13,7 +13,7 @@ export const AVAILABILITY_META: Record<AvailabilityStatus, { label: string; tone
 };
 
 const fieldCls =
-  "h-10 w-full rounded-[11px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink transition-colors focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+  "h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink transition-colors focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
 
 export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
   const profile = useApp((s) => s.profile);
@@ -71,7 +71,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[18px] font-bold text-ink">Личные данные и контакты</h2>
-            <p className="mt-0.5 text-[13.5px] text-ink-muted">Эти данные автоматически подставляются в ваше резюме (CV) и карточку кандидата.</p>
+            <p className="mt-0.5 text-[13.5px] text-ink-muted">Эти данные сами подставляются в твоё резюме (CV) и карточку кандидата.</p>
           </div>
           {saved && (
             <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-700">
@@ -124,7 +124,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
               rows={3}
               value={draft.bio}
               onChange={(e) => up({ bio: e.target.value })}
-              className="w-full rounded-[11px] border border-line-strong bg-surface px-3.5 py-2.5 text-[14px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900"
+              className="w-full rounded-[14px] border border-line-strong bg-surface px-3.5 py-2.5 text-[14px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900"
             />
           </label>
         </div>
@@ -292,7 +292,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
                     up({ experience: draft.experience.map((x, i) => (i === idx ? { ...x, highlights: e.target.value } : x)) })
                   }
                   placeholder="Ключевые обязанности и достижения…"
-                  className="mt-3 w-full rounded-[11px] border border-line-strong bg-surface px-3.5 py-2 text-[13.5px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900"
+                  className="mt-3 w-full rounded-[14px] border border-line-strong bg-surface px-3.5 py-2 text-[13.5px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900"
                 />
               </div>
             ))}
@@ -378,17 +378,17 @@ export function ResumeView({
         </div>
       )}
 
-      <article className="print-area overflow-hidden rounded-[22px] border border-line bg-surface shadow-card">
+      <article className="print-area overflow-hidden rounded-[28px] bg-surface shadow-card">
         {/* CV Header */}
         <div className="hero-aurora border-b border-line px-6 py-7 md:px-10 md:py-9">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
-              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-900 to-emerald-500 text-[20px] font-extrabold text-white shadow-sm">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand-900 text-[20px] font-bold text-on-brand shadow-sm">
                 {candidate.initials}
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[24px] font-extrabold tracking-tight text-ink md:text-[28px]">{candidate.name}</h2>
+                  <h2 className="text-[24px] font-bold tracking-tight text-ink md:text-[28px]">{candidate.name}</h2>
                   <Pill tone={av.tone}>{av.label}</Pill>
                 </div>
                 <p className="mt-1 text-[15px] font-semibold text-brand-900">{candidate.headline}</p>
@@ -408,7 +408,7 @@ export function ResumeView({
 
             <div className="self-start rounded-2xl border border-line bg-surface px-4 py-3 md:self-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">Подтверждено Guestra Academy</p>
-              <p className="text-[24px] font-extrabold leading-tight text-ink tabular">
+              <p className="text-[24px] font-bold leading-tight text-ink tabular">
                 {Object.values(candidate.skillEvidence).filter((v) => v === "confirmed").length}{" "}
                 <span className="text-[13px] font-semibold text-ink-subtle">
                   {plural(Object.values(candidate.skillEvidence).filter((v) => v === "confirmed").length, "навык", "навыка", "навыков")} подтверждено экзаменом
@@ -515,7 +515,7 @@ export function ResumeView({
               ) : (
                 <ul className="mt-2.5 flex flex-col gap-2">
                   {candidate.certificates.map((c) => (
-                    <li key={c.id} className="rounded-xl border border-line bg-surface-sunken/70 p-3">
+                    <li key={c.id} className="rounded-[24px] bg-surface shadow-card-sunken/70 p-3">
                       <p className="text-[13.5px] font-bold text-ink">{c.title}</p>
                       <p className="mt-0.5 text-[12px] text-ink-muted">
                         {c.issuer} · {fmtDate(c.date)} · <strong className="text-emerald-700 tabular">{c.score}/100</strong>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, CheckCircle2, EyeOff, Printer, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, EyeOff, Printer, ShieldCheck } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { LEARNER_ID, organization, people, sites } from "@/data/org";
 import { examById } from "@/data/exams";
@@ -110,7 +110,7 @@ export function CredentialPage() {
   return (
     <div className="animate-in">
       <div className="mx-auto mb-6 flex max-w-[920px] flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/skills?tab=certificates" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
+        <Link to="/skills/certificates" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
           Все сертификаты
         </Link>
@@ -138,7 +138,7 @@ export function CredentialPage() {
 
       {/* Crisp Modern Professional Certificate (sans-serif Manrope, zero watermark) */}
       <article
-        className="print-area diploma-paper relative mx-auto max-w-[920px] overflow-hidden rounded-[20px] border border-line bg-surface p-3 shadow-[0_24px_60px_-24px_rgb(17_24_39_/_0.14)] md:p-5"
+        className="print-area diploma-paper relative mx-auto max-w-[920px] overflow-hidden rounded-[24px] bg-surface p-3 shadow-[0_24px_60px_-24px_rgb(17_24_39_/_0.14)] md:p-5"
         aria-label={`Сертификат Guestra Academy — ${program?.title ?? exam.title}`}
       >
         {/* Clean inner frame */}
@@ -151,13 +151,13 @@ export function CredentialPage() {
           {/* Header crest & credential number */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-[11px] bg-brand-900 text-white shadow-sm">
+              <span className="grid size-10 place-items-center rounded-[11px] bg-brand-900 text-on-brand shadow-sm">
                 <svg viewBox="0 0 32 32" className="size-6" aria-hidden>
                   <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
               <div>
-                <p className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-ink">Guestra Academy</p>
+                <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-ink">Guestra Academy</p>
                 <p className="text-[11.5px] font-medium tracking-[0.04em] text-ink-subtle">Hospitality Standards &amp; Verified Skills</p>
               </div>
             </div>
@@ -172,13 +172,13 @@ export function CredentialPage() {
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-brand-900">Сертификат подтверждения компетенций</p>
 
             <p className="mt-6 text-[14px] text-ink-muted">Настоящим удостоверяется, что</p>
-            <h1 className="mt-2 text-[34px] font-extrabold leading-[1.1] tracking-tight text-ink md:text-[46px]">
+            <h1 className="mt-2 text-[34px] font-bold leading-[1.1] tracking-tight text-ink md:text-[46px]">
               {fullName}
             </h1>
             <div className="mx-auto mt-4 h-[2px] w-20 rounded-full bg-brand-900/25" aria-hidden />
 
             <p className="mt-6 text-[14.5px] text-ink-muted">успешно завершил(а) программу и подтвердил(а) стандарты квалификации</p>
-            <p className="mt-2 text-[22px] font-extrabold leading-snug tracking-tight text-brand-900 md:text-[28px]">
+            <p className="mt-2 text-[22px] font-bold leading-snug tracking-tight text-brand-900 md:text-[28px]">
               {program?.title ?? exam.title}
             </p>
             <p className="mt-2 text-[13.5px] text-ink-muted">
@@ -274,19 +274,19 @@ export function PublicProfilePreview() {
         <ArrowLeft className="size-4" aria-hidden />
         Назад в профиль
       </Link>
-      <h1 className="text-[26px] font-extrabold leading-tight md:text-[30px]">Публичный вид профиля</h1>
+      <h1 className="text-[26px] font-bold leading-tight md:text-[30px]">Публичный вид профиля</h1>
       <p className="mt-2 max-w-[62ch] text-[15px] text-ink-muted">
-        Так ваш профиль увидят внешние работодатели. Вы сами управляете тем, какие навыки и сертификаты открыты.
+        Так твой профиль увидят внешние компании. Ты сам(а) решаешь, какие навыки и сертификаты открыты.
       </p>
 
       <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <article className="self-start rounded-[20px] border border-line bg-surface p-6 shadow-card md:p-8" aria-label="Публичный профиль (предпросмотр)">
+        <article className="self-start rounded-[24px] bg-surface p-6 shadow-card md:p-8" aria-label="Публичный профиль (предпросмотр)">
           <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-900 to-emerald-600 text-[18px] font-bold text-white" aria-hidden>
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-900 text-[18px] font-bold text-on-brand" aria-hidden>
               АМ
             </span>
             <div>
-              <p className="text-[22px] font-extrabold leading-tight">{s.profile.fullName}</p>
+              <p className="text-[22px] font-bold leading-tight">{s.profile.fullName}</p>
               <p className="text-[14px] text-ink-muted">
                 {cov.profile?.title}
                 {showOrg ? ` · ${site.name}, ${organization.name}` : ""}
@@ -325,7 +325,7 @@ export function PublicProfilePreview() {
         </article>
 
         <aside className="flex flex-col gap-4">
-          <div className="rounded-[18px] border border-line bg-surface p-5 shadow-card">
+          <div className="rounded-[24px] bg-surface p-5 shadow-card">
             <h2 className="text-[15px] font-bold">Что показывать</h2>
             <div className="mt-2 divide-y divide-line">
               <Toggle checked={showOrg} onChange={setShowOrg} label="Объект и организация" />
@@ -339,7 +339,7 @@ export function PublicProfilePreview() {
               ))}
             </div>
           </div>
-          <div className="rounded-[18px] border border-line bg-surface p-5 shadow-card">
+          <div className="rounded-[24px] bg-surface p-5 shadow-card">
             <h2 className="flex items-center gap-2 text-[15px] font-bold">
               <EyeOff className="size-4 text-ink-muted" aria-hidden />
               Скрыто всегда

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { BadgeCheck, Eye, EyeOff, Plus, X } from "lucide-react";
+import { BadgeCheck, Eye, EyeOff, Plus, X } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { employers } from "@/data/hiring";
 import { learnerAsTalentCandidate } from "@/engine/rating";
@@ -12,9 +12,9 @@ import { fmtDate } from "@/ui/format";
 
 const ALIASES = ["Мята", "Латте", "Эспрессо", "Барбарис", "Шалфей", "Специалист #2041"];
 const CITIES = ["Астана", "Алматы", "Бурабай", "Шымкент"];
-const field = "h-10 rounded-[11px] border border-line-strong bg-surface px-3 text-[14px]";
+const field = "h-10 rounded-[14px] border border-line-strong bg-surface px-3 text-[14px]";
 const chip = (on: boolean) =>
-  cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink-muted hover:text-ink");
+  cx("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-on-brand" : "border-line-strong bg-surface text-ink-muted hover:text-ink");
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -169,7 +169,7 @@ export function TalentProfileTab() {
                     aria-label={`${PERK_LABEL[p]}: ${lvl === "must" ? "обязательно" : lvl === "nice" ? "желательно" : "не важно"}`}
                     className={cx(
                       "rounded-full border px-3 py-1.5 text-[13px] font-semibold",
-                      lvl === "must" ? "border-ink bg-ink text-white" : lvl === "nice" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-line-strong text-ink-muted",
+                      lvl === "must" ? "border-ink bg-ink text-on-brand" : lvl === "nice" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-line-strong text-ink-muted",
                     )}
                   >
                     {PERK_LABEL[p]}
@@ -244,7 +244,7 @@ export function TalentProfileTab() {
           </div>
           <div className="p-5">
             <div className="flex items-center gap-3">
-              <span className={cx("grid size-12 place-items-center rounded-full text-[17px] font-extrabold", view.anonymous ? "bg-brass-soft text-brass-ink" : "bg-brand-50 text-brand-900")} aria-hidden>
+              <span className={cx("grid size-12 place-items-center rounded-full text-[17px] font-bold", view.anonymous ? "bg-brass-soft text-brass-ink" : "bg-brand-50 text-brand-900")} aria-hidden>
                 {view.mark}
               </span>
               <div className="min-w-0">
@@ -330,8 +330,8 @@ function ToolsInput({ tools, onChange }: { tools: string[]; onChange: (t: string
         ))}
       </div>
       <div className="mt-2 flex gap-2">
-        <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} placeholder="Например, Opera PMS" className={cx(field, "max-w-[260px] flex-1")} />
-        <Button variant="secondary" onClick={add}>
+        <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} placeholder="Например, Opera PMS" className={cx(field, "min-w-0 max-w-[260px] flex-1")} />
+        <Button variant="secondary" onClick={add} className="shrink-0">
           Добавить
         </Button>
       </div>

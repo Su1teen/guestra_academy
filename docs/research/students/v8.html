@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestra Стекло v8</title>
+<meta name="claude:search" content="Восьмая версия концепт-борда Guestra Academy для студентов: стекло в духе приложений Apple, проработанное глубже. Четыре страницы — мэтчинг, личная страница с переключателем «вижу я / видят компании», поиск вакансий и кандидатов, курс с видео и практикой — каждая в версии для телефона и для ПК, светлая и тёмная тема, цвет маски. Плюс референсы самых красивых приложений 2022–2026 годов и библиотеки референсов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE тихо и дорого, как системное приложение Apple; русский язык продукта, без слов-заглушек
+   IDEA стекло — только там, где под ним живой контент: фото вакансии, видео урока, баннер профиля, лента под таббаром.
+        Шар — это ты (маска). Больше объёма нигде нет.
+   PICTURE четыре страницы, каждая на телефоне (два состояния) и на ПК (одно окно 1280×800); всё переключается живьём
+   COLOUR #f5f5f7 / #000, текст #1d1d1f / #f5f5f7; главное — чёрное днём и белое ночью; цвет маски — свечение шара и «Интересно»
+   TYPE Inter Tight для заголовков, Inter для текста, цифры табличные
+   LAYOUT липкая стеклянная панель (страница · устройство · тема · маска), сцена, референсы строками, что изменилось */
+:root{--m:#5cc8ff;--pg:#f5f5f7;--pi:#1d1d1f;--pm:#6e6e73;--pc:#fff;--pl:#e3e3e8}
+:root[data-dark]{--pg:#000;--pi:#f5f5f7;--pm:#98989d;--pc:#141416;--pl:#2c2c2e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-color:color-mix(in srgb,var(--pm) 60%,transparent) transparent}
+::selection{background:color-mix(in srgb,var(--m) 45%,transparent)}
+body{margin:0;background:var(--pg);color:var(--pi);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;transition:background .4s,color .4s;-webkit-font-smoothing:antialiased;caret-color:var(--m);font-variant-numeric:tabular-nums}
+h1,h2,.lt,.dt{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,64px)}
+h2{font-size:clamp(24px,3vw,34px);margin:0 0 10px}
+p{margin:0 0 10px;max-width:64ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(24px,3.6vw,52px);padding-inline:max(4vw,14px)}
+.wrap{max-width:1280px;margin-inline:auto}
+.lead{font-size:19px;color:var(--pm);margin-top:14px}
+/* sticky control bar — glass over the scrolling page */
+.bar{position:sticky;top:10px;z-index:50;margin:18px auto 0;max-width:1280px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px;border-radius:26px;background:color-mix(in srgb,var(--pc) 70%,transparent);border:1px solid color-mix(in srgb,var(--pi) 8%,transparent);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 30px -12px rgba(0,0,0,.18)}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--pl)}
+.seg button{min-height:38px;border:0;background:none;color:var(--pi);border-radius:99px;padding:0 15px;font:600 14px Inter,sans-serif;cursor:pointer;transition:background .2s}
+.seg button[aria-pressed=true]{background:var(--pc);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.sws{display:flex;gap:6px;margin-left:auto}
+.sw{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--pc),0 0 0 4px var(--pi)}
+.stage{margin-top:26px}
+.phones{display:flex;flex-wrap:wrap;gap:32px;justify-content:center}
+figure{margin:0}
+figcaption{margin-top:12px;font-weight:600;font-size:15px;text-align:center}
+figcaption span{display:block;font-weight:400;color:var(--pm);font-size:13.5px}
+/* app tokens */
+.ui{--bg:#f5f5f7;--f:#1d1d1f;--fm:#6e6e73;--card:#fff;--ln:rgba(0,0,0,.08);--gl:rgba(255,255,255,.62);--glb:rgba(255,255,255,.88);--gsh:0 10px 30px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.95);--pri:#1d1d1f;--prf:#fff;--o1:#fff;--o2:#e9edf5;--o3:#b4bdcf;
+ background:var(--bg);color:var(--f);font-size:13.5px;line-height:1.4}
+:root[data-dark] .ui,.ui.dk{--bg:#000;--f:#f5f5f7;--fm:#98989d;--card:#161618;--ln:rgba(255,255,255,.1);--gl:rgba(40,40,44,.55);--glb:rgba(255,255,255,.14);--gsh:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);--pri:#f5f5f7;--prf:#000;--o1:#4b4b53;--o2:#141418;--o3:#000}
+.ph{width:300px;height:640px;border-radius:50px;background:#0b0b0d;padding:7px;box-shadow:0 0 0 1px #2a2a2e,0 40px 70px -40px rgba(0,0,0,.45)}
+.scr{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0;font-weight:600;font-size:13.5px;z-index:30}
+.sb .isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:88px;height:26px;border-radius:99px;background:#000}
+.sb i{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3.5px}
+.sb.w{color:#fff}
+.pad{position:absolute;inset:0;padding:54px 16px 88px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.lt{font-size:31px}
+.mu{color:var(--fm)}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.g{background:var(--gl);border:1px solid var(--glb);box-shadow:var(--gsh);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+.cb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.cap{border-radius:99px;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.cap svg{width:14px;height:14px}
+.soft{background:var(--ln)}
+.solid{background:var(--m);color:#000}
+.tab{position:absolute;left:12px;right:66px;bottom:16px;height:58px;border-radius:99px;display:flex;justify-content:space-around;align-items:center;z-index:25;padding:0 4px}
+.tab [data-p]{display:grid;place-items:center;gap:1px;font-size:9.5px;font-weight:600;color:var(--fm);padding:5px 8px;border-radius:99px;white-space:nowrap;cursor:pointer}
+.tab .on{color:var(--f);background:var(--ln)}
+.tab svg{width:21px;height:21px}
+.fab{position:absolute;right:12px;bottom:22px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;z-index:25;cursor:pointer}
+.pri{display:block;text-align:center;font-weight:600;font-size:15px;padding:14px;border-radius:99px;background:var(--pri);color:var(--prf);border:0;font-family:inherit;cursor:pointer}
+.pri.sec{background:var(--ln);color:var(--f)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--m);flex:none}
+.list{background:var(--card);border-radius:22px;padding:2px 14px}
+.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}
+.li:last-child{border-bottom:0}
+.li b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.li .mu{font-size:12.5px}
+.thumb{width:54px;height:54px;border-radius:14px;background:#888 center/cover;flex:none}
+.sec-h{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-top:2px}
+.bub{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:radial-gradient(70% 60% at 35% 25%,rgba(255,255,255,.7),transparent 60%),radial-gradient(circle at 50% 80%,var(--c,#7aa7ff),color-mix(in srgb,var(--c,#7aa7ff) 55%,#1c2650));box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),0 6px 14px -8px var(--c,#7aa7ff)}
+/* orb */
+.orb{--lx:34%;--ly:22%;position:relative;border-radius:50%;flex:none;overflow:hidden;
+ background:radial-gradient(60% 38% at 50% 90%,var(--m) 0,color-mix(in srgb,var(--m) 40%,transparent) 45%,transparent 75%),radial-gradient(45% 22% at 50% 78%,rgba(255,255,255,.85),transparent 70%),radial-gradient(130% 130% at var(--lx) var(--ly),var(--o1) 0,var(--o2) 45%,var(--o3) 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -14px 30px rgba(0,0,0,.22),0 22px 44px -22px var(--m)}
+.orb:before{content:"";position:absolute;left:calc(var(--lx) - 22%);top:calc(var(--ly) - 14%);width:52%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(2px);opacity:.85;transform:rotate(-20deg);transition:left .2s cubic-bezier(.2,.8,.2,1),top .2s cubic-bezier(.2,.8,.2,1)}
+.orb:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.25)}
+.orb .tx{position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-weight:600;letter-spacing:-.03em;color:var(--f)}
+.orb .liq{position:absolute;left:-25%;right:-25%;bottom:0;z-index:1;height:var(--lv,40%);background:linear-gradient(180deg,color-mix(in srgb,var(--m) 80%,#fff),var(--m) 40%,color-mix(in srgb,var(--m) 60%,#000));opacity:.92}
+.orb .liq:before{content:"";position:absolute;left:0;right:0;top:-12px;height:24px;border-radius:45%;background:color-mix(in srgb,var(--m) 80%,#fff)}
+@media(prefers-reduced-motion:no-preference){.orb .liq:before{animation:wv 4s ease-in-out infinite alternate}}
+@keyframes wv{from{transform:translateX(-8%) rotate(-3deg)}to{transform:translateX(8%) rotate(3deg)}}
+/* photo & motion */
+.photo{position:absolute;inset:0;background:#6b6b70 center/cover;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s}
+.photo.gone{transform:translateX(115%) rotate(9deg)}.photo.gone-l{transform:translateX(-115%) rotate(-9deg)}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 26%,transparent 55%,rgba(0,0,0,.25))}
+.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--f);font:inherit;padding:0}
+.rb.y{background:var(--m);color:#000;border:0;width:60px;height:60px;box-shadow:0 10px 24px -8px var(--m),inset 0 1px 0 rgba(255,255,255,.6)}
+.rb:active{transform:scale(.94)}
+.why{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600}
+.why svg{width:15px;height:15px;color:var(--m)}
+.msg{max-width:82%;padding:10px 13px;border-radius:20px;line-height:1.35}
+.msg.them{background:var(--card);align-self:flex-start}
+.opt{display:block;width:100%;text-align:left;font:500 13.5px/1.35 Inter,sans-serif;color:var(--f);background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:12px 14px;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--m)}
+.fb{border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--m) 16%,var(--card));font-size:13px}
+.video{position:relative;background:#333 center/cover;overflow:hidden}
+.ctrl{position:absolute;left:10px;right:10px;bottom:10px;border-radius:99px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;color:var(--f)}
+.track{flex:1;height:4px;border-radius:9px;background:var(--ln);position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;width:var(--pr,27%);border-radius:9px;background:var(--f)}
+.track i:after{content:"";position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--f)}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.ch:last-child{border-bottom:0}
+.ch time{font-size:12px;color:var(--fm);width:34px}
+.ch.on b{color:var(--f)}
+.ch.on time{color:var(--f);font-weight:600}
+.ch.done b{color:var(--fm);font-weight:500}
+@media(prefers-reduced-motion:reduce){.photo{transition:none}}
+/* desktop */
+.dwrap{position:relative;width:100%;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1px color-mix(in srgb,var(--pi) 10%,transparent),0 40px 80px -50px rgba(0,0,0,.5)}
+.dsk{position:absolute;left:0;top:0;width:1280px;height:820px;transform-origin:0 0;display:flex;flex-direction:column}
+.dbar{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--ln)}
+.dbar i{width:12px;height:12px;border-radius:50%;background:var(--ln)}
+.dbar span{margin:0 auto;font-size:12.5px;color:var(--fm);background:var(--ln);border-radius:8px;padding:4px 60px}
+.dapp{flex:1;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:0}
+.dside{padding:20px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",sans-serif;letter-spacing:-.02em;padding:0 10px 18px}
+.dside [data-p]{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14.5px;color:var(--fm);cursor:pointer}
+.dside .on{background:var(--ln);color:var(--f)}
+.dside .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px}
+.dside .me b{display:block;font-size:14px}
+.dmain{position:relative;min-height:0;overflow:hidden;padding:26px 30px;display:flex;flex-direction:column;gap:16px}
+.dt{font-size:34px}
+.cols{display:grid;gap:22px;min-height:0;flex:1}
+/* page blocks */
+.refs{margin-top:10px;border-top:1px solid var(--pl)}
+.ref{display:grid;grid-template-columns:minmax(150px,220px) 120px minmax(0,1fr);gap:6px 22px;padding:14px 0;border-bottom:1px solid var(--pl)}
+.ref b{font-size:16px}
+.ref span{color:var(--pm);font-size:14px}
+.libs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.libs a{display:inline-flex;min-height:40px;align-items:center;padding:0 16px;border-radius:99px;background:var(--pc);text-decoration:none;font-weight:600;font-size:14px}
+.chg{columns:2 320px;column-gap:40px;margin-top:10px;padding-left:20px}
+.chg li{margin-bottom:8px;break-inside:avoid}
+a:focus-visible,button:focus-visible,[data-p]:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+@media(max-width:700px){.ref{grid-template-columns:1fr}.sws{margin-left:0}.bar{position:static;border-radius:20px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>Стекло, глубже</h1>
+  <p class="lead">Стекло лежит только на живом: фото вакансии, видео урока, баннер профиля. Шар — это ты. Четыре страницы, телефон и ПК.</p>
+ </div>
+ <div class="bar" id="bar"></div>
+</header>
+<main class="band" style="padding-top:0"><div class="wrap stage" id="stage"></div></main>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Референсы 2022–2026</h2>
+  <div class="refs">
+   <div class="ref"><b>Liquid Glass, iOS 26</b><span>Apple · 2025</span><div>Таббар-капсула и отдельный круг поиска. Стекло только у навигации поверх контента — так сделаны таббар, шторка на фото и плеер.</div></div>
+   <div class="ref"><b>Wabi</b><span>2026</span><div>Шар как характер, тёмная карточка-виджет на светлой главной, капсула ввода. Отсюда шар маски и виджет «Профиль 3/5».</div></div>
+   <div class="ref"><b>Gentler Streak</b><span>ADA 2024 · Visuals</span><div>Забота вместо давления. Нет «провала» — у нас «не совпало» не оценка тебя, без процентов совпадения.</div></div>
+   <div class="ref"><b>Bears Gratitude</b><span>ADA 2024 · Delight</span><div>Маленькая радость за каждое действие. У нас — подтверждённый навык становится наклейкой в цвете маски.</div></div>
+   <div class="ref"><b>Crouton</b><span>ADA 2024 · Interaction</span><div>Пошаговый режим, удобный одной рукой. Отсюда урок: видео по главам, затем практика по одному вопросу.</div></div>
+   <div class="ref"><b>CapWords</b><span>ADA 2025 · Delight</span><div>Учёба через живые предметы и наклейки. Практика сразу после видео, а не отдельным каталогом.</div></div>
+   <div class="ref"><b>Monzo</b><span>галерея Apple · 2025</span><div>Серьёзные данные в лёгкой оболочке: сгруппированные кнопки на стекле, короткие нативные анимации.</div></div>
+   <div class="ref"><b>Airbnb</b><span>редизайн 2025</span><div>Фото — главный контент карточки, условия коротко под ним. Так устроены вакансии в поиске и в колоде.</div></div>
+  </div>
+  <h2 style="margin-top:30px">Где смотреть ещё</h2>
+  <div class="libs">
+   <a href="https://developer.apple.com/design/new-design-gallery/">Галерея Liquid Glass</a>
+   <a href="https://developer.apple.com/design/awards/">Apple Design Awards</a>
+   <a href="https://mobbin.com">Mobbin</a>
+   <a href="https://refero.design">Refero</a>
+   <a href="https://pttrns.com">Pttrns</a>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Что глубже, чем в v7</h2>
+  <ul class="chg">
+   <li>Стекло без фонов-пятен: оно всегда лежит на фото, видео или ленте и по-настоящему что-то размывает.</li>
+   <li>Личная страница с переключателем «Вижу я / Видят компании» — анонимность видна, а не объяснена.</li>
+   <li>Поиск с двух сторон: студент ищет вакансии, работодатель — маски с подтверждёнными навыками. Нет навыков — «нет данных», не ноль.</li>
+   <li>Курс: видео по главам, практика сразу под ним, прогресс — шар, который наполняется.</li>
+   <li>ПК — не растянутый телефон: боковая навигация, список и панель подробностей рядом.</li>
+   <li>Проверено по правилам скилла impeccable: без надписей над заголовками, без градиентного текста, без стекла ради стекла; свои выделение текста, скроллбар и фокус.</li>
+  </ul>
+ </div>
+</section>
+
+<script>
+{
+const ico={x:'<path d="M6 6l12 12M18 6L6 18"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/>',mark:'<path d="M7 4h10v16l-5-4-5 4z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',cards:'<rect x="6" y="3" width="12" height="17" rx="3"/>',book:'<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',me:'<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',check:'<path d="M5 12l5 5 9-10"/>',play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',brush:'<path d="M14 4l6 6-9 9H5v-6z"/>',share:'<path d="M12 4v11M7 9l5-5 5 5M5 14v6h14v-6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',pin:'<path d="M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'};
+const I=(k,s='')=>`<svg class="ic" viewBox="0 0 24 24" ${s}>${ico[k]}</svg>`;
+const M=[['Лёд','#5cc8ff'],['Мята','#3ddca8'],['Лаванда','#a48bff'],['Абрикос','#ffa25c'],['Жемчуг','#c9ccd6']];
+const S={p:'match',d:'m',dark:false,mi:0,pv:'me',sm:'jobs',opt:-1,di:1,sel:0};
+const A=()=>M[S.mi][0];
+const J=[
+ {n:'Altyn Dala Hotel',t:'Администратор Front Office',p:'350–420',c:'Астана',s:'2/2',x:'',img:'03-guest-complaint',pos:'72% 40%',why:'Астана и 2/2 — как ты указал'},
+ {n:'Burabay Pines Resort',t:'Администратор службы приёма',p:'320–380',c:'Бурабай',s:'15/15',x:'жильё',img:'04-room-inspection',pos:'48% 45%',why:'Есть жильё, ты готов к переезду'},
+ {n:'Altyn Dala Hotel',t:'Специалист по бронированию',p:'330–380',c:'Астана',s:'5/2',x:'',img:'crm-desk',pos:'38% 50%',why:'Астана — как ты указал'},
+ {n:'Dastarkhan Group',t:'Хостес',p:'280–320',c:'Астана',s:'вечер',x:'+ чаевые',img:'restaurant-astana',pos:'78% 45%',why:'Учат с нуля'},
+ {n:'Guestra Hospitality',t:'Официант / хостес',p:'300–360',c:'Бурабай',s:'15/15',x:'',img:'shift-briefing',pos:'60% 40%',why:'Учат с нуля'},
+ {n:'Saksaul Boutique Hotel',t:'Guest Relations',p:'450–520',c:'Алматы',s:'5/2',x:'',img:'05-shift-handover',pos:'62% 40%',why:'Нужен опыт от года'}
+];
+const K=[
+ {a:'Мята',c:'#3ddca8',r:'Стажёр службы приёма',city:'Астана',sk:['Общение с гостем','EN B2']},
+ {a:'Лаванда',c:'#a48bff',r:'Бронирование',city:'Астана',sk:['Guestra CRM','EN B1']},
+ {a:'Латте',c:'#d9b48f',r:'Front Office',city:'Астана',sk:['Работа с жалобами']},
+ {a:'Эспрессо',c:'#c08a5a',r:'Официант',city:'Бурабай',sk:['Сервировка']},
+ {a:'Мандарин',c:'#ffa25c',r:'Хостес',city:'Алматы',sk:[]}
+];
+const CH=[['0:00','Выслушать до конца',2],['1:40','Извиниться без оправданий',1],['3:10','Проверить бронь и тариф',0],['4:30','Предложить решение',0]];
+const OPT=[['Сейчас проверю бронь и тариф.',0],['Понимаю, это неприятно. Проверю бронь и предложу решение.',1],['Такие номера все одинаковые.',0]];
+const orb=(s,inner='',st='')=>`<div class="orb" style="width:${s}px;height:${s}px;${st}">${inner}</div>`;
+const img=j=>`background-image:url('img/${j.img}.webp');background-position:${j.pos}`;
+const sb=(w)=>`<div class="sb${w?' w':''}"><span>9:41</span><span class="isl"></span><i></i></div>`;
+const tab=on=>`<div class="tab g">${[['cards','Для тебя','match'],['book','Учёба','course'],['chat','Чаты','chat'],['me','Я','profile']].map(([i,l,k])=>`<span data-p="${k}" class="${k===on?'on':''}">${I(i)}${l}</span>`).join('')}</div><div class="fab g" data-p="search" aria-label="Поиск">${I('search')}</div>`;
+const side=on=>`<aside class="dside"><div class="logo">${orb(26)}guestra</div>${[['cards','Для тебя','match'],['search','Поиск','search'],['book','Учёба','course'],['chat','Чаты','chat'],['me','Я','profile']].map(([i,l,k])=>`<span data-p="${k}" class="${k===on?'on':''}">${I(i)}${l}</span>`).join('')}<div class="me">${orb(38)}<div><b>${A()}</b><span class="mu" style="font-size:12.5px">имя скрыто</span></div></div></aside>`;
+const cur=()=>J[S.di%J.length];
+/* ---------- match ---------- */
+const actions=()=>`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="rb g" data-x="l" aria-label="Пропустить">${I('x')}</button><button class="rb g" data-x="s" aria-label="Сохранить">${I('mark')}</button><button class="rb y" data-x="r" aria-label="Интересно">${I('heart')}</button></div>`;
+const sheet=(j,big)=>`<div class="mu" style="font-weight:600;font-size:${big?14:12.5}px">${j.n}</div><div style="font:700 ${big?30:21}px/1.08 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:3px 0 6px">${j.t}</div><div style="font-weight:600;font-size:${big?17:14}px">${j.p} тыс. ₸ ${j.x}</div><div class="mu" style="font-size:${big?14:12.5}px;display:flex;align-items:center;gap:4px">${I('pin','style="width:14px;height:14px"')}${j.c} · ${j.s}</div><div class="why" style="margin-top:8px">${I('spark')}${j.why}</div>`;
+const mDeck=()=>{const j=cur();return `${sb(1)}<div class="deck" style="position:absolute;inset:0"><div class="photo" style="${img(j)}"></div><div class="scrim"></div></div><div style="position:absolute;top:54px;left:0;right:0;padding:0 14px;display:flex;gap:6px;z-index:5;overflow-x:auto;scrollbar-width:none"><span class="cap g">Стажировка</span><span class="cap g" style="opacity:.7">Подработка</span><span class="cap g" style="opacity:.7">Работа</span></div><div class="g" style="position:absolute;left:10px;right:10px;bottom:88px;border-radius:30px;padding:16px;z-index:5">${sheet(j)}<div style="margin-top:12px">${actions()}</div></div>${tab('match')}`};
+const mMatch=()=>`${sb(1)}<div class="photo" style="${img(J[0])};filter:blur(18px) saturate(1.3);transform:scale(1.2)"></div><div style="position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent)"></div><div class="pad" style="justify-content:flex-end;text-align:center;padding-bottom:26px"><div style="display:flex;justify-content:center;align-items:center;margin-bottom:6px">${orb(116)}<div class="bub" style="--c:#7aa7ff;width:116px;height:116px;font-size:28px;margin-left:-24px">AD</div></div><div class="lt" style="font-size:34px">Это взаимно</div><div class="mu" style="font-size:14px">Altyn Dala тоже отметили тебя.<br>Это не оффер — начало разговора.</div><div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-top:8px">${['Здравствуйте! Как проходит первая неделя?','Какой график у стажёров?'].map(t=>`<span class="cap g" style="justify-content:flex-start;white-space:normal;text-align:left;padding:10px 14px;border-radius:18px">${t}</span>`).join('')}</div><button class="pri" style="margin-top:6px">Написать</button><button class="pri sec">Позже</button></div>`;
+const dMatch=()=>{const j=cur();return `${side('match')}<div class="dmain"><div class="cols" style="grid-template-columns:minmax(0,1fr) 330px"><div style="display:flex;flex-direction:column;gap:14px;min-height:0"><div style="display:flex;align-items:center;gap:14px"><div class="dt" style="flex:1">Для тебя</div><div class="seg" style="background:var(--ln)"><button aria-pressed="true">Стажировка</button><button>Подработка</button><button>Работа</button></div></div><div style="position:relative;flex:1;border-radius:32px;overflow:hidden"><div class="deck" style="position:absolute;inset:0"><div class="photo" style="${img(j)}"></div><div class="scrim"></div></div><div class="g" style="position:absolute;left:18px;bottom:18px;width:420px;border-radius:30px;padding:20px;z-index:5;color:var(--f)">${sheet(j,1)}<div style="margin-top:16px;display:flex;justify-content:flex-start">${actions()}</div></div><div class="cap g" style="position:absolute;right:18px;bottom:18px;z-index:5;color:var(--f)">← пропустить · → интересно</div></div></div><div style="display:flex;flex-direction:column;gap:14px"><div class="dk ui" style="border-radius:26px;height:170px;padding:18px;position:relative;overflow:hidden"><b style="font-size:16px">Профиль готов</b><div class="mu" style="font-size:13px;margin-top:2px">Добавь английский — откроется бронирование</div>${orb(150,'<div class="tx" style="font-size:34px">3/5</div>','position:absolute;right:-20px;bottom:-56px')}</div><div class="sec-h">Взаимно</div><div class="list">${[['#7aa7ff','AD','Altyn Dala','Ждут ответа','13:14',1],['#58c9a0','BP','Burabay Pines','Ты написал','вчера',0]].map(([c,i,a,b,t,n])=>`<div class="li"><span class="bub" style="--c:${c}">${i}</span><div style="flex:1"><b>${a}</b><span class="mu">${b}</span></div><div style="display:grid;justify-items:end;gap:5px"><span class="mu" style="font-size:12px">${t}</span>${n?'<span class="dot"></span>':''}</div></div>`).join('')}</div><div class="sec-h">Сохранено</div><div class="list">${[J[3],J[5]].map(v=>`<div class="li"><span class="thumb" style="${img(v)};width:44px;height:44px;border-radius:12px"></span><div style="flex:1"><b>${v.t}</b><span class="mu">${v.n} · ${v.p} тыс.</span></div></div>`).join('')}</div></div></div></div>`};
+/* ---------- profile ---------- */
+const skills=()=>`<div class="sec-h">Подтверждено</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="cap solid">${I('check')}Общение с гостем · 82</span><span class="cap solid">${I('check')}EN B2</span><span class="cap soft">Работа с жалобами · учу</span></div>`;
+const answer=()=>`<div class="list" style="padding:14px"><div class="mu" style="font-size:12.5px">Гость доволен, когда я…</div><div style="font-weight:600;font-size:15px;line-height:1.3;margin-top:3px">Запоминаю имя с первого раза и объясняю, что будет дальше.</div></div>`;
+const who=(pv,big)=>pv==='me'?`<div style="font:700 ${big?30:24}px 'Inter Tight',sans-serif;letter-spacing:-.025em">Дамир О.</div><div class="mu" style="font-size:${big?14.5:13}px">3 курс · колледж туризма · Астана</div>`:`<div style="font:700 ${big?30:24}px 'Inter Tight',sans-serif;letter-spacing:-.025em">${A()}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${['Имя','Колледж','Контакты'].map(x=>`<span class="cap soft">${I('lock')}${x}</span>`).join('')}</div>`;
+const pvSeg=pv=>`<div class="seg" style="background:var(--ln)"><button data-pv="me" aria-pressed="${pv==='me'}">Вижу я</button><button data-pv="co" aria-pressed="${pv==='co'}">Видят компании</button></div>`;
+const banner=h=>`<div class="photo" style="background-image:url('img/dining-evening.webp');background-position:50% 50%;height:${h}px;bottom:auto"></div><div style="position:absolute;left:0;right:0;top:0;height:${h}px;background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 40%)"></div>`;
+const mProfile=pv=>`${sb(1)}${banner(190)}<div style="position:absolute;top:52px;right:14px;display:flex;gap:6px;z-index:5"><span class="cap g">${I('brush')}Оформить</span></div><div class="pad" style="padding-top:150px;gap:11px">${orb(84,'','box-shadow:0 0 0 4px var(--bg),0 18px 36px -18px var(--m)')}${who(pv)}${pvSeg(pv)}${pv==='me'?skills()+answer():skills()+`<div class="list" style="padding:14px;font-size:13px"><b style="display:block;font-size:14px">Открыто: 0 компаний</b><span class="mu">Имя увидит только та, кому откроешься сам.</span></div>`}</div>${tab('profile')}`;
+const dProfile=()=>`${side('profile')}<div class="dmain" style="padding:0;gap:0;overflow:auto">${banner(230).replace(/position:absolute;inset:0;/,'position:absolute;left:0;right:0;top:0;')}<div style="position:absolute;top:18px;right:24px;display:flex;gap:8px;z-index:5"><span class="cap g">${I('brush')}Оформить</span><span class="cap g">${I('share')}Ссылка</span></div><div style="position:relative;z-index:3;padding:170px 34px 30px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px"><div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:flex-end;gap:18px">${orb(120,'','box-shadow:0 0 0 5px var(--bg),0 18px 36px -18px var(--m)')}<div style="flex:1;padding-bottom:6px">${who(S.pv,1)}</div>${pvSeg(S.pv)}</div>${skills()}${answer()}<div class="sec-h">Ответы на вопросы работодателей</div><div class="list">${[['Почему гостеприимство?','Нравится, когда человек уходит спокойнее, чем пришёл.'],['Сложная ситуация','Гость опоздал на поезд — помог перебронировать и вызвал такси.']].map(([q,a])=>`<div class="li" style="display:block"><span class="mu">${q}</span><b style="font-weight:500;margin-top:2px">${a}</b></div>`).join('')}</div></div><div style="display:flex;flex-direction:column;gap:14px;padding-top:70px"><div class="sec-h">Ищу</div><div class="list">${[['Стажировка','формат'],['Астана, готов к переезду','город'],['2/2 или 5/2','график'],['от 300 тыс. ₸','на руки']].map(([a,b])=>`<div class="li"><div style="flex:1"><b>${a}</b><span class="mu">${b}</span></div></div>`).join('')}</div><div class="sec-h">Кому открыто</div><div class="list" style="padding:14px"><b style="font-size:14px">0 компаний</b><div class="mu" style="font-size:13px">Откроешь имя одной компании — остальные по-прежнему видят маску.</div></div></div></div></div>`;
+/* ---------- search ---------- */
+const sbar=(q)=>`<div style="display:flex;gap:8px"><div class="cap soft" style="flex:1;padding:11px 14px;font-weight:500;font-size:14px">${I('search','style="width:17px;height:17px"')}${q}</div><div class="cb soft" style="width:44px;height:44px">${I('filter')}</div></div>`;
+const chips=a=>`<div style="display:flex;gap:6px;flex-wrap:wrap">${a.map((x,i)=>`<span class="cap ${i<2?'solid':'soft'}">${i<2?I('check'):''}${x}</span>`).join('')}</div>`;
+const jobRow=(j,i)=>`<div class="li" data-sel="${i}" style="cursor:pointer;${S.d==='d'&&S.sel===i?'background:var(--ln);margin:0 -10px;padding-inline:10px;border-radius:14px':''}"><span class="thumb" style="${img(j)}"></span><div style="flex:1"><b>${j.t}</b><span class="mu">${j.n}</span><div style="font-weight:600;font-size:13px;margin-top:2px">${j.p} тыс. ₸ <span class="mu" style="font-weight:400">· ${j.c} · ${j.s}</span></div></div></div>`;
+const candRow=(k,i)=>`<div class="li" data-sel="${i}" style="cursor:pointer;${S.d==='d'&&S.sel===i?'background:var(--ln);margin:0 -10px;padding-inline:10px;border-radius:14px':''}">${orb(48,'',`--m:${k.c}`)}<div style="flex:1"><b>${k.a}</b><span class="mu">${k.r} · ${k.city}</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">${k.sk.length?k.sk.map(s=>`<span class="cap soft" style="padding:4px 9px;font-size:11.5px">${s}</span>`).join(''):'<span class="mu" style="font-size:12px">навыки: нет данных</span>'}</div></div></div>`;
+const smSeg=()=>`<div class="seg" style="background:var(--ln)"><button data-sm="jobs" aria-pressed="${S.sm==='jobs'}">Вакансии</button><button data-sm="cands" aria-pressed="${S.sm==='cands'}">Кандидаты</button></div>`;
+const mJobs=()=>`${sb()}<div class="pad" style="gap:10px"><div class="lt">Поиск</div>${sbar('Администратор')}${chips(['Астана','2/2','Жильё','Учат с нуля'])}<div class="mu" style="font-size:12.5px">4 из 6 вакансий под твои условия</div><div class="list">${J.slice(0,4).map(jobRow).join('')}</div></div>${tab('search')}`;
+const mCands=()=>`${sb()}<div class="pad" style="gap:10px"><div class="lt">Кандидаты</div>${sbar('Front Office')}${chips(['Астана','Подтверждено','EN'])}<div class="mu" style="font-size:12.5px">Имена откроются после взаимного интереса</div><div class="list">${K.slice(0,4).map(candRow).join('')}</div></div><div class="tab g">${[['search','Поиск'],['cards','Вакансии'],['chat','Чаты'],['me','Компания']].map(([i,l],n)=>`<span data-p="search" class="${n?'':'on'}">${I(i)}${l}</span>`).join('')}</div>`;
+const detJob=j=>`<div style="position:relative;height:300px;border-radius:26px;overflow:hidden;flex:none"><div class="photo" style="${img(j)}"></div><div class="g" style="position:absolute;left:12px;right:12px;bottom:12px;border-radius:22px;padding:14px;color:var(--f)"><div class="mu" style="font-weight:600">${j.n}</div><div style="font:700 22px/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em;margin-top:2px">${j.t}</div></div></div><div class="sec-h">Условия</div><div class="list">${[[j.p+' тыс. ₸ '+j.x,'на руки'],[j.c,'город'],[j.s,'график']].map(([a,b])=>`<div class="li"><div style="flex:1"><b>${a}</b><span class="mu">${b}</span></div></div>`).join('')}</div><div class="sec-h">Что нужно уметь</div><div class="mu" style="font-size:13.5px">Общение с гостем, базовый английский. Остальному учат в Guestra.</div><button class="pri" style="background:var(--m);color:#000;margin-top:auto">Интересно</button>`;
+const detCand=k=>`<div style="display:flex;gap:16px;align-items:center">${orb(96,'',`--m:${k.c}`)}<div><div style="font:700 26px 'Inter Tight',sans-serif;letter-spacing:-.025em">${k.a}</div><div class="mu">${k.r} · ${k.city}</div></div></div><div class="sec-h">Подтверждено</div><div style="display:flex;gap:6px;flex-wrap:wrap">${k.sk.length?k.sk.map(s=>`<span class="cap solid" style="--m:${k.c}">${I('check')}${s}</span>`).join(''):'<span class="mu">Нет данных — кандидат ещё не сдавал экзамены</span>'}</div><div class="sec-h">Гость доволен, когда я…</div><div class="list" style="padding:14px;font-weight:500">${k.sk.length?'Запоминаю имя с первого раза и объясняю, что будет дальше.':'<span class="mu">Нет данных</span>'}</div><div class="list" style="padding:14px;font-size:13px"><span class="mu">Имя, фото и контакты откроются, только если кандидат сам решит открыться вам.</span></div><button class="pri" style="margin-top:auto">Интересно</button>`;
+const dSearch=()=>{const jobs=S.sm==='jobs';const L=jobs?J:K;const s=Math.min(S.sel,L.length-1);return `${side('search')}<div class="dmain"><div style="display:flex;align-items:center;gap:16px"><div class="dt" style="flex:1">Поиск</div>${smSeg()}</div><div class="cols" style="grid-template-columns:200px minmax(0,1fr) 360px"><div style="display:flex;flex-direction:column;gap:16px;font-size:14px">${[['Город',['Астана','Алматы','Бурабай']],['График',['2/2','5/2','15/15']],[jobs?'Ещё':'Навыки',jobs?['Жильё','Учат с нуля','Чаевые']:['Подтверждено','EN B1+','CRM']]].map(([h,o])=>`<div><div class="sec-h" style="margin-bottom:6px">${h}</div>${o.map((x,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:6px 0"><span class="cb" style="width:20px;height:20px;border-radius:7px;${i===0?'background:var(--m);color:#000':'border:1.5px solid var(--fm)'}">${i===0?I('check','style="width:13px;height:13px"'):''}</span>${x}</label>`).join('')}</div>`).join('')}</div><div style="display:flex;flex-direction:column;gap:12px;min-height:0">${sbar(jobs?'Администратор':'Front Office')}<div class="mu" style="font-size:13px">${jobs?'6 вакансий':'5 кандидатов · имена скрыты до взаимного интереса'}</div><div class="list" style="overflow:auto">${L.map(jobs?jobRow:candRow).join('')}</div></div><div style="display:flex;flex-direction:column;gap:12px;min-height:0">${jobs?detJob(J[s]):detCand(K[s])}</div></div></div>`};
+/* ---------- course ---------- */
+const player=(h,r)=>`<div class="video" style="height:${h}px;border-radius:${r}px;background-image:url('img/02-reservation-change.webp');background-position:40% 45%"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.35))"></div><div class="cb g" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:${h>300?76:58}px;height:${h>300?76:58}px;color:var(--f)">${I('play','style="width:26px;height:26px;margin-left:3px"')}</div><div class="ctrl g"><span class="cb" style="width:30px;height:30px">${I('pause','style="width:16px;height:16px"')}</span><span style="font-size:12px;font-weight:600">1:40</span><div class="track"><i></i></div><span class="mu" style="font-size:12px">6:12</span>${I('full','style="width:16px;height:16px"')}</div></div>`;
+const chapters=()=>`<div class="list">${CH.map(([t,l,s])=>`<div class="ch ${s===2?'done':s===1?'on':''}"><time>${t}</time><b style="flex:1;font-size:13.5px;font-weight:600">${l}</b>${s===2?I('check','style="width:16px;height:16px;color:var(--fm)"'):s===1?'<span class="dot"></span>':''}</div>`).join('')}</div>`;
+const practice=(big)=>`<div class="msg them" style="max-width:100%;font-size:${big?15:13.5}px">Я доплатила за вид на озеро, а из окна — парковка.</div><div class="sec-h">Что ответишь?</div><div style="display:flex;flex-direction:column;gap:8px">${OPT.map(([t,ok],i)=>`<button class="opt" data-opt="${i}" aria-pressed="${S.opt===i}">${t}</button>`).join('')}</div>${S.opt<0?'':`<div class="fb">${OPT[S.opt][1]?'<b>Да.</b> Ты признал неудобство и сразу назвал следующий шаг.':'<b>Почти.</b> Сначала признай, что гостю неприятно, — потом проверка.'}</div>`}`;
+const mVideo=()=>`${sb(1)}<div style="position:absolute;top:0;left:0;right:0">${player(220,0)}</div><div class="pad" style="padding-top:230px;gap:9px"><div><div class="mu" style="font-size:12.5px">Front Office · урок 3 из 5</div><div style="font:700 21px/1.12 'Inter Tight',sans-serif;letter-spacing:-.02em;margin-top:2px">Жалоба: номер не соответствует брони</div></div>${chapters()}<button class="pri" data-p="course" style="padding:12px">Практика · 3 вопроса</button></div>${tab('course')}`;
+const mPractice=()=>`${sb()}<div class="pad" style="padding-bottom:24px;gap:11px"><div style="display:flex;align-items:center;gap:10px"><div class="cb soft">${I('x')}</div><b style="flex:1;text-align:center">Вопрос 1 из 3</b><div style="width:40px"></div></div>${practice()}<button class="pri" style="margin-top:auto">${S.opt<0?'Выбери ответ':'Дальше'}</button><div class="mu" style="text-align:center;font-size:12px">Ошибаться здесь можно</div></div>`;
+const dCourse=()=>`${side('course')}<div class="dmain"><div class="cols" style="grid-template-columns:minmax(0,1fr) 320px"><div style="display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto">${player(400,26)}<div style="display:flex;align-items:flex-end;gap:16px"><div style="flex:1"><div class="mu">Front Office · урок 3 из 5</div><div class="dt" style="font-size:28px;margin-top:2px">Жалоба: номер не соответствует брони</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div style="display:flex;flex-direction:column;gap:10px">${practice(1)}</div><div style="display:flex;flex-direction:column;gap:10px"><div class="sec-h">Главы</div>${chapters()}</div></div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:center"><div class="dk ui" style="width:100%;border-radius:26px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px">${orb(150,'<div class="liq" style="--lv:40%"></div><div class="tx" style="font-size:40px;color:#f5f5f7">2/5</div>')}<b style="font-size:16px">Front Office</b><span class="mu" style="font-size:13px">4 дня подряд</span></div><div class="list" style="width:100%">${[['Встреча гостя',2],['Заселение',2],['Жалоба гостя',1],['Guestra CRM',0],['Экзамен',0]].map(([t,s])=>`<div class="ch ${s===2?'done':s===1?'on':''}"><span class="cb" style="width:24px;height:24px;${s===2?'background:var(--m);color:#000':s===1?'border:2px solid var(--m)':'border:2px solid var(--ln)'}">${s===2?I('check','style="width:14px;height:14px"'):''}</span><b style="flex:1;font-size:13.5px;font-weight:600">${t}</b></div>`).join('')}</div></div></div></div>`;
+/* ---------- chat (only reachable via nav) ---------- */
+const mChat=()=>`${sb()}<div class="pad" style="gap:10px;padding-bottom:16px"><div style="display:flex;align-items:center;gap:8px"><div class="cb g">${I('back')}</div><div class="cap g" style="padding:5px 14px 5px 5px;margin:0 auto;font-size:13.5px"><span class="bub" style="--c:#7aa7ff;width:30px;height:30px;font-size:10px">AD</span>Altyn Dala</div><div style="width:40px"></div></div><div class="mu" style="align-self:center;font-size:12px">Ты для них — ${A()}</div><div class="msg them">День с наставником на стойке, потом смены 2/2. Когда удобно созвониться?</div><div class="cap g" style="margin-top:auto;padding:6px 6px 6px 16px;font-weight:500;font-size:14px"><span class="mu" style="flex:1">Сообщение</span><span class="cb solid" style="width:36px;height:36px">${I('back','style="transform:rotate(90deg);width:18px;height:18px"')}</span></div></div>`;
+/* ---------- render ---------- */
+const P={match:{n:'Мэтч',m:[[mDeck,'Колода','жми ✕ или ♥ — карточка улетает'],[mMatch,'Это взаимно','фон — размытое фото отеля']],d:dMatch},
+ profile:{n:'Личная',m:[[()=>mProfile('me'),'Вижу я','полный профиль'],[()=>mProfile('co'),'Видят компании','та же страница под маской']],d:dProfile},
+ search:{n:'Поиск',m:[[mJobs,'Студент ищет работу',''],[mCands,'Работодатель ищет людей','маски и подтверждённые навыки']],d:dSearch},
+ course:{n:'Курс',m:[[mVideo,'Урок','видео по главам'],[mPractice,'Практика','сразу после видео · выбери ответ']],d:dCourse},
+ chat:{n:'Чаты',m:[[mChat,'Чат','маска до раскрытия']],d:dMatch}};
+const phone=(f,t,s)=>`<figure><div class="ph"><div class="scr ui">${f()}</div></div><figcaption>${t}<span>${s}</span></figcaption></figure>`;
+function bar(){document.getElementById('bar').innerHTML=`<div class="seg">${['match','profile','search','course'].map(k=>`<button data-p="${k}" aria-pressed="${S.p===k}">${P[k].n}</button>`).join('')}</div><div class="seg">${[['m','Телефон'],['d','ПК']].map(([k,l])=>`<button data-d="${k}" aria-pressed="${S.d===k}">${l}</button>`).join('')}</div><div class="seg">${[['0','Светлая'],['1','Тёмная']].map(([k,l])=>`<button data-t="${k}" aria-pressed="${(k==='1')===S.dark}">${l}</button>`).join('')}</div><div class="sws">${M.map(([n,c],i)=>`<button class="sw" data-m="${i}" aria-label="Маска ${n}" aria-pressed="${i===S.mi}" style="background:${c}"></button>`).join('')}</div>`}
+function fit(){const w=document.querySelector('.dwrap');if(!w)return;const k=Math.min(1,w.clientWidth/1280);w.querySelector('.dsk').style.transform=`scale(${k})`;w.style.height=(820*k)+'px'}
+function render(){const r=document.documentElement;r.style.setProperty('--m',M[S.mi][1]);S.dark?r.setAttribute('data-dark',''):r.removeAttribute('data-dark');bar();
+ const pg=P[S.p];document.getElementById('stage').innerHTML=S.d==='m'?`<div class="phones">${pg.m.map(x=>phone(...x)).join('')}</div>`:`<div class="dwrap"><div class="dsk ui"><div class="dbar"><i></i><i></i><i></i><span>guestra.kz</span></div><div class="dapp">${pg.d()}</div></div></div>`;fit()}
+addEventListener('resize',fit);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-d],[data-t],[data-m],[data-x],[data-pv],[data-sm],[data-opt],[data-sel]');if(!b)return;const d=b.dataset;
+ if(d.p){S.p=d.p;S.opt=-1;S.sel=0;render();return}
+ if(d.d){S.d=d.d;render();return}
+ if(d.t){S.dark=d.t==='1';render();return}
+ if(d.m){S.mi=+d.m;render();return}
+ if(d.pv){S.pv=d.pv;render();return}
+ if(d.sm){S.sm=d.sm;S.sel=0;render();return}
+ if(d.opt){S.opt=+d.opt;render();return}
+ if(d.sel){S.sel=+d.sel;render();return}
+ if(d.x){const next=()=>{S.di++;render()};const ph=b.closest('.scr,.dmain').querySelector('.deck .photo');
+  if(d.x==='s'||!ph||matchMedia('(prefers-reduced-motion: reduce)').matches){next();return}ph.classList.add(d.x==='l'?'gone-l':'gone');setTimeout(next,340)}});
+document.addEventListener('keydown',e=>{if(S.p!=='match'||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.closest('input,textarea'))return;const btn=document.querySelector(`#stage [data-x="${e.key==='ArrowLeft'?'l':'r'}"]`);btn&&btn.click()});
+document.addEventListener('pointermove',e=>{document.querySelectorAll('#stage .orb').forEach(o=>{const r=o.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ const near=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<Math.max(240,r.width*1.6);
+ const x=Math.max(8,Math.min(70,(e.clientX-r.left)/r.width*100)),y=Math.max(8,Math.min(60,(e.clientY-r.top)/r.height*100));
+ o.style.setProperty('--lx',(near?x:34)+'%');o.style.setProperty('--ly',(near?y:22)+'%')})},{passive:true});
+render();
+}
+</script>
+</body>
+</html>

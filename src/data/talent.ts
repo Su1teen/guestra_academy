@@ -57,7 +57,7 @@ export const defaultLearnerProfile: LearnerProfile = {
   education: [
     {
       id: "edu-1",
-      institution: "Алматинский колледж туризма и индустрии гостеприимства", levelLabel: "Колледж · гостиничный сервис",
+      institution: "Алматинский колледж туризма и индустрии гостеприимства", levelLabel: "Учебное заведение · гостиничный сервис",
       degree: "Организация обслуживания в гостиничных хозяйствах",
       year: "2024",
     },
@@ -301,7 +301,7 @@ export const talentSeed: TalentCandidate[] = [
       },
     ],
     education: [
-      { id: "c4-ed1", institution: "Колледж сервиса и менеджмента", levelLabel: "Колледж · гостиничный сервис", degree: "Гостиничный сервис", year: "2020" },
+      { id: "c4-ed1", institution: "Колледж сервиса и менеджмента", levelLabel: "Учебное заведение · гостиничный сервис", degree: "Гостиничный сервис", year: "2020" },
     ],
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 95, target: 80, skillIds: ["K08", "K09"], detail: "Выявляет 100% критичных дефектов в инспекции" },
@@ -426,7 +426,7 @@ export const talentSeed: TalentCandidate[] = [
       },
     ],
     education: [
-      { id: "c6-ed1", institution: "Колледж индустрии туризма и сервиса", levelLabel: "Колледж · гостиничный бизнес", degree: "Гостиничный бизнес (диплом с отличием)", year: "2026" },
+      { id: "c6-ed1", institution: "Колледж индустрии туризма и сервиса", levelLabel: "Учебное заведение · гостиничный бизнес", degree: "Гостиничный бизнес (диплом с отличием)", year: "2026" },
     ],
     axes: [
       { id: "standards", label: "Стандарты сервиса", score: 74, target: 80, skillIds: ["K05", "K04"], detail: "Базовые стандарты освоены, нужна практика CRM" },
@@ -479,7 +479,7 @@ export const talentSeed: TalentCandidate[] = [
     telegram: "@damir_hosp",
     experience: [],
     education: [
-      { id: "c7-ed1", institution: "Колледж гостеприимства и туризма", levelLabel: "Колледж · гостиничный бизнес", degree: "Гостиничный бизнес, 3 курс", year: "2027" },
+      { id: "c7-ed1", institution: "Колледж гостеприимства и туризма", levelLabel: "Учебное заведение · гостиничный бизнес", degree: "Гостиничный бизнес, 3 курс", year: "2027" },
     ],
     axes: [],
     certificates: [

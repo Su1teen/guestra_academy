@@ -1,5 +1,5 @@
 import * as D from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "@/ui/icons";
 import { useRef, type ReactNode } from "react";
 
 /**
@@ -42,17 +42,17 @@ export function Modal({
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in" />
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-in" />
         <D.Content
           onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
-            "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-6 shadow-pop focus:outline-none data-[state=open]:animate-in",
+            "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[28px] bg-surface p-6 shadow-pop focus:outline-none data-[state=open]:animate-in",
             wide ? "max-w-[640px]" : "max-w-[460px]",
           )}
         >
           <div className="flex items-start justify-between gap-4">
-            <D.Title className="text-[18px] font-bold leading-snug text-ink">{title}</D.Title>
-            <D.Close className="-mr-2 -mt-1 rounded-md p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink" aria-label="Закрыть">
+            <D.Title className="font-display text-[20px] font-bold leading-snug tracking-tight text-ink">{title}</D.Title>
+            <D.Close className="-mr-2 -mt-1 rounded-full p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink" aria-label="Закрыть">
               <X className="size-4" />
             </D.Close>
           </div>
@@ -137,8 +137,8 @@ export function Drawer({
           className={cx(
             "fixed z-50 flex flex-col overflow-y-auto overscroll-contain shadow-pop focus:outline-none",
             side === "left" && "inset-y-0 left-0 w-[284px] max-w-[85vw]",
-            side === "right" && "inset-y-0 right-0 w-[420px] max-w-[92vw] bg-surface",
-            side === "bottom" && "inset-x-0 bottom-0 max-h-[85vh] rounded-t-2xl bg-surface",
+            side === "right" && "inset-y-0 right-0 w-[420px] max-w-[92vw] rounded-l-[28px] bg-surface",
+            side === "bottom" && "inset-x-0 bottom-0 max-h-[85vh] rounded-t-[28px] bg-surface",
           )}
         >
           <D.Title className="sr-only">{title}</D.Title>

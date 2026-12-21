@@ -1,88 +1,166 @@
 @import "tailwindcss";
-@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter-tight";
 
-/* Design tokens — Guestra Academy × Official Coursera Palette */
+/* Design tokens — Guestra «Стекло» (docs/redesign/DESIGN-SYSTEM.md).
+   Light values live in @theme; the dark theme overrides the same variables on :root[data-theme="dark"].
+   Token names are kept from the previous system so screens did not need rewriting:
+   brand-* is now the primary action (near-black in light, near-white in dark), accent is the mask colour. */
 @theme {
-  --font-sans: "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system, ui-sans-serif, system-ui, sans-serif;
 
-  /* Official Coursera Blue Scale */
-  --color-brand-900: #0056d2;
-  --color-brand-800: #003e9a;
-  --color-brand-700: #0048b0;
-  --color-brand-600: #16825d;
-  --color-brand-100: #d9e7ff;
-  --color-brand-50: #f0f6ff;
+  /* Primary action (black in light / white in dark) */
+  --color-brand-900: #1d1d1f;
+  --color-brand-800: #000000;
+  --color-brand-700: #3a3a3c;
+  --color-brand-600: #248a3d;
+  --color-brand-100: #e8e8ed;
+  --color-brand-50: #f2f2f5;
+  --color-on-brand: #ffffff;
 
-  /* Coursera Verified / Progress Green */
-  --color-emerald-700: #0f6d4d;
-  --color-emerald-600: #16825d;
-  --color-emerald-500: #1e966c;
-  --color-emerald-100: #d2f0e4;
-  --color-emerald-50: #ebf8f3;
+  /* Mask colour — the personal accent (default «Лёд»). Text on it is always black. */
+  --color-accent: var(--mask, #5cc8ff);
+  --color-accent-ink: #000000;
+  --color-accent-soft: color-mix(in srgb, var(--mask, #5cc8ff) 18%, transparent);
+  --color-accent-text: #0a7cc2;
 
-  /* Coursera Secondary Purple — Candidate B comparison series */
-  --color-violet-700: #5b2fd4;
-  --color-violet-600: #6e3ff3;
-  --color-violet-100: #ebe4ff;
-  --color-violet-50: #f6f2ff;
+  /* Confirmed / success */
+  --color-emerald-700: #1c7a35;
+  --color-emerald-600: #248a3d;
+  --color-emerald-500: #30a14e;
+  --color-emerald-100: #d8f2df;
+  --color-emerald-50: #eef9f1;
 
-  /* Coursera Crisp White & Soft Ice Canvas */
-  --color-canvas: #f5f7fa;
+  /* Second series (comparison) */
+  --color-violet-700: #5e4bd1;
+  --color-violet-600: #7a64f0;
+  --color-violet-100: #ebe7ff;
+  --color-violet-50: #f6f4ff;
+
+  /* Surfaces */
+  --color-canvas: #f5f5f7;
   --color-surface: #ffffff;
-  --color-surface-muted: #ebeff5;
-  --color-surface-sunken: #f5f8ff;
+  --color-surface-muted: #ececf0;
+  --color-surface-sunken: #f9f9fb;
 
   /* Navigation */
-  --color-sidebar: #ffffff;
-  --color-sidebar-hover: #f5f8ff;
-  --color-sidebar-active: #ebf3ff;
-  --color-sidebar-text: #4a5160;
-  --color-sidebar-text-strong: #1f1f1f;
+  --color-sidebar: #f5f5f7;
+  --color-sidebar-hover: #ececf0;
+  --color-sidebar-active: #e3e3e8;
+  --color-sidebar-text: #515154;
+  --color-sidebar-text-strong: #1d1d1f;
 
-  /* Coursera Charcoal Typography & Soft Blue-Gray Borders */
-  --color-ink: #1f1f1f;
-  --color-ink-muted: #525866;
-  --color-ink-subtle: #6b7280;
-  --color-line: #e1e7f0;
-  --color-line-strong: #c8d3e3;
+  /* Text & lines */
+  --color-ink: #1d1d1f;
+  --color-ink-muted: #515154;
+  --color-ink-subtle: #6e6e73;
+  --color-line: #e5e5ea;
+  --color-line-strong: #d1d1d6;
 
-  /* Certificate Gold Seal */
-  --color-brass: #c98212;
-  --color-brass-soft: #fef5e4;
-  --color-brass-ink: #8a5607;
+  /* Certificate seal */
+  --color-brass: #b07a1a;
+  --color-brass-soft: #fbf3e2;
+  --color-brass-ink: #7a5208;
 
   /* Semantic */
-  --color-success: #16825d;
-  --color-success-soft: #ebf8f3;
-  --color-warning: #b45309;
-  --color-warning-ink: #78350f;
-  --color-warning-soft: #fffbeb;
-  --color-danger: #d1242f;
-  --color-danger-soft: #fef2f2;
-  --color-info: #0056d2;
-  --color-info-soft: #f0f6ff;
+  --color-success: #248a3d;
+  --color-success-soft: #eef9f1;
+  --color-warning: #a35a00;
+  --color-warning-ink: #6b3b00;
+  --color-warning-soft: #fff7e6;
+  --color-danger: #d70015;
+  --color-danger-soft: #fff1f1;
+  --color-info: #0071e3;
+  --color-info-soft: #eef5ff;
 
-  /* Media & Overlay */
-  --color-video-bg: #111827;
-  --color-overlay: rgb(17 24 39 / 0.42);
+  /* Media & overlay */
+  --color-video-bg: #0b0b0d;
+  --color-overlay: rgb(0 0 0 / 0.4);
+
+  /* Glass */
+  --color-glass: rgb(255 255 255 / 0.62);
+  --color-glass-edge: rgb(255 255 255 / 0.88);
 
   /* Chart series */
-  --color-chart-done: #16825d;
-  --color-chart-progress: #0056d2;
-  --color-chart-overdue: #d1242f;
-  --color-chart-idle: #c8d3e3;
+  --color-chart-done: #248a3d;
+  --color-chart-progress: #1d1d1f;
+  --color-chart-overdue: #d70015;
+  --color-chart-idle: #d1d1d6;
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 30px;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 3px 10px -3px rgb(0 86 210 / 0.05);
-  --shadow-card-hover: 0 8px 22px -6px rgb(15 23 42 / 0.09), 0 2px 8px -1px rgb(0 86 210 / 0.12);
-  --shadow-pop: 0 20px 44px -12px rgb(15 23 42 / 0.16), 0 4px 14px -2px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px -6px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 10px 28px -10px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 24px 50px -16px rgb(0 0 0 / 0.22), 0 4px 14px -2px rgb(0 0 0 / 0.06);
+  --shadow-glass: 0 10px 30px -8px rgb(0 0 0 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark theme: same tokens, night values. Set by src/ui/theme.ts on <html data-theme>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand-900: #f5f5f7;
+  --color-brand-800: #ffffff;
+  --color-brand-700: #d1d1d6;
+  --color-brand-600: #30d158;
+  --color-brand-100: #2c2c2e;
+  --color-brand-50: #1c1c1e;
+  --color-on-brand: #000000;
+  --color-accent-text: #7fd6ff;
+  --color-emerald-700: #4ade80;
+  --color-emerald-600: #30d158;
+  --color-emerald-500: #30d158;
+  --color-emerald-100: #12361f;
+  --color-emerald-50: #0d2416;
+  --color-violet-700: #b4a6ff;
+  --color-violet-600: #9d8bff;
+  --color-violet-100: #2a2350;
+  --color-violet-50: #1b1734;
+  --color-canvas: #000000;
+  --color-surface: #161618;
+  --color-surface-muted: #2c2c2e;
+  --color-surface-sunken: #1c1c1e;
+  --color-sidebar: #000000;
+  --color-sidebar-hover: #1c1c1e;
+  --color-sidebar-active: #2c2c2e;
+  --color-sidebar-text: #aeaeb2;
+  --color-sidebar-text-strong: #f5f5f7;
+  --color-ink: #f5f5f7;
+  --color-ink-muted: #c7c7cc;
+  --color-ink-subtle: #98989d;
+  --color-line: #2c2c2e;
+  --color-line-strong: #3a3a3c;
+  --color-brass: #e0a83e;
+  --color-brass-soft: #2e2410;
+  --color-brass-ink: #f0c56b;
+  --color-success: #30d158;
+  --color-success-soft: #0d2416;
+  --color-warning: #ffb340;
+  --color-warning-ink: #ffd08a;
+  --color-warning-soft: #2e2208;
+  --color-danger: #ff6961;
+  --color-danger-soft: #3a1210;
+  --color-info: #4cb2ff;
+  --color-info-soft: #0d2236;
+  --color-video-bg: #000000;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-glass: rgb(40 40 44 / 0.55);
+  --color-glass-edge: rgb(255 255 255 / 0.14);
+  --color-chart-done: #30d158;
+  --color-chart-progress: #f5f5f7;
+  --color-chart-overdue: #ff6961;
+  --color-chart-idle: #3a3a3c;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-card-hover: 0 10px 28px -10px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 24px 50px -16px rgb(0 0 0 / 0.8);
+  --shadow-glass: 0 10px 30px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
 @layer base {
@@ -94,24 +172,26 @@
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-size: 15px;
-    line-height: 1.56;
-    font-feature-settings: "cv11", "ss01";
-    caret-color: var(--color-brand-900);
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss03";
+    caret-color: var(--color-accent);
+    transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-900);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
     border-radius: 6px;
   }
   ::selection {
-    background: var(--color-brand-100);
+    background: var(--color-accent-soft);
     color: var(--color-ink);
   }
   h1,
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
     text-wrap: balance;
     scroll-margin-top: 84px;
   }
@@ -125,7 +205,7 @@
   textarea,
   summary {
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgb(0 86 210 / 0.1);
+    -webkit-tap-highlight-color: transparent;
   }
   a {
     text-underline-offset: 3px;
@@ -160,35 +240,236 @@
 
 @utility card-surface {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-xl);
+  border: 1px solid transparent;
+  border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-card);
 }
 
 @utility card-interactive {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-xl);
+  border: 1px solid transparent;
+  border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-card);
-  transition: border-color 200ms var(--ease-out), box-shadow 220ms var(--ease-out), transform 220ms var(--ease-out);
+  transition: box-shadow 220ms var(--ease-out), transform 220ms var(--ease-out);
   &:hover {
-    border-color: var(--color-brand-100);
     box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
   }
 }
 
 @utility hero-aurora {
-  background:
-    radial-gradient(640px 260px at 94% -15%, rgb(0 86 210 / 0.08), transparent 65%),
-    radial-gradient(500px 220px at 6% -20%, rgb(22 130 93 / 0.06), transparent 65%),
-    #ffffff;
+  background: var(--color-surface);
 }
 
+/* Certificate paper stays light in the dark theme: it is a document, printed and shared as is. */
 @utility diploma-paper {
-  background:
-    radial-gradient(760px 320px at 50% -12%, rgb(0 86 210 / 0.06), transparent 62%),
-    #ffffff;
+  background: #ffffff;
+  color: #1d1d1f;
+  color-scheme: light;
+  --color-surface: #ffffff;
+  --color-surface-muted: #ececf0;
+  --color-surface-sunken: #f9f9fb;
+  --color-canvas: #f5f5f7;
+  --color-ink: #1d1d1f;
+  --color-ink-muted: #515154;
+  --color-ink-subtle: #6e6e73;
+  --color-line: #e5e5ea;
+  --color-line-strong: #d1d1d6;
+  --color-brand-900: #1d1d1f;
+  --color-brand-50: #f2f2f5;
+  --color-brand-100: #e8e8ed;
+  --color-on-brand: #ffffff;
+  --color-brass: #b07a1a;
+  --color-brass-soft: #fbf3e2;
+  --color-brass-ink: #7a5208;
+  --color-success: #248a3d;
+  --color-emerald-700: #1c7a35;
+  --color-emerald-600: #248a3d;
+  --color-emerald-50: #eef9f1;
 }
+
+/* Glass: only over live content (photo, video, scrolling list). Falls back to a dense surface. */
+@utility glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-surface);
+  }
+}
+
+/* The orb — the student's mask. One per screen. */
+.orb {
+  --lx: 34%;
+  --ly: 22%;
+  --o1: #ffffff;
+  --o2: #e9edf5;
+  --o3: #b4bdcf;
+  position: relative;
+  flex: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 38% at 50% 90%, var(--color-accent) 0, color-mix(in srgb, var(--color-accent) 40%, transparent) 45%, transparent 75%),
+    radial-gradient(45% 22% at 50% 78%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(130% 130% at var(--lx) var(--ly), var(--o1) 0, var(--o2) 45%, var(--o3) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 -14px 30px rgb(0 0 0 / 0.22), 0 18px 40px -22px var(--color-accent);
+}
+:root[data-theme="dark"] .orb,
+.orb.orb-dark {
+  --o1: #4b4b53;
+  --o2: #141418;
+  --o3: #000000;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--lx) - 22%);
+  top: calc(var(--ly) - 14%);
+  width: 52%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0));
+  filter: blur(2px);
+  opacity: 0.85;
+  transform: rotate(-20deg);
+  transition: left 200ms var(--ease-out), top 200ms var(--ease-out);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.6), inset 0 -1px 1px rgb(255 255 255 / 0.25);
+}
+
+/* Liquid inside the orb: program progress. */
+.orb .liq {
+  position: absolute;
+  inset: auto -10% 0 -10%;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-accent) 70%, transparent);
+  border-radius: 45% 45% 0 0 / 14px 14px 0 0;
+  animation: liq-wave 3.2s ease-in-out infinite alternate;
+  transition: height 900ms var(--ease-out);
+}
+@keyframes liq-wave {
+  from { transform: translateX(-4%) rotate(-2deg); }
+  to { transform: translateX(4%) rotate(2deg); }
+}
+
+@keyframes card-out-right {
+  to { transform: translateX(120%) rotate(9deg); opacity: 0.6; }
+}
+@keyframes card-out-left {
+  to { transform: translateX(-120%) rotate(-9deg); opacity: 0.6; }
+}
+@keyframes card-in {
+  from { transform: translateY(14px) scale(0.965); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes photo-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes orb-left {
+  from { transform: translateX(-60px) scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes orb-right {
+  from { transform: translateX(60px) scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.anim-out-right { animation: card-out-right 380ms var(--ease-out) forwards; }
+.anim-out-left { animation: card-out-left 380ms var(--ease-out) forwards; }
+.anim-card-in { animation: card-in 420ms var(--ease-out) both; }
+.anim-photo-in { animation: photo-in 600ms var(--ease-out) both; }
+.anim-pop-in { animation: pop-in 320ms var(--ease-out) both; }
+.anim-fade { animation: fade-plain 220ms ease-out both; }
+@keyframes fade-plain { from { opacity: 0; } to { opacity: 1; } }
+.anim-orb-left { animation: orb-left 600ms var(--ease-out) both; }
+.anim-orb-right { animation: orb-right 600ms var(--ease-out) 80ms both; }
+
+
+/* «Знакомство» and «Путь» — one authored moment per screen; all of it collapses under reduced motion. */
+/* «Ритм»: a week-ring segment draws itself in; a case option settles after the choice. */
+@keyframes ring-seg { from { stroke-opacity: 0; stroke-width: 4; } 60% { stroke-width: 16; } to { stroke-opacity: 1; } }
+.ring-seg-in { animation: ring-seg 700ms var(--ease-out) both; }
+@keyframes why-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.anim-why { animation: why-in 380ms var(--ease-out) both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(28px) scale(0.94); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes screen-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes flood { from { clip-path: circle(0% at 50% 42%); } to { clip-path: circle(150% at 50% 42%); } }
+@keyframes stick { 0% { opacity: 0; transform: scale(1.3) rotate(-7deg); } 60% { opacity: 1; transform: scale(0.97) rotate(1.5deg); } 100% { opacity: 1; transform: rotate(var(--tilt, 0deg)); } }
+@keyframes seg-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes typing { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@keyframes step-snap { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes orb-collapse { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(0.06); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+@keyframes flash { 0%, 60% { opacity: 0; } 72% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes leaf-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 28%, transparent); } }
+.anim-rise { animation: rise-in 1100ms var(--ease-out) both; }
+.anim-letter { display: inline-block; animation: letter-in 700ms var(--ease-out) both; }
+.anim-screen { animation: screen-in 420ms var(--ease-out) both; }
+.anim-bubble { animation: bubble-in 360ms var(--ease-out) both; }
+.anim-flood { animation: flood 900ms var(--ease-out) both; }
+.anim-stick { animation: stick 620ms var(--ease-out) both; }
+.anim-snap { animation: step-snap 520ms var(--ease-out); }
+.anim-orb-collapse { animation: orb-collapse 1500ms cubic-bezier(0.7, 0, 0.84, 0) both; }
+.anim-flash { animation: flash 2000ms ease-out both; }
+.anim-leaf { animation: leaf-glow 2.4s ease-in-out infinite; }
+.typing-dot { animation: typing-hop 1.2s ease-in-out infinite; }
+@keyframes typing-hop { 0%, 70%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+/* Coach's words settle one after another, like speech. */
+@keyframes word-in { from { opacity: 0; transform: translateY(0.35em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.anim-word { display: inline-block; animation: word-in 420ms var(--ease-out) both; white-space: pre; }
+/* Stories: a card settles in; background shapes drift slowly; the mascot drops in from above. */
+@keyframes story-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.anim-story-in { animation: story-in 520ms var(--ease-out) both; }
+@keyframes drift-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-6vmin, 5vmin) scale(1.08); } }
+@keyframes drift-b { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(7vmin, -4vmin) scale(0.94); } }
+.anim-drift-a { animation: drift-a 9s ease-in-out infinite; }
+.anim-drift-b { animation: drift-b 11s ease-in-out infinite; }
+@keyframes drop-in { 0% { opacity: 0; transform: translateY(-60vh) scaleY(1.25) scaleX(0.85); } 70% { opacity: 1; transform: translateY(0) scaleY(0.82) scaleX(1.14); } 85% { transform: translateY(-3%) scaleY(1.05) scaleX(0.97); } 100% { opacity: 1; transform: none; } }
+.anim-drop-in { animation: drop-in 900ms cubic-bezier(0.5, 0, 0.75, 0) both; transform-origin: 50% 100%; }
+@keyframes rise-big { from { opacity: 0; transform: translateY(0.3em) scale(0.9); } to { opacity: 1; transform: none; } }
+.anim-rise-big { animation: rise-big 700ms var(--ease-out) both; display: inline-block; }
+@keyframes bubble-pop { 0% { opacity: 0; transform: translateY(8px) scale(0.86); } 60% { opacity: 1; transform: scale(1.02); } 100% { opacity: 1; transform: none; } }
+.anim-bubble-pop { animation: bubble-pop 460ms var(--ease-out) both; transform-origin: 0% 100%; }
+.anim-bubble-pop-r { animation: bubble-pop 460ms var(--ease-out) both; transform-origin: 100% 100%; }
+/* Phase 15: a medallion lands with a spin and a bounce; drops fall once; a bar fills from the left. */
+@keyframes medal { 0% { opacity: 0; transform: scale(0.3) rotate(-160deg); } 60% { opacity: 1; transform: scale(1.14) rotate(12deg); } 80% { transform: scale(0.95) rotate(-4deg); } 100% { opacity: 1; transform: none; } }
+.anim-medal { animation: medal 760ms var(--ease-out) both; }
+@keyframes confetti { 0% { opacity: 0; transform: translateY(-20px) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(200px) rotate(320deg); } }
+.anim-confetti { animation: confetti 1600ms cubic-bezier(0.3, 0.6, 0.5, 1) both; }
+@keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.anim-bar { animation: bar 900ms var(--ease-out) 200ms both; }
+@keyframes hold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.anim-hold { animation: hold linear both; }
+@media (prefers-reduced-motion: reduce) { .anim-confetti { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -210,25 +491,14 @@
   }
 }
 
-@keyframes radar-reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 
 .animate-in {
   animation: fade-in 240ms var(--ease-out) both;
 }
 
+/* The chart appears with a plain fade: a scale from the polygon's own centre made it jump. */
 .radar-polygon {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: radar-reveal 480ms var(--ease-out) both;
+  animation: fade-in 260ms ease-out both;
 }
 
 @media print {
@@ -243,4 +513,24 @@
     width: 100%;
     box-shadow: none !important;
   }
+}
+
+/* «Бренды»: a chain tile grows in place; the other tiles glide to their new places (view transition). */
+::view-transition-group(.chain) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(.chain) {
+  overflow: clip;
+  border-radius: 28px;
+}
+::view-transition-old(.chain),
+::view-transition-new(.chain) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+::view-transition-old(.chain) {
+  animation-duration: 160ms;
 }

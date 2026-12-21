@@ -3,10 +3,14 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError, L
 import { AppShell } from "@/ui/AppShell";
 import { useApp } from "@/store/store";
 import { ButtonLink, EmptyState } from "@/ui/primitives";
-import { LearnerHome } from "@/features/home/LearnerHome";
+import { ForYouPage } from "@/features/foryou/ForYouPage";
 import { CatalogPage } from "@/features/learning/CatalogPage";
 import { LessonPage } from "@/features/learning/LessonPage";
 import { ProgramPage } from "@/features/learning/ProgramPage";
+import { RhythmRunner } from "@/features/rhythm/RhythmRunner";
+import { Celebrate } from "@/features/progress/Celebrate";
+import { usePath } from "@/features/path/pathStore";
+import { FIRST_OPEN_KEY } from "@/features/start/firstOpen";
 
 const ManagerHome = lazy(() => import("@/features/business/ManagerHome").then((m) => ({ default: m.ManagerHome })));
 
@@ -25,6 +29,8 @@ function PageFallback() {
 function Layout() {
   return (
     <AppShell>
+      <RhythmRunner />
+      <Celebrate />
       <Outlet />
     </AppShell>
   );
@@ -32,6 +38,9 @@ function Layout() {
 
 function Home() {
   const role = useApp((s) => s.role);
+  const hasAccount = usePath((s) => !!s.account);
+  // The very first open on a device starts with the entry; after that «/» is home, account or not.
+  if (role === "learner" && !hasAccount && !localStorage.getItem(FIRST_OPEN_KEY)) return <Navigate to="/start" replace />;
   if (role === "creator") return <Navigate to="/business/content" replace />;
   if (role === "manager")
     return (
@@ -39,7 +48,7 @@ function Home() {
         <ManagerHome />
       </Suspense>
     );
-  return <LearnerHome />;
+  return <ForYouPage />;
 }
 
 function RouteError() {
@@ -63,6 +72,10 @@ function RouteError() {
 }
 
 const router = createBrowserRouter([
+  /** Entry and «Знакомство» are full-screen, outside the app shell. */
+  { path: "/today", lazy: page(() => import("@/features/rhythm/TodayPage"), "TodayPage") },
+  { path: "/recap/:key", lazy: page(() => import("@/features/recap/RecapPage"), "RecapPage") },
+  { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
   {
     element: <Layout />,
     hydrateFallbackElement: (
@@ -84,9 +97,20 @@ const router = createBrowserRouter([
       { path: "/simulation/:id", lazy: page(() => import("@/features/simulation/SimulationPage"), "SimulationPage") },
       { path: "/assessment", lazy: page(() => import("@/features/assessment/AssessmentList"), "AssessmentList") },
       { path: "/assessment/:id", lazy: page(() => import("@/features/assessment/AssessmentPage"), "AssessmentPage") },
+      { path: "/onboarding", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "OnboardingPage") },
+      { path: "/brands", lazy: page(() => import("@/features/brands/BrandsPage"), "BrandsPage") },
+      { path: "/brands/:id", lazy: page(() => import("@/features/onboarding/OnboardingPage"), "HotelPage") },
+      { path: "/rhythm", lazy: page(() => import("@/features/rhythm/RhythmPage"), "RhythmPage") },
+      { path: "/progress", lazy: page(() => import("@/features/progress/ProgressPage"), "ProgressPage") },
+      { path: "/friends", lazy: page(() => import("@/features/friends/FriendsPage"), "FriendsPage") },
+      { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
+      { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
+      { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
+      { path: "/guide/:id", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/skills", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },
       { path: "/skills/credential/:id", lazy: page(() => import("@/features/skills/CredentialPages"), "CredentialPage") },
       { path: "/skills/public", lazy: page(() => import("@/features/skills/CredentialPages"), "PublicProfilePreview") },
+      { path: "/skills/:section", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },
       { path: "/talent", lazy: page(() => import("@/features/talent/TalentPage"), "TalentPage") },
       { path: "/talent/candidate/:id", lazy: page(() => import("@/features/talent/TalentProfilePage"), "TalentProfilePage") },
       { path: "/talent/vacancy/:id", lazy: page(() => import("@/features/talent/TalentPages"), "VacancyPage") },

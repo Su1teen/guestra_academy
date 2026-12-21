@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { CheckCircle2, Inbox, RotateCcw } from "lucide-react";
+import { CheckCircle2, Inbox, RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { CriterionLevel, ExamAttempt } from "@/domain/types";
 import { examById } from "@/data/exams";
@@ -75,7 +75,7 @@ function Queue() {
           <h2 id="done" className="mb-3 text-[18px] font-bold">
             Недавние решения
           </h2>
-          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+          <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface shadow-card">
             {done.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[14px]">
                 <span>

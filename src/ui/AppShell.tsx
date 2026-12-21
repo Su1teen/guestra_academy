@@ -1,238 +1,180 @@
+import { CoachLauncher, COACH_OPEN } from "@/features/guide/CoachLauncher";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import * as DM from "@radix-ui/react-dropdown-menu";
-import {
-  Award,
-  BarChart3,
-  BookOpen,
-  Check,
-  ChevronDown,
-  FileText,
-  Gamepad2,
-  MoreHorizontal,
-  PenLine,
-  Search,
-  Settings,
-  User,
-  X,
-} from "lucide-react";
+import { Check, Monitor, Moon, Search, Sun, X } from "@/ui/icons";
 import { useApp, storageIsPersistent } from "@/store/store";
 import { staff } from "@/data/org";
 import type { DemoRole } from "@/domain/types";
 import { talentBadge } from "@/engine/talent";
-import { NAV, ROLE_HOME, ROLE_LABEL } from "./nav";
+import { NAV, ROLE_HOME, ROLE_LABEL, isNavActive, type NavItem } from "./nav";
 import { cx } from "./primitives";
 import { Drawer } from "./dialog";
+import { Orb } from "./Orb";
+import { WaterOrb } from "./WaterOrb";
+import { MASK_COLORS, setMask, setTheme, useAppearance, type ThemePref } from "./theme";
+import { InboxButton } from "@/features/rhythm/Inbox";
 
-export function Logo() {
+/* Shell — docs/redesign/DESIGN-SYSTEM.md §12: sidebar on desktop, glass tab capsule + round search on the phone. */
+
+export function Logo({ compact }: { compact?: boolean }) {
   return (
-    <Link to="/" className="group flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-brand-900">
-      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand-900 text-white shadow-[0_2px_10px_-2px_rgb(41_82_255_/_0.45)] transition-transform duration-200 group-hover:scale-[1.03]">
-        <svg viewBox="0 0 32 32" className="size-5" aria-hidden>
-          <path d="M22 11a7.5 7.5 0 1 0 1.5 5H16.5" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <span className="flex items-baseline gap-1.5 leading-none">
-        <span className="text-[16px] font-extrabold tracking-tight text-ink">Guestra</span>
-        <span className="text-[12px] font-semibold text-brand-900">Academy</span>
-      </span>
+    <Link to="/" className="group flex shrink-0 items-center gap-2.5 rounded-full" aria-label="Guestra — на главную">
+      <Orb size={compact ? 26 : 28} />
+      <span className="font-display text-[19px] font-bold leading-none tracking-[-0.03em] text-ink">guestra</span>
     </Link>
   );
 }
 
-function SearchButton() {
+function useAccount() {
+  const s = useApp();
+  const role = s.role;
+  const persona = staff.find((p) => p.role === role)!;
+  const displayName = role === "learner" ? s.profile.fullName : persona.name;
+  return { role, displayName, firstName: displayName.split(/\s+/)[0], city: s.profile.city };
+}
+
+/* ---------- search palette (⌘K) ---------- */
+function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
+  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((v) => !v);
-      }
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 40);
+    if (open) setTimeout(() => ref.current?.focus(), 30);
+    else setQ("");
   }, [open]);
-
-  if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Поиск"
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface-sunken/70 px-3 text-[13px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:bg-surface hover:text-ink"
-      >
-        <Search className="size-3.5 text-ink-subtle" aria-hidden />
-        <span className="hidden lg:inline">Поиск</span>
-        <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[10px] font-semibold text-ink-subtle xl:inline">⌘K</kbd>
-      </button>
-    );
-  }
-
+  if (!open) return null;
   return (
-    <form
-      role="search"
-      className="relative flex items-center"
-      onSubmit={(e) => {
-        e.preventDefault();
-        navigate(`/search?q=${encodeURIComponent(q.trim())}`);
-        setOpen(false);
-      }}
-    >
-      <Search className="pointer-events-none absolute left-3 size-3.5 text-ink-subtle" aria-hidden />
-      <input
-        ref={inputRef}
-        name="q"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        type="search"
-        autoComplete="off"
-        placeholder="Курсы, тренировки, стандарты…"
-        aria-label="Поиск"
-        className="h-9 w-[200px] rounded-lg border border-brand-900 bg-surface pl-8 pr-8 text-[13.5px] text-ink placeholder:text-ink-subtle shadow-sm focus-visible:outline-none sm:w-[260px]"
-      />
-      <button
-        type="button"
-        onClick={() => setOpen(false)}
-        aria-label="Закрыть поиск"
-        className="absolute right-2 rounded p-1 text-ink-subtle hover:bg-surface-sunken hover:text-ink"
+    <div className="fixed inset-0 z-[70] bg-overlay/60 px-4 pt-[12vh] anim-pop-in" onMouseDown={onClose}>
+      <form
+        role="search"
+        onMouseDown={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          navigate(`/search?q=${encodeURIComponent(q.trim())}`);
+          onClose();
+        }}
+        className="glass mx-auto flex max-w-[560px] items-center gap-3 rounded-full px-5"
       >
-        <X className="size-3.5" />
-      </button>
-    </form>
+        <Search className="size-5 shrink-0 text-ink-subtle" aria-hidden />
+        <input
+          ref={ref}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          type="search"
+          autoComplete="off"
+          placeholder="Вакансии, курсы, стандарты…"
+          aria-label="Поиск"
+          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-subtle focus-visible:outline-none"
+        />
+        <button type="button" onClick={onClose} aria-label="Закрыть поиск" className="grid size-8 place-items-center rounded-full text-ink-subtle hover:bg-surface-muted hover:text-ink">
+          <X className="size-4" />
+        </button>
+      </form>
+    </div>
   );
 }
 
-/** Crisp top-right Account dropdown menu. */
-function AccountMenu() {
-  const s = useApp();
-  const role = s.role;
+/* ---------- appearance controls (theme + mask colour) ---------- */
+export function AppearanceControls({ showMask = true }: { showMask?: boolean }) {
+  const a = useAppearance();
+  const opts: { v: ThemePref; label: string; icon: typeof Sun }[] = [
+    { v: "auto", label: "Авто", icon: Monitor },
+    { v: "light", label: "Светлая", icon: Sun },
+    { v: "dark", label: "Тёмная", icon: Moon },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <div role="radiogroup" aria-label="Тема" className="grid grid-cols-3 gap-1 rounded-full bg-surface-muted p-1">
+        {opts.map((o) => (
+          <button
+            key={o.v}
+            type="button"
+            role="radio"
+            aria-checked={a.theme === o.v}
+            onClick={() => setTheme(o.v)}
+            className={cx(
+              "inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold transition-colors",
+              a.theme === o.v ? "bg-surface text-ink shadow-card" : "text-ink-muted hover:text-ink",
+            )}
+          >
+            <o.icon className="size-3.5" aria-hidden weight={a.theme === o.v ? "fill" : "regular"} />
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {showMask && (
+        <div role="radiogroup" aria-label="Цвет маски" className="flex items-center justify-between gap-1 px-1">
+          {MASK_COLORS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={a.mask === m.id}
+              aria-label={m.label}
+              title={m.label}
+              onClick={() => setMask(m.id)}
+              className={cx("size-7 rounded-full transition-shadow", a.mask === m.id && "shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-ink)]")}
+              style={{ background: m.hex }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- account menu (sidebar bottom / phone top) ---------- */
+function AccountMenu({ variant }: { variant: "sidebar" | "phone" }) {
+  const { role, displayName, firstName, city } = useAccount();
   const setRole = useApp((x) => x.setRole);
   const navigate = useNavigate();
-
-  const persona = staff.find((p) => p.role === role)!;
-  const displayName = role === "learner" ? s.profile.fullName : persona.name;
-  const firstName = displayName.split(/\s+/)[0];
-  const initials = displayName
-    .split(/\s+/)
-    .map((x) => x[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   const chooseRole = (r: DemoRole) => {
     setRole(r);
     navigate(ROLE_HOME[r]);
   };
-
-  const itemCls =
-    "flex cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-surface-sunken";
-
+  const item = "flex cursor-pointer items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-[13.5px] outline-none data-[highlighted]:bg-surface-muted";
   return (
     <DM.Root>
       <DM.Trigger
         aria-label={`Аккаунт: ${displayName} (${ROLE_LABEL[role].short})`}
-        className="group inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface p-1 pr-2.5 transition-colors hover:border-line-strong"
+        className={cx(
+          "flex items-center gap-3 rounded-[16px] text-left transition-colors",
+          variant === "sidebar" ? "w-full p-2.5 hover:bg-sidebar-hover" : "rounded-full p-0.5",
+        )}
       >
-        <span
-          className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-900 text-[11px] font-bold text-white"
-          aria-hidden
-        >
-          {initials}
-        </span>
-        <span className="hidden max-w-[96px] truncate text-[13px] font-semibold text-ink md:inline">{firstName}</span>
-        <ChevronDown className="size-3.5 text-ink-subtle transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+        <Orb size={variant === "sidebar" ? 38 : 34} />
+        {variant === "sidebar" && (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-semibold text-ink">{firstName}</span>
+            <span className="block truncate text-[12.5px] text-ink-subtle">{role === "learner" ? city : ROLE_LABEL[role].short}</span>
+          </span>
+        )}
       </DM.Trigger>
-
       <DM.Portal>
         <DM.Content
-          side="bottom"
-          align="end"
+          side={variant === "sidebar" ? "top" : "bottom"}
+          align={variant === "sidebar" ? "start" : "end"}
           sideOffset={8}
-          className="z-50 w-[292px] rounded-[16px] border border-line bg-surface p-1.5 shadow-pop data-[state=open]:animate-in"
+          className="z-50 w-[300px] rounded-[22px] border border-line bg-surface p-2 shadow-pop anim-pop-in"
         >
-          <div className="mb-1 rounded-[12px] bg-surface-sunken px-3 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-900 text-[12px] font-bold text-white">
-                {initials}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-bold text-ink">{displayName}</p>
-                <p className="truncate text-[12px] text-ink-muted">
-                  {role === "learner" ? `${s.profile.city} · ${ROLE_LABEL[role].short}` : ROLE_LABEL[role].long}
-                </p>
-              </div>
-            </div>
+          <div className="px-3 pb-3 pt-2">
+            <p className="truncate text-[15px] font-bold text-ink">{displayName}</p>
+            <p className="truncate text-[12.5px] text-ink-subtle">{ROLE_LABEL[role].long}</p>
           </div>
-
-          {role === "learner" ? (
-            <>
-              <DM.Item onSelect={() => navigate("/skills")} className={itemCls}>
-                <User className="size-4 text-ink-subtle" aria-hidden />
-                Мой профиль и навыки
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/skills?tab=certificates")} className={itemCls}>
-                <Award className="size-4 text-brass" aria-hidden />
-                Сертификаты
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/skills?tab=cv")} className={itemCls}>
-                <FileText className="size-4 text-ink-subtle" aria-hidden />
-                Моё резюме (CV)
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/skills?tab=edit")} className={itemCls}>
-                <PenLine className="size-4 text-ink-subtle" aria-hidden />
-                Личные данные
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/intelligence")} className={itemCls}>
-                <BarChart3 className="size-4 text-ink-subtle" aria-hidden />
-                Моя динамика
-              </DM.Item>
-            </>
-          ) : (
-            <>
-              <DM.Item onSelect={() => navigate("/learning")} className={itemCls}>
-                <BookOpen className="size-4 text-ink-subtle" aria-hidden />
-                Каталог курсов
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/simulation")} className={itemCls}>
-                <Gamepad2 className="size-4 text-ink-subtle" aria-hidden />
-                Тренажёры
-              </DM.Item>
-              <DM.Item onSelect={() => navigate("/skills")} className={itemCls}>
-                <User className="size-4 text-ink-subtle" aria-hidden />
-                Модель компетенций
-              </DM.Item>
-            </>
-          )}
-
+          <div className="px-1 pb-2">
+            <AppearanceControls showMask={role === "learner"} />
+          </div>
           <DM.Separator className="my-1.5 h-px bg-line" />
-
-          <DM.Label className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
-            Рабочее пространство
-          </DM.Label>
           {(Object.keys(ROLE_LABEL) as DemoRole[]).map((r) => (
-            <DM.Item
-              key={r}
-              onSelect={() => chooseRole(r)}
-              className="flex cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-sunken"
-            >
-              <span className={cx(r === role ? "font-bold text-ink" : "font-medium text-ink-muted")}>{ROLE_LABEL[r].long}</span>
-              {r === role && <Check className="size-3.5 text-brand-900" aria-hidden />}
+            <DM.Item key={r} onSelect={() => chooseRole(r)} className={item}>
+              <span className={cx(r === role ? "font-semibold text-ink" : "font-medium text-ink-muted")}>{ROLE_LABEL[r].long}</span>
+              {r === role && <Check className="size-4 text-ink" aria-hidden />}
             </DM.Item>
           ))}
-
           <DM.Separator className="my-1.5 h-px bg-line" />
-
-          <DM.Item onSelect={() => navigate("/settings")} className={itemCls}>
-            <Settings className="size-4 text-ink-subtle" aria-hidden />
-            Настройки
+          <DM.Item onSelect={() => navigate("/settings")} className={item}>
+            <span className="font-medium text-ink">Настройки</span>
           </DM.Item>
         </DM.Content>
       </DM.Portal>
@@ -240,159 +182,285 @@ function AccountMenu() {
   );
 }
 
-function BottomNav({ onMore }: { onMore: () => void }) {
+function NavRow({ item, pathname, badge, small }: { item: NavItem; pathname: string; badge: number; small?: boolean }) {
+  const active = isNavActive(item, pathname);
+  const Icon = item.icon;
+  return (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex items-center gap-3 rounded-[12px] px-3 transition-colors",
+        small ? "h-9 text-[13.5px]" : "h-10 text-[14.5px]",
+        active ? "bg-sidebar-active font-semibold text-sidebar-text-strong" : "font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong",
+      )}
+    >
+      {item.water ? (
+        <WaterOrb size={small ? 20 : 24} interactive={false} className="-m-0.5" />
+      ) : item.orb ? (
+        <Orb size={20} className={cx(active && "ring-2 ring-ink")} />
+      ) : (
+        <Icon className={small ? "size-[18px]" : "size-5"} weight={active ? "fill" : "regular"} aria-hidden />
+      )}
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {item.badge && badge > 0 && (
+        <span className="grid min-w-[20px] place-items-center rounded-full bg-accent px-1.5 text-[11.5px] font-bold leading-5 text-accent-ink" aria-label={`новых: ${badge}`}>
+          {badge}
+        </span>
+      )}
+    </NavLink>
+  );
+}
+
+function Sidebar({ onSearch }: { onSearch: () => void }) {
   const role = useApp((s) => s.role);
   const badge = useApp(talentBadge);
-  const items = NAV[role].primary.filter((i) => i.mobile).slice(0, 4);
+  const { pathname } = useLocation();
+  const nav = NAV[role];
+  const hasSearchItem = nav.primary.some((i) => i.search);
   return (
-    <nav
-      aria-label="Мобильная навигация"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
-    >
-      <ul className="grid grid-cols-5">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-line bg-sidebar px-3 pb-3 pt-5 print:hidden lg:flex">
+      <div className="flex items-center justify-between pr-1 pl-2 pb-5">
+        <Logo />
+        <InboxButton />
+      </div>
+      <nav aria-label="Основная навигация" className="flex flex-col gap-0.5">
+        {!hasSearchItem && (
+          <button type="button" onClick={onSearch} className="mb-1 flex h-10 items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong">
+            <Search className="size-5" aria-hidden />
+            <span className="flex-1 text-left">Поиск</span>
+            <kbd className="text-[11px] font-semibold text-ink-subtle">⌘K</kbd>
+          </button>
+        )}
+        {nav.primary.map((item) => (
+          <NavRow key={item.to} item={item} pathname={pathname} badge={badge} />
+        ))}
+      </nav>
+      <nav aria-label="Ещё" className="mt-6 flex flex-col gap-0.5 border-t border-line pt-4">
+        {nav.secondary.map((item) => (
+          <NavRow key={item.to} item={item} pathname={pathname} badge={badge} small />
+        ))}
+      </nav>
+      <div className="mt-auto">
+        <AccountMenu variant="sidebar" />
+      </div>
+    </aside>
+  );
+}
+
+function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
+  const role = useApp((s) => s.role);
+  const { pathname } = useLocation();
+  const searchItem = NAV[role].primary.find((i) => i.search);
+  const hasWater = NAV[role].primary.some((i) => i.water);
+  return (
+    <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between bg-canvas/80 px-4 backdrop-blur-xl print:hidden lg:hidden">
+      <Logo compact />
+      <div className="flex items-center gap-1.5">
+        <InboxButton />
+        {hasWater && searchItem && (
+          <Link
+            to={searchItem.to}
+            aria-label="Поиск"
+            aria-current={isNavActive(searchItem, pathname) ? "page" : undefined}
+            className={cx("grid size-9 place-items-center rounded-full", isNavActive(searchItem, pathname) ? "bg-ink/[0.07] text-ink" : "text-ink-muted")}
+          >
+            <Search className="size-[21px]" aria-hidden />
+          </Link>
+        )}
+        <button type="button" onClick={onMenu} aria-label="Меню и оформление" className="rounded-full p-0.5">
+          <Orb size={32} />
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function TabCapsule({ onSearch }: { onSearch: () => void }) {
+  const role = useApp((s) => s.role);
+  const badge = useApp(talentBadge);
+  const { pathname } = useLocation();
+  const nav = NAV[role].primary;
+  const items = nav.filter((i) => i.mobile).slice(0, 4);
+  const searchItem = nav.find((i) => i.search);
+  const searchActive = searchItem ? isNavActive(searchItem, pathname) : pathname.startsWith("/search");
+  const water = nav.find((i) => i.water);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-end gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))] print:hidden lg:hidden">
+      <nav aria-label="Мобильная навигация" className="glass pointer-events-auto flex h-[62px] min-w-0 flex-1 items-center justify-around rounded-full px-1.5">
         {items.map((item) => {
+          const active = isNavActive(item, pathname);
           const Icon = item.icon;
           return (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cx("flex h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors", isActive ? "text-brand-900" : "text-ink-subtle")
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <span className="relative">
-                      <Icon className={cx("size-[19px]", isActive && "text-brand-900")} aria-hidden />
-                      {item.to === "/talent" && badge > 0 && <span className="absolute -right-2 -top-1 size-2.5 rounded-full bg-brass ring-2 ring-surface" aria-label={`новых: ${badge}`} />}
-                    </span>
-                    <span className="max-w-full truncate px-1">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            </li>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "relative flex h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-semibold transition-colors",
+                active ? "bg-ink/[0.07] text-ink" : "text-ink-subtle",
+              )}
+            >
+              {item.orb ? (
+                <Orb size={22} className={cx(active && "ring-2 ring-ink")} />
+              ) : (
+                <Icon className="size-[22px]" weight={active ? "fill" : "regular"} aria-hidden />
+              )}
+              <span className="max-w-full truncate px-1">{item.label}</span>
+              {item.badge && badge > 0 && <span className="absolute right-[22%] top-1.5 size-2.5 rounded-full bg-accent ring-2 ring-surface" aria-label={`новых: ${badge}`} />}
+            </NavLink>
           );
         })}
-        <li>
-          <button onClick={onMore} className="flex h-[56px] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink-subtle">
-            <MoreHorizontal className="size-[19px]" aria-hidden />
-            Ещё
+      </nav>
+      {water ? (
+        // one tap on the orb opens the quick chat over the page; on the Coach pages the orb is just the page itself
+        pathname.startsWith("/guide") ? (
+          <Link
+            to={water.to}
+            aria-label={water.label}
+            aria-current="page"
+            className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+          >
+            <WaterOrb size={50} interactive={false} />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(COACH_OPEN))}
+            aria-label="Coach: открыть чат"
+            className="glass pointer-events-auto mb-[3px] grid size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+          >
+            <WaterOrb size={50} interactive={false} />
           </button>
-        </li>
-      </ul>
-    </nav>
+        )
+      ) : searchItem ? (
+        <Link
+          to={searchItem.to}
+          aria-label="Поиск"
+          aria-current={searchActive ? "page" : undefined}
+          className={cx("glass pointer-events-auto mb-[5px] grid size-[52px] shrink-0 place-items-center rounded-full", searchActive ? "text-ink" : "text-ink-muted")}
+        >
+          <Search className="size-[22px]" weight={searchActive ? "bold" : "regular"} aria-hidden />
+        </Link>
+      ) : (
+        <button type="button" onClick={onSearch} aria-label="Поиск" className="glass pointer-events-auto mb-[5px] grid size-[52px] shrink-0 place-items-center rounded-full text-ink-muted">
+          <Search className="size-[22px]" aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function MenuSheet({ open, onOpenChange, onSearch }: { open: boolean; onOpenChange: (o: boolean) => void; onSearch: () => void }) {
+  const role = useApp((s) => s.role);
+  const setRole = useApp((x) => x.setRole);
+  const navigate = useNavigate();
+  const { displayName } = useAccount();
+  const hidden = [...NAV[role].primary.filter((i) => !i.mobile && !i.search), ...NAV[role].secondary];
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} title="Меню" side="bottom">
+      <div className="px-4 pb-6 pt-3">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+        <div className="mb-4 flex items-center gap-3">
+          <Orb size={44} />
+          <div className="min-w-0">
+            <p className="truncate text-[16px] font-bold text-ink">{displayName}</p>
+            <p className="text-[13px] text-ink-subtle">{ROLE_LABEL[role].long}</p>
+          </div>
+        </div>
+        <AppearanceControls showMask={role === "learner"} />
+        <button
+          type="button"
+          onClick={() => {
+            onOpenChange(false);
+            onSearch();
+          }}
+          className="mt-4 flex h-11 w-full items-center gap-3 rounded-full bg-surface-muted px-4 text-[14.5px] text-ink-subtle"
+        >
+          <Search className="size-4" aria-hidden />
+          Вакансии, курсы, стандарты…
+        </button>
+        <ul className="mt-3 flex flex-col">
+          {hidden.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <NavLink to={item.to} className="flex items-center gap-3 rounded-[14px] px-3 py-3 text-[15px] font-medium text-ink hover:bg-surface-muted">
+                  <Icon className="size-5 text-ink-muted" aria-hidden />
+                  {item.label}
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-4">
+          {(Object.keys(ROLE_LABEL) as DemoRole[]).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => {
+                setRole(r);
+                navigate(ROLE_HOME[r]);
+                onOpenChange(false);
+              }}
+              aria-pressed={r === role}
+              className={cx("h-9 rounded-full px-4 text-[13px] font-semibold", r === role ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted")}
+            >
+              {ROLE_LABEL[r].short}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Drawer>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [more, setMore] = useState(false);
-  const role = useApp((s) => s.role);
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  const [mobileQ, setMobileQ] = useState("");
 
   useEffect(() => {
-    setMore(false);
+    setMenu(false);
+    setSearch(false);
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  const primary = NAV[role].primary;
-  const badge = useApp(talentBadge);
-  const allMobileHidden = [...NAV[role].primary.filter((i) => !i.mobile), ...NAV[role].secondary];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearch((v) => !v);
+      }
+      if (e.key === "Escape") setSearch(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <a href="#main" className="sr-only z-[60] rounded-lg bg-surface px-3 py-2 font-semibold shadow-pop focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+      <a href="#main" className="sr-only z-[60] rounded-full bg-surface px-4 py-2 font-semibold shadow-pop focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         К основному содержимому
       </a>
-
-      {/* Crisp Coursera / Linear Top Bar with full desktop width */}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/94 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex h-[62px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-          <div className="flex h-full min-w-0 items-center gap-4 xl:gap-9">
-            <Logo />
-            <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex">
-              {primary.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cx(
-                      "relative inline-flex h-full items-center whitespace-nowrap px-2 text-[13.5px] transition-colors xl:px-3 xl:text-[14px] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity",
-                      isActive
-                        ? "font-bold text-ink after:bg-brand-900 after:opacity-100"
-                        : "font-medium text-ink-muted hover:text-ink after:opacity-0",
-                    )
-                  }
-                >
-                  {item.label}
-                  {item.to === "/talent" && badge > 0 && (
-                    <span className="ml-1.5 grid min-w-[18px] place-items-center rounded-full bg-brass px-1 text-[11px] font-bold leading-[18px] text-white" aria-label={`новых: ${badge}`}>
-                      {badge}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <SearchButton />
-            <AccountMenu />
-          </div>
-        </div>
-
+      <Sidebar onSearch={() => setSearch(true)} />
+      <div className="lg:pl-[240px]">
+        <PhoneTopBar onMenu={() => setMenu(true)} />
         {!storageIsPersistent && (
-          <div role="status" className="border-t border-warning/30 bg-warning-soft px-4 py-2 text-center text-[13px] font-semibold text-warning">
+          <div role="status" className="bg-warning-soft px-4 py-2 text-center text-[13px] font-semibold text-warning">
             Хранилище браузера недоступно: прогресс сохраняется только до перезагрузки страницы.
           </div>
         )}
-      </header>
-
-      <main id="main" className="mx-auto max-w-[1440px] px-4 pb-28 pt-6 md:px-6 md:pb-20 md:pt-7 lg:px-8">
-        {children}
-      </main>
-
-      <BottomNav onMore={() => setMore(true)} />
-      <Drawer open={more} onOpenChange={setMore} title="Меню" side="bottom">
-        <div className="px-4 pb-6 pt-3">
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong" aria-hidden />
-          <form
-            role="search"
-            className="relative mb-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              navigate(`/search?q=${encodeURIComponent(mobileQ.trim())}`);
-              setMore(false);
-            }}
-          >
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-            <input
-              value={mobileQ}
-              onChange={(e) => setMobileQ(e.target.value)}
-              type="search"
-              placeholder="Курсы, тренировки, стандарты…"
-              aria-label="Поиск"
-              className="h-10 w-full rounded-lg border border-line bg-surface-sunken pl-10 pr-4 text-sm text-ink"
-            />
-          </form>
-          <ul className="flex flex-col gap-0.5">
-            {allMobileHidden.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.to}>
-                  <NavLink to={item.to} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-semibold text-ink hover:bg-surface-sunken">
-                    <Icon className="size-5 text-brand-900" aria-hidden />
-                    <span>{item.label}</span>
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </Drawer>
+        <main id="main" className="mx-auto max-w-[1320px] px-4 pb-32 pt-3 md:px-6 lg:px-9 lg:pb-14 lg:pt-8">
+          {children}
+        </main>
+      </div>
+      <TabCapsule onSearch={() => setSearch(true)} />
+      <CoachLauncher />
+      <MenuSheet open={menu} onOpenChange={setMenu} onSearch={() => setSearch(true)} />
+      <SearchPalette open={search} onClose={() => setSearch(false)} />
     </div>
   );
 }

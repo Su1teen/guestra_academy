@@ -13,7 +13,7 @@ export const lessons: Lesson[] = [
   {
     id: "L01",
     title: "Подготовка ресторана и встреча гостей",
-    summary: "Собственный AI-ролик Guestra: подготовка зала, брифинг команды и первая встреча гостя.",
+    summary: "Подготовка зала, брифинг команды и первая встреча гостя.",
     format: "ai-video",
     section: "F&B",
     departmentId: "fb",
@@ -62,7 +62,7 @@ export const lessons: Lesson[] = [
   {
     id: "L03",
     title: "Профессиональная встреча гостей и последовательность сервиса",
-    summary: "Внешнее учебное видео на английском: порядок встречи, этикет и первое впечатление.",
+    summary: "Порядок встречи, этикет и первое впечатление.",
     format: "youtube",
     section: "F&B",
     departmentId: "fb",
@@ -88,7 +88,7 @@ export const lessons: Lesson[] = [
   {
     id: "L04",
     title: "Возврат или перенос бронирования в CRM",
-    summary: "Собственный AI-ролик Guestra: как отделить запрос гостя от условий тарифа и корректно зафиксировать изменение.",
+    summary: "Как отделить запрос гостя от условий тарифа и корректно зафиксировать изменение.",
     format: "ai-video",
     section: "Reservations",
     departmentId: "res",
@@ -104,6 +104,7 @@ export const lessons: Lesson[] = [
       kind: "drive",
       id: "1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci",
       url: "https://drive.google.com/file/d/1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci/view",
+      clip: "/assets/video/reservation-change.webm",
     },
     relatedIds: ["L05"],
     practiceId: "S02",
@@ -137,7 +138,7 @@ export const lessons: Lesson[] = [
   {
     id: "L06",
     title: "Работа с жалобами гостей",
-    summary: "Внешнее учебное видео на английском: слушание, коммуникация, решение и follow-up на стойке приёма.",
+    summary: "Слушание, коммуникация, решение и follow-up на стойке приёма.",
     format: "youtube",
     section: "Front Office",
     departmentId: "fo",
@@ -190,7 +191,7 @@ export const lessons: Lesson[] = [
   {
     id: "L08",
     title: "Уборка свободного гостиничного номера",
-    summary: "Внешнее учебное видео на английском: последовательность работы с незанятым номером.",
+    summary: "Последовательность работы с незанятым номером.",
     format: "youtube",
     section: "Housekeeping",
     departmentId: "hk",

@@ -15,13 +15,13 @@ const CAT_LABEL: Record<ActivityEvent["category"], string> = {
 export function ActivityCard({ activity, className }: { activity: ActivitySummary; className?: string }) {
   const recent = [...activity.history].reverse();
   return (
-    <section className={cx("flex flex-col rounded-[20px] border border-line bg-surface p-6 shadow-card", className)} aria-label="Учебная активность">
+    <section className={cx("flex flex-col rounded-[24px] bg-surface p-6 shadow-card", className)} aria-label="Учебная активность">
       <h2 className="text-[18px] font-bold tracking-tight text-ink">Учебная активность</h2>
       <p className="mt-0.5 text-[13.5px] text-ink-muted">Показывает вовлечённость, а не квалификацию. Повтор той же тренировки баллов не добавляет.</p>
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-5">
         <div className="flex items-baseline gap-2">
-          <span className="text-[36px] font-extrabold leading-none tracking-tight text-ink tabular">{activity.xp}</span>
+          <span className="text-[36px] font-bold leading-none tracking-tight text-ink tabular">{activity.xp}</span>
           <span className="text-[14px] font-medium text-ink-subtle">XP</span>
         </div>
         <span className="text-[13px] font-semibold text-ink-muted tabular">+{activity.delta30d} за 30 дней</span>

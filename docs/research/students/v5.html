@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestra Ночь-моно v5</title>
+<meta name="claude:search" content="Пятая версия концепт-борда Guestra Academy для студентов: стиль Ночь-моно развит в полный набор экранов — выбор маски, профиль, оформление, маска, колода вакансий, вакансия, взаимный интерес, чат, отклики, учёба и экран для ПК, плюс токены стиля и оценка того, сколько стоит дать пользователю выбрать свой стиль приложения. Чёрный интерфейс в точку с одним цветом акцента, похож на минималистичную тёмную тему телефона.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, тихий и дорогой: сама страница в стиле Ночь-моно, текста минимум
+   IDEA экран телефона с подсветкой: чёрное поле в точку, один цвет маски загорается там, где важно
+   PICTURE лента из десяти экранов и экран для ПК; панель оформления перекрашивает всё живьём
+   COLOUR чёрный, графит, белый текст; акцент — цвет маски, выбирает зритель
+   TYPE Unbounded для имён и цифр, Onest для текста, JetBrains Mono для служебных строк
+   LAYOUT заголовок + панель оформления, ленты экранов по смыслу, ПК, токены, оценка сложности */
+:root{color-scheme:dark;--acc:#ff3d7f;--bg:#000;--s1:#0c0c0c;--s2:#141414;--ln:#222;--tx:#f5f5f5;--mu:#8c8c8c;--fn:Unbounded;--pat:radial-gradient(#1d1d1d 1px,transparent 1.3px);--patsz:12px 12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip;background-image:var(--pat);background-size:var(--patsz)}
+h1,h2{font-family:Unbounded,Onest,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,54px);font-weight:800}
+h2{font-size:clamp(22px,2.8vw,32px);font-weight:800;margin-bottom:6px}
+p{margin:0 0 10px;max-width:64ch}
+.mono{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mu)}
+.band{padding-block:clamp(24px,3.6vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:18px;color:var(--mu);margin-top:12px}
+.acc{color:var(--acc)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+/* customizer */
+.cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px;background:var(--s1);border:1px solid var(--ln);border-radius:24px;padding:16px}
+.cz h6{margin:0 0 8px;font:500 12px "JetBrains Mono",monospace;color:var(--mu)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);border-radius:99px;padding:0 14px;font:600 14px Onest,sans-serif;cursor:pointer}
+.opts button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opts .sw{width:40px;padding:0;border-radius:50%}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 18px}
+.row>figure{flex:none;scroll-snap-align:start;margin:0;width:276px}
+figcaption{margin-top:10px;font-weight:600;font-size:15px}
+figcaption span{display:block;font:400 12.5px "JetBrains Mono",monospace;color:var(--mu)}
+.sec{border-top:1px solid var(--ln)}
+.sh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:10px}
+.sh p{margin:0;color:var(--mu)}
+/* phone */
+.ph{width:276px;height:580px;border-radius:44px;background:#1a1a1a;padding:8px;box-shadow:0 0 0 1px #2a2a2a}
+.scr{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#000;background-image:var(--pat);background-size:var(--patsz);font-size:13.5px}
+.sb{position:absolute;top:0;left:0;right:0;height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:500 12px "JetBrains Mono",monospace;z-index:9}
+.sb i{width:17px;height:9px;border:1.5px solid currentColor;border-radius:3px}
+.pad{position:absolute;inset:0;padding:42px 18px 70px;display:flex;flex-direction:column;gap:12px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb{position:absolute;bottom:0;left:0;right:0;height:58px;display:flex;justify-content:space-around;align-items:center;background:#000;border-top:1px solid var(--ln);z-index:8}
+.tb b{display:grid;place-items:center;gap:2px;font:500 10px "JetBrains Mono",monospace;color:#6a6a6a}
+.tb b.on{color:#fff}
+.tb b.on:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--acc)}
+.nm{font-family:var(--fn),Onest,sans-serif;font-weight:800;line-height:1;letter-spacing:-.02em;overflow-wrap:normal;word-break:keep-all}
+.nm.ser{font-family:"Playfair Display",serif;font-style:italic;letter-spacing:0}
+.nm.mon{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:-.04em}
+.av{flex:none;border-radius:50%;overflow:hidden;background:#0a0a0a}
+.av svg{width:100%;height:100%;display:block}
+.line{border-top:1px solid var(--ln);padding-top:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #161616}
+.kv b{font-weight:600}
+.kv span{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mu);white-space:nowrap}
+.kv span.y{color:var(--acc)}
+.btn{display:block;text-align:center;font-weight:700;font-size:14px;padding:14px;border-radius:99px;background:#fff;color:#000;border:0}
+.btn.a{background:var(--acc);color:#000}
+.btn.o{background:transparent;color:#fff;border:1px solid #333}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 11.5px "JetBrains Mono",monospace;padding:6px 10px;border-radius:99px;background:var(--s2);color:#cfcfcf;white-space:nowrap}
+.pill.on{background:#fff;color:#000}
+.pill svg{width:12px;height:12px}
+.q{font-size:16px;font-weight:600;line-height:1.35}
+.pass{border:1px solid #2a2a2a;border-radius:20px;padding:14px;background:#080808;position:relative;overflow:hidden}
+.pass:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(var(--acc) 1.4px,transparent 1.6px);background-size:8px 8px;opacity:.6}
+.vcard{position:absolute;left:12px;right:12px;top:84px;height:340px;border-radius:26px;background:#333 center/cover;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1);filter:grayscale(.9) contrast(1.08)}
+.vcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))}
+.vcard .in{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;color:#fff}
+.vcard h5{margin:4px 0 6px;font:800 21px/1.05 Unbounded,sans-serif}
+.vtag{position:absolute;top:96px;left:24px;z-index:4;font:500 11.5px "JetBrains Mono",monospace;background:var(--acc);color:#000;padding:5px 9px;border-radius:99px}
+.vcard.gone{transform:translateX(130%) rotate(16deg)}.vcard.gone-l{transform:translateX(-130%) rotate(-16deg)}
+.acts{position:absolute;left:0;right:0;bottom:74px;display:flex;justify-content:center;gap:14px;align-items:center;z-index:5}
+.rb{border:1px solid #2a2a2a;display:grid;place-items:center;cursor:pointer;width:52px;height:52px;border-radius:50%;background:#0c0c0c;color:#fff}
+.rb.s{width:44px;height:44px}
+.rb.big{width:64px;height:64px;background:var(--acc);color:#000;border:0}
+.rb svg{width:24px;height:24px}
+.msg{max-width:82%;padding:10px 12px;border-radius:18px;font-size:13.5px;line-height:1.35}
+.msg.them{background:#141414;align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--acc);color:#000;align-self:flex-end;border-bottom-right-radius:6px}
+.node{display:flex;gap:12px;align-items:center}
+.node i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #333}
+.node.d i{background:var(--acc);border-color:var(--acc)}
+.node.c i{border-color:var(--acc);box-shadow:0 0 0 4px #000,0 0 0 5px var(--acc)}
+.node.d b{color:var(--mu);text-decoration:line-through;text-decoration-color:#444;font-weight:500}
+.vline{width:2px;height:16px;background:#262626;margin-left:10px}
+.st{display:flex;gap:4px}.st i{width:7px;height:7px;border-radius:50%;background:#2a2a2a}.st i.f{background:var(--acc)}
+.st.grey i.f{background:#666}
+@media(prefers-reduced-motion:reduce){.vcard{transition:none}}
+/* desktop */
+.desk{margin-top:16px;border:1px solid #2a2a2a;border-radius:22px;overflow:hidden;background:#000;background-image:var(--pat);background-size:var(--patsz)}
+.dbar{height:38px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:7px;padding:0 14px;background:#070707}
+.dbar i{width:10px;height:10px;border-radius:50%;background:#2a2a2a}
+.dgrid{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;min-height:560px}
+.dnav{border-right:1px solid var(--ln);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.dnav a{font:500 13px "JetBrains Mono",monospace;color:#777;text-decoration:none;padding:8px 10px;border-radius:10px}
+.dnav a.on{color:#fff;background:#111}
+.dnav a.on:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.dmain{padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.dcard{width:min(420px,100%);height:420px;border-radius:28px;background:#333 center/cover;position:relative;overflow:hidden;filter:grayscale(.9)}
+.dcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.85))}
+.dcard .in{position:absolute;left:20px;right:20px;bottom:20px;z-index:2}
+.dside{border-left:1px solid var(--ln);padding:22px 18px;display:flex;flex-direction:column;gap:12px}
+/* tokens & effort */
+.tok{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.tok div{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:14px}
+.tok b{display:block;font-size:15px;margin-bottom:4px}
+.lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px}
+.lvl div{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:16px}
+.lvl .big{font:800 26px Unbounded,sans-serif;margin:6px 0 4px;white-space:nowrap}
+.lvl .rec{border-color:var(--acc)}
+.tag{font:500 11px "JetBrains Mono",monospace;color:#000;background:var(--acc);padding:3px 8px;border-radius:99px}
+ul{margin:6px 0 0;padding-left:18px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}.dnav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln)}.dnav a{flex:none}.dside{border-left:0;border-top:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:10px">
+ <div class="wrap">
+  <h1>Ночь-моно</h1>
+  <p class="lead">Чёрное поле в точку. Один цвет — твой. Он загорается только там, где важно: маска, «интересно», взаимность.</p>
+  <div class="cz" id="cz"></div>
+ </div>
+</header>
+<section class="band sec" id="me"><div class="wrap"><div class="sh"><h2>Я</h2><p>Маска, профиль, оформление.</p></div><div class="row" id="r1"></div></div></section>
+<section class="band sec" id="jobs"><div class="wrap"><div class="sh"><h2>Работа</h2><p>Колода, вакансия, взаимность, чат, отклики.</p></div><div class="row" id="r2"></div></div></section>
+<section class="band sec" id="learn"><div class="wrap"><div class="sh"><h2>Учёба</h2><p>Один путь вместо двух каталогов.</p></div><div class="row" id="r3"></div></div></section>
+<section class="band sec" id="pc"><div class="wrap"><div class="sh"><h2>На ПК</h2><p>Три колонки: навигация, колода, ты.</p></div><div class="desk" id="desk"></div></div></section>
+<section class="band sec" id="tok">
+ <div class="wrap">
+  <h2>Правила стиля</h2>
+  <div class="tok">
+   <div><b>Один цвет</b>Акцент — только цвет маски. Он есть на трёх вещах: маска, «интересно», взаимность. Остальное — белый, серый, чёрный.</div>
+   <div><b>Моно — служебное</b>Даты, статусы, условия — JetBrains Mono строчными. Имена и цифры — Unbounded. Текст — Onest.</div>
+   <div><b>Точка = статус</b>Заполненная точка — сделано, кольцо — сейчас, серая — впереди. Никаких процентов и полосок.</div>
+   <div><b>Фото чёрно-белые</b>Цвет не спорит с акцентом. Вакансии выглядят как одна серия.</div>
+   <div><b>Без теней и градиентов</b>Глубина — только линией 1 px #222 и фоном #0c0c0c.</div>
+   <div><b>Токены</b><span class="mono">bg #000 · s1 #0c0c0c · s2 #141414 · line #222 · text #f5f5f5 · muted #8c8c8c · acc = маска</span></div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="own">
+ <div class="wrap">
+  <h2>Свой стиль приложения — насколько сложно</h2>
+  <p>Проверил код. Приложение на Tailwind 4, цвета и шрифты уже вынесены в токены в <span class="mono">src/index.css</span>: около 1 700 мест используют токены, и только около 95 мест захардкожены (белый, чёрный, hex). Поэтому тема — это в основном подмена переменных, а не переписывание экранов.</p>
+  <div class="lvl">
+   <div><span class="tag">уровень 1</span><div class="big">часы</div><b>Цвет маски</b>Акцент из 4–6 готовых цветов. Одна переменная, выбор в профиле.</div>
+   <div><span class="tag">уровень 2</span><div class="big">2–3 дня</div><b>Свет / ночь + цвет</b>Ночная палитра токенов, вычистить ~95 захардкоженных цветов, проверить фото, графики и статусы на тёмном.</div>
+   <div class="rec"><span class="tag">рекомендую</span><div class="big">1–1,5 нед.</div><b>3–4 готовых стиля</b>Ночь-моно, Дневная аура, Журнал. Каждый стиль = токены + шрифт имени + пара CSS-деталей (полароид, точечный фон). Плюс скриншоты на 5 ширинах для каждого.</div>
+   <div><span class="tag">уровень 4</span><div class="big">недели</div><b>Конструктор</b>Любой шрифт, свои баннеры, свои раскладки. Дорого, ломает контраст и доступность. Не советую.</div>
+  </div>
+  <div class="tok" style="margin-top:14px">
+   <div><b>Что не тема</b>Раскладки разных стилей (обложка на весь экран, полароиды в мэтче) — это варианты компонентов. Их держим в пределах 2–3 экранов, иначе поддержка умножится.</div>
+   <div><b>Работодатель видит нейтрально</b>Стиль — для себя и публичной ссылки. В подборе у работодателя все кандидаты в одном оформлении, чтобы сравнение было честным.</div>
+   <div><b>Где хранить</b>Поле в профиле (как условия поиска), атрибут <span class="mono">data-style</span> на &lt;html&gt;. Бизнес-логика не трогается.</div>
+  </div>
+ </div>
+</section>
+<script>
+{
+const ico={x:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>',mark:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',cards:'<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="3"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',me:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',brush:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/></svg>',back:'<svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg>'};
+const C=[['Барбарис','#ff3d7f'],['Мята','#2fe0a6'],['Лаванда','#9b7bff'],['Мандарин','#ff8a1f'],['Лимон','#d8f53a'],['Лёд','#5cc8ff']];
+const st={c:0,f:'u',p:'dots',a:'berry'};
+const A=()=>C[st.c][0];
+const sb='<div class="sb"><span>9:41</span><i></i></div>';
+const tb=on=>`<div class="tb">${[['cards','для тебя'],['book','учёба'],['chat','чаты'],['me','я']].map(([k,l])=>`<b class="${k===on?'on':''}">${ico[k]}${l}</b>`).join('')}</div>`;
+const nmc=()=>st.f==='s'?'nm ser':st.f==='m'?'nm mon':'nm';
+function av(){const pts=[];for(let y=0;y<9;y++)for(let x=0;x<9;x++){const cx=10+x*10,cy=10+y*10;let on=false;
+ if(st.a==='berry')on=[[37,58],[63,55],[50,76]].some(([a,b])=>Math.hypot(cx-a,cy-b)<13)||(Math.hypot(cx-62,cy-28)<8);
+ if(st.a==='ring'){const d=Math.hypot(cx-50,cy-50);on=d>24&&d<36}
+ if(st.a==='wave')on=Math.abs(cy-50-Math.sin((cx-10)/11)*20)<7;
+ const inside=Math.hypot(cx-50,cy-50)<44;if(inside)pts.push(`<circle cx="${cx}" cy="${cy}" r="${on?4.2:2.4}" style="fill:${on?'var(--acc)':'#262626'}"/>`)}
+ return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0a0a0a"/>${pts.join('')}</svg>`}
+const ph=(h,id)=>`<div class="ph"><div class="scr"${id?` id="${id}"`:''}>${sb}${h}</div></div>`;
+const fig=(h,t,s,id)=>`<figure>${ph(h,id)}<figcaption>${t}<span>${s||''}</span></figcaption></figure>`;
+const Q='Запоминаю имя с первого раза и объясняю, что будет дальше.';
+const V=[
+ {n:'Burabay Pines Resort',t:'Официант / хостес',p:'300–360',m:'бурабай · 15/15 · жильё',img:'img/01-restaurant-readiness.webp',pos:'62% 30%',tag:'учат с нуля'},
+ {n:'Altyn Dala Hotel',t:'Администратор Front Office',p:'350–420',m:'астана · 2/2',img:'img/front-desk-talk.webp',pos:'60% 40%',tag:'ты им интересен'},
+ {n:'Altyn Dala Hotel',t:'Специалист по бронированию',p:'330–380',m:'астана · 5/2',img:'img/02-reservation-change.webp',pos:'35% 50%',tag:'под твои условия'},
+ {n:'Dastarkhan Group',t:'Хостес',p:'280–320',m:'астана · вечер · чаевые',img:'img/restaurant-welcome.webp',pos:'50% 40%',tag:'учат с нуля'}
+];
+let di=0;
+/* screens */
+const onb=()=>`<div class="pad" style="justify-content:center;gap:16px"><div class="mono">шаг 1 из 5</div><div class="nm" style="font-size:30px">Сначала — маска</div><div class="mono" style="color:#aaa">имя никто не увидит, пока не решишь сам</div><div class="av" style="width:120px;height:120px;align-self:center;margin:6px 0">${av()}</div><div class="${nmc()}" style="font-size:30px;text-align:center">${A()}</div><div style="display:flex;justify-content:center;gap:8px">${C.slice(0,4).map((c,i)=>`<i style="width:22px;height:22px;border-radius:50%;background:${c[1]};${i===st.c?'box-shadow:0 0 0 3px #000,0 0 0 4px #fff':''}"></i>`).join('')}</div><span class="btn" style="margin-top:8px">Дальше</span></div>`;
+const prof=()=>`<div class="pad"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">@${A().toLowerCase()}</span><span class="pill">${ico.brush}оформить</span></div><div style="display:flex;gap:12px;align-items:center"><div class="av" style="width:64px;height:64px">${av()}</div><div><div class="${nmc()}" style="font-size:24px">Дамир О.</div><div style="font-size:12.5px;margin-top:5px"><span class="dot"></span>ищу стажировку</div></div></div><div class="mono">астана · 3 курс · en b2 · переезд ок</div><div class="line"><div class="mono">гость доволен, когда я</div><div class="q" style="margin-top:4px">${Q}</div></div><div><div class="kv"><b>Общение с гостем</b><span class="y">✓ 82</span></div><div class="kv"><b>Английский</b><span>b2</span></div><div class="kv"><b style="color:#777;font-weight:500">Работа с жалобами</b><span>практика</span></div></div><div class="pass"><div class="mono">сертификат</div><div style="font-weight:700;margin-top:2px">Guest Experience</div><div class="mono">guestra academy · 82/100</div></div></div>`+tb('me');
+const look=()=>`<div class="pad"><div style="display:flex;gap:8px;align-items:center">${ico.back}<span style="font-weight:700">Оформление</span></div><div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #222;border-radius:18px;background:#080808"><div class="av" style="width:48px;height:48px">${av()}</div><div class="${nmc()}" style="font-size:20px">Дамир О.</div></div><div class="mono">цвет</div><div style="display:flex;gap:8px;flex-wrap:wrap">${C.map((c,i)=>`<button data-c="${i}" aria-label="${c[0]}" style="width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:${c[1]};${i===st.c?'box-shadow:0 0 0 3px #000,0 0 0 4px #fff':''}"></button>`).join('')}</div><div class="mono">имя</div><div style="display:flex;gap:6px;flex-wrap:wrap">${[['u','Жирный'],['s','Курсив'],['m','Моно']].map(([k,l])=>`<button data-f="${k}" class="pill${st.f===k?' on':''}" style="border:0;cursor:pointer">${l}</button>`).join('')}</div><div class="mono">фон</div><div style="display:flex;gap:6px;flex-wrap:wrap">${[['dots','Точки'],['grid','Сетка'],['none','Пусто']].map(([k,l])=>`<button data-p="${k}" class="pill${st.p===k?' on':''}" style="border:0;cursor:pointer">${l}</button>`).join('')}</div><div class="mono">маска</div><div style="display:flex;gap:6px;flex-wrap:wrap">${[['berry','Ягоды'],['ring','Кольцо'],['wave','Волна']].map(([k,l])=>`<button data-a="${k}" class="pill${st.a===k?' on':''}" style="border:0;cursor:pointer">${l}</button>`).join('')}</div></div>`+tb('me');
+const mask=()=>`<div class="pad" style="justify-content:center"><div class="mono">так тебя видят</div><div class="av" style="width:120px;height:120px">${av()}</div><div class="${nmc()}" style="font-size:36px">${A()}</div><div style="font-size:13px;color:#bbb">Стажёр службы приёма · Астана</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['имя','фото','контакты'].map(x=>`<span class="pill">${ico.lock}${x}</span>`).join('')}</div><div class="mono" style="margin-top:6px"><span class="dot"></span>открыто: 0 компаний</div></div>`+tb('me');
+function deck(){let c='';for(let j=2;j>=0;j--){const v=V[(di+j)%V.length];c+=`<div class="vcard${j?'':' top'}" style="background-image:url('${v.img}');background-position:${v.pos};${j?`transform:translateY(${-10*j}px) scale(${1-.05*j});opacity:${1-.3*j}`:''}"><div class="in"><div class="mono" style="color:#ddd">${v.n}</div><h5>${v.t}</h5><div style="font:800 16px Unbounded,sans-serif">${v.p} <span class="mono" style="color:#ddd">тыс ₸</span></div><div class="mono" style="color:#ddd">${v.m}</div></div></div>`}
+ return `<div style="position:absolute;top:42px;left:16px;right:16px;display:flex;gap:6px;z-index:4"><span class="pill on">стажировка</span><span class="pill">подработка</span><span class="pill">работа</span></div>${c}<span class="vtag">${V[di].tag}</span><div class="acts"><button class="rb" data-x="l" aria-label="Пропустить">${ico.x}</button><button class="rb s" data-x="s" aria-label="Сохранить">${ico.mark}</button><button class="rb big" data-x="r" aria-label="Интересно">${ico.heart}</button></div>`+tb('cards')}
+const vac=()=>`<div style="position:absolute;top:0;left:0;right:0;height:210px;background:url('img/shift-briefing.webp') 64% 50%/cover;filter:grayscale(.9)"></div><div style="position:absolute;top:0;left:0;right:0;height:210px;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 30%,#000)"></div><div class="pad" style="padding-top:44px"><div style="color:#fff">${ico.back}</div><div style="margin-top:118px" class="mono">burabay pines resort</div><div class="nm" style="font-size:22px;font-family:Unbounded">Администратор службы приёма</div><div style="font:800 26px Unbounded,sans-serif;white-space:nowrap">320–380 <span class="mono">тыс ₸</span></div><div><div class="mono">твои условия</div><div class="kv"><b>Бурабай</b><span class="y">✓ готов к переезду</span></div><div class="kv"><b>15/15</b><span class="y">✓</span></div><div class="kv"><b>Жильё</b><span class="y">✓ есть</span></div></div><div class="mono">что нужно уметь →</div><span class="btn a" style="margin-top:auto">Интересно</span></div>`;
+const match=()=>`<div class="pad" style="justify-content:flex-end;padding-bottom:32px"><div style="display:flex;gap:8px"><div class="av" style="width:76px;height:76px">${av()}</div><div class="av" style="width:76px;height:76px;background:#141414;display:grid;place-items:center;font:800 20px Unbounded,sans-serif">AD</div></div><div class="${nmc()}" style="font-size:42px">Это<br>взаимно<span class="acc">.</span></div><div class="mono">altyn dala · не оффер, начало разговора</div><span class="btn a">Написать</span><span class="btn o">Позже</span></div>`;
+const chat=()=>`<div class="pad" style="gap:10px"><div style="display:flex;gap:10px;align-items:center;border-bottom:1px solid #222;padding-bottom:10px">${ico.back}<div class="av" style="width:34px;height:34px;background:#141414;display:grid;place-items:center;font:800 11px Unbounded,sans-serif">AD</div><div style="flex:1"><div style="font-weight:700;white-space:nowrap">Altyn Dala</div><div class="mono" style="font-size:11px;white-space:nowrap">ты — ${A().toLowerCase()}</div></div><span class="pill" style="border:1px solid var(--acc);color:var(--acc);background:none">открыть имя</span></div><div class="mono" style="align-self:center;font-size:11px">взаимный интерес · 10 дек</div><div class="msg me">Здравствуйте! Как проходит первая неделя у стажёров?</div><div class="msg them">День с наставником на стойке, потом смены 2/2. Когда удобно созвониться?</div><div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap"><span class="pill">завтра после 15:00</span><span class="pill">в выходные</span></div><div style="display:flex;gap:8px;align-items:center;border:1px solid #222;border-radius:99px;padding:6px 6px 6px 14px"><span class="mono" style="flex:1">сообщение</span><span style="width:36px;height:36px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center">${ico.send}</span></div></div>`+tb('chat');
+const apps=()=>{const R=[['Altyn Dala','Администратор FO',3,'взаимно — пиши'],['Burabay Pines','Официант / хостес',2,'посмотрели'],['Dastarkhan','Хостес',1,'отправлено'],['Saksaul','Guest Relations',0,'в этот раз не совпало']];
+ return `<div class="pad"><div class="nm" style="font-size:24px">Отклики</div>${R.map(([n,t,s,l])=>`<div style="padding:12px 0;border-bottom:1px solid #1a1a1a;${s?'':'opacity:.5'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><div class="st${s===0?' grey':''}">${[1,2,3].map(i=>`<i class="${i<=s?'f':''}"></i>`).join('')}</div></div><div style="font-size:12.5px;color:#aaa">${t}</div><div class="mono" style="${s===3?'color:var(--acc)':''}">${l}</div></div>`).join('')}<div class="mono" style="margin-top:auto">«не совпало» — не оценка тебя, а вакансии</div></div>`+tb('chat')};
+const path=()=>{const N=[['d','Урок · встреча гостя'],['d','Тренажёр · заселение'],['c','Тренажёр · жалоба'],['','Урок · Guestra CRM'],['','Экзамен']];
+ return `<div class="pad"><div class="mono">путь front office</div><div style="display:flex;align-items:baseline;gap:8px"><div class="nm" style="font-size:52px;font-family:Unbounded">2<span style="color:#444">/5</span></div><span class="mono">серия 4 дня</span></div><div>${N.map(([c,t],i)=>`${i?'<div class="vline"></div>':''}<div class="node ${c}"><i></i><b>${t}</b></div>`).join('')}</div><div style="margin-top:auto;border:1px solid #222;border-radius:20px;padding:14px;background:#080808"><div class="mono">сейчас</div><div style="font-weight:700;margin:2px 0 10px">Жалоба: номер не соответствует брони · 6 мин</div><span class="btn a">Начать</span></div></div>`+tb('book')};
+const lesson=()=>`<div class="pad"><div style="display:flex;justify-content:space-between">${ico.x}<div class="st">${[1,2,3,4,5,6].map(i=>`<i class="${i<=3?'f':''}"></i>`).join('')}</div></div><div class="mono" style="margin-top:20px">гость пишет</div><div class="msg them" style="max-width:100%">Я доплатила за вид на озеро, а из окна — парковка.</div><div class="mono">что ответишь?</div><div style="display:flex;flex-direction:column;gap:8px"><span class="btn o" style="text-align:left;padding:12px 14px">Сейчас проверю бронь и тариф</span><span class="btn o" style="text-align:left;padding:12px 14px;border-color:var(--acc)">Понимаю, неприятно. Проверю бронь и предложу решение</span><span class="btn o" style="text-align:left;padding:12px 14px">Такие номера все одинаковые</span></div><div class="mono" style="margin-top:auto;text-align:center">ошибаться тут можно</div></div>`;
+function desk(){const v=V[1];return `<div class="dbar"><i></i><i></i><i></i></div><div class="dgrid"><nav class="dnav"><div class="nm" style="font-size:18px;margin:0 10px 14px">guestra<span class="acc">.</span></div><a class="on" href="#pc">для тебя</a><a href="#pc">учёба</a><a href="#pc">чаты</a><a href="#pc">отклики</a><a href="#pc">я</a></nav><div class="dmain"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill on">стажировка</span><span class="pill">подработка</span><span class="pill">работа</span></div><div class="dcard" style="background-image:url('${v.img}');background-position:${v.pos}"><div class="in"><div class="mono" style="color:#ddd">${v.n}</div><div style="font:800 28px/1.05 Unbounded,sans-serif;margin:6px 0">${v.t}</div><div class="mono" style="color:#ddd">${v.p} тыс ₸ · ${v.m}</div></div></div><div style="display:flex;gap:14px;align-items:center"><span class="rb">${ico.x}</span><span class="rb s">${ico.mark}</span><span class="rb big">${ico.heart}</span></div><div class="mono">← пропустить · s сохранить · интересно →</div></div><aside class="dside"><div style="display:flex;gap:12px;align-items:center"><div class="av" style="width:56px;height:56px">${av()}</div><div><div class="${nmc()}" style="font-size:20px">${A()}</div><div class="mono">маска · имя скрыто</div></div></div><div class="line"><div class="mono">гость доволен, когда я</div><div class="q" style="margin-top:4px;font-size:15px">${Q}</div></div><div><div class="kv"><b>Общение с гостем</b><span class="y">✓ 82</span></div><div class="kv"><b>Английский</b><span>b2</span></div></div><div class="line"><div class="mono">чаты</div><div class="kv"><b>Altyn Dala</b><span class="y">● новое</span></div><div class="kv"><b>Burabay Pines</b><span>вчера</span></div></div></aside></div>`}
+function cz(){document.getElementById('cz').innerHTML=`<div><h6>цвет маски</h6><div class="opts">${C.map((c,i)=>`<button class="sw" data-c="${i}" aria-label="${c[0]}" aria-pressed="${i===st.c}" style="background:${c[1]}"></button>`).join('')}</div></div><div><h6>шрифт имени</h6><div class="opts">${[['u','Жирный'],['s','Курсив'],['m','Моно']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${st.f===k}">${l}</button>`).join('')}</div></div><div><h6>фон</h6><div class="opts">${[['dots','Точки'],['grid','Сетка'],['none','Пусто']].map(([k,l])=>`<button data-p="${k}" aria-pressed="${st.p===k}">${l}</button>`).join('')}</div></div><div><h6>рисунок маски</h6><div class="opts">${[['berry','Ягоды'],['ring','Кольцо'],['wave','Волна']].map(([k,l])=>`<button data-a="${k}" aria-pressed="${st.a===k}">${l}</button>`).join('')}</div></div>`}
+function apply(){const r=document.documentElement.style;r.setProperty('--acc',C[st.c][1]);
+ r.setProperty('--pat',st.p==='dots'?'radial-gradient(#1d1d1d 1px,transparent 1.3px)':st.p==='grid'?'linear-gradient(#141414 1px,transparent 1px),linear-gradient(90deg,#141414 1px,transparent 1px)':'none');
+ r.setProperty('--patsz',st.p==='grid'?'22px 22px':'12px 12px')}
+function render(){apply();cz();
+ document.getElementById('r1').innerHTML=fig(onb(),'Маска','первый экран')+fig(prof(),'Профиль','кнопка «оформить» сверху')+fig(look(),'Оформление','работает — жми')+fig(mask(),'Так тебя видят','');
+ document.getElementById('r2').innerHTML=fig(deck(),'Для тебя','режимы сверху · жми ✕ или ♥','dk')+fig(vac(),'Вакансия','только твои условия')+fig(match(),'Взаимно','')+fig(chat(),'Чат','маска до раскрытия')+fig(apps(),'Отклики','три точки вместо статусов');
+ document.getElementById('r3').innerHTML=fig(path(),'Путь','урок и тренажёр в одной дорожке')+fig(lesson(),'Тренажёр','выбор ответа');
+ document.getElementById('desk').innerHTML=desk()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){st.c=+b.dataset.c;render();return}if(b.dataset.f){st.f=b.dataset.f;render();return}if(b.dataset.p){st.p=b.dataset.p;render();return}if(b.dataset.a&&!b.dataset.x){st.a=b.dataset.a;render();return}
+ if(b.dataset.x){const scr=document.getElementById('dk'),top=scr.querySelector('.vcard.top');const next=()=>{di=(di+1)%V.length;scr.innerHTML=sb+deck()};
+  if(b.dataset.x==='s'||matchMedia('(prefers-reduced-motion: reduce)').matches){next();return}top.classList.add(b.dataset.x==='l'?'gone-l':'gone');scr.querySelector('.vtag').style.opacity=0;setTimeout(next,330)}});
+render();
+}
+</script>
+</body>
+</html>

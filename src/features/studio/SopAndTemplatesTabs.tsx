@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router";
-import { ArrowRight, CheckCircle2, FileUp, LayoutTemplate, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileUp, LayoutTemplate, Plus, Trash2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { COURSE_TEMPLATES } from "@/data/sops";
 import { DEMO_TODAY } from "@/data/org";
@@ -98,7 +98,7 @@ export function SopLibraryTab() {
   };
 
   const fieldCls =
-    "h-10 w-full min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
+    "h-10 w-full min-w-0 rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-900";
   const list = s.sops.filter((d) => filter === "all" || d.status === filter).sort((a, b) => a.status.localeCompare(b.status) || a.code.localeCompare(b.code));
 
   return (
@@ -135,7 +135,7 @@ export function SopLibraryTab() {
               setRules(null);
             }}
             placeholder="Текст стандарта: каждое требование с новой строки"
-            className="w-full rounded-[10px] border border-line-strong bg-surface px-3 py-2 text-[13.5px] text-ink focus:border-brand-900"
+            className="w-full rounded-[12px] border border-line-strong bg-surface px-3 py-2 text-[13.5px] text-ink focus:border-brand-900"
           />
         </label>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -198,7 +198,7 @@ export function SopLibraryTab() {
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", filter === f ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-sunken")}
+                className={cx("h-8 rounded-full px-3 text-[13px] font-semibold", filter === f ? "bg-ink text-on-brand" : "text-ink-muted hover:bg-surface-sunken")}
               >
                 {f === "all" ? "Все" : STATUS_LABEL[f]}
               </button>
@@ -366,7 +366,7 @@ export function CourseTemplatesTab() {
                 </span>
                 <span className="text-[12px] font-medium text-ink-subtle">~{tpl.minutes} мин</span>
               </div>
-              <h3 className="mt-3 text-[16.5px] font-extrabold leading-snug text-ink">{tpl.title}</h3>
+              <h3 className="mt-3 text-[16.5px] font-bold leading-snug text-ink">{tpl.title}</h3>
               <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">{tpl.description}</p>
 
               <div className="mt-4 rounded-xl bg-surface-sunken p-3 text-[12.5px]">

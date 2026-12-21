@@ -7,6 +7,16 @@ const BASE = process.env.BASE || "http://localhost:5173";
 const W = Number(process.env.W || 1440);
 const out = `qa-shots/flow-chains-${W}`; mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = b.newContext.bind(b);
+  b.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  b.newPage = async (o) => (await b.newContext(o)).newPage();
+}
 const page = await (await b.newContext({ viewport: { width: W, height: W < 768 ? 844 : 900 }, locale: "ru-RU" })).newPage();
 const errs = [];
 page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
@@ -20,7 +30,7 @@ await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); aw
 await shot("home");
 let t = await text();
 must(!/демо|Demo|Drive|рейтинг/i.test(t), "employee home has no demo/Drive/rating wording");
-must(/talent/i.test(t) && t.includes("Дальше по плану"), "home is short: continue, Talent, plan");
+must(t.includes("Для тебя") && t.includes("Продолжить") && t.includes("Подходят твои условия"), "home («Для тебя», Phase 7) is short: one vacancy card and one continue-learning row");
 
 // B: standard → acknowledge; question with citation; unknown question → escalation
 await page.goto(BASE + "/standards"); await page.waitForTimeout(300);
@@ -42,7 +52,7 @@ must(t.includes("Материалы") && t.includes("Практика"), "univer
 await page.goto(`${BASE}/skills?tab=edit`); await page.waitForTimeout(300);
 await page.locator("label", { hasText: "Город" }).locator("input").fill("Астана");
 await page.getByRole("button", { name: "Сохранить профиль и обновить CV" }).click();
-await page.getByRole("tab", { name: /Резюме/i }).click(); await page.waitForTimeout(200);
+await page.goto(`${BASE}/skills/cv`); await page.getByRole("heading", { name: "Резюме" }).waitFor(); await page.waitForTimeout(200);
 t = await text();
 must(t.includes("Астана") && /подтверждённые навыки/i.test(t), "CV updates and shows confirmed skills, not a rating");
 

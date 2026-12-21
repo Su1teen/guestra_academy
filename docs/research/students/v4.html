@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestra стили v4</title>
+<meta name="claude:search" content="Четвёртая версия концепт-борда студенческой части Guestra Academy: шесть вариаций на основе понравившихся стилей Журнал, Ночь и Аура — Обложка, Журнал ночью, Неон-аура, Дневная аура, Журнал-цвет, Ночь-моно. Можно сменить маску-псевдоним и её цвет, полистать вакансии. Похоже на мудборд с прототипами телефонов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@700;800&family=Onest:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Russo+One&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: продолжение брейншторма — рамка тихая, стили громкие, текста минимум (просьба владельца)
+   IDEA витрина образцов + общая «маска»: сменил псевдоним — перекрасились все шесть стилей
+   PICTURE ряд шести профилей наверху, полосы стилей с маской, колодой и мэтчем
+   COLOUR рамка белая/ночная; цвет маски --m задаёт зритель
+   TYPE Unbounded + Manrope для рамки; Playfair, Russo One, Onest, JetBrains Mono в телефонах
+   LAYOUT заголовок и выбор маски, лента профилей, полосы; на телефоне — ленты со скроллом */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1016);--ink:light-dark(#14121a,#f1eff8);--mute:light-dark(#5d5a6a,#aeaac0);--card:light-dark(#f5f4f8,#191a24);--line:light-dark(#e6e4ee,#2a2b38);--lime:#c8f03c;--m:#ff3d7f;--m2:#ffc2d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
+p{margin:0 0 10px;max-width:66ch}
+.band{padding-block:clamp(24px,3.6vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:18px;color:var(--mute);margin-top:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.pick b{font-size:14px;margin-right:4px}
+.pick button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Manrope,sans-serif;padding:8px 14px 8px 8px;border-radius:99px;cursor:pointer;min-height:44px}
+.pick button i{width:26px;height:26px;border-radius:50%}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px}
+.row>figure{flex:none;scroll-snap-align:start;margin:0;width:276px}
+figcaption{margin-top:10px;font-weight:800;font-size:15px}
+figcaption a{color:inherit}
+figcaption span{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.ph{width:276px;height:580px;border-radius:44px;background:#0b0b10;padding:9px}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;font-size:13.5px;background:var(--b);color:var(--f);font-family:var(--fb)}
+.sb{position:absolute;top:0;left:0;right:0;height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:700 12.5px Manrope,sans-serif;z-index:9;color:var(--f)}
+.sb i{width:17px;height:9px;border:1.5px solid currentColor;border-radius:3px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tb{position:absolute;bottom:0;left:0;right:0;height:56px;display:flex;justify-content:space-around;align-items:center;z-index:8;background:var(--tbb);color:var(--f);border-top:1px solid var(--tbl)}
+.tb b{display:grid;place-items:center;font-size:10px;font-weight:700;gap:1px;opacity:.5}
+.tb b.on{opacity:1}
+.pad{position:absolute;inset:0;padding:44px 18px 72px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.av{flex:none;overflow:hidden;border-radius:50%}
+.av svg{width:100%;height:100%;display:block}
+.nm{font-family:var(--fd);font-weight:800;line-height:1;overflow-wrap:normal;word-break:keep-all}
+.kick{font:700 10.5px var(--fk);letter-spacing:.08em;text-transform:uppercase;color:var(--k)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:99px;background:var(--chb);color:var(--chf);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.chip svg{width:12px;height:12px}
+.btn{display:block;text-align:center;font-weight:800;font-size:14px;padding:14px;border-radius:var(--rb);background:var(--ab);color:var(--af)}
+.q{font-family:var(--fq);font-size:17px;line-height:1.25}
+.vcard{position:absolute;left:12px;right:12px;top:76px;height:356px;border-radius:var(--rc);background:#555 center/cover;overflow:hidden;color:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.vcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.78))}
+.vcard .in{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
+.vcard h5{margin:4px 0 4px;font:800 22px/1.05 var(--fd)}
+.vcard .tag{position:absolute;top:12px;left:12px;z-index:3}
+.vcard.gone{transform:translateX(130%) rotate(16deg)}.vcard.gone-l{transform:translateX(-130%) rotate(-16deg)}
+.dt{position:absolute;top:42px;left:18px;font:800 21px var(--fd);z-index:4}
+.acts{position:absolute;left:0;right:0;bottom:72px;display:flex;justify-content:center;gap:14px;align-items:center;z-index:5}
+.rb{border:0;display:grid;place-items:center;cursor:pointer;width:52px;height:52px;border-radius:50%;background:var(--rbb);color:var(--rbf)}
+.rb.s{width:44px;height:44px}
+.rb.big{width:64px;height:64px;background:var(--ab);color:var(--af)}
+.rb svg{width:24px;height:24px}
+.glow{position:absolute;width:260px;height:260px;border-radius:50%;background:var(--m);filter:blur(70px);opacity:.4;z-index:1;pointer-events:none}
+
+/* A COVER — журнал поверх ауры */
+.s-cov{--b:#121226;--f:#fff;--fd:"Playfair Display",Georgia,serif;--fq:"Playfair Display",Georgia,serif;--fb:Onest,Manrope,sans-serif;--fk:Onest,sans-serif;--k:#fff;--chb:rgba(255,255,255,.18);--chf:#fff;--ab:#fff;--af:#121226;--rb:99px;--rc:30px;--rbb:rgba(255,255,255,.2);--rbf:#fff;--tbb:rgba(18,18,38,.4);--tbl:rgba(255,255,255,.15);
+ background:radial-gradient(90% 60% at 10% 10%,var(--m) 0,transparent 60%),radial-gradient(80% 60% at 100% 60%,#2f5bff 0,transparent 60%),radial-gradient(80% 50% at 30% 100%,#3fd0c4 0,transparent 60%),#121226}
+.s-cov .nm{font-style:italic}
+.s-cov .gl{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.s-cov .rb{border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.s-cov .rb.big{background:#fff;color:var(--m)}
+.s-cov .tb{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.s-cov .vcard{top:0;left:0;right:0;height:100%;border-radius:0}
+.s-cov .vcard .in{bottom:150px}
+.s-cov .vcard h5{font-style:italic;font-size:32px}
+.s-cov .dt{display:none}
+.s-cov .vcard .tag{top:46px;left:16px}
+/* B JOURNAL NIGHT */
+.s-jn{--b:#0e0e10;--f:#f3f0ea;--fd:"Playfair Display",Georgia,serif;--fq:"Playfair Display",Georgia,serif;--fb:Manrope,sans-serif;--fk:Manrope,sans-serif;--k:var(--m);--chb:transparent;--chf:#f3f0ea;--ab:#f3f0ea;--af:#0e0e10;--rb:2px;--rc:4px;--rbb:#0e0e10;--rbf:#f3f0ea;--tbb:#0e0e10;--tbl:#2a2a2e}
+.s-jn .nm{font-style:italic}
+.s-jn .rule{border-top:1px solid #3a3a40;padding-top:10px}
+.s-jn .chip{border:1px solid #55555c;border-radius:2px}
+.s-jn .rb{border:1px solid #f3f0ea}
+.s-jn .rb.big{background:var(--m);color:#0e0e10;border:0}
+.s-jn .vcard{border:6px solid #f3f0ea;transform:rotate(-1.5deg)}
+.s-jn .vcard.gone{transform:translateX(130%) rotate(16deg)}
+.s-jn .vcard h5{font-style:italic}
+.s-jn .snap{flex:none;background:#f3f0ea;padding:6px 6px 22px}
+/* C NEON AURA */
+.s-na{--b:#08090f;--f:#eef0ff;--fd:"Russo One",Onest,sans-serif;--fq:Onest,sans-serif;--fb:Onest,Manrope,sans-serif;--fk:Onest,sans-serif;--k:var(--lime);--chb:#181a26;--chf:#d6d8ea;--ab:var(--lime);--af:#08090f;--rb:16px;--rc:24px;--rbb:#181a26;--rbf:#eef0ff;--tbb:#08090f;--tbl:#1f2232}
+.s-na .ring{border-radius:50%;padding:4px;background:conic-gradient(var(--m),var(--lime),#5b7cff,var(--m));flex:none}
+.s-na .ring .av{border:3px solid #08090f}
+.s-na .pan{background:rgba(24,26,38,.8);border:1px solid #262a3c;border-radius:20px;padding:14px;position:relative;z-index:2}
+.s-na .rb.big{box-shadow:0 0 26px rgba(200,240,60,.6)}
+.s-na .vcard{box-shadow:0 0 40px color-mix(in srgb,var(--m) 50%,transparent)}
+@media(prefers-reduced-motion:no-preference){.s-na .ring{animation:spin 7s linear infinite}.s-na .ring .av{animation:spin 7s linear infinite reverse}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* D DAY AURA */
+.s-da{--b:#f7f6ff;--f:#17152a;--fd:Onest,Manrope,sans-serif;--fq:Onest,sans-serif;--fb:Onest,Manrope,sans-serif;--fk:Onest,sans-serif;--k:#17152a;--chb:rgba(255,255,255,.75);--chf:#17152a;--ab:#17152a;--af:#fff;--rb:99px;--rc:30px;--rbb:rgba(255,255,255,.8);--rbf:#17152a;--tbb:rgba(255,255,255,.7);--tbl:rgba(23,21,42,.06);
+ background:radial-gradient(80% 55% at 0% 0%,var(--m2) 0,transparent 65%),radial-gradient(70% 50% at 100% 35%,#bfe6ff 0,transparent 65%),radial-gradient(80% 50% at 30% 100%,#fff1b8 0,transparent 65%),#f7f6ff}
+.s-da .gl{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:24px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(23,21,42,.06)}
+.s-da .rb{box-shadow:0 6px 16px rgba(23,21,42,.1)}
+.s-da .rb.big{background:var(--m);color:#fff}
+.s-da .tb{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.s-da .av.orb{box-shadow:0 12px 30px color-mix(in srgb,var(--m) 45%,transparent)}
+/* E JOURNAL COLOUR */
+.s-jc{--b:var(--m);--f:#111;--fd:"Playfair Display",Georgia,serif;--fq:"Playfair Display",Georgia,serif;--fb:Manrope,sans-serif;--fk:Manrope,sans-serif;--k:#111;--chb:#111;--chf:#fff;--ab:#111;--af:#fff;--rb:2px;--rc:4px;--rbb:#fff;--rbf:#111;--tbb:#fff;--tbl:#111}
+.s-jc .nm{font-style:italic}
+.s-jc .rule{border-top:1.5px solid #111;padding-top:10px}
+.s-jc .chip{border-radius:2px}
+.s-jc .snap{flex:none;background:#fff;padding:6px 6px 22px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.s-jc .vcard{border:7px solid #fff;transform:rotate(1.5deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.s-jc .vcard.gone{transform:translateX(130%) rotate(16deg)}
+.s-jc .vcard h5{font-style:italic}
+.s-jc .rb{border:1.5px solid #111}
+/* F NIGHT MONO */
+.s-nm{--b:#000;--f:#fff;--fd:Unbounded,Onest,sans-serif;--fq:Onest,sans-serif;--fb:Onest,Manrope,sans-serif;--fk:"JetBrains Mono",monospace;--k:#8a8a8a;--chb:#141414;--chf:#cfcfcf;--ab:#fff;--af:#000;--rb:99px;--rc:28px;--rbb:#141414;--rbf:#fff;--tbb:#000;--tbl:#1d1d1d;
+ background-image:radial-gradient(#1c1c1c 1px,transparent 1.2px);background-size:12px 12px}
+.s-nm .kick{letter-spacing:.02em;text-transform:none}
+.s-nm .dot{width:8px;height:8px;border-radius:50%;background:var(--m);display:inline-block;margin-right:6px}
+.s-nm .rb.big{background:var(--m);color:#000}
+.s-nm .vcard{filter:grayscale(.85) contrast(1.1)}
+.s-nm .vcard .tag{filter:none}
+.s-nm .line{border-top:1px solid #222;padding-top:10px}
+@media(prefers-reduced-motion:reduce){.vcard{transition:none}}
+.style{border-top:1px solid var(--line)}
+.shead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:14px}
+.shead p{margin:0;color:var(--mute)}
+.mixof{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--card)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.notes div{background:var(--card);border-radius:18px;padding:16px;font-size:15px}
+.notes b{display:block;margin-bottom:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:12px">
+ <div class="wrap">
+  <h1>Журнал, Ночь, Аура — ещё шесть вариаций</h1>
+  <p class="lead">На экранах только то, без чего нельзя: имя, одна мысль, одна кнопка. Выбери маску — перекрасятся все стили.</p>
+  <div class="pick" id="pick"><b>Маска</b></div>
+ </div>
+</header>
+<section class="band" style="padding-top:8px"><div class="wrap"><div class="row" id="allrow"></div></div></section>
+<div id="styles"></div>
+<section class="band" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Что я поменял после v2</h2>
+  <div class="notes">
+   <div><b>Меньше слов</b>Убрал подписи под экранами масок и колоды, на карточке вакансии три строки. Каждый экран — одна кнопка.</div>
+   <div><b>Цвет маски — твой</b>Псевдоним и его цвет проходят через все стили: аватар, свечение, кнопка «Интересно». Это и есть кастомизация.</div>
+   <div><b>Заголовки помещаются</b>В Журнале мэтч стал «Взаимно.» вместо длинной фразы, которая вылезала за край.</div>
+  </div>
+ </div>
+</section>
+<script>
+{
+const ico={x:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>',mark:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',cards:'<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="3"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',me:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+const sb='<div class="sb"><span>9:41</span><i></i></div>';
+const tb=on=>`<div class="tb">${[['cards','Для тебя'],['book','Учёба'],['chat','Чаты'],['me','Я']].map(([k,l])=>`<b class="${k===on?'on':''}">${ico[k]}${l}</b>`).join('')}</div>`;
+const M=[['Барбарис','#ff3d7f','#ffc2d6'],['Мята','#2fd6a0','#c4f5e4'],['Лаванда','#8b6bff','#ddd3ff'],['Мандарин','#ff8a1f','#ffdcb8']];
+let mi=0;const A=()=>M[mi][0],L=()=>A()[0];
+const V=[
+ {n:'Burabay Pines Resort',t:'Официант / хостес',p:'300–360 тыс. ₸',m:'Бурабай · 15/15 · жильё',img:'img/01-restaurant-readiness.webp',pos:'62% 30%'},
+ {n:'Altyn Dala Hotel',t:'Администратор Front Office',p:'350–420 тыс. ₸',m:'Астана · 2/2',img:'img/front-desk-talk.webp',pos:'60% 40%'},
+ {n:'Altyn Dala Hotel',t:'Специалист по бронированию',p:'330–380 тыс. ₸',m:'Астана · 5/2',img:'img/02-reservation-change.webp',pos:'35% 50%'},
+ {n:'Dastarkhan Group',t:'Хостес',p:'280–320 тыс. ₸ + чаевые',m:'Астана · вечер',img:'img/restaurant-welcome.webp',pos:'50% 40%'},
+ {n:'Saksaul Boutique Hotel',t:'Guest Relations',p:'450–520 тыс. ₸',m:'Алматы · 5/2',img:'img/dining-evening.webp',pos:'50% 50%'}
+];
+const AV={
+ orb:()=>`<svg viewBox="0 0 100 100"><defs><radialGradient id="o${Math.random().toString(36).slice(2,7)}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:var(--m)"/><stop offset="1" stop-color="#3a1f8f"/></radialGradient></defs><circle cx="50" cy="50" r="50" style="fill:var(--m)"/><circle cx="38" cy="34" r="26" fill="#fff" opacity=".35"/><text x="50" y="65" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="42" fill="#fff">${L()}</text></svg>`,
+ serif:(bg,fg)=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><text x="50" y="70" text-anchor="middle" font-family="Playfair Display,serif" font-style="italic" font-weight="800" font-size="58" fill="${fg}">${L()}.</text></svg>`,
+ pix:()=>`<svg viewBox="0 0 100 100" shape-rendering="crispEdges"><rect width="100" height="100" fill="#121420"/><g style="fill:var(--m)"><rect x="30" y="46" width="16" height="16"/><rect x="54" y="42" width="16" height="16"/><rect x="42" y="64" width="16" height="16"/></g><rect x="50" y="26" width="14" height="8" fill="#c8f03c"/><rect x="46" y="34" width="6" height="8" fill="#c8f03c"/></svg>`,
+ dot:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0a0a0a"/>${Array.from({length:49},(_,i)=>{const x=14+(i%7)*12,y=14+Math.floor(i/7)*12,d=Math.hypot(x-50,y-50);return d<34?`<circle cx="${x}" cy="${y}" r="4" style="fill:${d<20?'var(--m)':'#333'}"/>`:''}).join('')}</svg>`
+};
+const lock=x=>`<span class="chip">${ico.lock}${x}</span>`;
+const Q='Запоминаю имя с первого раза и объясняю, что будет дальше.';
+const S={
+cov:{name:'Обложка',of:'Журнал × Аура',note:'Вакансия — обложка журнала на весь экран, серифный курсив поверх света.',
+ prof:()=>`<div class="pad"><div class="av" style="width:64px;height:64px;margin-top:14px">${AV.orb()}</div><div class="nm" style="font-size:42px">Дамир О.</div><div class="chips"><span class="chip">Ищу стажировку</span><span class="chip">Астана</span><span class="chip">EN B2</span></div><div class="gl" style="margin-top:auto"><div class="q" style="font-style:italic">«${Q}»</div></div></div>`+tb('me'),
+ mask:()=>`<div class="pad" style="justify-content:center;text-align:center"><div class="av" style="width:120px;height:120px;margin:0 auto">${AV.orb()}</div><div class="nm" style="font-size:44px">${A()}</div><div class="chips" style="justify-content:center">${['Имя','Фото','Контакты'].map(lock).join('')}</div></div>`+tb('me'),
+ tag:'<span class="chip tag" style="backdrop-filter:blur(10px)">Учат с нуля</span>',
+ match:()=>`<div class="pad" style="justify-content:flex-end;padding-bottom:30px"><div style="display:flex"><div class="av" style="width:84px;height:84px">${AV.orb()}</div><div class="av" style="width:84px;height:84px;margin-left:-16px;background:#fff;color:#121226;display:grid;place-items:center;font:800 26px 'Playfair Display',serif">AD</div></div><div class="nm" style="font-size:54px">Взаимно.</div><div class="gl" style="font-weight:600">Это ещё не оффер — начало разговора.</div><span class="btn">Написать</span></div>`},
+jn:{name:'Журнал ночью',of:'Журнал × Ночь',note:'Тот же разворот, но тёмный: курсив, тонкие линейки, цвет маски в подзаголовках.',
+ prof:()=>`<div class="pad"><div class="kick" style="margin-top:14px">Студент · Астана</div><div class="nm" style="font-size:40px">Дамир<br>Оспанов</div><div style="display:flex;gap:12px;align-items:center"><div class="snap" style="transform:rotate(-3deg)"><div style="width:76px;height:76px">${AV.serif('#1a1a1d','#f3f0ea')}</div></div><div style="font-weight:700">Ищу стажировку<div style="font-weight:500;opacity:.7;font-size:12.5px">3 курс · EN B2</div></div></div><div class="rule"><div class="kick">Гость доволен, когда я…</div><div class="q" style="font-style:italic;margin-top:4px">«${Q}»</div></div></div>`+tb('me'),
+ mask:()=>`<div class="pad"><div class="kick" style="margin-top:14px">Так тебя видят</div><div class="nm" style="font-size:48px">${A()}</div><div class="rule" style="opacity:.8">Стажёр службы приёма, Астана</div><div class="rule chips">${['Имя','Фото','Контакты'].map(lock).join('')}</div><span class="btn" style="margin-top:auto">Открыть имя в чате</span></div>`+tb('me'),
+ tag:'<span class="chip tag" style="background:#f3f0ea;color:#0e0e10;border:0">Учат с нуля</span>',
+ match:()=>`<div class="pad" style="justify-content:center"><div class="kick">Взаимный интерес</div><div class="nm" style="font-size:58px">Взаимно.</div><div style="display:flex;gap:10px"><div class="snap" style="transform:rotate(-4deg)"><div style="width:84px;height:84px">${AV.serif('#1a1a1d','#f3f0ea')}</div></div><div class="snap" style="transform:rotate(3deg)"><div style="width:84px;height:84px;background:#0e0e10;color:#f3f0ea;display:grid;place-items:center;font:800 28px 'Playfair Display',serif">AD</div></div></div><div class="rule" style="opacity:.8">Это ещё не оффер — начало разговора.</div><span class="btn">Написать Altyn Dala</span></div>`},
+na:{name:'Неон-аура',of:'Ночь × Аура',note:'Тёмная Ночь, но за аватаром светится цвет маски, а кольцо медленно вращается.',
+ prof:()=>`<div class="glow" style="top:10px;left:-60px"></div><div class="pad"><div style="display:flex;gap:12px;align-items:center;margin-top:14px"><div class="ring"><div class="av" style="width:72px;height:72px">${AV.pix()}</div></div><div><div class="nm" style="font-size:22px">Дамир О.</div><div style="font-weight:600;opacity:.75;margin-top:4px">Ищу стажировку</div></div></div><div class="chips"><span class="chip">Астана</span><span class="chip">3 курс</span><span class="chip">EN B2</span></div><div class="pan"><div class="kick">Гость доволен, когда я…</div><div style="font-weight:800;font-size:15px;line-height:1.3;margin-top:4px">${Q}</div></div><div class="chips"><span class="chip" style="background:var(--lime);color:#08090f">Общение с гостем ✓</span><span class="chip">EN B2</span></div></div>`+tb('me'),
+ mask:()=>`<div class="glow" style="top:90px;left:8px"></div><div class="pad" style="justify-content:center;text-align:center"><div class="ring" style="margin:0 auto"><div class="av" style="width:112px;height:112px">${AV.pix()}</div></div><div class="nm" style="font-size:30px;color:var(--m);position:relative">${A()}</div><div class="chips" style="justify-content:center;position:relative">${['Имя','Фото','Контакты'].map(lock).join('')}</div></div>`+tb('me'),
+ tag:'<span class="chip tag" style="background:var(--lime);color:#08090f">Ты им интересен</span>',
+ match:()=>`<div class="glow" style="top:120px;left:8px;opacity:.7"></div><div class="pad" style="justify-content:center;text-align:center"><div style="display:flex;justify-content:center;gap:6px;position:relative"><div class="ring"><div class="av" style="width:92px;height:92px">${AV.pix()}</div></div><div class="av" style="width:100px;height:100px;border:4px solid var(--lime);display:grid;place-items:center;font:26px 'Russo One',sans-serif">AD</div></div><div class="nm" style="font-size:34px;color:var(--lime);position:relative">Это взаимно</div><div style="opacity:.8;position:relative">Это ещё не оффер — начало разговора.</div><span class="btn" style="position:relative">Написать</span></div>`},
+da:{name:'Дневная аура',of:'Аура, светлая',note:'Аура днём: пастельный свет в цвете маски, белое стекло, тёмный текст. Спокойнее всего.',
+ prof:()=>`<div class="pad"><div class="av orb" style="width:84px;height:84px;margin-top:14px">${AV.orb()}</div><div class="nm" style="font-size:30px">Дамир О.</div><div class="chips"><span class="chip">Ищу стажировку</span><span class="chip">Астана</span><span class="chip">EN B2</span></div><div class="gl"><div style="font-size:11.5px;font-weight:600;opacity:.6">Гость доволен, когда я…</div><div style="font-weight:800;font-size:15px;line-height:1.3;margin-top:2px">${Q}</div></div><div class="chips"><span class="chip" style="background:var(--m);color:#fff">Общение с гостем ✓</span><span class="chip">EN B2</span></div></div>`+tb('me'),
+ mask:()=>`<div class="pad" style="justify-content:center;text-align:center"><div class="gl" style="padding:24px 14px"><div class="av orb" style="width:112px;height:112px;margin:0 auto 12px">${AV.orb()}</div><div class="nm" style="font-size:30px">${A()}</div><div class="chips" style="justify-content:center;margin-top:12px">${['Имя','Фото','Контакты'].map(lock).join('')}</div></div></div>`+tb('me'),
+ tag:'<span class="chip tag">Под твои условия</span>',
+ match:()=>`<div class="pad" style="justify-content:center;text-align:center"><div style="display:flex;justify-content:center"><div class="av orb" style="width:104px;height:104px">${AV.orb()}</div><div class="av" style="width:104px;height:104px;margin-left:-18px;background:#fff;display:grid;place-items:center;font:800 28px Onest,sans-serif;box-shadow:0 12px 30px rgba(47,91,255,.25)">AD</div></div><div class="nm" style="font-size:34px">Это взаимно</div><div style="opacity:.7">Это ещё не оффер — начало разговора.</div><span class="btn">Написать</span></div>`},
+jc:{name:'Журнал-цвет',of:'Журнал, цветной',note:'Страница целиком в цвете маски, чёрный курсив, белые полароиды. Смелее и моложе светлого Журнала.',
+ prof:()=>`<div class="pad"><div class="kick" style="margin-top:14px">Студент · Астана</div><div class="nm" style="font-size:42px">Дамир<br>Оспанов</div><div style="display:flex;gap:12px;align-items:center"><div class="snap" style="transform:rotate(-3deg)"><div style="width:76px;height:76px">${AV.serif('#111','#fff')}</div></div><div style="font-weight:800">Ищу стажировку<div style="font-weight:600;font-size:12.5px">3 курс · EN B2</div></div></div><div class="rule"><div class="q" style="font-style:italic">«${Q}»</div></div></div>`+tb('me'),
+ mask:()=>`<div class="pad"><div class="kick" style="margin-top:14px">Так тебя видят</div><div class="nm" style="font-size:50px">${A()}</div><div class="rule" style="font-weight:600">Стажёр службы приёма, Астана</div><div class="rule chips">${['Имя','Фото','Контакты'].map(lock).join('')}</div><span class="btn" style="margin-top:auto">Открыть имя в чате</span></div>`+tb('me'),
+ tag:'<span class="chip tag">Учат с нуля</span>',
+ match:()=>`<div class="pad" style="justify-content:center"><div class="kick">Взаимный интерес</div><div class="nm" style="font-size:60px">Взаимно.</div><div style="display:flex;gap:10px"><div class="snap" style="transform:rotate(-4deg)"><div style="width:84px;height:84px">${AV.serif('#111','#fff')}</div></div><div class="snap" style="transform:rotate(3deg)"><div style="width:84px;height:84px;background:#fff;display:grid;place-items:center;font:800 28px 'Playfair Display',serif">AD</div></div></div><div class="rule" style="font-weight:600">Это ещё не оффер — начало разговора.</div><span class="btn">Написать Altyn Dala</span></div>`},
+nm:{name:'Ночь-моно',of:'Ночь, минимал',note:'Чёрный экран в точку, моно-подписи, единственный цвет — цвет маски. Тихо и дорого.',
+ prof:()=>`<div class="pad"><div class="av" style="width:72px;height:72px;margin-top:14px">${AV.dot()}</div><div class="nm" style="font-size:28px">Дамир О.</div><div class="kick" style="color:#cfcfcf"><span class="dot"></span>ищу стажировку · астана · en b2</div><div class="line"><div class="kick">гость доволен, когда я</div><div style="font-weight:600;font-size:16px;line-height:1.35;margin-top:4px">${Q}</div></div><div class="line kick" style="color:#cfcfcf">✓ общение с гостем · 82</div></div>`+tb('me'),
+ mask:()=>`<div class="pad" style="justify-content:center"><div class="av" style="width:120px;height:120px">${AV.dot()}</div><div class="nm" style="font-size:34px">${A()}</div><div class="kick"><span class="dot"></span>имя · фото · контакты скрыты</div><span class="btn" style="margin-top:20px">Открыть имя в чате</span></div>`+tb('me'),
+ tag:'<span class="chip tag" style="background:var(--m);color:#000">новая</span>',
+ match:()=>`<div class="pad" style="justify-content:flex-end;padding-bottom:30px"><div style="display:flex;gap:8px"><div class="av" style="width:72px;height:72px">${AV.dot()}</div><div class="av" style="width:72px;height:72px;background:#141414;display:grid;place-items:center;font:800 20px Unbounded,sans-serif">AD</div></div><div class="nm" style="font-size:40px">Это<br>взаимно<span style="color:var(--m)">.</span></div><div class="kick">не оффер — начало разговора</div><span class="btn">Написать</span></div>`}
+};
+const di={cov:0,jn:1,na:4,da:3,jc:2,nm:1};
+function deck(k){let c='';for(let j=2;j>=0;j--){const v=V[(di[k]+j)%V.length];c+=`<div class="vcard${j?'':' top'}" style="background-image:url('${v.img}');background-position:${v.pos};${j?`transform:translateY(${-10*j}px) scale(${1-.05*j});opacity:${1-.25*j}`:''}">${j?'':S[k].tag}<div class="in"><div style="font-weight:700;font-size:12.5px">${v.n}</div><h5>${v.t}</h5><div style="font-weight:700;font-size:13px">${v.p} · ${v.m}</div></div></div>`}
+ return `<div class="dt">Для тебя</div>${c}<div class="acts"><button class="rb" data-a="l" data-k="${k}" aria-label="Пропустить">${ico.x}</button><button class="rb s" data-a="s" data-k="${k}" aria-label="Сохранить">${ico.mark}</button><button class="rb big" data-a="r" data-k="${k}" aria-label="Интересно">${ico.heart}</button></div>`+tb('cards')}
+const phone=(k,html,id)=>`<div class="ph"><div class="scr s-${k}"${id?` id="d-${k}"`:''}>${sb}${html}</div></div>`;
+let render=function(){
+ document.getElementById('allrow').innerHTML=Object.entries(S).map(([k,s])=>`<figure>${phone(k,s.prof())}<figcaption><a href="#${k}">${s.name}</a><span>${s.of}</span></figcaption></figure>`).join('');
+ document.getElementById('styles').innerHTML=Object.entries(S).map(([k,s],i)=>`<section class="band style" id="${k}"${i%2?' style="background:var(--card)"':''}><div class="wrap"><div class="shead"><h2>${s.name}</h2><span class="mixof">${s.of}</span><p>${s.note}</p></div><div class="row"><figure>${phone(k,s.mask())}<figcaption>Маска</figcaption></figure><figure>${phone(k,deck(k),1)}<figcaption>Колода</figcaption></figure><figure>${phone(k,s.match())}<figcaption>Взаимно</figcaption></figure></div></div></section>`).join('')};
+function pick(){document.getElementById('pick').innerHTML='<b>Маска</b>'+M.map(([n,c],i)=>`<button data-i="${i}" aria-pressed="${i===mi}"><i style="background:${c}"></i>${n}</button>`).join('');
+ const r=document.documentElement.style;r.setProperty('--m',M[mi][1]);r.setProperty('--m2',M[mi][2])}
+document.getElementById('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;mi=+b.dataset.i;pick();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('.rb[data-k]');if(!b)return;const k=b.dataset.k,scr=document.getElementById('d-'+k),top=scr.querySelector('.vcard.top');
+ const next=()=>{di[k]=(di[k]+1)%V.length;scr.innerHTML=sb+deck(k)};
+ if(b.dataset.a==='s'||matchMedia('(prefers-reduced-motion: reduce)').matches){next();return}
+ top.classList.add(b.dataset.a==='l'?'gone-l':'gone');setTimeout(next,330)});
+function fit(){for(const el of document.querySelectorAll('.nm')){let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&f>14&&n<40){f-=2;n++;el.style.fontSize=f+'px'}}}
+const _r=render;render=function(){_r();fit()};
+pick();render();
+try{document.fonts&&document.fonts.ready.then(()=>{render()})}catch(e){}
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { Search } from "lucide-react";
+import { Search } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import { programs, simulations } from "@/data/programs";
 import { exams } from "@/data/exams";

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, ClipboardPlus, Lightbulb } from "lucide-react";
+import { ArrowRight, ClipboardPlus, Lightbulb } from "@/ui/icons";
 import { useApp, type DataState } from "@/store/store";
 import { departments, LEARNER_ID, roleProfiles, sites } from "@/data/org";
 import { programs } from "@/data/programs";
@@ -139,7 +139,7 @@ function ManagerAnalytics() {
         <EmptyState title="В выбранной области нет сотрудников" text="Такой комбинации объекта, подразделения и роли нет. Измените фильтры." action={<Button variant="secondary" onClick={() => clear()}>Сбросить фильтры</Button>} />
       ) : (
         <div className="flex flex-col gap-8">
-          <section aria-label="Ключевые показатели" className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border border-line bg-surface p-5 md:grid-cols-3 xl:grid-cols-6">
+          <section aria-label="Ключевые показатели" className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-[24px] bg-surface shadow-card p-5 md:grid-cols-3 xl:grid-cols-6">
             <Kpi label="Активные сотрудники" value={k.active.value} unit="" sub="в выбранной области" />
             <Kpi label="Обучение завершено" value={k.completion.value} sub={k.completion.den ? `${k.completion.num} из ${k.completion.den} обязательных назначений${sc.period !== "all" ? ", выданных за период" : ""}` : "нет назначений за период"} />
             <Kpi label="Экзамены сданы" value={k.passRate.value} sub={k.passRate.den ? `${k.passRate.num} из ${k.passRate.den} проверенных попыток${sc.period !== "all" ? " за период" : ""}` : "нет проверенных попыток"} />
@@ -346,12 +346,12 @@ function TrendChart({ data }: { data: { from: string; to: string; count: number 
                 onBlur={() => setHover((h) => (h === i ? null : h))}
               >
                 <div
-                  className={cx("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-brand-800" : "bg-brand-600")}
+                  className={cx("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-accent-text" : "bg-accent")}
                   style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, minHeight: d.count ? 4 : 0 }}
                   aria-hidden
                 />
                 {hover === i && (
-                  <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-white shadow-pop">
+                  <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-on-brand shadow-pop">
                     {fmtDate(d.from)} – {fmtDate(d.to)}: <strong className="tabular">{d.count}</strong>
                   </div>
                 )}
@@ -437,7 +437,7 @@ function StatusChart({ rows }: { rows: ReturnType<typeof statusByDepartment> }) 
                       onBlur={() => setHover((h) => (h === id ? null : h))}
                     >
                       {hover === id && (
-                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-white shadow-pop">
+                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[12px] text-on-brand shadow-pop">
                           {r.department.name} · {x.label}: <strong className="tabular">{r[x.key]}</strong> из {r.total}
                         </div>
                       )}
@@ -515,7 +515,7 @@ function Heatmap({ hm, onOpen }: { hm: ReturnType<typeof skillHeatmap>; onOpen: 
                           aria-label={`${d.name}, ${k.name}: подтверждено у ${c.confirmed} из ${c.required}`}
                           className={cx(
                             "flex h-10 w-full items-center justify-center gap-1.5 rounded-[4px] border font-semibold tabular outline-offset-2 hover:ring-2 hover:ring-ink/40",
-                            c.value >= 40 ? "border-transparent text-white" : "border-line text-ink",
+                            c.value >= 40 ? "border-transparent text-on-brand" : "border-line text-ink",
                           )}
                           style={{ background: heatBg(c.value) }}
                         >
@@ -558,7 +558,7 @@ function Personal({ s }: { s: DataState }) {
   return (
     <div className="animate-in">
       <PageHeader eyebrow="Личная аналитика" title="Моя динамика" description="Только ваши данные. Руководитель видит назначения и проверенные результаты, но не тренировочные диалоги." />
-      <section aria-label="Мои показатели" className="mb-8 grid grid-cols-2 gap-6 rounded-xl border border-line bg-surface p-5 md:grid-cols-4">
+      <section aria-label="Мои показатели" className="mb-8 grid grid-cols-2 gap-6 rounded-[24px] bg-surface shadow-card p-5 md:grid-cols-4">
         <Kpi label="Программы завершены" value={mine.length ? Math.round((done / mine.length) * 100) : null} sub={`${done} из ${mine.length}`} />
         <Kpi label="Экзамены сданы" value={attempts.length ? Math.round((passed / attempts.length) * 100) : null} sub={attempts.length ? `${passed} из ${attempts.length} проверенных попыток` : "нет проверенных попыток"} />
         <Kpi label="Навыки роли подтверждены" value={cov.total ? Math.round((cov.confirmed / cov.total) * 100) : null} sub={`${cov.confirmed} из ${cov.total}`} />

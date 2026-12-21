@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "@/ui/icons";
 import { questions } from "@/data/questions";
 import { scoreQuestion } from "@/engine/exam";
 import { Button, cx } from "@/ui/primitives";
@@ -25,7 +25,7 @@ export function ComprehensionCheck({ lessonId }: { lessonId: string }) {
   };
 
   return (
-    <section className="mt-10 rounded-xl border border-line bg-surface p-5 md:p-6" aria-labelledby="check-title">
+    <section className="mt-10 rounded-[24px] bg-surface shadow-card p-5 md:p-6" aria-labelledby="check-title">
       <h2 id="check-title" className="text-[17px] font-bold text-ink">
         Проверьте себя
       </h2>

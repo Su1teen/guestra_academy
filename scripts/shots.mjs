@@ -8,13 +8,25 @@ const [label = "run", ...routesArg] = process.argv.slice(2);
 const routes = routesArg.length ? routesArg : ["/"];
 const widths = (process.env.WIDTHS ?? "1440,1024,768,390").split(",").map(Number);
 const role = process.env.ROLE; // learner | manager | creator
-const out = `qa-shots/${label}`;
+const theme = process.env.THEME ?? "light"; // light | dark
+const out = `qa-shots/${label}${process.env.THEME ? "-" + process.env.THEME : ""}`;
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
+// The first open of «/» shows the entry; these checks start from an existing device.
+{
+  const nc = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await nc(o);
+    await c.addInitScript(() => localStorage.setItem("guestra-first-open", "1"));
+    return c;
+  };
+  browser.newPage = async (o) => (await browser.newContext(o)).newPage();
+}
 const problems = [];
 for (const w of widths) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 844 : 900 }, deviceScaleFactor: 1, locale: "ru-RU" });
+  await ctx.addInitScript((t) => { if (!localStorage.getItem("guestra-appearance")) localStorage.setItem("guestra-appearance", JSON.stringify({ theme: t, mask: "ice" })); }, theme);
   const page = await ctx.newPage();
   page.on("console", (m) => m.type() === "error" && problems.push(`[${w}] console: ${m.text()}`));
   page.on("pageerror", (e) => problems.push(`[${w}] pageerror: ${e.message}`));

@@ -74,6 +74,8 @@ export interface VideoSource {
   url: string;
   author?: string;
   originalTitle?: string;
+  /** Short silent loop shown in place of the cover before the lesson is opened (own media, in /public). */
+  clip?: string;
 }
 
 export interface Lesson {
@@ -357,7 +359,7 @@ export interface EducationEntry {
   institution: string;
   degree: string;
   year: string;
-  /** Generalised label for the anonymous view, e.g. «Колледж · гостиничный сервис». */
+  /** Generalised label for the anonymous view, e.g. «Учебное заведение · гостиничный сервис». */
   levelLabel?: string;
 }
 

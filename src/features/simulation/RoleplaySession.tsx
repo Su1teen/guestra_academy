@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2 } from "lucide-react";
+import { Flag, Lightbulb, MessagesSquare, PanelRightOpen, SendHorizontal, Table2 } from "@/ui/icons";
 import { useApp } from "@/store/store";
 import type { ChatMessage, SimulationRun } from "@/domain/types";
 import { simulationById } from "@/engine/derive";
@@ -26,7 +26,7 @@ function Bubble({ m, guestInitials }: { m: ChatMessage; guestInitials: string })
       <div
         className={cx(
           "max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-[15px] leading-snug",
-          mine ? "rounded-br-md bg-brand-900 text-white" : "rounded-bl-md border border-line bg-surface text-ink",
+          mine ? "rounded-br-md bg-brand-900 text-on-brand" : "rounded-bl-md bg-surface-muted text-ink",
         )}
       >
         <span className="sr-only">{mine ? "Вы: " : "Гость: "}</span>
@@ -70,7 +70,7 @@ export function RoleplaySession({
   const send = () => {
     const value = text.trim();
     if (!value) {
-      setError("Введите ответ гостю.");
+      setError("Напиши ответ гостю.");
       return;
     }
     if (value.length > MAX_LEN) {
@@ -141,7 +141,7 @@ export function RoleplaySession({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-3">
       {hasCrm && (
-        <div role="tablist" aria-label="Рабочее окно" className="inline-flex self-start rounded-[10px] border border-line bg-surface p-1">
+        <div role="tablist" aria-label="Рабочее окно" className="inline-flex self-start rounded-full bg-surface-muted p-1">
           {([
             ["chat", "Диалог", MessagesSquare],
             ["crm", "Учебная CRM", Table2],
@@ -152,8 +152,8 @@ export function RoleplaySession({
               aria-selected={view === v}
               onClick={() => setView(v)}
               className={cx(
-                "relative inline-flex h-9 items-center gap-1.5 rounded-[7px] px-3.5 text-[14px] font-semibold transition-colors",
-                view === v ? "bg-brand-900 text-white" : "text-ink-muted hover:text-ink",
+                "relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
+                view === v ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink",
               )}
             >
               <Icon className="size-4" aria-hidden />
@@ -164,12 +164,12 @@ export function RoleplaySession({
         </div>
       )}
       {hasCrm && view === "crm" && (
-        <section aria-label="Учебная CRM" className="overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-238px)] lg:min-h-[492px] lg:overflow-y-auto">
+        <section aria-label="Учебная CRM" className="overflow-hidden rounded-[24px] bg-surface shadow-card lg:h-[calc(100dvh-238px)] lg:min-h-[492px] lg:overflow-y-auto">
           <CrmSandbox run={run} guestName={sc.guest.name} />
         </section>
       )}
       {/* Chat */}
-      <section aria-label="Учебный диалог" className={cx("flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-line bg-surface lg:min-h-[492px]", hasCrm ? "lg:h-[calc(100dvh-238px)]" : "lg:h-[calc(100dvh-190px)] lg:min-h-[540px]", view === "crm" && "hidden")}>
+      <section aria-label="Учебный диалог" className={cx("flex min-h-[560px] flex-col overflow-hidden rounded-[24px] bg-surface shadow-card lg:min-h-[492px]", hasCrm ? "lg:h-[calc(100dvh-238px)]" : "lg:h-[calc(100dvh-190px)] lg:min-h-[540px]", view === "crm" && "hidden")}>
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass-soft text-[13px] font-bold text-brass-ink" aria-hidden>
             {sc.guest.initials}
@@ -183,7 +183,7 @@ export function RoleplaySession({
           </div>
           <button
             onClick={() => setDetails(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink lg:hidden"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink lg:hidden"
           >
             <PanelRightOpen className="size-4" aria-hidden />
             Детали
@@ -199,7 +199,7 @@ export function RoleplaySession({
               <span className="grid size-8 place-items-center rounded-full bg-brass-soft text-[12px] font-bold text-brass-ink" aria-hidden>
                 {sc.guest.initials}
               </span>
-              <span className="rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-3">
+              <span className="rounded-2xl rounded-bl-md bg-surface-muted px-4 py-3">
                 <span className="flex gap-1" aria-hidden>
                   {[0, 1, 2].map((d) => (
                     <span key={d} className="size-1.5 animate-pulse rounded-full bg-ink-subtle" style={{ animationDelay: `${d * 150}ms` }} />
@@ -223,7 +223,7 @@ export function RoleplaySession({
           {closed && (
             <p className="mb-2 px-1 text-[13px] font-semibold text-success">Гость подтвердил договорённость. Можно завершить диалог.</p>
           )}
-          <div className={cx("flex items-end gap-2 rounded-xl border bg-surface p-1.5 focus-within:border-brand-600", error ? "border-danger" : "border-line-strong")}>
+          <div className={cx("flex items-end gap-2 rounded-[24px] border bg-surface p-1.5 focus-within:border-ink", error ? "border-danger" : "border-line-strong")}>
             <label htmlFor="composer" className="sr-only">
               Ваш ответ гостю
             </label>
@@ -268,7 +268,7 @@ export function RoleplaySession({
         className={cx("hidden flex-col gap-4 lg:sticky lg:top-[84px] lg:flex lg:self-start", "lg:max-h-[calc(100dvh-110px)]")}
         aria-label="Детали ситуации"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-line bg-surface p-5">{facts}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto rounded-[24px] bg-surface shadow-card p-5">{facts}</div>
         <div className="flex shrink-0 flex-col gap-2">
           {!exam && (
             <Button variant="secondary" icon={Lightbulb} onClick={useHint}>
