@@ -223,7 +223,7 @@ function cvAnswer(s: DataState): GuideBlock[] {
   const certs = s.attempts.filter((a) => a.personId === LEARNER_ID && a.status === "passed").length;
   const checks = [
     { text: "Пара слов о себе (от 80 символов)", ok: p.bio.trim().length >= 80 },
-    { text: "Опыт с тем, что ты делал(а)", ok: p.experience.some((x) => x.highlights.trim().length > 20) },
+    { text: "Опыт и твои задачи", ok: p.experience.some((x) => x.highlights.trim().length > 20) },
     { text: "Учёба", ok: p.education.length > 0 },
     { text: "Языки", ok: p.languages.length > 0 },
     { text: "Желаемая роль", ok: !!p.desiredRole.trim() },
@@ -283,7 +283,7 @@ function calmAnswer(): GuideBlock[] {
 const INTERVIEW_Q = [
   "Расскажи о себе за минуту: кто ты и почему гостеприимство?",
   "Гость пришёл к стойке недовольный: номер не тот, что он бронировал. Что сделаешь?",
-  "Расскажи о случае, когда ты работал(а) в команде и что-то пошло не по плану.",
+  "Расскажи о случае, когда в команде что-то пошло не по плану.",
   "Гость спросил то, чего ты не знаешь. Как ответишь?",
 ];
 
@@ -462,7 +462,7 @@ export function reply(s: DataState, thread: GuideThread | undefined, input: stri
         topic: "interview",
         flow: { kind: "interview", step: 0, answers: [] },
         blocks: [
-          text("Давай! Я задам 4 вопроса, как на настоящем собеседовании в отель. Отвечай как говорил(а) бы вслух — после каждого скажу, что сильно и что улучшить."),
+          text("Давай! Я задам 4 вопроса, как на настоящем собеседовании в отель. Отвечай как вслух — после каждого скажу, что сильно и что улучшить."),
           text(`Вопрос 1 из ${INTERVIEW_Q.length}. ${INTERVIEW_Q[0]}`),
         ],
       };

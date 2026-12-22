@@ -1,5 +1,5 @@
 /**
- * Friends, the weekly duo and «А ты бы что ответил(а)?» (05-plans, phase 15 §5–8). Pure functions.
+ * Friends, the weekly duo and «А как бы ответил ты?» (05-plans, phase 15 §5–8). Pure functions.
  * Peers are fixtures; their weeks and answers are deterministic (hash of id + week / case).
  */
 import { PEERS, type Peer } from "@/data/peers";

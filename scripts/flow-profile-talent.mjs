@@ -35,7 +35,7 @@ must(t.includes("Для тебя") && t.includes("Продолжить") && t.in
 // B: standard → acknowledge; question with citation; unknown question → escalation
 await page.goto(BASE + "/standards"); await page.waitForTimeout(300);
 await page.getByRole("link", { name: /Заселение, выезд и эскалация/ }).click(); await page.waitForTimeout(300); await shot("standard");
-await page.getByRole("button", { name: "Ознакомлен(а)" }).click();
+await page.getByRole("button", { name: "Подтверждаю ознакомление" }).click();
 must((await text()).includes("Ознакомление с версией 2.1 подтверждено"), "acknowledgement recorded");
 await page.goto(BASE + "/standards?q=" + encodeURIComponent("можно ли пообещать гостю возврат предоплаты")); await page.waitForTimeout(300); await shot("standards-answer");
 t = await text();

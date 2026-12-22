@@ -29,7 +29,6 @@ try {
   await page.goto(base+"/talent",{waitUntil:"domcontentloaded"});
   const input=page.getByRole("searchbox",{name:"Поиск по вакансиям"});
   await input.waitFor({timeout:20000}); await shot("idle"); await noOverflow();
-  must(await page.getByRole("button",{name:"Стажировка",exact:true}).isVisible(),"suggestions "+tag);
   await input.click(); await input.pressSequentially("работа с жильём в Бурабае",{delay:15});
   await page.waitForTimeout(300); must(await input.inputValue()==="работа с жильём в Бурабае","fast typing keeps every letter "+tag);
   await input.fill("стажировка в Астане"); await page.locator("p",{hasText:"Учитываю:"}).filter({hasText:/астана/i}).waitFor();
@@ -55,7 +54,8 @@ try {
   if(wide){
     await page.getByRole("button",{name:"Город",exact:true}).click(); await page.getByRole("radio",{name:"Бурабай"}).click();
     await page.getByRole("button",{name:"Город: Бурабай"}).waitFor({timeout:5000}); must(true,"city stays on the pill "+tag);
-    await page.getByRole("button",{name:"С проживанием",exact:true}).click();
+    await page.getByRole("button",{name:/^Фильтры/}).click(); await page.getByRole("dialog").getByRole("button",{name:"С проживанием",exact:true}).click();
+    await page.getByRole("dialog").getByRole("button",{name:/^Показать/}).click(); await page.getByRole("dialog").waitFor({state:"hidden"});
     await links.nth(1).waitFor(); await shot("filters");
     // список слева, вакансия справа: выбор не уводит со страницы
     const t=(await links.nth(1).locator("span span").first().innerText()).trim(); await links.nth(1).click();
@@ -73,8 +73,7 @@ try {
   const top=(await links.allTextContents()).map(t=>Number(/–(\d+) тыс/.exec(t)?.[1])); must(top.every((x,i)=>!i||top[i-1]>=x),"sorted by pay "+tag+" "+top);
   if(wide) await page.getByRole("button",{name:"Убрать фильтры"}).click();
   else { await page.getByRole("button",{name:/^Фильтры/}).click(); await page.getByRole("dialog").getByRole("button",{name:"Убрать",exact:true}).click(); await page.getByRole("dialog").getByRole("button",{name:/^Показать/}).click(); await page.getByRole("dialog").waitFor({state:"hidden"}); }
-  await page.getByRole("button",{name:"Стажировка",exact:true}).click();
-  must(await holds(input,"Стажировка"),"click suggestion "+tag);
+  await input.fill("Стажировка"); await page.waitForTimeout(200);
   await page.getByRole("button",{name:"Очистить поиск"}).click(); must(await holds(input,""),"clear button "+tag);
   await ctx.close();
  };

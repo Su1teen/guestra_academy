@@ -29,6 +29,7 @@ import { EvidenceMark } from "../careers/CareersPage";
 import { similarVacancies } from "@/engine/pipeline";
 import { ApplicationTrack } from "./ApplicationTrack";
 import { useApply } from "./MatchFeed";
+import { PrepFor } from "./prep";
 import { VacancyBody } from "./VacancyBody";
 import { EmployerMark, MatchDialog, PerkList, StateTag, VacancyTile, useSelf, vacancyPhotos } from "./ui";
 
@@ -127,6 +128,7 @@ export function VacancyPage() {
             <Panel className="p-5 md:p-6"><ApplicationTrack app={c.app} /></Panel>
           )}
           <VacancyBody v={v} />
+          {!hidden && v.status === "open" && <PrepFor c={c} />}
           <section>
             <h2 className="mb-2.5 text-[19px] font-bold text-ink">Компания даёт</h2>
             <PerkList perks={v.perks} highlight={[...self.talent.mustHave, ...self.talent.niceToHave].filter((p) => v.perks.includes(p))} />

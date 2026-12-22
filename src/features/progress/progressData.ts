@@ -23,6 +23,8 @@ export interface Snapshot {
   xp: { learning: number; rhythm: number; total: number };
   views: PathView[];
   streak: ReturnType<typeof streakOf>;
+  /** Настоящие дела: уроки, практика, экзамены, кейсы, задания в жизни. Каждое — окно в «Моём отеле». */
+  deeds: number;
   duo?: { peerId: string; current: number; best: number; me: number; friend: number };
 }
 
@@ -31,7 +33,8 @@ export function snapshot(s: DataState, p: PathState, r: RhythmState, so: SocialS
   const extra = { caseSpheres: solvedSpheres(r.cases) };
   const views = p.active.map((id: RoleId) => pathView(id, s, p.marks, extra));
   const streak = streakOf(r.log, r.goal, now, r.sessions);
-  const learning = activitySummary(s, LEARNER_ID).xp;
+  const activity = activitySummary(s, LEARNER_ID);
+  const learning = activity.xp;
   const tasksDone = views.reduce((n, v) => n + v.steps.reduce((m, st) => m + st.doneCount, 0), 0);
   const irlDone = Object.keys(p.marks).filter((id) => TASKS[id]?.kind === "irl").length;
   const practiceDone = s.runs.filter((x) => x.personId === LEARNER_ID && x.finishedAt).length;
@@ -56,6 +59,7 @@ export function snapshot(s: DataState, p: PathState, r: RhythmState, so: SocialS
     xp: { learning, rhythm: rx, total: learning + rx },
     views,
     streak,
+    deeds: activity.history.length + input.casesSolved + irlDone + new Set(r.log.filter((a) => a.ref === "day-fo" || a.ref === "rehearse").map((a) => a.ref)).size,
     duo: d && so.duo ? { peerId: so.duo.peerId, current: d.current, best: d.best, me: last?.me ?? 0, friend: last?.friend ?? 0 } : undefined,
   };
 }

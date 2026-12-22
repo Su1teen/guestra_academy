@@ -1,16 +1,16 @@
 import { Link } from "react-router";
-import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
 import { cx } from "@/ui/primitives";
 import { ChevronRight, Flame, PersonSimpleWalk, Route, Sparkles, Award, Users, Snowflake, Check } from "@/ui/icons";
 import type { AppIcon } from "@/ui/icons";
 import { levelOf, TRACKS, trackView, XP_RULES, type TrackId, type TrackView } from "@/engine/progress";
-import { plural, DAY_MS } from "@/engine/rhythm";
+import { plural } from "@/engine/rhythm";
 import { monthKey, monthName, monthRecap, prevMonth, yearRecap, yearWindow } from "@/engine/recap";
 import { usePath } from "@/features/path/pathStore";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
 import { useSocial } from "@/features/friends/socialStore";
 import { WeekRing } from "@/features/rhythm/WeekRing";
 import { recapInput, useSnapshot } from "./progressData";
+import { HotelHero, Street, WeekGuests } from "./HotelCards";
 
 export const TRACK_ICON: Record<TrackId, AppIcon> = { cases: Sparkles, weeks: Flame, irl: PersonSimpleWalk, path: Route, practice: Award, duo: Users };
 
@@ -23,8 +23,6 @@ export function ProgressPage() {
   const so = useSocial();
   const lv = levelOf(snap.xp.total);
   const st = snap.streak;
-  const quiet = !r.log.some((a) => a.at > now - 7 * DAY_MS);
-  const mood: OrbMood = st.closed ? "happy" : quiet ? "sleepy" : "idle";
   const tracks = TRACKS.map((t) => trackView(t, snap.input));
   const earned = tracks.reduce((n, t) => n + t.tier, 0);
 
@@ -41,23 +39,8 @@ export function ProgressPage() {
     <div className="mx-auto flex max-w-[860px] flex-col gap-5 pb-16">
       <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Мой прогресс</h1>
 
-      <section className="grid gap-5 rounded-[28px] bg-surface p-6 shadow-card sm:grid-cols-[auto_1fr] sm:items-center">
-        <div className="justify-self-center">
-          <WaterOrb size={120} face mood={mood} interactive={false} level={0.25 + 0.6 * ((snap.xp.total - lv.from) / (lv.to - lv.from))} label="Coach" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-display text-[28px] leading-tight font-bold tracking-tight">Уровень {lv.n}</p>
-          <p className="mt-1 text-[15px] text-ink-muted">
-            <span className="font-semibold text-ink tabular-nums">{snap.xp.total} XP</span> · до уровня {lv.n + 1} ещё {lv.to - snap.xp.total}
-          </p>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label={`Уровень ${lv.n}`} aria-valuemin={lv.from} aria-valuemax={lv.to} aria-valuenow={snap.xp.total}>
-            <span className="anim-bar block h-full origin-left rounded-full bg-ink" style={{ width: `${Math.round(((snap.xp.total - lv.from) / (lv.to - lv.from)) * 100)}%` }} />
-          </div>
-          <p className="mt-3 text-[13.5px] text-ink-subtle">
-            Учёба {snap.xp.learning} · Ритм {snap.xp.rhythm} (кейс +{XP_RULES.case}, задание пути +{XP_RULES.task}, закрытая неделя +{XP_RULES.week}). XP показывает, как часто ты в деле, — это не квалификация.
-          </p>
-        </div>
-      </section>
+      <HotelHero />
+      <WeekGuests now={now} />
 
       <Link to="/rhythm" className="group flex items-center gap-4 rounded-[28px] bg-surface p-5 shadow-card transition-transform hover:-translate-y-0.5">
         <span className="relative grid size-16 shrink-0 place-items-center">
@@ -112,16 +95,18 @@ export function ProgressPage() {
         </section>
       )}
 
-      <Link to="/friends" className="group flex items-center gap-4 rounded-[28px] bg-surface p-5 shadow-card transition-transform hover:-translate-y-0.5">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-muted">
-          <Users className="size-6" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-semibold">Друзья</span>
-          <span className="block text-[14px] text-ink-muted">{so.friends.length ? `${so.friends.length} ${plural(so.friends.length, ["друг", "друга", "друзей"])}${snap.duo ? ` · дуэт ${snap.duo.current} ${plural(snap.duo.current, ["неделя", "недели", "недель"])}` : ""}` : "Позови друга — закрывайте недели вдвоём"}</span>
-        </span>
-        <ChevronRight className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </Link>
+      <Street />
+
+      <section aria-labelledby="xp-t" className="px-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="xp-t" className="text-[17px] font-bold">Уровень {lv.n}</h2>
+          <span className="text-[14px] text-ink-muted tabular-nums">{snap.xp.total} XP, до уровня {lv.n + 1} ещё {lv.to - snap.xp.total}</span>
+        </div>
+        <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-line-strong" role="progressbar" aria-label={`Уровень ${lv.n}`} aria-valuemin={lv.from} aria-valuemax={lv.to} aria-valuenow={snap.xp.total}>
+          <span className="anim-bar block h-full origin-left rounded-full bg-accent" style={{ width: `${Math.round(((snap.xp.total - lv.from) / (lv.to - lv.from)) * 100)}%` }} />
+        </div>
+        <p className="mt-2.5 text-[14px] text-ink-muted">Кейс +{XP_RULES.case}, задание пути +{XP_RULES.task}, закрытая неделя +{XP_RULES.week}. XP показывает, как часто ты в деле, — это не квалификация.</p>
+      </section>
     </div>
   );
 }

@@ -294,7 +294,7 @@ function Intro(props: { hasAccount: boolean; resumable: boolean; onStart: () => 
         </p>
         {invitedBy && (
           <p className="anim-bubble mt-4 rounded-full bg-surface px-4 py-2 text-[15px] font-semibold shadow-card" style={{ animationDelay: "1200ms" }}>
-            Тебя позвал(а) {invitedBy}
+            Приглашение от: {invitedBy}
           </p>
         )}
         <div className="anim-bubble mt-9 flex w-full max-w-[340px] flex-col gap-2" style={{ animationDelay: "1300ms" }}>

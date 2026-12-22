@@ -177,7 +177,7 @@ export function CredentialPage() {
             </h1>
             <div className="mx-auto mt-4 h-[2px] w-20 rounded-full bg-brand-900/25" aria-hidden />
 
-            <p className="mt-6 text-[14.5px] text-ink-muted">успешно завершил(а) программу и подтвердил(а) стандарты квалификации</p>
+            <p className="mt-6 text-[14.5px] text-ink-muted">Программа завершена, стандарты подтверждены</p>
             <p className="mt-2 text-[22px] font-bold leading-snug tracking-tight text-brand-900 md:text-[28px]">
               {program?.title ?? exam.title}
             </p>
@@ -276,7 +276,7 @@ export function PublicProfilePreview() {
       </Link>
       <h1 className="text-[26px] font-bold leading-tight md:text-[30px]">Публичный вид профиля</h1>
       <p className="mt-2 max-w-[62ch] text-[15px] text-ink-muted">
-        Так твой профиль увидят внешние компании. Ты сам(а) решаешь, какие навыки и сертификаты открыты.
+        Так твой профиль увидят внешние компании. Решаешь ты, какие навыки и сертификаты открыты.
       </p>
 
       <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DAY, DAY_SOURCES, EARLY_TIERS, FINAL, GUESSES, daySourceById } from "@/data/day";
-import { DAY_STEPS, dayResult, isTask, shuffled, tierAt } from "../day";
+import { DAY_STEPS, dayResult, isLesson, isTask, tierAt } from "../day";
 import { journey, nextStep, type JourneyInput } from "../journey";
 
-describe("один день на ресепшне", () => {
+describe("один день во фронт-офисе", () => {
   it("у каждого задания есть источник, и он существует", () => {
-    for (const s of DAY_STEPS.filter((x) => isTask(x) || x.kind === "theory")) {
+    for (const s of DAY_STEPS.filter((x) => isTask(x))) {
       expect(s.sources?.length, s.id).toBeGreaterThan(0);
       s.sources!.forEach((id) => expect(daySourceById[id]).toBeTruthy());
     }
@@ -13,7 +13,7 @@ describe("один день на ресепшне", () => {
     expect(DAY_SOURCES.every((s) => used.has(s.id))).toBe(true);
   });
   it("в вопросах ровно один верный ответ, id не повторяются", () => {
-    const qs = [...GUESSES, ...FINAL, ...DAY_STEPS.flatMap((s) => ("options" in s && s.kind !== "pick" ? [s] : []))];
+    const qs = [...GUESSES, ...FINAL, ...DAY_STEPS.flatMap((s) => ("options" in s ? [s] : []))];
     qs.forEach((q) => expect(q.options.filter((o) => "ok" in o && o.ok), q.id).toHaveLength(1));
     expect(new Set(DAY_STEPS.map((s) => s.id)).size).toBe(DAY_STEPS.length);
     expect(DAY.map((c) => c.time)).toEqual([...DAY.map((c) => c.time)].sort());
@@ -32,15 +32,18 @@ describe("один день на ресепшне", () => {
     expect(tierAt("late", 16).tone).toBe("half");
     expect(tierAt("late", 16.5).tone).toBe("full");
   });
-  it("порядок перемешан, но состав тот же", () => {
-    for (const s of DAY_STEPS) if (s.kind === "order") {
-      expect(shuffled(s.items)).not.toEqual(s.items);
-      expect([...shuffled(s.items)].sort()).toEqual([...s.items].sort());
-    }
+  it("обучения больше, чем вопросов: на вопрос — две и больше страницы или ролика", () => {
+    const teach = DAY_STEPS.filter(isLesson).reduce((n, x) => n + (x.kind === "read" ? x.pages.length : 1), 0);
+    const ask = DAY_STEPS.filter((x) => isTask(x) && x.kind !== "pms").length + FINAL.length;
+    expect(teach).toBeGreaterThanOrEqual(ask * 2);
+    expect(DAY).toHaveLength(3);
+  });
+  it("абзац чтения короткий: не больше 60 слов", () => {
+    for (const x of DAY_STEPS) if (x.kind === "read") x.pages.forEach((p) => expect(p.text.split(/\s+/).length, p.title).toBeLessThanOrEqual(60));
   });
   it("итог сравнивает начало и конец по тем же вопросам", () => {
-    const r = dayResult({ "g-early": false, "g-loud": true }, { "g-early": true, "g-loud": true, "f-late": false });
-    expect(r).toMatchObject({ before: 1, after: 2, again: ["FO-14"] });
+    const r = dayResult({ "g-bill": false, "g-loud": true }, { "g-bill": true, "g-loud": true, "f-wait": false });
+    expect(r).toMatchObject({ before: 1, after: 2, again: ["FO-08"] });
   });
 });
 

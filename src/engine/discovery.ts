@@ -190,7 +190,7 @@ export function fits(d: Discovery): ProfFit[] {
     if (subjectProfs(d.subject).includes(p.id)) reasons.push(`Близко к тому, что ты изучаешь`);
     const weak = vs ? topV.find((v) => p.values[v] < 50) : undefined;
     const watch = penalties.length
-      ? `Ты отметил(а): ${penalties.map((c) => CONDITIONS.find((x) => x.id === c)!.label.toLowerCase()).join(", ")} — здесь это бывает`
+      ? `Твоя отметка: ${penalties.map((c) => CONDITIONS.find((x) => x.id === c)!.label.toLowerCase()).join(", ")} — здесь это бывает`
       : weak
         ? `«${VALUE_INFO[weak].name}» здесь меньше, чем тебе хочется`
         : undefined;
@@ -253,7 +253,7 @@ export interface Matches {
   mutual: ProfFit[];
   /** Нравится, но по ответам пока «стоит посмотреть». */
   yours: ProfFit[];
-  /** Подходит по ответам, но ты ещё не видел(а) карточку (пропущенные не навязываем). */
+  /** Подходит по ответам, но карточка ещё не показана (пропущенные не навязываем). */
   ours: ProfFit[];
 }
 export function matches(d: Pick<Discovery, "likes" | "done">, all: ProfFit[]): Matches {

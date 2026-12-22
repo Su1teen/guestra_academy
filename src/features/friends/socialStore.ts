@@ -26,6 +26,10 @@ export interface SocialState {
   asked: string[];
   /** Marks already celebrated. Undefined until the first run, so old progress is not celebrated all at once. */
   marksSeen?: string[];
+  /** Сколько окон «Моего отеля» человек уже видел: новое празднуем один раз. */
+  windowsSeen?: number;
+  /** Гости недели собраны: ключ недели, за которую уже был салют. */
+  questsSeen?: string;
   /** Recaps opened: «2026-12», «y2026». */
   recapsSeen: string[];
   archetypeHistory: ArchetypeChange[];

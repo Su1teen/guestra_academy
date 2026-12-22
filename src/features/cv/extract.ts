@@ -29,12 +29,17 @@ async function pdfText(data: ArrayBuffer): Promise<string> {
     const { items } = await (await doc.getPage(n)).getTextContent();
     // Строка — куски на одной высоте; перенос приходит от hasEOL или смены высоты.
     let y: number | null = null;
+    let end = 0;
     let line = "";
     for (const it of items) {
       if (!("str" in it)) continue;
       const top = it.transform[5] as number;
+      const left = it.transform[4] as number;
       if (y !== null && Math.abs(top - y) > 3) { out.push(line); line = ""; }
+      // Большой пробел между кусками — это колонка, а не слово: разбор увидит её по трём пробелам.
+      else if (it.str.trim() && line.trim() && left - end > 18) line = `${line.trimEnd()}   `;
       line += it.str;
+      if (it.str.trim()) end = left + it.width;
       y = top;
     }
     out.push(line);

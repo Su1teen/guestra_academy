@@ -122,6 +122,7 @@ const router = createBrowserRouter([
       { path: "/talent/company/:id", lazy: page(() => import("@/features/talent/TalentPages"), "CompanyPage") },
       { path: "/talent/chat", lazy: page(() => import("@/features/talent/ChatPage"), "ChatPage") },
       { path: "/talent/chat/:appId", lazy: page(() => import("@/features/talent/ChatPage"), "ChatPage") },
+      { path: "/talent/rehearse", lazy: page(() => import("@/features/talent/RehearsePage"), "RehearsePage") },
       { path: "/talent/:id", lazy: page(() => import("@/features/talent/TalentProfilePage"), "TalentProfilePage") },
       { path: "/standards", lazy: page(() => import("@/features/standards/StandardsPage"), "StandardsPage") },
       { path: "/standards/:id", lazy: page(() => import("@/features/standards/StandardsPage"), "StandardPage") },

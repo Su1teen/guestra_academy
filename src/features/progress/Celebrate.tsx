@@ -11,6 +11,8 @@ import { usePath } from "@/features/path/pathStore";
 import { monthKey, monthName, monthRecap, prevMonth } from "@/engine/recap";
 import { dayKey } from "@/engine/rhythm";
 import { Medallion } from "./ProgressPage";
+import { hotelPlan, UNLOCKS } from "@/engine/hotel";
+import { HotelArt } from "./Hotel";
 
 /** Screens where a celebration never interrupts: it waits for the next calm one. */
 const CALM = new Set(["/", "/path", "/rhythm", "/progress", "/friends", "/skills"]);
@@ -48,6 +50,12 @@ export function Celebrate() {
       so.patch({ marksSeen: earnedMarks(snap.input) });
       return;
     }
+    if (so.windowsSeen === undefined) so.patch({ windowsSeen: snap.deeds });
+    if (!shown && !fresh.length && calm && so.windowsSeen !== undefined && hotelPlan(snap.deeds).done > hotelPlan(so.windowsSeen).done) {
+      setShown(`floor:${hotelPlan(snap.deeds).done}`);
+      so.patch({ windowsSeen: snap.deeds });
+      return;
+    }
     if (!shown && fresh.length && calm) {
       const id = fresh[0];
       setShown(id);
@@ -56,7 +64,7 @@ export function Celebrate() {
       useRhythm.getState().push([{ id: `mark:${id}`, kind: "step", personal: true, title: `Новая отметка: ${markName(id)}`, to: "/progress", at: Date.now(), read: true }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, key, !!so.marksSeen, calm]);
+  }, [role, key, !!so.marksSeen, calm, snap.deeds, shown]);
 
   const close = (to?: string) => {
     if (!shown) return;
@@ -72,7 +80,9 @@ export function Celebrate() {
 
   if (!shown) return null;
   const [t, n] = shown.split(":");
-  const track = TRACKS.find((x) => x.id === t)!;
+  const floor = t === "floor" ? Number(n) : 0;
+  const gift = UNLOCKS.find((u) => u.floor === floor);
+  const track = TRACKS.find((x) => x.id === t);
   return (
     <div
       role="dialog"
@@ -88,17 +98,17 @@ export function Celebrate() {
       <Confetti />
       <div className="relative flex items-center gap-4">
         <div className="relative shrink-0">
-          <Medallion id={t as TrackId} tier={Number(n)} size={72} pop />
+          {floor ? <HotelArt deeds={snap.deeds} name="" min={3} animate className="block h-[104px] w-auto rounded-[18px]" label="Твой отель" /> : <Medallion id={t as TrackId} tier={Number(n)} size={72} pop />}
           <div className="anim-drop-in absolute -right-5 -bottom-2" style={{ animationDelay: "350ms" }}>
             <WaterOrb size={40} face mood="celebrate" interactive={false} />
           </div>
         </div>
         <div className="min-w-0 flex-1 pl-2">
-          <p className="text-[13px] font-semibold text-ink-subtle">Новая отметка · {track.title}</p>
+          <p className="text-[14px] font-semibold text-ink-muted">{floor ? "Твой отель растёт" : `Новая отметка: ${track!.title.toLowerCase()}`}</p>
           <h2 id="mark-h" className="font-display text-[22px] leading-tight font-bold tracking-tight">
-            {markName(shown)}
+            {floor ? `Этаж ${floor} готов` : markName(shown)}
           </h2>
-          <p className="text-[13.5px] text-ink-muted">За настоящие дела, а не за вход в приложение.</p>
+          <p className="text-[14px] text-ink-muted">{floor && gift ? `Открылось: ${gift.name.toLowerCase()}` : "За настоящие дела, а не за вход в приложение."}</p>
         </div>
         <button type="button" onClick={() => close()} aria-label="Закрыть" className="absolute -top-1 -right-2 grid size-9 place-items-center rounded-full text-ink-subtle hover:bg-surface-muted hover:text-ink">
           <X className="size-4" />
@@ -109,7 +119,7 @@ export function Celebrate() {
           Отлично
         </button>
         <button type="button" onClick={() => close("/progress")} className="h-10 flex-1 rounded-full bg-surface-muted text-[14.5px] font-semibold hover:bg-line">
-          Все отметки
+          {floor ? "Смотреть отель" : "Все отметки"}
         </button>
       </div>
       <span aria-hidden className={`absolute inset-x-0 bottom-0 h-1 origin-left bg-ink/15 ${hold ? "" : "anim-hold"}`} style={{ animationDuration: `${HOLD_MS}ms` }} />
@@ -118,7 +128,7 @@ export function Celebrate() {
 }
 
 /** Drops of the mask colour falling once. Pure CSS; gone under reduced motion. */
-function Confetti() {
+export function Confetti() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px]">
       {Array.from({ length: 14 }, (_, i) => (

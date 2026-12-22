@@ -18,7 +18,7 @@ function lines(g: CanvasRenderingContext2D, text: string, max: number): string[]
   return out;
 }
 
-/** «А ты бы что ответил(а)?» — the case as a 1080×1920 riddle, without the answer. */
+/** «А что ответишь ты?» — the case as a 1080×1920 riddle, without the answer. */
 export async function drawRiddle(c: DailyCase): Promise<Blob> {
   const W = 1080;
   const H = 1920;
@@ -65,7 +65,7 @@ export async function drawRiddle(c: DailyCase): Promise<Blob> {
   });
   g.fillStyle = "#fff";
   g.font = `800 52px ${display}`;
-  g.fillText("А ты бы что ответил(а)?", 96, H - 120);
+  g.fillText("А что ответишь ты?", 96, H - 120);
   return new Promise((res) => cv.toBlob((b) => res(b!), "image/png"));
 }
 

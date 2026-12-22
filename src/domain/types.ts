@@ -657,6 +657,8 @@ export interface Application {
   employerNote?: string;
   /** Портрет, который кандидат приложил к этому отклику. */
   portrait?: SharedPortrait;
+  /** Подготовка в Guestra, которую кандидат приложил к этому отклику: только факты. */
+  prep?: string[];
   /** Справки, к которым кандидат дал доступ для этого отклика. */
   docs?: DocId[];
   /** Train-to-hire: programs offered to close the gap before the interview. */

@@ -140,6 +140,14 @@ export function Dossier({ vac, candidate, onMoved, heading = "h1" }: { vac: Vaca
         <blockquote className="mt-4 max-w-[68ch] text-[15.5px] leading-relaxed whitespace-pre-line text-ink">«{app.note}»</blockquote>
       )}
 
+      {!!app?.prep?.length && (
+        <section className="mt-5 rounded-[22px] bg-accent-soft p-4 sm:p-5">
+          <H>Подготовка в Guestra</H>
+          <ul className="mt-2 flex flex-col gap-1.5 text-[15px]">{app.prep.map((x) => <li key={x} className="flex gap-2.5"><BadgeCheck className="mt-0.5 size-4.5 shrink-0" aria-hidden />{x}</li>)}</ul>
+          <p className="mt-2.5 text-[13.5px] text-ink-muted">Это пройденное обучение, а не квалификация. На интервью спросите, что запомнилось.</p>
+        </section>
+      )}
+
       <Tabs.Root defaultValue="cv" className="mt-5">
         <Tabs.List aria-label="О кандидате" className="no-scrollbar flex gap-4 overflow-x-auto sm:gap-5 border-b border-line">
           <Tabs.Trigger value="cv" className={tab}>Резюме</Tabs.Trigger>

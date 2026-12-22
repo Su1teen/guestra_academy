@@ -93,6 +93,8 @@ async function ctxFor(tag, opts, flags = {}) {
   };
   const go = async (path, ms = 700) => {
     await p.goto(B + path, { waitUntil: "networkidle" });
+    // Экран грузится отдельным куском: сначала дождаться содержания, потом смотреть.
+    await p.waitForFunction(() => [...document.querySelectorAll("main, [role=dialog], h1, h2")].some((x) => x.textContent.trim().length > 12), null, { timeout: 15000 });
     await p.waitForTimeout(ms);
   };
   return { ctx, p, click, shot, over, go, touch };
@@ -110,7 +112,7 @@ async function journey(tag, opts) {
   await shot("02-year-cover");
   await click(p.getByRole("button", { name: "Дальше", exact: true }));
   await p.waitForTimeout(1800);
-  must(await p.getByText("Ты сделал(а):").isVisible(), `${tag}: counts story`);
+  must(await p.getByText("На твоём счету:").isVisible(), `${tag}: counts story`);
   must(await p.getByText("кейсов").first().isVisible(), `${tag}: real case count`);
   await shot("03-year-counts");
   await click(p.getByRole("button", { name: "Дальше", exact: true }));
@@ -176,7 +178,7 @@ async function journey(tag, opts) {
   await p.getByRole("list", { name: "Варианты ответа" }).waitFor();
   await click(p.getByRole("button", { name: "Спросить друга" }));
   await click(p.getByRole("button", { name: "Спросить Айгерим" }));
-  must(await p.getByRole("list", { name: "Ответы друзей" }).getByText(/выбрал\(а\) вариант \d/).isVisible(), `${tag}: friend's answer next to mine`);
+  must(await p.getByRole("list", { name: "Ответы друзей" }).getByText(/: вариант \d/).isVisible(), `${tag}: friend's answer next to mine`);
   await p.waitForTimeout(900);
   await p.getByRole("list", { name: "Ответы друзей" }).scrollIntoViewIfNeeded();
   await p.waitForTimeout(300);
@@ -215,7 +217,7 @@ async function others() {
   {
     const { ctx, p, shot, go } = await ctxFor("invite", { viewport: { width: 390, height: 844 } }, { empty: true });
     await go(`/start?invite=${inviteCode("peer:pr1")}`, 1800);
-    must(await p.getByText("Тебя позвала Айгерим Н.").isVisible().catch(() => false) || (await p.getByText(/Тебя позвал\(а\) Айгерим/).isVisible()), "invite: names the friend");
+    must(await p.getByText(/Приглашение от: Айгерим/).isVisible(), "invite: names the friend");
     await shot("invite-intro");
     await ctx.close();
   }
@@ -235,11 +237,14 @@ async function others() {
   }
 }
 
-await journey("1440", { viewport: { width: 1440, height: 900 } });
-await journey("390", { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } });
-await others();
+await Promise.all([
+  journey("1440", { viewport: { width: 1440, height: 900 } }),
+  journey("390", { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } }),
+  others(),
+]);
 
 console.log("checks:", checks);
 console.log("errors:", errors.length ? errors : "none");
 console.log("overflow:", bad.length ? bad : "none");
 await br.close();
+process.exit(errors.length || bad.length ? 1 : 0);

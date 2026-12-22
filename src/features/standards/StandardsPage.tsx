@@ -229,7 +229,7 @@ export function StandardPage() {
                 Подтвердите, что прочитали версию {sop.version}
                 {sop.ackDueDate ? ` (срок — ${fmtDate(sop.ackDueDate, true)})` : ""}. Отметка видна руководителю.
               </p>
-              <Button onClick={() => acknowledge(sop.id)}>Ознакомлен(а)</Button>
+              <Button onClick={() => acknowledge(sop.id)}>Подтверждаю ознакомление</Button>
             </>
           )}
         </div>

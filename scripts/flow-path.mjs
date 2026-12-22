@@ -246,7 +246,7 @@ async function run(tag, ctxOpts, { reduced = false, theme } = {}) {
   await p.goto(B + "/path/tree", { waitUntil: "networkidle" });
   await p.getByRole("heading", { name: "Направления" }).waitFor();
   await shot("23-tree-after");
-  must(await p.getByText("Пробовал(а)").isVisible(), `${tag}: tried mark in the tree`);
+  must(await p.getByText("Уже пробовали").isVisible(), `${tag}: tried mark in the tree`);
   await ctx.close();
 }
 

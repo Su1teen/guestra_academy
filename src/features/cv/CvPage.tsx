@@ -10,8 +10,9 @@ import { useDiscovery } from "@/features/discover/discoveryStore";
 import { Chips } from "@/features/start/chat";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
-import { ArrowLeft, ArrowRight, FileText, Plus, Trash2, Upload } from "@/ui/icons";
+import { ArrowLeft, ArrowRight, FileText, PenLine, Plus, Trash2, Upload } from "@/ui/icons";
 import { CV_ACCEPT, fileToText } from "./extract";
+import { Found } from "./Found";
 import { firstName, useCv } from "./cvStore";
 
 /**
@@ -31,13 +32,19 @@ export function CvPage() {
   const [cv, setCv] = useState<Cv>(() => saved ?? emptyCv(account?.name, d.reality.city));
   const [mode, setMode] = useState<Mode>(saved ? "review" : "start");
   const [source, setSource] = useState<"file" | "steps">("steps");
+  /** Что разобрали из файла: показываем один раз, сразу после загрузки. */
+  const [fresh, setFresh] = useState<Cv | null>(null);
   if (!account) return <Navigate to="/start" replace />;
 
   const directions = d.directions.map((id) => profById[id].title);
   const set = (p: Partial<Cv>) => setCv((c) => ({ ...c, ...p }));
   const go = (m: Mode) => { setMode(m); window.scrollTo({ top: 0 }); };
   const loaded = (c: Cv) => {
-    setCv({ ...c, fullName: c.fullName || account.name, city: c.city || d.reality.city || "" });
+    // «Серикова Дана»: если второе слово — имя, которое человек назвал на входе, ставим его первым.
+    const [a, b, more] = c.fullName.split(" ");
+    const fullName = b && !more && firstName(b) === firstName(account.name) ? `${b} ${a}` : c.fullName;
+    setCv({ ...c, fullName: fullName || account.name, city: c.city || d.reality.city || "", languages: c.languages.length ? c.languages : d.langs, bio: c.bio || draftBio(c, directions) });
+    setFresh({ ...c, fullName });
     setSource("file");
     go("review");
   };
@@ -105,24 +112,29 @@ export function CvPage() {
         )}
         {mode === "review" && (
           <>
+            {fresh ? <Found cv={fresh} /> : null}
             <Tips cv={cv} fromFile={source === "file"} />
-            <Card title="Кто ты">
+            <Section title="Кто ты" filled={!!cv.fullName && !!(cv.phone || cv.email)} view={<Who cv={cv} />}>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Имя и фамилия" value={cv.fullName} onChange={(fullName) => set({ fullName })} auto="name" />
+                <Field label="Дата рождения" type="date" value={cv.birth ?? ""} onChange={(birth) => set({ birth: birth || undefined })} auto="bday" />
+                <Field label="Телефон" type="tel" value={cv.phone} onChange={(phone) => set({ phone })} auto="tel" />
+                <Field label="Почта" type="email" value={cv.email} onChange={(email) => set({ email })} auto="email" />
                 <Field label="Город" value={cv.city} onChange={(city) => set({ city })} auto="address-level2" />
-                <Field label="Телефон" value={cv.phone} onChange={(phone) => set({ phone })} auto="tel" />
-                <Field label="Почта" value={cv.email} onChange={(email) => set({ email })} auto="email" />
               </div>
+              <p className="text-[13.5px] text-ink-muted">Дату рождения видишь только ты: работодателю она не уходит.</p>
+            </Section>
+            <Section title="О себе" filled={!!cv.bio} view={<p className="text-[16px] leading-[1.5]">{cv.bio}</p>}>
               <Area label="О себе" value={cv.bio} onChange={(bio) => set({ bio })} />
               {!cv.bio && cvFilled(cv) && (
                 <Button variant="secondary" size="sm" className="self-start" onClick={() => set({ bio: draftBio(cv, directions) })}>
                   Собрать из резюме
                 </Button>
               )}
-            </Card>
-            <Card title="Опыт"><ExpFields cv={cv} set={set} /></Card>
-            <Card title="Учёба"><EduFields cv={cv} set={set} /></Card>
-            <Card title="Навыки и языки"><SkillFields cv={cv} set={set} /></Card>
+            </Section>
+            <Section title="Опыт" filled={cv.experience.length > 0} view={<List items={cv.experience.map((e) => ({ title: e.role, sub: [e.company, e.period].filter(Boolean).join(" · "), text: e.highlights }))} />}><ExpFields cv={cv} set={set} /></Section>
+            <Section title="Учёба" filled={cv.education.length > 0} view={<List items={cv.education.map((e) => ({ title: e.institution, sub: [e.degree, e.year].filter(Boolean).join(" · ") }))} />}><EduFields cv={cv} set={set} /></Section>
+            <Section title="Навыки и языки" filled={cv.skills.length > 0 && cv.languages.length > 0} view={<Tags items={[...cv.skills, ...cv.languages]} />}><SkillFields cv={cv} set={set} /></Section>
             <div className="sticky bottom-[96px] z-10 flex flex-wrap justify-end gap-2 lg:bottom-4">
               <Button
                 size="lg"
@@ -151,7 +163,8 @@ function Start({ name, directions, onCv, onManual, fromProfile }: { name: string
     setBusy(true);
     setError("");
     try {
-      onCv(parseCv(await fileToText(f)));
+      const cv = parseCv(await fileToText(f));
+      onCv(cv);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -230,23 +243,58 @@ const Says = ({ text }: { text: string }) => (
     <h2 className="rounded-[18px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] font-medium tracking-normal shadow-card">{text}</h2>
   </div>
 );
-const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 rounded-[26px] bg-surface p-5 shadow-card">
-    <h2 className="font-display text-[19px] font-bold">{title}</h2>
-    {children}
-  </section>
+/** Раздел резюме: сразу готовый текст, поля — по кнопке. Пустой раздел открыт для заполнения. */
+function Section({ title, filled, view, children }: { title: string; filled: boolean; view: ReactNode; children: ReactNode }) {
+  const [edit, setEdit] = useState(!filled);
+  return (
+    <section aria-label={title} className="flex flex-col gap-3 rounded-[26px] bg-surface p-5 shadow-card">
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <h2 className="font-display text-[19px] font-bold">{title}</h2>
+        {(filled || edit) && (
+          <button type="button" onClick={() => setEdit(!edit)} aria-expanded={edit} aria-label={edit ? `Готово: ${title}` : `Изменить: ${title}`} className="-mr-2 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+            {edit ? "Готово" : <><PenLine className="size-4" aria-hidden /> Изменить</>}
+          </button>
+        )}
+      </div>
+      {edit ? children : view}
+    </section>
+  );
+}
+function Who({ cv }: { cv: Cv }) {
+  const born = cv.birth ? new Date(`${cv.birth}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "") : "";
+  const rows = [["Телефон", cv.phone], ["Почта", cv.email], ["Город", cv.city], ["Дата рождения", born && `${born}, видна только тебе`]].filter(([, v]) => v);
+  return (
+    <div>
+      <p className="font-display text-[28px] leading-tight font-bold tracking-tight">{cv.fullName}</p>
+      <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[16px]">
+        {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-muted">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}
+      </dl>
+    </div>
+  );
+}
+const List = ({ items }: { items: { title: string; sub: string; text?: string }[] }) => (
+  <ul className="flex flex-col gap-4">
+    {items.map((x, i) => (
+      <li key={i}>
+        <p className="text-[16.5px] leading-snug font-bold">{x.title}</p>
+        {x.sub && <p className="mt-0.5 text-[14.5px] text-ink-muted">{x.sub}</p>}
+        {x.text && <p className="mt-1.5 text-[16px] leading-[1.5]">{x.text}</p>}
+      </li>
+    ))}
+  </ul>
 );
+const Tags = ({ items }: { items: string[] }) => <ul className="flex flex-wrap gap-2">{items.map((x) => <li key={x} className="rounded-full bg-surface-muted px-3.5 py-2 text-[14.5px] font-semibold">{x}</li>)}</ul>;
 const Next = ({ onClick, disabled, label = "Дальше" }: { onClick: () => void; disabled?: boolean; label?: string }) => (
   <div className="flex justify-end">
     <Button size="lg" onClick={onClick} disabled={disabled}>{label}</Button>
   </div>
 );
 const box = "w-full rounded-[16px] border border-line-strong bg-surface px-3.5 text-[15.5px] text-ink outline-none placeholder:text-ink-subtle focus-visible:ring-3 focus-visible:ring-accent";
-function Field({ label, value, onChange, placeholder, auto }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; auto?: string }) {
+function Field({ label, value, onChange, placeholder, auto, type }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; auto?: string; type?: string }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-ink-muted">
       {label}
-      <input value={value} onChange={(e) => onChange(e.target.value.slice(0, 120))} placeholder={placeholder} autoComplete={auto ?? "off"} className={cx(box, "h-12 font-normal")} />
+      <input type={type ?? "text"} value={value} onChange={(e) => onChange(e.target.value.slice(0, 120))} placeholder={placeholder} autoComplete={auto ?? "off"} className={cx(box, "h-12 font-normal")} />
     </label>
   );
 }

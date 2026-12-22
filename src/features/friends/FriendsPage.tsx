@@ -10,6 +10,7 @@ import { plural } from "@/engine/rhythm";
 import { cx } from "@/ui/primitives";
 import { Copy, HandsClapping, Share2, UserPlus, X, Users, Check } from "@/ui/icons";
 import { useSocial } from "./socialStore";
+import { Street } from "@/features/progress/HotelCards";
 
 /** «Друзья»: invite, the weekly duo, friends with respect, «С твоего курса», and what friends can see. */
 export function FriendsPage() {
@@ -36,6 +37,8 @@ export function FriendsPage() {
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-5 pb-16">
       <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Друзья</h1>
+
+      <Street invite={false} />
 
       {duoPeer && snap.duo && (
         <section className="rounded-[28px] bg-surface p-6 shadow-card" aria-labelledby="duo-h">
@@ -65,7 +68,7 @@ export function FriendsPage() {
         <h2 id="invite-h" className="font-display text-[22px] font-bold tracking-tight">
           Позвать друга
         </h2>
-        <p className="mt-1 text-[14.5px] text-ink-muted">Друг увидит, что его позвал(а) ты. После знакомства вы будете друзьями.</p>
+        <p className="mt-1 text-[14.5px] text-ink-muted">Друг увидит твоё имя в приглашении. После знакомства вы будете друзьями.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className="rounded-[16px] bg-surface-muted px-4 py-2.5 font-display text-[24px] font-bold tracking-[0.18em] tabular-nums" aria-label={`Код приглашения ${code.split("").join(" ")}`}>
             {code}

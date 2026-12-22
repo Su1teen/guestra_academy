@@ -238,7 +238,7 @@ export function LessonPage() {
             <section aria-live="polite" className={cx("mt-10 rounded-[28px] p-5 md:p-6", done ? "bg-success-soft" : "bg-surface shadow-card")}>
               {!done ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <p className="text-[15px] font-semibold">{lesson.video ? "Посмотрел(а) урок?" : "Дочитал(а) до конца?"}</p>
+                  <p className="text-[15px] font-semibold">{lesson.video ? "Урок досмотрен?" : "Прочитано до конца?"}</p>
                   <Button size="lg" onClick={() => completeLesson(lesson.id, !!lesson.video)} icon={CheckCircle2} className="shrink-0">
                     {lesson.video ? "Отметить просмотренным" : "Завершить чтение"}
                   </Button>

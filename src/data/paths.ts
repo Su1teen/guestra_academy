@@ -476,7 +476,7 @@ export interface PathStep {
 
 export const STEP_TITLES = ["Узнать профессию", "Попробовать", "Подтвердить навыки", "Выйти в реальность", "Точка Б"] as const;
 
-const ASK_PROMPTS = ["Что самое сложное в смене?", "Что ты хотел(а) бы знать в первый день?", "Как сюда попадают без опыта?"];
+const ASK_PROMPTS = ["Что самое сложное в смене?", "Что важно знать в первый день?", "Как сюда попадают без опыта?"];
 
 export function pathFor(role: Role): PathStep[] {
   const t = (step: number, n: number) => `${role.id}:${step}:${n}`;
@@ -488,7 +488,7 @@ export function pathFor(role: Role): PathStep[] {
       ? lesson(role.lessons[0], 1, 1)
       : { id: t(1, 1), kind: "online", title: `Спроси Coach, как устроен день: ${role.title.toLowerCase()}`, to: "/guide" },
     { id: t(1, 2), kind: "irl", title: `Поговори: ${role.irl.ask}`, prompts: ASK_PROMPTS },
-    { id: t(1, 3), kind: "irl", title: role.irl.watch, prompts: ["Запиши три детали, которые заметил(а)"] },
+    { id: t(1, 3), kind: "irl", title: role.irl.watch, prompts: ["Запиши три детали, которые бросились в глаза"] },
   ];
 
   const s2: PathTask[] = [
@@ -512,7 +512,7 @@ export function pathFor(role: Role): PathStep[] {
   ];
 
   const s4: PathTask[] = [
-    { id: t(4, 1), kind: "irl", title: role.irl.real, prompts: ["Кого встретил(а)?", "Что запомнилось?"] },
+    { id: t(4, 1), kind: "irl", title: role.irl.real, prompts: ["С кем получилось поговорить?", "Что запомнилось?"] },
     { id: "shared:cv", kind: "online", title: "Собери резюме из Паспорта", to: "/skills/cv", shared: true },
   ];
 
@@ -520,8 +520,8 @@ export function pathFor(role: Role): PathStep[] {
   const s5: PathTask[] = [
     hasVacancies
       ? { id: t(5, 1), kind: "apply", title: "Откликнись на вакансии по этому пути", to: "/talent" }
-      : { id: t(5, 1), kind: "irl", title: "Отправь резюме в три места, где хочешь работать", prompts: ["Куда отправил(а)?"] },
-    { id: t(5, 2), kind: "irl", title: "Пройди собеседование", prompts: ["Что спросили?", "Что ответил(а) бы иначе?"] },
+      : { id: t(5, 1), kind: "irl", title: "Отправь резюме в три места, где хочешь работать", prompts: ["Куда ушло резюме?"] },
+    { id: t(5, 2), kind: "irl", title: "Пройди собеседование", prompts: ["Что спросили?", "Что в следующий раз ответишь иначе?"] },
     { id: t(5, 3), kind: "irl", title: `Выйди на первую смену: ${role.pointB.toLowerCase()}`, prompts: ["Где и когда?"] },
   ];
 

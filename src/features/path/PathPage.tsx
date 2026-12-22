@@ -244,7 +244,7 @@ function Task({ task, state, roleId, muted }: { task: PathTask; state: TaskState
           )}
           {!state.done && manual && (
             <Button size="sm" variant={link ? "ghost" : "primary"} onClick={() => setMarking(!marking)} aria-expanded={marking}>
-              {irl ? "Сделал(а)" : "Отметить"}
+              {irl ? "Готово" : "Отметить"}
             </Button>
           )}
           {state.done && state.by === "you" && (
@@ -301,7 +301,7 @@ function PointB({ roleId }: { roleId: RoleId }) {
   const role = roleById[roleId];
   return (
     <section className="anim-rise mt-6 flex flex-col items-start gap-3 rounded-[30px] bg-brand-900 p-7 text-on-brand sm:p-9">
-      <h2 className="font-display text-[30px] font-bold tracking-tight sm:text-[40px]">Точка Б. Ты это сделал(а).</h2>
+      <h2 className="font-display text-[30px] font-bold tracking-tight sm:text-[40px]">Точка Б. Получилось!</h2>
       <p className="max-w-[52ch] text-[15.5px] opacity-80">Карьера на этом не кончается. Следующая точка Б на этом пути: {role.nextB[0].toLowerCase()}, потом — {role.nextB[1].toLowerCase()}.</p>
     </section>
   );
@@ -314,7 +314,7 @@ function NotMine({ roleTitle, onDrop }: { roleTitle: string; onDrop: (reason: st
     <section className="mt-10 rounded-[24px] border border-line p-5">
       {!open ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[14.5px] text-ink-muted">Понял(а), что «{roleTitle}» — не твоё? Это тоже результат.</p>
+          <p className="text-[14.5px] text-ink-muted">«{roleTitle}» — не твоё? Это тоже результат.</p>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={() => onDrop(undefined, false)}>
               Пауза

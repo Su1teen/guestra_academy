@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
+  ChevronDown,
   ChevronRight,
   EyeOff,
   MessageCircle,
@@ -33,10 +35,13 @@ import {
   useSelf,
 } from "./ui";
 
+/** Разделы, куда ходят реже: в меню «Ещё», адреса прежние. */
+const MORE: Record<string, string> = { companies: "Компании", inside: "Моя компания", chats: "Чаты" };
+
 type Toast = { text: string; undo?: () => void } | null;
 
 const pillTab =
-  "inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
+  "inline-flex h-11 shrink-0 items-center rounded-full px-2.5 sm:px-4 text-[14.5px] sm:text-[15px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
 
 /** Companies as photo tiles: who they are, how many open roles, and whether you saved them. */
 function Companies({ list, wish, open }: { list: Employer[]; wish: string[]; open: VacancyCard[] }) {
@@ -76,6 +81,7 @@ export function SeekerTalent() {
   const searching = ["q", "city", "dept", "housing", "intern", "fit"].some((k) => params.get(k));
   const tab = raw && raw !== "discover" ? raw : hasDirections && !searching ? "match" : "all";
   const setTab = (v: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("tab", v); return next; }, { replace: true });
+  const more = MORE[tab];
   const [toast, setToast] = useState<Toast>(null);
   const [match, setMatch] = useState<{
     appId: string;
@@ -121,15 +127,7 @@ export function SeekerTalent() {
     setToast({ text: action === "saved" ? "Сохранено. Работодатель об этом не узнает." : "Пропущено.", undo });
   };
   const apply = useApply((c, r) =>
-    r.matched
-      ? showMatch(c, r.appId)
-      : setToast({
-          text: `Отклик отправлен в ${c.employer.name}. Ответ придёт в «Отклики».`,
-          undo: () => {
-            act("candidate", c.vacancy.id, self.id, "undo");
-            setToast(null);
-          },
-        }),
+    r.matched && showMatch(c, r.appId),
   );
 
   const companies = employers.filter((e) => !self.talent.excludedEmployerIds.includes(e.id));
@@ -153,7 +151,7 @@ export function SeekerTalent() {
           ) : self.talent.visibility === "anonymous" ? (
             <>
               <EyeOff className="size-3.5" aria-hidden />
-              Вы «{self.talent.alias}»
+              Имя скрыто
             </>
           ) : (
             "Профиль с именем"
@@ -177,24 +175,28 @@ export function SeekerTalent() {
       )}
 
       <Tabs.Root value={tab} onValueChange={setTab}>
-        <Tabs.List aria-label="Разделы поиска" className="no-scrollbar mb-5 flex gap-1.5 overflow-x-auto">
+        <div className="mb-5 flex items-center gap-1">
+        <Tabs.List aria-label="Разделы поиска" className="no-scrollbar flex min-w-0 overflow-x-auto sm:gap-1">
           <Tabs.Trigger value="match" className={pillTab}>
-            Мэтчи
+            Для тебя
           </Tabs.Trigger>
           <Tabs.Trigger value="all" className={pillTab}>
             Вакансии
-          </Tabs.Trigger>
-          <Tabs.Trigger value="companies" className={pillTab}>
-            Компании
           </Tabs.Trigger>
           <Tabs.Trigger value="activity" className={pillTab}>
             Отклики
             <TabCount n={incoming.length + by("match").filter((c) => seekerTask(c.app!)).length} tone="alert" />
           </Tabs.Trigger>
-          <Tabs.Trigger value="inside" className={pillTab}>
-            Моя компания
-          </Tabs.Trigger>
         </Tabs.List>
+        <Menu.Root>
+          <Menu.Trigger className={cx("inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[14.5px] sm:px-4 sm:text-[15px] font-semibold", more ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink")}>{more ?? "Ещё"} <ChevronDown className="size-4" aria-hidden /></Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Content align="end" sideOffset={8} className="anim-pop-in z-40 min-w-[210px] rounded-[22px] bg-surface p-2 shadow-pop outline-none">
+              {Object.entries(MORE).map(([v, l]) => <Menu.Item key={v} onSelect={() => setTab(v)} className="flex min-h-12 cursor-pointer items-center rounded-[16px] px-4 text-[15.5px] font-semibold outline-none data-highlighted:bg-surface-muted">{l}</Menu.Item>)}
+            </Menu.Content>
+          </Menu.Portal>
+        </Menu.Root>
+        </div>
 
         <Tabs.Content value="match">
           <MatchFeed cards={cards} onAct={doAct} onApply={apply.open} />

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { DAY, DAY_NEXT, DAY_ROLE, DAY_SOURCES, FINAL, type DayStep, type SourceId } from "@/data/day";
+import { DAY, DAY_NEXT, DAY_ROLE, DAY_SOURCES, FINAL, GUESSES, type DayStep, type More, type SourceId } from "@/data/day";
 import { DAY_STEPS, dayResult } from "@/engine/day";
 import { lessons } from "@/data/lessons";
 import { Stage, StageSteps } from "@/features/discover/Stage";
@@ -11,10 +11,14 @@ import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
 import { ArrowRight, BookOpen, Briefcase, ChevronRight, GraduationCap, RotateCcw, X } from "@/ui/icons";
 import { useDay, type Feel } from "./dayStore";
-import { Bill, Choices, Guest, Hours, Order, Pick, Spot, Swipe, Title, type Verdict } from "./games";
+import { Choices, Guest, Hours, Title, type Verdict } from "./games";
+import { Pms } from "./Pms";
+import { Read, Video } from "./Teach";
+import { ShareShift } from "./ShareShift";
+import { Confetti } from "@/features/progress/Celebrate";
 import { SourceLine, SourcesSheet } from "./Sources";
 
-/** «Один день на ресепшне»: пробная смена, с которой начинается Академия. */
+/** «Один день во фронт-офисе»: пробная смена, с которой начинается Академия. */
 export function DayPage() {
   const { role } = useParams();
   const hasAccount = usePath((s) => !!s.account);
@@ -95,31 +99,13 @@ function Step({ s, onNext, onSource }: { s: DayStep; onNext: () => void; onSourc
   const [done, setDone] = useState<Verdict | null>(null);
   const answer = (v: Verdict) => {
     useDay.getState().answer(s.id, v.ok);
+    // Телефон чуть отзывается на ответ; на iPhone и компьютере просто тишина.
+    if (!reduced()) navigator.vibrate?.(v.ok ? 14 : [18, 50, 18]);
     setDone(v);
   };
   if (s.kind === "scene") return <Scene s={s} onNext={onNext} />;
-  if (s.kind === "theory")
-    return (
-      <>
-        <div className="my-auto flex flex-col gap-6 py-8">
-          <div className="flex items-end gap-3">
-            <WaterOrb size={52} face interactive={false} mood="happy" className="shrink-0" />
-            <p className="anim-bubble-pop rounded-[20px] rounded-bl-[6px] bg-surface px-4 py-2.5 text-[15.5px] shadow-card">Запомни три вещи</p>
-          </div>
-          <h1 className="font-display text-[34px] leading-[1.06] font-bold tracking-tight text-balance sm:text-[44px]">{s.title}</h1>
-          <dl className="flex flex-col gap-4">
-            {s.points.map(([t, x], i) => (
-              <div key={t} className="anim-rise border-t border-line-strong pt-4" style={{ animationDelay: `${150 + i * 130}ms` }}>
-                <dt className="text-[18px] font-bold">{t}</dt>
-                <dd className="mt-0.5 text-[16.5px] leading-snug text-ink-muted">{x}</dd>
-              </div>
-            ))}
-          </dl>
-          <SourceLine ids={s.sources ?? []} onOpen={onSource} className="text-ink-muted" />
-        </div>
-        <Foot><Button size="lg" className="w-full" onClick={onNext}>Дальше</Button></Foot>
-      </>
-    );
+  if (s.kind === "read") return <Read s={s} onNext={onNext} onSource={onSource} />;
+  if (s.kind === "video") return <Video s={s} onNext={onNext} />;
   if (s.kind === "guess") return <GuessStep s={s} onNext={onNext} />;
   if (s.kind === "final") return null;
   return (
@@ -133,13 +119,9 @@ function Step({ s, onNext, onSource }: { s: DayStep; onNext: () => void; onSourc
           </>
         )}
         {s.kind === "hours" && <Hours s={s} done={done} onAnswer={answer} />}
-        {s.kind === "order" && <Order s={s} done={done} onAnswer={answer} />}
-        {s.kind === "spot" && <Spot s={s} done={done} onAnswer={answer} />}
-        {s.kind === "pick" && <Pick s={s} done={done} onAnswer={answer} />}
-        {s.kind === "swipe" && <Swipe s={s} done={done} onAnswer={answer} />}
-        {s.kind === "bill" && <Bill s={s} done={done} onAnswer={answer} />}
+        {s.kind === "pms" && <Pms s={s} done={done} onAnswer={answer} />}
       </div>
-      {done && <VerdictBar v={done} sources={s.sources ?? []} onNext={onNext} onSource={onSource} />}
+      {done && <VerdictBar v={done} more={"more" in s ? s.more : undefined} sources={s.sources ?? []} onNext={onNext} onSource={onSource} />}
     </>
   );
 }
@@ -194,7 +176,7 @@ const Foot = ({ children, className }: { children: ReactNode; className?: string
 );
 
 /** Разбор ответа: снизу, под большим пальцем. */
-function VerdictBar({ v, sources, onNext, onSource, label = "Дальше" }: { v: Verdict; sources: SourceId[]; onNext: () => void; onSource: (id: SourceId) => void; label?: string }) {
+function VerdictBar({ v, more, sources, onNext, onSource, label = "Дальше" }: { v: Verdict; more?: More; sources: SourceId[]; onNext: () => void; onSource: (id: SourceId) => void; label?: string }) {
   // Плашка стоит внизу экрана: докручиваем, чтобы она не закрывала выбранный ответ.
   useEffect(() => {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduced() ? "auto" : "smooth" });
@@ -202,7 +184,9 @@ function VerdictBar({ v, sources, onNext, onSource, label = "Дальше" }: { 
   return (
     <div role="status" className={cx("anim-rise sticky bottom-3 z-10 mt-auto mb-3 rounded-[28px] p-5 shadow-pop", v.ok ? "bg-accent text-accent-ink" : "bg-surface text-ink")}>
       <p className="font-display text-[20px] font-bold">{v.ok ? "Верно" : "Почти"}</p>
-      <p className="mt-1 text-[16px] leading-snug">{v.why}</p>
+      <p className="mt-1 text-[16.5px] leading-snug font-semibold">{v.why}</p>
+      {more && <p className="mt-2 text-[16px] leading-[1.5]">{more.text}</p>}
+      {more?.say && <p className="mt-3 border-t border-current/20 pt-3 text-[16px] leading-snug"><b>Скажи так:</b> «{more.say}»</p>}
       <SourceLine ids={sources} onOpen={onSource} className="mt-1" />
       <Button size="lg" ref={(b) => b?.focus({ preventScroll: true })} className="mt-3 w-full" onClick={onNext}>{label}</Button>
     </div>
@@ -249,7 +233,7 @@ function Final({ onDone, onSource }: { onDone: () => void; onSource: (id: Source
 const FEEL: { v: Feel; label: string; text: string }[] = [
   { v: "yes", label: "Да, моё", text: "Отлично. Академия начинается с первого урока о гостях." },
   { v: "maybe", label: "Пока не понимаю", text: "Это нормально. Один урок или живая вакансия прояснят больше, чем раздумья." },
-  { v: "no", label: "Не моё", text: "Тоже результат: за десять минут, а не за год. Посмотри другие направления." },
+  { v: "no", label: "Не моё", text: "Тоже результат: за один вечер, а не за год. Посмотри другие направления." },
 ];
 
 function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
@@ -269,17 +253,20 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
   const chosen = FEEL.find((f) => f.v === feel);
   return (
     <div className="flex flex-col gap-8 py-8 lg:my-auto">
-      <div>
+      <div className="relative">
+        {cheer && <Confetti />}
         <WaterOrb size={84} face interactive={false} mood={cheer ? "celebrate" : "happy"} />
         <h1 className="mt-5 font-display text-[38px] leading-[1.04] font-bold tracking-tight text-balance sm:text-[50px]">Первая смена позади</h1>
-        <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-muted">Выезд со счётом, просьбы «пораньше» и «попозже», заселение автобуса. Так и проходит день администратора.</p>
+        <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-muted">Выезд со счётом, заезд в системе, просьба «попозже» и вежливый отказ. Так и проходит день во фронт-офисе.</p>
       </div>
 
       <dl className="flex flex-col gap-3 rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
-        <Meter label="До смены" n={r.before} of={3} />
-        <Meter label="Те же вопросы в конце" n={r.after} of={3} strong />
+        <Meter label="До смены" n={r.before} of={GUESSES.length} />
+        <Meter label="Те же вопросы в конце" n={r.after} of={GUESSES.length} strong />
         <Meter label="Задания с первого раза" n={r.first} of={r.tasks} />
       </dl>
+
+      <ShareShift first={r.first} tasks={r.tasks} />
 
       <section aria-labelledby="feel-t">
         <h2 id="feel-t" className="font-display text-[26px] font-bold tracking-tight">Ну как, твоё?</h2>
@@ -297,7 +284,7 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
               ) : (
                 <>
                   <Go primary icon={GraduationCap} title={lesson.title} text={"Первый урок Академии"} onClick={() => nav(`/learning/lesson/${lesson.id}`)} />
-                  <Go icon={Briefcase} title="Вакансии на ресепшне" text="Посмотреть, кто сейчас ищет людей" onClick={() => nav("/talent?tab=all&dept=fo")} />
+                  <Go icon={Briefcase} title="Вакансии фронт-офиса" text="Посмотреть, кто сейчас ищет людей" onClick={() => nav("/talent?tab=all&dept=fo")} />
                 </>
               )}
             </div>
@@ -309,6 +296,9 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
         <h2 className="font-semibold text-ink">Источники</h2>
         {r.again.length > 0 && <p className="mt-1">Стоит перечитать: {r.again.join(", ")}.</p>}
         <ul className="mt-1">
+          {DAY.flatMap((ch) => ch.steps).map((x) => x.kind === "video" && (
+            <li key={x.id}><a href={`https://www.youtube.com/watch?v=${x.video.id}`} target="_blank" rel="noreferrer" className="inline-block min-h-10 py-2 underline underline-offset-4 hover:text-ink">Ролик: {x.video.author}, «{x.video.original}»</a></li>
+          ))}
           {DAY_SOURCES.map((x) => (
             <li key={x.id}>
               <button type="button" onClick={() => onSource(x.id)} className="min-h-10 text-left underline underline-offset-4 hover:text-ink">{x.title}, стандарт {x.id}, версия {x.version} от {x.date}</button>

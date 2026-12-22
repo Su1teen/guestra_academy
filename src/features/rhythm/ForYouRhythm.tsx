@@ -98,7 +98,7 @@ export function WeekCard() {
           <p className="mt-1 text-[14.5px] text-ink-muted">{byKind.map(([k, n]) => `${n} ${plural(n, ACT_LABEL[k])}`).join(", ")}.</p>
           {top && (
             <p className="mt-1 text-[14.5px]">
-              Чаще всего тренировал(а): <span className="font-semibold">{top.toLowerCase()}</span>
+              Чаще всего в деле: <span className="font-semibold">{top.toLowerCase()}</span>
             </p>
           )}
           {next && <p className="mt-1 text-[14.5px]">На следующей неделе: {taskTitle(next.task)}</p>}
@@ -165,7 +165,7 @@ export function WelcomeBack() {
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-ink-muted">Всё на своих местах. Можно продолжить с того, на чём остановился(ась).</p>
+          <p className="text-[15px] text-ink-muted">Всё на своих местах. Можно продолжить с того же места.</p>
         )}
         {tellFrozen && (
           <p className="flex items-center gap-2 text-[14px] text-ink-muted">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import type { Application } from "@/domain/types";
 import { seekerLine, seekerSteps, seekerTask, slotLabel } from "@/engine/pipeline";
 import { useApp } from "@/store/store";
@@ -60,6 +61,6 @@ export function ApplicationTask({ app, className }: { app: Application; classNam
       </div>
     );
   if (app.stage === "interview" && iv?.date && iv.confirmedAt)
-    return <p className={cx("flex items-start gap-2 text-[15px]", className)}><Check className="mt-0.5 size-4.5 shrink-0" aria-hidden /><span><b>{slotLabel(`${iv.date}T${iv.time ?? ""}`)}</b> · {iv.format === "online" ? "онлайн" : iv.place ?? "на месте"}</span></p>;
+    return <p className={cx("flex items-start gap-2 text-[15px]", className)}><Check className="mt-0.5 size-4.5 shrink-0" aria-hidden /><span><b>{slotLabel(`${iv.date}T${iv.time ?? ""}`)}</b> · {iv.format === "online" ? "онлайн" : iv.place ?? "на месте"}<Link to={`/talent/rehearse?vacancy=${app.vacancyId}`} className="mt-1 flex min-h-11 w-fit items-center font-semibold underline underline-offset-4">Отрепетировать интервью</Link></span></p>;
   return null;
 }

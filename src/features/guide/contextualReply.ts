@@ -48,13 +48,13 @@ export function contextualReply(s: DataState, path: Pick<PathState, "portrait" |
       topic: "orient",
       blocks: [
         ...lines.map(text),
-        { kind: "links", items: [...(next ? [{ title: `Уровень ${next.n}: ${next.title}`, sub: `${next.promise} · ${next.minutes}`, to: `/discover/${next.id}` }] : []), { title: "Мой портрет", sub: "Мэтчи, профессии и всё, что ты дописал(а)", to: "/discover" }] },
+        { kind: "links", items: [...(next ? [{ title: `Уровень ${next.n}: ${next.title}`, sub: `${next.promise} · ${next.minutes}`, to: `/discover/${next.id}` }] : []), { title: "Мой портрет", sub: "Мэтчи, профессии и твои заметки", to: "/discover" }] },
       ],
     };
   }
   if (/что (ты |coach )?знаешь|что coach знает|мои (цели|интересы)|мой портрет|что .* помнишь|что ты (обо мне )?понял/.test(q)) {
     const facts = [discoverySummary(), coachSummary(path)].filter(Boolean).join(". ");
-    return { topic: "free", blocks: [text(facts ? "Вот что у меня есть из твоих ответов: " + facts + ". Это личные данные, не для работодателей." : "Ты ещё не добавил(а) цели и интересы. Можно начать с короткого знакомства или заполнить их в профиле."), { kind: "links", items: [{ title: "Посмотреть и изменить данные", to: "/skills" }, { title: "Карьерный путь", to: "/path" }] }] };
+    return { topic: "free", blocks: [text(facts ? "Вот что у меня есть из твоих ответов: " + facts + ". Это личные данные, не для работодателей." : "Целей и интересов в профиле пока нет. Можно начать с короткого знакомства или заполнить их в профиле."), { kind: "links", items: [{ title: "Посмотреть и изменить данные", to: "/skills" }, { title: "Карьерный путь", to: "/path" }] }] };
   }
   const lesson = c?.lessonId && s.lessons.find((l) => l.id === c.lessonId && l.status === "published");
   if (lesson) {
@@ -76,7 +76,7 @@ export function contextualReply(s: DataState, path: Pick<PathState, "portrait" |
     const v = pathView(role.id, s, path.marks ?? {}, extra);
     const task = v.next?.task;
     const name = task && (task.kind === "lesson" ? s.lessons.find((l) => l.id === task.ref)?.title : task.kind === "simulation" ? simulations.find((x) => x.id === task.ref)?.title : task.kind === "exam" ? examById[task.ref!]?.title : task.title);
-    const next = name ? " Следующий шаг: " + name + "." : v.reachedB ? " Ты достиг(ла) своей цели по этому пути." : " Следующий шаг можно открыть на пути.";
+    const next = name ? " Следующий шаг: " + name + "." : v.reachedB ? " Цель этого пути достигнута." : " Следующий шаг можно открыть на пути.";
     return { topic: "orient", blocks: [text("Сейчас твоя выбранная цель — " + role.title + "." + next), { kind: "links", items: [{ title: "Мой путь", to: "/path" }, { title: "Исследовать профессии", to: "/path/tree" }] }, { kind: "chips", items: [{ label: "Что Coach знает?", send: "Что ты знаешь обо мне?" }, { label: "Какие навыки развить?", send: "Что мне прокачать?" }] }] };
   }
   if (!thread?.flow && /ваканси|стажир|подработ|ищу работ|найди работ|найти работ|подбери работ/.test(q)) {

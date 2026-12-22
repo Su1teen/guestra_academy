@@ -118,7 +118,7 @@ export function TalentProfileTab() {
             </label>
             <label className="flex items-center gap-2 pb-2.5 text-[13.5px] font-semibold text-ink">
               <input type="checkbox" checked={t.salaryFlexible} onChange={(e) => setT({ salaryFlexible: e.target.checked })} className="size-4 accent-[var(--color-brand-900)]" />
-              Готов(а) обсуждать
+              Можно обсуждать
             </label>
             <label className="flex flex-col gap-1.5 text-[13.5px]">
               <span className="font-semibold text-ink">Когда готовы выйти</span>
@@ -151,7 +151,7 @@ export function TalentProfileTab() {
               ))}
               <label className={chip(s.profile.relocationReady)}>
                 <input type="checkbox" className="sr-only" checked={s.profile.relocationReady} onChange={(e) => update({ relocationReady: e.target.checked })} />
-                Готов(а) к переезду
+                Переезд возможен
               </label>
             </div>
           </fieldset>

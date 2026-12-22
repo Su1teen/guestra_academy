@@ -76,7 +76,7 @@ export function TodayPage() {
         {!c ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <h1 className="font-display text-[28px] font-bold tracking-tight">Новые кейсы появятся завтра</h1>
-            <p className="max-w-[40ch] text-[15px] text-ink-muted">Ты решил(а) все кейсы, которые есть сейчас. Решённые вернутся на повтор через две недели.</p>
+            <p className="max-w-[40ch] text-[15px] text-ink-muted">Все кейсы, которые есть сейчас, решены. Решённые вернутся на повтор через две недели.</p>
           </div>
         ) : (
           <Case c={c} pick={pick} onPick={choose} readOnly={!!archiveId} />
@@ -214,7 +214,7 @@ function ShareRiddle({ c }: { c: DailyCase }) {
       onClick={async () => {
         setBusy(true);
         try {
-          await shareImage(await drawRiddle(c), `guestra-${c.id}.png`, "А ты бы что ответил(а)?");
+          await shareImage(await drawRiddle(c), `guestra-${c.id}.png`, "А что ответишь ты?");
         } finally {
           setBusy(false);
         }

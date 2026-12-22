@@ -14,6 +14,7 @@ import { missingDocs } from "@/engine/documents";
 import { useDocs } from "@/features/documents/docsStore";
 import { LockBadge, LockDialog, useMissing } from "@/features/documents/DocsGate";
 import { CvCard } from "@/features/cv/CvCard";
+import { Readiness, useNextStudy, usePrep } from "./prep";
 import { Modal } from "@/ui/dialog";
 import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
 import { Bookmark, BookmarkCheck, CircleAlert, Compass, FileText, GraduationCap, Heart, Lock, MapPin, TrendUp, type AppIcon } from "@/ui/icons";
@@ -27,6 +28,7 @@ export function MatchFeed({ cards, onAct, onApply }: { cards: VacancyCard[]; onA
   const cv = useCv((s) => s.cv);
   const paths = usePath((s) => s.active);
   const undo = useApp((s) => s.talentAct);
+  const study = useNextStudy();
   const [only, setOnly] = useState<ProfId | null>(null);
   const [count, setCount] = useState(PAGE);
   const all = useMemo(() => jobMatches(cards, { d, cv, paths }), [cards, d, cv, paths]);
@@ -39,10 +41,10 @@ export function MatchFeed({ cards, onAct, onApply }: { cards: VacancyCard[]; onA
   const chip = (on: boolean) => cx("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition-colors", on ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink");
   return (
     <div className="max-w-[1100px]">
-      <CvCard className="mb-4" />
+      <Readiness className="mb-5" />
       {d.directions.length > 0 ? (
         <div role="group" aria-label="Направления" className="no-scrollbar mb-4 flex gap-2 overflow-x-auto">
-          <button type="button" aria-pressed={!only} className={chip(!only)} onClick={() => setOnly(null)}>Все мэтчи <span className="tabular-nums opacity-70">{good.length}</span></button>
+          <button type="button" aria-pressed={!only} className={chip(!only)} onClick={() => setOnly(null)}>Все <span className="tabular-nums opacity-70">{good.length}</span></button>
           {d.directions.map((id) => (
             <button key={id} type="button" aria-pressed={only === id} className={chip(only === id)} onClick={() => setOnly(id)}>{profById[id].title}</button>
           ))}
@@ -55,9 +57,9 @@ export function MatchFeed({ cards, onAct, onApply }: { cards: VacancyCard[]; onA
       {shown.length === 0 ? (
         <EmptyState title="Здесь пока пусто" text={only ? "По этому направлению сейчас нет новых вакансий." : "Точных мэтчей нет. Измени направления или город — или посмотри все вакансии."} action={<ButtonLink to="/talent?tab=all" variant="secondary">Все вакансии</ButtonLink>} />
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2" aria-label="Мэтчи">
-          {shown.slice(0, count).map((m) => (
-            <MatchCard key={m.card.vacancy.id} m={m} onApply={() => onApply(m.card)} onSave={() => (m.card.state === "saved" ? undo("candidate", m.card.vacancy.id, "cand-learner", "undo") : onAct(m.card, "saved"))} onSkip={() => onAct(m.card, "skipped")} />
+        <ul className="grid gap-3 sm:grid-cols-2 lg:gap-4" aria-label="Мэтчи">
+          {shown.slice(0, count).map((m, i) => (
+            <MatchCard key={m.card.vacancy.id} m={m} lead={i === 0} study={study(m.card)} onApply={() => onApply(m.card)} onSave={() => (m.card.state === "saved" ? undo("candidate", m.card.vacancy.id, "cand-learner", "undo") : onAct(m.card, "saved"))} onSkip={() => onAct(m.card, "skipped")} />
           ))}
         </ul>
       )}
@@ -67,41 +69,54 @@ export function MatchFeed({ cards, onAct, onApply }: { cards: VacancyCard[]; onA
   );
 }
 
-function MatchCard({ m, onApply, onSave, onSkip }: { m: JobMatch; onApply: () => void; onSave: () => void; onSkip: () => void }) {
+/** Фото, работа, деньги и одна причина. Первая карточка — крупная: на ней видны все причины. */
+function MatchCard({ m, lead, study, onApply, onSave, onSkip }: { m: JobMatch; lead: boolean; study: { title: string; meta: string; to: string } | null; onApply: () => void; onSave: () => void; onSkip: () => void }) {
   const { vacancy: v, employer: e, state } = m.card;
   const locked = useMissing(v).length > 0;
+  const reasons = m.reasons.slice(0, lead ? 3 : 1);
   return (
-    <li className="anim-rise flex flex-col rounded-[26px] bg-surface p-4 shadow-card">
-      <Link to={`/talent/vacancy/${v.id}`} state={{ fromSearch: "/talent?tab=match" }} className="group flex gap-3.5">
-        <img src={v.photo} alt="" className="size-[84px] shrink-0 rounded-[18px] object-cover" />
-        <span className="min-w-0 flex-1">
-          <span className={cx("inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold", m.strength === "very" ? "bg-accent text-accent-ink" : "bg-surface-muted text-ink-muted")}>{STRENGTH_LABEL[m.strength]}</span>
-          <span className="mt-1 block font-display text-[18px] leading-tight font-bold tracking-tight group-hover:underline">{v.title}</span>
-          <span className="mt-0.5 block text-[13.5px] text-ink-muted">{e.name} · {v.city}</span>
-          <span className="mt-0.5 block text-[14px] font-semibold tabular-nums">{fmtSalary(v)} · {v.schedule}</span>
-          <LockBadge v={v} className="mt-1 text-ink-muted" />
-        </span>
-      </Link>
-      <ul className="mt-3.5 flex flex-col gap-1.5" aria-label="Почему подходит">
-        {m.reasons.slice(0, 3).map((r) => {
-          const I = ICON[r.kind];
-          return <li key={r.text} className="flex gap-2 text-[14px] leading-snug"><I className="mt-0.5 size-4 shrink-0 text-ink-subtle" aria-hidden /> {r.text}</li>;
-        })}
-        {m.gaps[0] && <li className="flex gap-2 text-[14px] leading-snug text-ink-muted"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {m.gaps[0]}</li>}
-      </ul>
-      <div className="mt-auto flex items-center gap-2 pt-4">
-        <Button className="h-11 flex-1" icon={locked ? Lock : undefined} onClick={onApply}>{locked ? "Открыть отклик" : "Откликнуться"}</Button>
-        <button type="button" onClick={onSave} aria-pressed={state === "saved"} aria-label={state === "saved" ? "Убрать из сохранённых" : "Сохранить"} className="grid size-11 place-items-center rounded-full bg-surface-muted hover:bg-surface-sunken">
-          {state === "saved" ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
+    <li className={cx("anim-rise flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card", lead && "sm:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]")}>
+      <div className={cx("group relative", lead && "lg:min-h-[400px]")}>
+        <Link to={`/talent/vacancy/${v.id}`} state={{ fromSearch: "/talent?tab=match" }} tabIndex={-1} aria-hidden className={cx("block h-full overflow-hidden bg-video-bg", lead && "lg:absolute lg:inset-0")}>
+          <img src={v.photo} alt="" className={cx("w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]", lead ? "h-[230px] sm:h-[300px] lg:h-full" : "h-[172px]")} />
+        </Link>
+        <span className={cx("pointer-events-none absolute top-3 left-3 rounded-full px-3 py-1.5 text-[13.5px] font-bold", m.strength === "very" ? "bg-accent text-accent-ink" : "glass text-ink")}>{STRENGTH_LABEL[m.strength]}</span>
+        <button type="button" onClick={onSave} aria-pressed={state === "saved"} aria-label={state === "saved" ? "Убрать из сохранённых" : "Сохранить"} className="glass absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-full text-ink transition-transform active:scale-90">
+          {state === "saved" ? <BookmarkCheck className="anim-pop size-5" weight="fill" /> : <Bookmark className="size-5" />}
         </button>
-        <button type="button" onClick={onSkip} className="h-11 rounded-full px-3 text-[14px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">Не моё</button>
+      </div>
+      <div className={cx("flex min-w-0 flex-1 flex-col p-4 sm:p-5", lead && "lg:justify-center lg:p-7")}>
+        <Link to={`/talent/vacancy/${v.id}`} state={{ fromSearch: "/talent?tab=match" }} className="group">
+          <span className={cx("block font-display leading-[1.12] font-bold tracking-tight group-hover:underline", lead ? "text-[26px] sm:text-[32px]" : "text-[21px]")}>{v.title}</span>
+          <span className="mt-1.5 block text-[15px] text-ink-muted">{e.name}, {v.city}</span>
+          <span className="mt-1 block text-[16px] font-bold tabular-nums">{fmtSalary(v)} <span className="font-medium text-ink-muted">· {v.schedule === "flexible" ? "гибкий график" : v.schedule}</span></span>
+          <LockBadge v={v} className="mt-1.5 text-ink-muted" />
+        </Link>
+        <ul className="mt-3.5 flex flex-col gap-2" aria-label="Почему подходит">
+          {reasons.map((r) => {
+            const I = ICON[r.kind];
+            return <li key={r.text} className="flex gap-2.5 text-[15px] leading-snug"><I className="mt-0.5 size-4.5 shrink-0 text-ink-subtle" aria-hidden /> {r.text}</li>;
+          })}
+          {lead && m.gaps[0] && <li className="flex gap-2.5 text-[15px] leading-snug text-ink-muted"><CircleAlert className="mt-0.5 size-4.5 shrink-0" aria-hidden /> {m.gaps[0]}</li>}
+        </ul>
+        {lead && study && (
+          <Link to={study.to} className="mt-4 flex items-center gap-3 rounded-[20px] bg-accent-soft p-3.5 text-[15px] leading-snug transition-transform active:scale-[0.985]">
+            <GraduationCap className="size-5 shrink-0" aria-hidden />
+            <span className="min-w-0 flex-1"><span className="block text-ink-muted">Усилит отклик</span><b>{study.title}</b></span>
+            {study.meta && <span className="shrink-0 text-[14px] text-ink-muted">{study.meta}</span>}
+          </Link>
+        )}
+        <div className={cx("flex items-center gap-2", lead ? "mt-5" : "mt-auto pt-4")}>
+          <Button className="h-12 flex-1" icon={locked ? Lock : undefined} onClick={onApply}>{locked ? "Открыть отклик" : "Откликнуться"}</Button>
+          <button type="button" onClick={onSkip} className="h-12 rounded-full px-4 text-[15px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">Не моё</button>
+        </div>
       </div>
     </li>
   );
 }
 
 /** Отклик: резюме, короткое письмо (Coach набросал, человек правит) и выбор — с именем или без. */
-function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: () => void; onSend: (note: string, named: boolean, portrait?: SharedPortrait) => void }) {
+function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: () => void; onSend: (note: string, named: boolean, portrait?: SharedPortrait, prep?: string[]) => void }) {
   const cv = useCv((s) => s.cv);
   const always = useApp((s) => s.profile.talent.visibility === "named");
   const v = card.vacancy;
@@ -113,6 +128,8 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
   const portrait = portraitOf(d, new Date().toISOString());
   // Портрет уходит только с явного согласия на этот отклик.
   const [share, setShare] = useState(false);
+  const { facts } = usePrep();
+  const [withPrep, setWithPrep] = useState(true);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title="Отклик" description={`${v.title} · ${card.employer.name}`}>
       <div className="flex flex-col gap-4">
@@ -131,6 +148,15 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
           Пара слов от тебя
           <textarea value={note} onChange={(e) => setOwn(e.target.value.slice(0, 600))} rows={5} className="w-full rounded-[16px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] font-normal text-ink outline-none focus-visible:ring-3 focus-visible:ring-accent" />
         </label>
+        {facts.length > 0 && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-accent-soft p-4">
+            <input type="checkbox" checked={withPrep} onChange={(e) => setWithPrep(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-brand-900)]" />
+            <span>
+              <span className="block text-[15px] font-semibold">Приложить подготовку в Guestra</span>
+              <span className="block text-[13.5px] leading-snug text-ink-muted">{facts.join(". ")}.</span>
+            </span>
+          </label>
+        )}
         {portrait && (
           <label className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-surface-muted p-4">
             <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-brand-900)]" />
@@ -140,7 +166,34 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
             </span>
           </label>
         )}
-        <Button size="lg" onClick={() => onSend(note.trim(), named, share && portrait ? portrait : undefined)}>Отправить отклик</Button>
+        <Button size="lg" onClick={() => onSend(note.trim(), named, share && portrait ? portrait : undefined, withPrep ? facts : undefined)}>Отправить отклик</Button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Отклик ушёл: что будет дальше и чем заняться, пока компания думает. */
+function SentDialog({ card, onClose }: { card: VacancyCard; onClose: () => void }) {
+  const act = useApp((s) => s.talentAct);
+  const { interview } = usePrep();
+  const v = card.vacancy;
+  const steps = ["Отправлен", "Просмотрен", "Интервью", "Предложение"];
+  return (
+    <Modal open onOpenChange={(o) => !o && onClose()} title="Отклик отправлен" description={`${v.title} · ${card.employer.name}`}>
+      <div className="flex flex-col gap-5">
+        <ol aria-label="Путь отклика" className="grid grid-cols-4 gap-1.5">
+          {steps.map((x, i) => (
+            <li key={x}>
+              <span className="block h-2 overflow-hidden rounded-full bg-line-strong">{i === 0 && <span className="anim-fill block h-full rounded-full bg-accent" />}</span>
+              <span className={cx("mt-1.5 text-[13px] leading-tight", i ? "sr-only text-ink-muted sm:not-sr-only sm:mt-1.5 sm:block" : "block font-bold")}>{x}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-[16px] leading-[1.5]">Ответ придёт в «Отклики». {interview ? "Репетиция интервью у тебя уже есть, перечитай ответы перед встречей." : "Пока компания думает, отрепетируй три вопроса: так первое интервью пройдёт спокойнее."}</p>
+        <div className="flex flex-col gap-2">
+          <ButtonLink size="lg" to={`/talent/rehearse?vacancy=${v.id}`}>{interview ? "Открыть репетицию" : "Отрепетировать интервью"}</ButtonLink>
+          <Button size="lg" variant="ghost" onClick={() => { act("candidate", v.id, "cand-learner", "undo"); onClose(); }}>Отозвать отклик</Button>
+        </div>
       </div>
     </Modal>
   );
@@ -152,19 +205,21 @@ export function useApply(onSent: (c: VacancyCard, r: { appId: string; matched: b
   const [card, setCard] = useState<VacancyCard | null>(null);
   // Закрытая вакансия сначала просит доступ к справкам, и только потом открывает отклик.
   const [passed, setPassed] = useState(false);
+  const [sent, setSent] = useState<VacancyCard | null>(null);
   const open = (c: VacancyCard) => {
     setPassed(!missingDocs(c.vacancy, useDocs.getState().granted).length);
     setCard(c);
   };
-  const dialog = card && (!passed ? (
+  const dialog = sent ? <SentDialog card={sent} onClose={() => setSent(null)} /> : card && (!passed ? (
     <LockDialog key={card.vacancy.id} vacancy={card.vacancy} company={card.employer.name} onClose={() => setCard(null)} onGranted={() => setPassed(true)} />
   ) : (
     <ApplyDialog
       key={card.vacancy.id}
       card={card}
       onClose={() => setCard(null)}
-      onSend={(note, named, portrait) => {
-        const r = applyTo(card.vacancy.id, note, named, portrait, card.vacancy.requires);
+      onSend={(note, named, portrait, prep) => {
+        const r = applyTo(card.vacancy.id, note, named, portrait, card.vacancy.requires, prep);
+        if (!r.matched) setSent(card);
         setCard(null);
         onSent(card, r);
       }}

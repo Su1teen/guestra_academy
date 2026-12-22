@@ -11,7 +11,6 @@ import {
   Printer,
   Share2,
   TrendUp,
-  Trophy,
   type AppIcon,
 } from "@/ui/icons";
 
@@ -29,10 +28,8 @@ import { CareerPath } from "./SkillsExtras";
 import { CompetencyHexagon } from "./CompetencyHexagon";
 import { TalentProfileTab } from "./TalentProfileTab";
 import { ActivityCard } from "./ActivityCard";
-import { useSnapshot } from "@/features/progress/progressData";
-import { levelOf } from "@/engine/progress";
-import { plural } from "@/engine/rhythm";
 import { ProfileHero } from "./ProfileHero";
+import { HotelBanner } from "@/features/progress/HotelCards";
 import { CoachMemory } from "../guide/CoachMemory";
 import { Materials } from "./Materials";
 import { ProfileEditor, ResumeView } from "./ProfileEditorAndCv";
@@ -167,6 +164,7 @@ export function SkillsPage() {
     return (
       <div className="animate-in">
         <ProfileHero certificates={passedAttempts.length} />
+        <HotelBanner className="mt-6" />
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-3">
             <CompetencyHexagon axes={axes} title="Твои навыки" subtitle="Экзамены и практика против цели роли" planText={planText} />
@@ -174,7 +172,6 @@ export function SkillsPage() {
           </div>
           <nav aria-label="Разделы профиля">
             <ul className="flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card">
-              <ProgressDoor />
               <Door to="/skills/skills" icon={TrendUp} title="Навыки" sub={`подтверждено ${cov.confirmed} из ${cov.total}`} />
               <Door to="/skills/materials" icon={FileText} title="Материалы" sub="резюме, сертификаты, портфолио" />
               <Door
@@ -415,12 +412,6 @@ export function SkillsPage() {
 }
 
 /** «Мой прогресс»: level, XP and the week streak, in one line. */
-function ProgressDoor() {
-  const snap = useSnapshot();
-  const n = snap.streak.current;
-  return <Door to="/progress" icon={Trophy} title="Мой прогресс" sub={`уровень ${levelOf(snap.xp.total).n} · серия ${n} ${plural(n, ["неделя", "недели", "недель"])}`} />;
-}
-
 function Door({ to, icon: Icon, title, sub }: { to: string; icon: AppIcon; title: string; sub: string }) {
   return (
     <li className="border-b border-line last:border-b-0">

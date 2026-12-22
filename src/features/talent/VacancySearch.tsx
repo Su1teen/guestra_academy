@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
-import { profOfVacancy } from "@/engine/jobMatch";
+import { jobMatches, profOfVacancy } from "@/engine/jobMatch";
 import { missingDocs } from "@/engine/documents";
 import { EMPLOYMENT_LABEL, fmtSalary, type VacancyCard } from "@/engine/talent";
-import { filterCount, filterLabel, filterQuery, filterVacancies, NO_FILTERS, parseVacancySearch, readFilters, SEARCH_DEPARTMENTS, searchVacancies, sortVacancies, type SortKey, type VacancyFilters } from "@/engine/vacancySearch";
-import { roleById } from "@/data/paths";
+import { filterCount, filterLabel, filterQuery, filterVacancies, NO_FILTERS, parseVacancySearch, readFilters, SEARCH_DEPARTMENTS, sortVacancies, type SortKey, type VacancyFilters } from "@/engine/vacancySearch";
+import { profById } from "@/data/discovery";
 import { useDiscovery } from "@/features/discover/discoveryStore";
 import { LockBadge, useMissing } from "@/features/documents/DocsGate";
 import { useDocs } from "@/features/documents/docsStore";
 import { usePath } from "@/features/path/pathStore";
-import { CoachMemory } from "../guide/CoachMemory";
+import { useCv } from "@/features/cv/cvStore";
 import { Drawer } from "@/ui/dialog";
 import { Button, EmptyState, cx } from "@/ui/primitives";
 import { plural } from "@/ui/format";
@@ -74,18 +74,12 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
   const key = filterQuery(f);
   const isSaved = saved.includes(key);
 
-  // Подсказки — только то, что правда находит вакансии.
-  const role = active[0] ? roleById[active[0]]?.title.split(" и ")[0] : undefined;
-  const examples = [...new Set([role, "Ресепшн", "Стажировка", "Работа с жильём", "Без опыта", "Работа в Астане"].filter((x): x is string => !!x))].filter((x) => searchVacancies(open, parseVacancySearch(x)).length > 0).slice(0, 4);
-
   const cityList = <Pick label="Город" value={f.city} all="Все города" options={cities.map((c) => ({ v: c, label: c }))} onChange={(city) => patch({ city })} />;
   const deptList = <Pick label="Направление" value={f.dept} all="Все направления" options={SEARCH_DEPARTMENTS.map((d) => ({ v: d.id, label: d.label }))} onChange={(dept) => patch({ dept })} />;
   const typeList = <Pick label="Занятость" value={f.type} all="Любая" options={TYPES.map((t) => ({ v: t, label: EMPLOYMENT_LABEL[t] }))} onChange={(type) => patch({ type: type as VacancyFilters["type"] })} />;
   const payList = <Pick label="Зарплата" value={f.pay ? String(f.pay) : ""} all="Любая" options={PAY.map((x) => ({ v: String(x), label: payText(x) }))} onChange={(x) => patch({ pay: Number(x) || 0 })} />;
   const flags: [keyof VacancyFilters & ("open" | "housing" | "train" | "fit"), string][] = [["open", "Открыты мне"], ["housing", "С проживанием"], ["train", "Обучают"], ["fit", "Мои условия"]];
-  const toggles = (from: number, to?: number) => flags.slice(from, to).map(([k, t]) => (
-    <button key={k} type="button" aria-pressed={f[k]} onClick={() => patch({ [k]: !f[k] })} className={pill(f[k])}>{t}</button>
-  ));
+  const rest = [f.type, f.pay, f.housing, f.train, f.fit].filter(Boolean).length;
 
   return (
     <div>
@@ -98,28 +92,21 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
         </form>
 
         <div role="group" aria-label="Фильтры" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-          <button type="button" aria-label={n ? `Фильтры, выбрано ${n}` : "Фильтры"} aria-haspopup="dialog" onClick={() => setSheet(true)} className={cx(pill(n > 0), "lg:hidden")}>
-            <SlidersHorizontal className="size-4.5" aria-hidden /> Фильтры {n > 0 && <span className="tabular-nums">{n}</span>}
-          </button>
           {wide && (
             <>
               <Drop title="Город" value={f.city}>{cityList}</Drop>
               <Drop title="Направление" value={SEARCH_DEPARTMENTS.find((d) => d.id === f.dept)?.label}>{deptList}</Drop>
-              <Drop title="Занятость" value={f.type && EMPLOYMENT_LABEL[f.type]}>{typeList}</Drop>
-              <Drop title="Зарплата" value={f.pay ? payText(f.pay) : ""}>{payList}</Drop>
             </>
           )}
-          {toggles(0, wide ? undefined : 3)}
+          <button type="button" aria-label={(wide ? rest : n) ? `Фильтры, выбрано ${wide ? rest : n}` : "Фильтры"} aria-haspopup="dialog" onClick={() => setSheet(true)} className={pill((wide ? rest : n) > 0)}>
+            <SlidersHorizontal className="size-4.5" aria-hidden /> Фильтры {(wide ? rest : n) > 0 && <span className="tabular-nums">{wide ? rest : n}</span>}
+          </button>
+          <button type="button" aria-pressed={f.open} onClick={() => patch({ open: !f.open })} className={pill(f.open)}>Открыты мне</button>
           {wide && n > 0 && <button type="button" onClick={() => go({ ...NO_FILTERS, q: f.q })} className="min-h-11 rounded-full px-3 text-[14.5px] font-semibold text-ink-muted hover:text-ink">Убрать фильтры</button>}
         </div>
 
         {f.q.trim() && query.labels.length > 0 && (
           <p className="mt-2 text-[14px] text-ink-muted">Учитываю: <span className="font-semibold text-ink">{query.labels.join(", ").toLowerCase()}</span></p>
-        )}
-        {!filtering && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px]" aria-label="Попробуй поискать">
-            {examples.map((x) => <button key={x} type="button" onClick={() => setQuery(x)} className="min-h-10 font-semibold text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{x}</button>)}
-          </div>
         )}
         {saved.length > 0 && (
           <ul aria-label="Сохранённые поиски" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0">
@@ -164,7 +151,7 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
         )}
       </section>
 
-      <Drawer open={sheet} onOpenChange={setSheet} title="Фильтры" side="bottom">
+      <Drawer open={sheet} onOpenChange={setSheet} title="Фильтры" side={wide ? "right" : "bottom"}>
         <div className="sticky top-0 z-10 flex items-center justify-between bg-surface px-5 pt-4 pb-2">
           <h2 className="font-display text-[22px] font-bold tracking-tight">Фильтры</h2>
           <button type="button" onClick={() => setSheet(false)} aria-label="Закрыть" className="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-surface-muted"><X className="size-5" /></button>
@@ -215,19 +202,21 @@ function Drop({ title, value, children }: { title: string; value?: string; child
   );
 }
 
+/** До поиска: одна самая подходящая вакансия и ряд по выбранным направлениям. */
 function Showcase({ open }: { open: VacancyCard[] }) {
-  const granted = useDocs((s) => s.granted);
-  const fresh = [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt));
-  const best = [...open]
-    .filter((c) => (c.state === "none" || c.state === "incoming") && !missingDocs(c.vacancy, granted).length)
-    .sort((a, b) => b.cond.met / b.cond.total - a.cond.met / a.cond.total || b.vacancy.salaryMax - a.vacancy.salaryMax)[0];
+  const d = useDiscovery();
+  const cv = useCv((s) => s.cv);
+  const paths = usePath((s) => s.active);
+  const ms = useMemo(() => jobMatches(open, { d, cv, paths }), [open, d, cv, paths]);
+  const best = ms.find((m) => m.strength !== "look");
+  const fresh = [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt))[0];
+  const mine = ms.filter((m) => d.directions.includes(m.prof) && m !== best).map((m) => m.card).slice(0, 8);
+  const title = d.directions.length === 1 ? profById[d.directions[0]].title : "Твои направления";
   return (
     <>
-      <CoachMemory context="jobs" className="mb-5" />
-      {best && <Featured c={best} />}
-      <Row title="Новые вакансии" cards={fresh.slice(0, 8)} />
+      {best ? <Featured c={best.card} why={best.reasons[0]?.text.replace(/^./, (x) => x.toLowerCase())} /> : fresh && <Featured c={fresh} />}
+      <Row title={title} cards={mine} />
       <Row title="Начать без опыта" cards={open.filter((c) => c.vacancy.trains && c.vacancy.employment !== "full")} />
-      <Row title="С проживанием" cards={open.filter((c) => c.vacancy.perks.includes("housing"))} />
     </>
   );
 }

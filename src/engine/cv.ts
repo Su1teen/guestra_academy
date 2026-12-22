@@ -17,6 +17,10 @@ export interface Cv {
   experience: CvExp[];
   skills: string[];
   languages: string[];
+  /** Дата рождения, ГГГГ-ММ-ДД. Видна только самому человеку: в профиль и отклики не переходит. */
+  birth?: string;
+  /** Желаемая должность словами из файла. */
+  wish?: string;
 }
 export const emptyCv = (name = "", city = ""): Cv => ({ fullName: name, city, phone: "", email: "", bio: "", education: [], experience: [], skills: [], languages: [] });
 
@@ -50,24 +54,56 @@ const LANG_RE: [string, RegExp][] = [
 ];
 export const findSkills = (text: string) => CV_SKILLS.filter((s) => s.re.test(text)).map((s) => s.label);
 
-type Section = "bio" | "edu" | "exp" | "skills" | "langs" | "other";
+type Section = "bio" | "edu" | "exp" | "skills" | "langs" | "wish" | "other";
 const HEADS: [RegExp, Section][] = [
   [/^(о себе|обо мне|профиль|about( me)?|summary|profile)$/i, "bio"],
-  [/^(образование|учёба|учеба|education)$/i, "edu"],
-  [/^(опыт|опыт работы|практика|work experience|experience|employment)$/i, "exp"],
-  [/^(навыки|ключевые навыки|профессиональные навыки|skills|key skills)$/i, "skills"],
-  [/^(языки|знание языков|languages)$/i, "langs"],
-  [/^(контакты|интересы|хобби|сертификаты|дополнительно|достижения|проекты|рекомендации|contacts|interests|certificates|projects|references)$/i, "other"],
+  [/^(образование|высшее образование|среднее специальное образование|учёба|учеба|education)$/i, "edu"],
+  [/^(желаемая должность( и зарплата)?|цель|objective|desired position)$/i, "wish"],
+  [/^(опыт|опыт работы|трудовой опыт|практика|work experience|experience|employment)$/i, "exp"],
+  [/^(навыки|мои навыки|ключевые компетенции|ключевые навыки|профессиональные навыки|skills|key skills)$/i, "skills"],
+  [/^(языки|владение языками|знание языков|languages)$/i, "langs"],
+  [/^(контакты|контактная информация|личные данные|личная информация|повышение квалификации, курсы|дополнительная информация|интересы|хобби|сертификаты|дополнительно|достижения|проекты|рекомендации|contacts|interests|certificates|projects|references)$/i, "other"],
 ];
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]*\w/;
-const PHONE = /(?:\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/;
+const PHONE = /(?:\+\s?7|\b[78])[\s().-]*\d{3}[\s().-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)/;
+const MONTHS = ["январ", "феврал", "март", "апрел", "ма[йя]", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
+const MONTH_RE = MONTHS.map((m) => new RegExp(`^${m}`, "i"));
+const iso = (y: number, m: number, d: number) => {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return y > 1930 && y < 2020 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : undefined;
+};
+/** Дату берём только рядом со словами о рождении: в резюме много других дат. */
+export function findBirth(raw: string): string | undefined {
+  const near = raw.match(/(?:дата рождения|родил(?:ась|ся|\(ась\)|\(ся\))?|туған күні|date of birth|birth ?date|\bdob\b|born)[\s:.,—–-]*([^\n]{4,40}|\n[^\n]{4,40})/i)?.[1];
+  if (!near) return undefined;
+  const n = near.match(/(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d{2})/);
+  if (n) return iso(+n[3], +n[2], +n[1]);
+  const y = near.match(/((?:19|20)\d{2})-(\d{2})-(\d{2})/);
+  if (y) return iso(+y[1], +y[2], +y[3]);
+  const w = near.match(/(\d{1,2})\s+([а-яё]+)\.?\s+((?:19|20)\d{2})/i);
+  const m = w ? MONTH_RE.findIndex((re) => re.test(w[2])) : -1;
+  return w && m >= 0 ? iso(+w[3], m + 1, +w[1]) : undefined;
+}
+export const ageOf = (birth: string, now = new Date()) => {
+  const [y, m, d] = birth.split("-").map(Number);
+  return now.getFullYear() - y - (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d) ? 1 : 0);
+};
+/** «СЕРИКОВА ДАНА ЕРЛАНОВНА» → «Дана Серикова»: дальше по приложению человека зовут по имени. */
+function tidyName(raw: string) {
+  const w = strip(raw).split(/\s+/).map((x) => (x.length > 1 && x === x.toUpperCase() ? x[0] + x.slice(1).toLowerCase() : x));
+  const patronymic = (x = "") => /(вич|вна|улы|ұлы|кызы|қызы)$/i.test(x);
+  if (w.length === 3 && patronymic(w[2])) return `${w[1]} ${w[0]}`;
+  if (w.length === 3 && patronymic(w[1])) return `${w[0]} ${w[2]}`;
+  return w.join(" ");
+}
+const DURATION = /^\d+\s*(год|года|лет|месяц|мес)[а-я]*\.?(\s+\d+\s*(месяц|мес)[а-я]*\.?)?$/i;
 const CITY = /Астана|Алматы|Шымкент|Актау|Бурабай|Караганда|Актобе|Туркестан|Атырау|Павлодар|Костанай|Astana|Almaty|Shymkent/;
 const CITY_RU: Record<string, string> = { Astana: "Астана", Almaty: "Алматы", Shymkent: "Шымкент" };
 const YEARS = /(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}\s*(?:[—–-]\s*(?:(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}|настоящее время|сейчас|н\.\s?в\.|по н\.\s?в\.|present|now))?/i;
 const SCHOOL = /универс|институт|колледж|академи|школ|лицей|гимнази|university|college|institute|school|\bAITU\b/i;
 const strip = (s: string) => s.replace(/^[\s,;:|·•—–-]+|[\s,;:|·•—–-]+$/g, "");
 const isBullet = (l: string) => /^\s*[•·▪*–—-]\s+/.test(l);
-const parts = (l: string) => l.split(/\s+[—–|·-]\s+|,\s+/).map(strip).filter(Boolean);
+const parts = (l: string) => l.split(/\s+[—–|·-]\s+|,\s+|\s{3,}/).map(strip).filter(Boolean);
 
 export function parseCv(raw: string): Cv {
   const cv = emptyCv();
@@ -75,11 +111,16 @@ export function parseCv(raw: string): Cv {
   if (!lines.length) return cv;
   cv.email = raw.match(EMAIL)?.[0] ?? "";
   cv.phone = raw.match(PHONE)?.[0].trim() ?? "";
+  cv.birth = findBirth(raw);
 
-  const by: Record<Section | "head", string[]> = { head: [], bio: [], edu: [], exp: [], skills: [], langs: [], other: [] };
+  const by: Record<Section | "head", string[]> = { head: [], bio: [], edu: [], exp: [], skills: [], langs: [], wish: [], other: [] };
+  let labelled = "";
   let at: Section | "head" = "head";
   for (const l of lines) {
-    const bare = l.replace(/[:.]+$/, "").trim();
+    const own = l.match(/^(?:фио|ф\.и\.о\.|имя(?: и фамилия)?|name|full name)\s*[:—–-]\s*(.+)$/i);
+    if (own) { labelled ||= own[1].split(/\s{3,}/)[0]; continue; }
+    // «Опыт работы — 1 год 2 месяца»: срок у заголовка его не меняет.
+    const bare = l.replace(/[:.]+$/, "").replace(/\s*[—–-]\s*\d+\s*(год|года|лет|месяц).*$/i, "").trim();
     const h = HEADS.find(([re]) => re.test(bare));
     if (h) { at = h[1]; continue; }
     const inline = l.match(/^([^:]{3,28}):\s*(.+)$/);
@@ -88,8 +129,10 @@ export function parseCv(raw: string): Cv {
     by[at].push(l);
   }
 
-  const name = by.head.find((l) => /^[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+(?:\s+[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+){1,2}$/u.test(l) && !/резюме|curriculum/i.test(l));
-  cv.fullName = name ?? "";
+  const plain = /^[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+(?:\s+[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+){1,2}$/u;
+  const name = labelled || by.head.map((l) => l.split(/\s{3,}/)[0]).find((l) => plain.test(l) && !/резюме|curriculum|resume/i.test(l) && !CITY.test(l) && !roleOfTitle(l));
+  cv.fullName = name ? tidyName(name) : "";
+  cv.wish = strip((by.wish.find((l) => !/\d{2}/.test(l)) ?? by.head.map((l) => l.match(/^(?:должность|позиция|желаемая должность|position)\s*:\s*(.+)$/i)?.[1]).find(Boolean) ?? by.head.find((l) => l !== name && l.length < 60 && !!roleOfTitle(l)) ?? "").split(/\s{3,}/)[0]) || undefined;
   const city = (by.head.join(" ").match(CITY) ?? raw.match(CITY))?.[0] ?? "";
   cv.city = CITY_RU[city] ?? city;
   cv.bio = by.bio.join(" ");
@@ -110,7 +153,18 @@ export function parseCv(raw: string): Cv {
 
   // Опыт: строка с годами начинает новую запись; должность может стоять строкой выше.
   let pending = "";
-  for (const [i, l] of by.exp.entries()) {
+  // «Июнь 2025 —» и «сентябрь 2025» на двух строках — одна дата; срок «4 месяца» и адрес сайта пропускаем.
+  const exp: string[] = [];
+  for (const l of by.exp) {
+    if (DURATION.test(l) || /^(www\.|https?:)/i.test(l)) continue;
+    const prev = exp[exp.length - 1];
+    if (prev && /(?:19|20)\d{2}\s*[—–-]$/.test(prev)) exp[exp.length - 1] = `${prev} ${l}`;
+    else exp.push(l);
+  }
+  const bareDate = (l: string) => YEARS.test(l) && strip(l.replace(YEARS, "")).length < 3;
+  // Как в hh.kz: сначала даты, под ними компания, потом должность.
+  const dateFirst = !!exp[0] && bareDate(exp[0]);
+  for (const [i, l] of exp.entries()) {
     const last = cv.experience[cv.experience.length - 1];
     const y = l.match(YEARS)?.[0];
     if (y && !isBullet(l)) {
@@ -122,13 +176,26 @@ export function parseCv(raw: string): Cv {
     }
     const text = strip(l);
     // Строка прямо перед датами — это заголовок места; PDF и Word теряют маркеры списка, поэтому по виду строки не гадаем.
-    const next = by.exp[i + 1];
-    if (!isBullet(l) && text.length < 90 && next && !isBullet(next) && YEARS.test(next) && strip(next.replace(YEARS, "")).length < 3) pending = pending ? `${pending} — ${text}` : text;
+    const next = exp[i + 1];
+    if (dateFirst && last && !isBullet(l) && !last.highlights && (!last.company || !last.role)) {
+      if (last.company && (text.match(CITY)?.[0] === text || /^[\p{L}-]+,\s*www/iu.test(text))) continue;
+      if (!last.company) last.company = text;
+      else last.role = text;
+      continue;
+    }
+    if (!dateFirst && !isBullet(l) && text.length < 90 && next && !isBullet(next) && bareDate(next)) pending = pending ? `${pending} — ${text}` : text;
     else if (last && !last.company && !isBullet(l) && !last.highlights && text.length < 70) last.company = text;
     else if (last) last.highlights = last.highlights ? `${last.highlights}${/^[а-яёa-z]/.test(text) || /[.!?;,:]$/.test(last.highlights) ? "" : "."} ${text}` : text;
   }
 
-  const listed = by.skills.flatMap((l) => l.split(/[,;•·|]/)).map((x) => strip(x)).filter((x) => x.length > 1 && x.length < 40);
+  // Длинный список в PDF переносится посреди навыка: «Работа с» + «жалобами».
+  const skillLines = by.skills.reduce<string[]>((out, l) => {
+    const prev = out[out.length - 1];
+    if (prev && /[,;]/.test(prev) && !/[,;]$/.test(prev) && /^[а-яёa-z]/.test(l)) out[out.length - 1] = `${prev} ${l}`;
+    else out.push(l);
+    return out;
+  }, []);
+  const listed = skillLines.flatMap((l) => l.split(/[,;•·|]/)).map((x) => strip(x)).filter((x) => x.length > 1 && x.length < 40);
   const known = findSkills([...by.skills, ...by.exp].join(" "));
   cv.skills = [...new Set([...listed, ...known])].slice(0, 14);
 

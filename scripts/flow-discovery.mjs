@@ -176,7 +176,7 @@ async function fresh(tag, opts, motion) {
   await over("cv skills");
   await click(p.getByRole("button", { name: "Дальше", exact: true }));
   must(await seen(p.getByText(/что усилит резюме/)), `${tag}: Coach says what to improve`);
-  must((await p.getByLabel("О себе").inputValue()).includes("Astana IT University"), `${tag}: «о себе» drafted from the answers`);
+  must((await p.getByRole("region", { name: "О себе" }).innerText()).includes("Astana IT University"), `${tag}: «о себе» drafted from the answers`);
   await shot("16c-cv-review", true);
   await over("cv review");
   await toMatches(tag, p, click, shot, over);
@@ -234,7 +234,7 @@ async function toMatches(tag, p, click, shot, over) {
   await p.waitForTimeout(500);
   await shot("17-matches", true);
   await over("matches");
-  const title = await first.locator("a span.font-display").innerText();
+  const title = await first.locator("a span.font-display").first().innerText();
   await click(first.getByRole("button", { name: "Откликнуться" }));
   const dlg = p.getByRole("dialog");
   must((await dlg.getByLabel("Пара слов от тебя").inputValue()).includes(title), `${tag}: letter drafted for this vacancy`);
@@ -275,9 +275,9 @@ async function returning(tag, opts) {
   must(await seen(p.getByRole("alert")), `${tag}: a wrong file is explained`);
   await input.setInputFiles(`docs/samples/cv-aliya-aitu.${file}`);
   must(await seen(p.getByText(/Всё на месте/), 15000), `${tag}: ${file} is read, nothing missing`);
-  must((await p.getByLabel("Имя и фамилия").inputValue()) === "Алия Муратова", `${tag}: name from ${file}`);
-  must((await p.getByLabel("Где", { exact: true }).nth(2).inputValue()) === "Astana IT University (AITU)", `${tag}: university from ${file}`);
-  must((await p.getByLabel("Кем").count()) === 2 && (await p.getByLabel("Кем").nth(1).inputValue()) === "Администратор ресепшн", `${tag}: two jobs from ${file}, duties are not titles`);
+  must((await p.getByRole("region", { name: "Кто ты" }).innerText()).includes("Алия Муратова"), `${tag}: name from ${file}`);
+  must((await p.getByRole("region", { name: "Учёба" }).innerText()).includes("Astana IT University (AITU)"), `${tag}: university from ${file}`);
+  must((await p.getByRole("region", { name: "Опыт", exact: true }).getByRole("listitem").count()) === 2 && (await p.getByRole("region", { name: "Опыт", exact: true }).getByRole("listitem").nth(1).innerText()).startsWith("Администратор ресепшн"), `${tag}: two jobs from ${file}, duties are not titles`);
   await shot("16c-cv-review", true);
   await over("cv review");
   await toMatches(tag, p, click, shot, over);

@@ -40,7 +40,7 @@ await go("/learning"); await shot("learning");
 
 // Candidate discovery (Phase 7: the deck lives on «Для тебя»): offer first → interest → match → chat
 await go("/talent"); t = await text();
-must(t.includes("Вы «Мята»"), "privacy status is visible on top of Search");
+must(t.includes("Имя скрыто"), "privacy status is visible on top of Search");
 await go("/"); await shot("seeker-discover");
 t = await text();
 must(t.includes("уже заинтересованы в тебе") && t.includes("Подходят твои условия"), "first card is the offer with explainable reasons");

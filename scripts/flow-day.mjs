@@ -1,10 +1,10 @@
-// «Один день на ресепшне»: the whole trial shift, once with mistakes and once perfectly, sources, resume after reload, finish.
-// Usage: node scripts/flow-day.mjs   (dev server on :5173; screenshots in qa-shots/p21)
+// «Один день во фронт-офисе»: the whole trial shift, once with mistakes and once perfectly, sources, resume after reload, finish.
+// Usage: node scripts/flow-day.mjs   (dev server on :5173; screenshots in qa-shots/p22)
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const B = process.env.BASE ?? "http://localhost:5173";
-const out = "qa-shots/p21";
+const out = "qa-shots/p22";
 mkdirSync(out, { recursive: true });
 const br = await chromium.launch();
 const errors = [], bad = [];
@@ -31,53 +31,74 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   const scene = async (cta, name) => { await btn(cta).filter({ visible: true }).waitFor(); await shot(name); await click(btn(cta).filter({ visible: true })); };
   const verdict = async (ok, name) => { await p.getByRole("status").getByText(ok ? "Верно" : "Почти", { exact: true }).waitFor(); await shot(name); await click(p.getByRole("status").getByRole("button", { name: "Дальше" })); };
 
+  const read = async (n, name) => {
+    for (let i = 1; i <= n; i++) {
+      await p.getByRole("img", { name: `Страница ${i} из ${n}` }).waitFor();
+      await shot(`${name}-${i}`);
+      await click(btn(i === n ? "Понятно" : "Дальше"));
+    }
+  };
+  // Ролик не грузится, пока не нажали: до этого YouTube не получает ни одного запроса.
+  const video = async (name, play) => {
+    await p.getByRole("heading", { name: "О чём ролик" }).waitFor();
+    must((await p.locator("iframe").count()) === 0, `${tag} ${name}: ролик не грузится сам`);
+    await shot(name);
+    if (play) { await click(p.getByRole("button", { name: /^Смотреть ролик/ })); must((await p.locator("iframe").getAttribute("src")).includes("youtube-nocookie.com/embed/"), `${tag} ${name}: плеер открылся`); }
+    await click(btn("Дальше"));
+  };
+  const has = async (t) => { await p.getByText(t, { exact: false }).first().waitFor(); checks++; };
+
   await scene("Начать смену", "start");
-  for (const a of ["Да, номер же готов", "Время завтрака", "Поздние расходы"]) { if (a.startsWith("Да")) { await btn(a).waitFor(); await shot("guess"); } await click(btn(a)); }
-  await scene("К стойке", "out");
-  // swipe: keyboard on desktop, buttons on touch
-  for (const yes of [true, false, wrong]) {
-    await btn(yes ? "Экспресс" : "К стойке").waitFor();
-    if (yes && !wrong) await shot("swipe");
-    if (touch) await click(btn(yes ? "Экспресс" : "К стойке")); else await p.keyboard.press(yes ? "ArrowRight" : "ArrowLeft");
-    const nx = p.getByRole("button", { name: /^(Следующий гость|Готово)$/ });
-    await nx.waitFor(); await click(nx);
-  }
-  await verdict(!wrong, "swipe-done");
-  await p.getByRole("heading", { name: "Что спросишь до оплаты?" }).waitFor(); await shot("bill");
-  await click(p.getByRole("button", { name: wrong ? /Ничего, гость/ : /мини-бара/ }));
-  await verdict(!wrong, "bill-done");
-  const order = async (items) => { for (const x of items) await click(p.getByRole("group", { name: "Что дальше?" }).getByRole("button", { name: x })); };
-  await p.getByRole("heading", { name: "Собери выезд по порядку" }).waitFor(); await shot("order");
-  const o1 = ["Принять ключ, сказать горничным", "Проверить счёт с гостем", "Принять оплату, дать чек", "Вернуть депозит", "Попрощаться по имени"];
-  await order(wrong ? [o1[0], o1[2], o1[1], o1[3], o1[4]] : o1);
-  await verdict(!wrong, "order-done");
-  await p.getByRole("heading", { name: "Хороший выезд — 5 минут" }).waitFor(); await shot("theory");
-  // источник открывается и закрывается с клавиатуры
-  await click(p.getByRole("button", { name: /FO-13/ }));
-  await p.getByRole("dialog").getByText("Стандарт FO-13, версия 1.0", { exact: false }).waitFor(); await shot("source");
-  await p.keyboard.press("Escape"); must((await p.getByRole("dialog").count()) === 0, `${tag} источник закрылся по Esc`);
-  await click(btn("Дальше"));
+  await read(3, "fo"); await video("v-start");
+  await btn("Погоду и такси").waitFor(); await shot("guess"); await click(btn(wrong ? "Погоду и такси" : "Поздние расходы"));
+  await read(4, "out");
+
+  // выезд
+  await p.getByRole("heading", { name: "Оформи выезд" }).waitFor(); await shot("pms-out-0");
+  if (wrong) { await click(p.getByRole("button", { name: /^308/ })); await has("Имя то же, а номер другой"); await shot("pms-out-miss"); }
+  await click(p.getByRole("button", { name: /^208/ }));
+  must(await btn("Открыть счёт").isDisabled(), `${tag} без ключа и горничных счёт закрыт`);
+  await click(btn("Отключить ключ")); await click(btn("Написать горничным")); await shot("pms-out-1"); await click(btn("Открыть счёт"));
+  if (wrong) { await click(p.getByRole("button", { name: /^308/ })); await has("Это расход из 308"); }
+  await click(p.getByRole("button", { name: /^208.*Завтрак/ })); await has("95 500"); await shot("pms-out-2");
+  await click(btn("Гость согласен со счётом"));
+  await click(btn("Чек")); await click(btn("Счёт-фактура для компании")); await shot("pms-out-3"); await click(btn("Провести оплату картой"));
+  if (wrong) { await click(p.getByRole("radio", { name: "Выехал" })); await has("Сначала депозит"); }
+  await click(p.getByRole("button", { name: /Вернуть депозит/ })); await click(p.getByRole("radio", { name: "Выехал" }));
+  await verdict(!wrong, "pms-out-done");
+
   // место сохраняется после перезагрузки
-  await btn("Встретить").filter({ visible: true }).waitFor(); await p.reload();
-  await scene("Встретить", "ask");
-  const slide = async (v) => { await p.getByRole("slider").fill(String(v)); await click(p.getByRole("button", { name: /^Предложить/ })); };
-  await p.getByRole("slider").waitFor(); await shot("hours"); await slide(wrong ? 9 : 12); await verdict(!wrong, "hours-done");
-  await click(p.getByRole("button", { name: /Узнаю у горничных/ })); await verdict(true, "wait");
-  await p.getByRole("heading", { name: "Поставь самое позднее время" }).waitFor(); await slide(wrong ? 17 : 16); await verdict(!wrong, "late");
-  await click(p.getByRole("button", { name: /предложить лобби/ })); await verdict(true, "busy");
-  await click(btn("Дальше"));
-  await scene("Заселять", "in");
-  await order(["Поздороваться, узнать имя", "Найти бронь, сверить документ", "Проверить контакты, взять оплату", "Назначить номер, записать ключ", "Рассказать главное, отдать ключ", "Поставить «Проживает» в системе"]);
-  await verdict(true, "in-order");
-  await p.getByRole("heading", { name: /Одна фраза/ }).waitFor(); await shot("spot");
-  await click(p.getByRole("button", { name: wrong ? /Завтрак с семи/ : /412/ })); await verdict(!wrong, "spot-done");
-  for (const x of ["Где и когда завтрак", "Пароль от Wi-Fi", "Время выезда", wrong ? "Кто жил здесь раньше" : "Как найти лифт"]) await click(btn(x));
-  await shot("pick"); await click(btn("Проверить")); await verdict(!wrong, "pick-done");
-  await click(btn("Дальше"));
-  await scene("Проверить себя", "end");
-  const good = { "13:30": "Ничего или по карте гостя", "вслух": "Номер комнаты", "полчаса": "Подойти и сказать, как идут дела", "торопится": "Поздние расходы", "экспресс-выезд": "Согласие, почта и привязанная карта", "9:30": "Нет, доплатит 30% от ночи" };
+  await btn("К стойке").filter({ visible: true }).waitFor(); await p.reload();
+  await scene("К стойке", "in");
+  await click(btn("Номер комнаты"));
+  await read(4, "in"); await video("v-care"); await video("v-pms", w === 1024);
+
+  // заезд
+  await p.getByRole("heading", { name: "Засели гостью" }).waitFor(); await shot("pms-in-0");
+  if (wrong) { await click(p.getByRole("button", { name: /^Ким Аслан/ })); await has("Однофамильцев"); }
+  await click(p.getByRole("button", { name: /^Ким Алина/ }));
+  await click(btn("Спросить почту")); await shot("pms-in-1"); await click(btn("Данные верны"));
+  for (let i = 0; i < 4; i++) await click(btn("Больше"));
+  await shot("pms-in-2"); await click(btn("Заблокировать на карте"));
+  await p.getByRole("group", { name: "Карта номеров" }).waitFor(); await shot("pms-in-3");
+  await click(p.getByRole("button", { name: /^512/ })); await shot("pms-in-4");
+  await click(btn("Записать ключ"));
+  await click(p.getByRole("radio", { name: "Проживает" })); await verdict(true, "pms-in-done");
+
+  await read(2, "time");
+  await p.getByRole("slider").waitFor(); await shot("hours");
+  await p.getByRole("slider").fill(String(wrong ? 18 : 16)); await click(p.getByRole("button", { name: /^Предложить/ })); await verdict(!wrong, "hours-done");
+  // источник открывается и закрывается с клавиатуры
+  await btn("Согласиться, а новый гость подождёт").waitFor(); await shot("choice");
+  await click(p.getByRole("button", { name: /предложить лобби/ }));
+  await click(p.getByRole("button", { name: /FO-14/ }));
+  await p.getByRole("dialog").getByText("Стандарт FO-14, версия 1.0", { exact: false }).waitFor(); await shot("source");
+  await p.keyboard.press("Escape"); must((await p.getByRole("dialog").count()) === 0, `${tag} источник закрылся по Esc`);
+  await verdict(true, "busy");
+  await video("v-wow");
+  const good = { "вслух": "Номер комнаты", "полчаса": "Подойти и сказать, как идут дела", "торопится": "Поздние расходы" };
   let missed = false, turns = 0;
-  while (turns++ < 9) {
+  while (turns++ < 6) {
     const h1 = p.getByRole("heading", { level: 1 });
     await h1.waitFor();
     const t = await h1.innerText();
@@ -88,13 +109,16 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
     else { await click(p.getByRole("button", { name: good[key], exact: false }).first()); if (turns === 1) await shot("final"); await click(p.getByRole("status").getByRole("button", { name: "Дальше" })); }
     await p.waitForFunction((x) => document.querySelector("h1")?.textContent !== x, t);
   }
-  must(turns === (wrong ? 8 : 7), `${tag} ошибка вернулась ровно один раз (${turns})`);
+  must(turns === (wrong ? 5 : 4), `${tag} ошибка вернулась ровно один раз (${turns})`);
   await p.getByRole("heading", { name: "Первая смена позади" }).waitFor();
   await shot("finish");
   const dl = await p.locator("main dl").innerText();
-  must(/До смены\s+1 из 3/.test(dl), `${tag} до смены 1 из 3: ${dl}`);
-  must(/в конце\s+3 из 3/.test(dl), `${tag} после 3 из 3`);
-  must(wrong ? /2 из 10|3 из 10/.test(dl) || /раза\s+\d+ из \d+/.test(dl) : /раза\s+(\d+) из \1/.test(dl), `${tag} с первого раза: ${dl}`);
+  must(new RegExp(`До смены\\s+${wrong ? 1 : 2} из 2`).test(dl), `${tag} до смены: ${dl}`);
+  must(/в конце\s+2 из 2/.test(dl), `${tag} после 2 из 2`);
+  must(new RegExp(`раза\\s+${wrong ? 2 : 4} из 4`).test(dl), `${tag} с первого раза: ${dl}`);
+  must(await p.getByRole("img", { name: /горит \d+ ок/ }).isVisible(), `${tag} отель виден`);
+  must((await p.evaluate(() => localStorage.getItem("guestra-rhythm") ?? "")).includes("day-fo"), `${tag} смена засчитана в неделю`);
+  if (shots) { await p.getByRole("heading", { name: "В твоём отеле зажглось окно" }).scrollIntoViewIfNeeded(); await p.waitForTimeout(900); await shot("hotel"); }
   if (wrong) must(await p.getByText("Стоит перечитать: FO-08.").isVisible(), `${tag} что перечитать`);
   await click(btn("Да, моё"));
   const lesson = p.getByRole("button", { name: /Первый урок Академии/ });

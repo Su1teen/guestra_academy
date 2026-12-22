@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Answers } from "@/engine/day";
+import { useRhythm } from "@/features/rhythm/rhythmStore";
 
 export type Feel = "yes" | "maybe" | "no";
 interface DayState {
@@ -27,11 +28,20 @@ export const useDay = create<DayState>()(
       go: (at) => set({ at }),
       answer: (id, ok) => set((s) => (id in s.first ? s : { first: { ...s.first, [id]: ok } })),
       answerFinal: (id, ok) => set((s) => (id in s.final ? s : { final: { ...s.final, [id]: ok } })),
-      finish: () => set({ doneAt: new Date().toISOString() }),
+      finish: () => {
+        set({ doneAt: new Date().toISOString() });
+        // Прожитая смена — настоящее дело: она идёт в неделю.
+        useRhythm.getState().log1("simulation", "day-fo");
+      },
       setFeel: (feel) => set({ feel }),
       // Повтор не отменяет пройденный день: шаг маршрута остаётся закрытым.
       restart: () => set({ at: 0, first: {}, final: {}, feel: undefined }),
     }),
-    { name: "guestra-day", version: 1 },
+    {
+      name: "guestra-day",
+      // v2: другой состав дня. Место и ответы старого дня не подходят, пройденный день остаётся пройденным.
+      version: 2,
+      migrate: (old, v) => (v < 2 ? { at: 0, first: {}, final: {}, doneAt: (old as DayState).doneAt, feel: (old as DayState).feel } : old) as DayState,
+    },
   ),
 );

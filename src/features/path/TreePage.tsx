@@ -115,7 +115,7 @@ function Branch({ sphereName, roles, align, rec, onOpen }: { sphereName: string;
                     {active ? (
                       "Твой путь"
                     ) : paused ? (
-                      paused.notMine ? "Пробовал(а)" : "На паузе"
+                      paused.notMine ? "Уже пробовали" : "На паузе"
                     ) : fit ? (
                       <>
                         <span aria-hidden className="size-2 rounded-full bg-accent" />

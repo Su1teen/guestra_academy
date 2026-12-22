@@ -28,7 +28,7 @@ export function journey(i: JourneyInput): JourneyStep[] {
     { id: "profile", title: "Узнать себя", text: "Четыре коротких раздела", to: `/discover/${i.nextLevel ?? "directions"}`, cta: "Продолжить", done: !i.nextLevel },
     { id: "cv", title: "Резюме", text: "Загрузи своё или собери с Coach", to: "/cv", cta: "К резюме", done: i.cv },
     { id: "docs", title: "Справки", text: "eGov и Enbek, если захочешь", to: "/documents?from=journey", cta: "Посмотреть", optional: true, done: i.docs, skipped: i.dayStarted || i.dayDone },
-    { id: "day", title: "Один день на ресепшне", text: "Попробуй профессию за 10 минут", to: "/day/fo", cta: i.dayStarted ? "Вернуться на смену" : "Начать смену", done: i.dayDone },
+    { id: "day", title: "Один день во фронт-офисе", text: "Попробуй профессию за 15 минут", to: "/day/fo", cta: i.dayStarted ? "Вернуться на смену" : "Начать смену", done: i.dayDone },
     { id: "academy", title: "Академия", text: "Первые уроки и практика", to: "/learning/program/P-GX", cta: "К урокам", done: i.academy },
     { id: "jobs", title: "Вакансии", text: "Отклик с резюме", to: "/talent?tab=match", cta: "Смотреть вакансии", done: i.applied },
   ];

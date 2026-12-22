@@ -51,7 +51,7 @@ export function RecapPage() {
       <div className="fixed inset-0 z-50 grid place-items-center bg-canvas p-6 text-center">
         <div className="flex max-w-[380px] flex-col items-center gap-5">
           <WaterOrb size={120} face mood="sleepy" interactive={false} />
-          <p className="font-display text-[24px] font-bold tracking-tight">Пока нечего показать</p>
+          <h1 className="font-display text-[24px] font-bold tracking-tight">Пока нечего показать</h1>
           <p className="text-[15px] text-ink-muted">Итоги собираются только из твоих дел. Реши пару кейсов, закрой неделю — и здесь будет что вспомнить.</p>
           <button type="button" onClick={() => nav("/progress")} className="h-12 rounded-full bg-brand-900 px-6 text-[15px] font-semibold text-on-brand">
             Понятно
@@ -99,7 +99,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
     case "counts":
       return (
         <div className={wrap}>
-          <Lead>Ты сделал(а):</Lead>
+          <Lead>На твоём счету:</Lead>
           <ul className="flex flex-col gap-3">
             {c.items.map((x, k) => (
               <li key={x.label} className="anim-bubble flex items-baseline gap-4" style={{ animationDelay: `${300 + k * 380}ms` }}>
@@ -157,7 +157,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
     case "quote":
       return (
         <div className={wrap}>
-          <Lead>Ты записал(а) после задания «в жизни»:</Lead>
+          <Lead>Твоя запись после задания «в жизни»:</Lead>
           <blockquote className="anim-rise font-display text-[30px] leading-[1.15] font-bold tracking-tight sm:text-[42px]" style={{ animationDelay: "400ms" }}>
             «{c.text}»
           </blockquote>
@@ -200,7 +200,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
     case "archetype":
       return (
         <div className={wrap}>
-          <Lead>{c.from ? `Начинал(а) как «${c.from}», а в деле —` : "Твой сервис-характер"}</Lead>
+          <Lead>{c.from ? `Сначала «${c.from}», а в деле —` : "Твой сервис-характер"}</Lead>
           <Big>
             {c.name.split("").map((ch, k) => (
               <span key={k} className="anim-letter" style={{ animationDelay: `${400 + k * 55}ms` }}>

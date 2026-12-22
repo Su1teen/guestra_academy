@@ -558,6 +558,15 @@
 .anim-pop { display: inline-block; animation: pop 600ms var(--ease-out) both; }
 @keyframes fill { from { width: 0; } to { width: 100%; } }
 .anim-fill { animation: fill 1100ms var(--ease-out) both; }
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.anim-shake { animation: shake 380ms ease-in-out both; }
+/* Отель человека: окно загорается, этаж надстраивается */
+@keyframes window-on { 0% { fill-opacity: 0; } 40% { fill-opacity: 1; } 55% { fill-opacity: 0.35; } 100% { fill-opacity: 1; } }
+.anim-window { animation: window-on 700ms ease-out both; }
+@keyframes sign-on { 0%, 18%, 24% { opacity: 0.25; } 10%, 21%, 40%, 100% { opacity: 1; } }
+.anim-sign { animation: sign-on 1400ms linear both; }
+@keyframes window-new { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: 0.45; } }
+.anim-window-new { animation: window-new 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .anim-levelup, .anim-pop { animation: none; } .anim-fill { animation: none; width: 100%; } }
 
 /* Телефон увеличивает страницу, когда шрифт поля мельче 16px, и сам назад не возвращает.

@@ -10,7 +10,7 @@ import { Avatar } from "./FriendsPage";
 import { useSocial } from "./socialStore";
 
 /**
- * «А ты бы что ответил(а)?» with a friend, after one's own answer: send the case, then compare.
+ * «Твой ответ?» with a friend, after one's own answer: send the case, then compare.
  * A friend's choice is shown only next to one's own answer, never before it.
  */
 export function AskFriend({ c, mine }: { c: DailyCase; mine: number }) {
@@ -38,7 +38,7 @@ export function AskFriend({ c, mine }: { c: DailyCase; mine: number }) {
               <li key={f.id} className="anim-why flex items-center gap-3 rounded-[18px] bg-surface p-3 shadow-card">
                 <Avatar name={f.name} size={36} />
                 <span className="min-w-0 flex-1 text-[14.5px]">
-                  <span className="font-semibold">{f.name.split(" ")[0]}</span> выбрал(а) вариант {num(ch)}
+                  <span className="font-semibold">{f.name.split(" ")[0]}</span>: вариант {num(ch)}
                   {ch === c.best ? " — лучший" : ""}. {same ? "Как и ты." : `Ты — вариант ${num(mine)}.`}
                 </span>
               </li>

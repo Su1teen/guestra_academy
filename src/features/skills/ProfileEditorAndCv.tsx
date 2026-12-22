@@ -170,7 +170,7 @@ export function ProfileEditor({ onSaved }: { onSaved?: () => void }) {
               onChange={(e) => up({ relocationReady: e.target.checked })}
               className="size-4 accent-[var(--color-brand-900)]"
             />
-            Готов(а) к переезду
+            Переезд возможен
           </label>
         </div>
       </Panel>
