@@ -484,7 +484,7 @@ export const seedVacancies: Vacancy[] = [
     startWhen: "сразу",
     summary: "Ночные заезды, закрытие смены, отчёт по загрузке. Спокойная ночь и надбавка за ночные часы.",
     status: "open",
-    photo: "/assets/photos/stock-night-lobby.webp",
+    photo: "/assets/photos/stock-reception-warm.webp",
   },
   {
     id: "v-109",

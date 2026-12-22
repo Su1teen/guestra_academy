@@ -15,7 +15,7 @@ async function run(W) {
   page.on("pageerror", (e) => bad("page " + e.message));
   const log = page.getByRole("log", { name: "Разговор с Coach" });
   const has = async (t) => { n++; try { await log.getByText(t).last().waitFor({ timeout: 5000 }); } catch { bad("нет: " + t); } };
-  const say = async (t) => { await page.getByLabel("Ответ или вопрос Coach").fill(t); await page.getByLabel("Ответ или вопрос Coach").press("Enter"); };
+  const say = async (t) => { await page.getByLabel("Ответ или вопрос Coach").fill(t); await page.getByLabel("Ответ или вопрос Coach").press("Enter"); await page.getByRole("status", { name: "Coach печатает" }).waitFor({ state: "hidden" }); };
   const next = () => page.getByRole("button", { name: /^(Следующий вопрос|Итог)$/ }).click();
   const shot = async (name) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 1) bad(`${name}: overflow ${o}px`); await page.screenshot({ path: `${out}/${name}.png` }); };
   const video = page.locator("video[aria-label]");

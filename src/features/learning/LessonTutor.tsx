@@ -22,7 +22,11 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
   const save = useTutor((x) => x.set);
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [s.msgs.length]);
+  // Ответ не выскакивает мгновенно: сначала твоя реплика, потом «Coach печатает».
+  const [typing, setTyping] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [s.msgs.length, typing]);
   if (!guide) return null;
 
   const step = guide.steps[s.step];
@@ -31,8 +35,10 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
 
   const say = (input: string) => {
     const t = input.trim();
-    if (!t) return;
+    if (!t || typing) return;
     setText("");
+    setTyping(true);
+    timer.current = window.setTimeout(() => setTyping(false), 1100);
     // После разбора всех вопросов и между ними можно спрашивать о ролике.
     if (!step || s.closed) {
       const note = findNote(guide, t);
@@ -67,15 +73,20 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
       </div>
 
       <div ref={log} role="log" aria-label="Разговор с Coach" className="mt-4 flex max-h-[420px] flex-col gap-2 overflow-y-auto">
-        {s.msgs.map(bubble)}
+        {(typing ? s.msgs.slice(0, -1) : s.msgs).map(bubble)}
+        {typing && (
+          <div role="status" aria-label="Coach печатает" className="flex gap-1.5 self-start rounded-[18px] bg-surface-muted px-4 py-4">
+            {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-pulse rounded-full bg-ink-subtle" style={{ animationDelay: `${i * 160}ms` }} />)}
+          </div>
+        )}
         {step && !s.closed && s.tries === 0 && !s.answers.length && bubble({ text: step.ask }, "ask")}
-        {!step && <div className="self-start rounded-[18px] bg-surface-muted px-4 py-3 text-[15px] text-ink">
+        {!step && !typing && <div className="self-start rounded-[18px] bg-surface-muted px-4 py-3 text-[15px] text-ink">
           <p className="font-semibold">Своими силами: {self} из {guide.steps.length}.</p>
           {again.length > 0 && <p className="mt-1 text-ink-muted">Стоит пересмотреть: {again.map((x) => <button key={x.id} type="button" onClick={() => onSeek(x.at)} className="mr-2 min-h-9 font-semibold text-ink underline">{clock(x.at)}</button>)}</p>}
         </div>}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className={cx("mt-3 flex flex-wrap gap-2", typing && "invisible")}>
         {step && !s.closed && <>
           <Button size="sm" variant="secondary" onClick={() => say("Не знаю")}>Подсказка</Button>
           <Button size="sm" variant="ghost" onClick={() => onSeek(step.at)}>К этому моменту, {clock(step.at)}</Button>
@@ -89,7 +100,7 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
 
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); say(text); }}>
         <input value={text} onChange={(e) => setText(e.target.value.slice(0, 300))} aria-label="Ответ или вопрос Coach" placeholder={step && !s.closed ? "Твой ответ или вопрос" : "Спроси об уроке"} className="h-12 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-[16px] outline-none focus-visible:ring-3 focus-visible:ring-accent" />
-        <button type="submit" disabled={!text.trim()} aria-label="Отправить" className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink disabled:opacity-40"><Send className="size-5" aria-hidden /></button>
+        <button type="submit" disabled={!text.trim() || typing} aria-label="Отправить" className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink disabled:opacity-40"><Send className="size-5" aria-hidden /></button>
       </form>
     </section>
   );

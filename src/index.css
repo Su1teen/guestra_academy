@@ -553,9 +553,11 @@
 @media (prefers-reduced-motion: reduce) { .anim-rise, .anim-leaf, .anim-grow { animation-delay: 0ms !important; } }
 /* «Открытия» v2: уровень пройден — капля подпрыгивает, полоска уровня заполняется, бейдж выпрыгивает. */
 @keyframes levelup { 0% { transform: scale(0.4) translateY(40px); opacity: 0; } 55% { transform: scale(1.12) translateY(-10px); opacity: 1; } 75% { transform: scale(0.96); } 100% { transform: none; } }
-.anim-levelup { display: inline-block; animation: levelup 900ms var(--ease-out) both; }
+.anim-levelup { animation: levelup 900ms var(--ease-out) both; }
 @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
-.anim-pop { display: inline-block; animation: pop 600ms var(--ease-out) both; }
+.anim-pop { animation: pop 600ms var(--ease-out) both; }
+/* В слое base: grid и flex на том же элементе сильнее, иначе значок в круге уезжает. */
+@layer base { .anim-levelup, .anim-pop { display: inline-block; } }
 @keyframes fill { from { width: 0; } to { width: 100%; } }
 .anim-fill { animation: fill 1100ms var(--ease-out) both; }
 @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
