@@ -25,10 +25,20 @@ for (const width of [1440, 1024, 768, 390, 360]) {
   const panel = p.getByRole("region", { name: "Выбранный этап" });
   must(await p.getByRole("heading", { level: 2, name: "Менеджер фронт-офиса" }).isVisible(), `${width}: point B for reception`);
   must((await map.locator("li").count()) === 17, `${width}: seventeen milestones`);
-  must((await map.getByRole("button").count()) === 3, `${width}: three open, the rest blurred`);
+  must((await map.getByRole("button").count()) === 4, `${width}: three next steps and eGov/Enbek open, the rest blurred`);
   must(await panel.getByText("Ты здесь").isVisible(), `${width}: current step in the panel`);
   await p.screenshot({ path: `${out}/path-${width}.png`, fullPage: true });
   await over("reception");
+  // eGov and Enbek are shown from the start and lead to the consent screen
+  await map.getByRole("button", { name: /eGov и Enbek/ }).click();
+  await panel.getByRole("link", { name: "Выбрать" }).click();
+  await p.waitForURL(/\/documents/);
+  await p.getByRole("heading", { level: 1 }).waitFor();
+  await p.screenshot({ path: `${out}/documents-${width}.png`, fullPage: true });
+  await over("documents");
+  checks++;
+  await p.goto(B + "/path", { waitUntil: "networkidle" });
+  await map.waitFor();
   // pick the next step with the keyboard
   await map.getByRole("button").nth(1).focus(); await p.keyboard.press("Enter");
   must(await panel.getByRole("heading", { name: "Резюме" }).isVisible(), `${width}: keyboard pick`);

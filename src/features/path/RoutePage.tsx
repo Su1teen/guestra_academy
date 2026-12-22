@@ -23,6 +23,8 @@ interface Milestone {
   done: boolean;
   /** Должность или первая смена: крупная отметка на карте. */
   flag?: boolean;
+  /** Открыт всегда, даже если до него далеко: справки из eGov и Enbek показываем сразу. */
+  always?: boolean;
   text: string;
   photo?: string;
   action: { kind: "link"; to: string; label: string; meta?: string } | { kind: "tasks" } | { kind: "mark" } | { kind: "none" };
@@ -65,7 +67,8 @@ function useMilestones(roleId: RoleId): Milestone[] {
 
   const start: Milestone[] = steps.map((x) => ({
     id: x.id,
-    title: x.title,
+    title: x.id === "docs" ? "Справки из eGov и Enbek" : x.title,
+    always: x.id === "docs",
     done: x.done || !!x.skipped,
     text: x.text,
     photo: STEP_PHOTO[x.id],
@@ -89,7 +92,7 @@ function Roadmap({ roleId }: { roleId: RoleId }) {
   const panel = useRef<HTMLDivElement>(null);
   const now = items.findIndex((x) => !x.done);
   const current = now === -1 ? items.length : now;
-  const open = (i: number) => items[i].done || i < current + AHEAD;
+  const open = (i: number) => items[i].done || !!items[i].always || i < current + AHEAD;
   const hidden = items.filter((_, i) => !open(i)).length;
   const chosen = items.find((x, i) => x.id === sel && open(i)) ?? items[current];
   const reached = current === items.length && items.length > 0;
