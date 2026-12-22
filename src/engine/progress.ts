@@ -46,7 +46,7 @@ export const TRACKS: Track[] = [
   { id: "cases", title: "Кейсы", unit: ["кейса", "кейсов"], tiers: [1, 10, 30], names: ["Первый кейс", "Насмотренность", "Не удивить"], value: (i) => i.casesSolved },
   { id: "weeks", title: "Ритм", unit: ["недели", "недель"], tiers: [1, 4, 12], names: ["Первая неделя", "Месяц в ритме", "Сезон в ритме"], value: (i) => i.closedWeeks },
   { id: "irl", title: "В жизни", unit: ["задания", "заданий"], tiers: [1, 5, 15], names: ["Первая вылазка", "Свой человек", "Знаю отрасль изнутри"], value: (i) => i.irlDone },
-  { id: "path", title: "Путь", unit: ["шага", "шагов"], tiers: [1, 3, 5], names: ["Первый шаг", "Полпути", "Точка Б"], value: (i) => i.stepsDone },
+  { id: "path", title: "Путь", unit: ["шага", "шагов"], tiers: [1, 3, 5], names: ["Первый шаг", "Полпути", "Первая смена"], value: (i) => i.stepsDone },
   { id: "practice", title: "Практика", unit: ["тренировки", "тренировок"], tiers: [1, 3, 8], names: ["Первая смена", "Набиваю руку", "Без суеты"], value: (i) => i.practiceDone },
   { id: "duo", title: "Дуэт", unit: ["недели", "недель"], tiers: [3, 8, 20], names: ["Дуэт · 3 недели", "Дуэт · 8 недель", "Дуэт · 20 недель"], value: (i) => i.duoWeeks },
 ];

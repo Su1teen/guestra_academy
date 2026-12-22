@@ -210,7 +210,7 @@ export function RoleSheet({ role, reasons, fit, onClose }: { role: Role; reasons
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[13.5px] text-ink-subtle">Дальше: {role.nextB.join(" → ")}</p>
+          <p className="mt-3 text-[13.5px] text-ink-subtle">Дальше: {role.nextB.join(" → ")} (точка Б)</p>
         </section>
 
         <div className="sticky bottom-0 -mx-6 -mb-6 flex flex-col gap-2 bg-surface/90 p-6 pt-3 backdrop-blur-xl">

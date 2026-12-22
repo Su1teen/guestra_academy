@@ -58,7 +58,7 @@ function personalNudges(now: number): Nudge[] {
         id: `step:${id}:${v.stepsDone}`,
         kind: "step",
         personal: true,
-        title: v.reachedB ? `Точка Б на пути «${v.role.title}» — твоя` : `Шаг ${v.stepsDone} закрыт. Дальше — ${next.step.title.toLowerCase()}`,
+        title: v.reachedB ? `Первый этап пути «${v.role.title}» пройден` : `Шаг ${v.stepsDone} закрыт. Дальше — ${next.step.title.toLowerCase()}`,
         to: "/path/role",
         at: now,
       });

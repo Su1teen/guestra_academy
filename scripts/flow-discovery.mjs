@@ -99,7 +99,7 @@ async function fresh(tag, opts, motion) {
   // «Потом» → reminder and Coach thread exist
   await click(p.getByRole("button", { name: "Потом" }));
   await p.waitForURL(/\/path$/);
-  await p.getByRole("heading", { name: "Твой путь к работе" }).waitFor();
+  await p.getByRole("heading", { name: "Твой путь", exact: true }).waitFor();
   must((await p.getByRole("list", { name: "Шаги пути" }).getByRole("link").count()) === 5, `${tag}: every step is open right after section 1`);
   const store = await p.evaluate(() => ({ rhythm: localStorage.getItem("guestra-rhythm") ?? "", guide: localStorage.getItem("guestra-guide") ?? "" }));
   must(store.rhythm.includes("discover:values"), `${tag}: «Потом» leaves a reminder for section 2`);

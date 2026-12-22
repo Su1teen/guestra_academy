@@ -36,7 +36,7 @@ export function PathCard() {
   }
 
   const t = v.next?.task;
-  const what = t ? taskTitle(t) : "Точка Б достигнута";
+  const what = t ? taskTitle(t) : "Первый этап пройден";
 
   return (
     <Link to="/path/role" className="group mb-4 flex items-center gap-4 rounded-[24px] bg-surface p-3 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5" aria-label={`Открыть путь: ${roleById[v.role.id].pointB}`}>
