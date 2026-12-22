@@ -1,8 +1,7 @@
 import { Link } from "react-router";
 import { nextLevel } from "@/engine/discovery";
 import { usePath } from "@/features/path/pathStore";
-import { CvCard } from "@/features/cv/CvCard";
-import { useCv } from "@/features/cv/cvStore";
+import { NextStepCard } from "./JourneyCard";
 import { useDiscovery } from "./discoveryStore";
 import { AccuracyMeter } from "./parts";
 import { WaterOrb } from "@/ui/WaterOrb";
@@ -13,10 +12,9 @@ export function DiscoverCard() {
   const d = useDiscovery();
   const hasAccount = usePath((s) => !!s.account);
   const next = nextLevel(d);
-  const cv = useCv((s) => s.cv);
   if (!hasAccount || !d.done.spark) return null;
-  // Все разделы пройдены: следующий шаг — резюме, а с ним мэтчи на бирже.
-  if (!next) return cv ? null : <CvCard className="mb-4 md:col-span-2 lg:mb-5" />;
+  // Все разделы пройдены: дальше резюме, справки, пробный день, Академия и вакансии.
+  if (!next) return <NextStepCard className="md:col-span-2" />;
   return (
     <Link to={`/discover/${next.id}`} className="group mb-4 block rounded-[24px] md:col-span-2 bg-surface p-4 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5">
       <span className="flex items-center gap-4">

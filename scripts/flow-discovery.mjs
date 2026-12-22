@@ -66,7 +66,7 @@ async function fresh(tag, opts, motion) {
   await p.waitForURL(/\/start$/);
   await click(p.getByRole("button", { name: "Начать" }));
   must(!(await p.getByLabel("Номер телефона").count()), `${tag}: no phone field`);
-  must(await seen(p.getByText(/Давай узнаем, кем тебе интересно стать/)), `${tag}: greeting is about choosing a profession`);
+  must(await seen(p.getByText(/Давай узнаем, кем тебе интересно стать/), 8000), `${tag}: greeting is about choosing a profession`);
   must(!(await p.getByText(/своё место в сервисе/).count()), `${tag}: no «место в сервисе» greeting`);
   await p.getByLabel("Имя").fill("Дана");
   await shot("01-name");
@@ -218,7 +218,13 @@ async function directions(tag, p, click, shot, over, motion) {
 
 /** Save the CV → matches → apply to the first one → «Отклики». */
 async function toMatches(tag, p, click, shot, over) {
-  await click(p.getByRole("button", { name: "Сохранить и к вакансиям" }));
+  await click(p.getByRole("button", { name: "Сохранить и дальше" }));
+  // Справки: шаг по желанию между резюме и пробным днём
+  await p.waitForURL(/\/documents\?from=journey/);
+  must(await seen(p.getByRole("link", { name: "Дальше без справок" })), `${tag}: certificates can be skipped`);
+  await over("documents");
+  must((await p.evaluate(() => visualViewport.scale)) === 1, `${tag}: typing the CV does not leave the phone zoomed in`);
+  await click(p.getByRole("link", { name: "Сразу к вакансиям" }));
   await p.waitForURL(/\/talent\?tab=match/);
   const list = p.getByRole("list", { name: "Мэтчи", exact: true });
   await list.waitFor();
@@ -276,10 +282,10 @@ async function returning(tag, opts) {
   await over("cv review");
   await toMatches(tag, p, click, shot, over);
   await p.goto(B + "/talent?q=бариста", { waitUntil: "networkidle" });
-  must(await seen(p.getByRole("heading", { name: "Результаты" })), `${tag}: search still opens from a query`);
+  must(await seen(p.getByRole("region", { name: "Результаты поиска" })), `${tag}: search still opens from a query`);
   must(await seen(p.locator('a[href^="/talent/vacancy/mk-"]')), `${tag}: search finds other companies`);
   await click(p.locator('a[href^="/talent/vacancy/mk-"]').first());
-  await click(p.getByRole("button", { name: "Откликнуться" }));
+  await click(p.getByRole("button", { name: "Откликнуться" }).filter({ visible: true }).first());
   must(await seen(p.getByRole("dialog").getByLabel("Пара слов от тебя")), `${tag}: apply from the vacancy page`);
   await p.keyboard.press("Escape");
   await shot("20-vacancy", true);

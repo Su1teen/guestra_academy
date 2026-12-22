@@ -1,3 +1,4 @@
+import { LockBadge } from "@/features/documents/DocsGate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -290,6 +291,7 @@ export function VacancyTile({ c, className }: { c: VacancyCard; className?: stri
             <span className="tabular">{fmtSalary(v)}</span> · {v.city}
             {c.cond.misses.length === 0 ? " · твои условия" : ""}
           </span>
+          <LockBadge v={v} className="mt-0.5 text-[12px]!" />
         </span>
       </Link>
     </li>

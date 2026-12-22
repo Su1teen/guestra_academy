@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { LEVELS, TYPE_INFO, levelById, profById } from "@/data/discovery";
-import type { RoleId } from "@/data/paths";
 import { fits as fitsOf, insight, matches, nextLevel, riasecScores, topFive, topSpheres, topTypes, NOT_A_VERDICT } from "@/engine/discovery";
 import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
+import { startPath } from "@/features/path/startPath";
+import { JourneyCard } from "./JourneyCard";
 import { useDiscovery } from "./discoveryStore";
 import { CvCard } from "@/features/cv/CvCard";
 import { useCv } from "@/features/cv/cvStore";
@@ -31,19 +32,15 @@ export function DiscoverPage() {
   const sc = riasecScores(d);
   const next = nextLevel(d);
   const notes = LEVELS.filter((l) => d.notes[l.id]);
-  const startPath = (id: string) => {
-    const p = usePath.getState();
-    if (p.choose(id as RoleId) === "full") {
-      p.drop(p.active[1], "Выбрана другая профессия в «Открытиях»", false);
-      usePath.getState().choose(id as RoleId);
-    }
-    usePath.getState().focus(id as RoleId);
+  const goPath = (id: string) => {
+    startPath(id);
     nav("/path");
   };
 
   return (
-    <div className="mx-auto w-full max-w-[880px]">
-      <PageHeader eyebrow="Открытия" title="Мой портрет" description="Четыре коротких раздела, потом резюме и вакансии под тебя." />
+    <div className="mx-auto w-full max-w-[1080px]">
+      <PageHeader title="Мой портрет" />
+      <JourneyCard className="mb-4 lg:mb-5" />
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-5">
         <section className="rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
@@ -69,30 +66,7 @@ export function DiscoverPage() {
         </section>
 
         <section className="flex flex-col gap-4">
-          {next && (
-            <Link to={`/discover/${next.id}`} className="group rounded-[28px] bg-brand-900 p-6 text-on-brand">
-              <p className="text-[13.5px] font-semibold opacity-75">
-                {d.done.spark ? "Следующий раздел" : "Начни отсюда"} · {next.minutes}
-              </p>
-              <h2 className="mt-1 font-display text-[26px] leading-tight font-bold">
-                {next.n}. {next.title}
-              </h2>
-              <p className="mt-2 text-[15px] opacity-85">{next.promise}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold">
-                Начать <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          )}
-          {(!next || cv) && <CvCard />}
-          {!next && (
-            <Link to="/talent?tab=match" className="group rounded-[28px] bg-brand-900 p-6 text-on-brand">
-              <p className="text-[13.5px] font-semibold opacity-75">По направлениям, резюме и условиям</p>
-              <h2 className="mt-1 font-display text-[26px] leading-tight font-bold">Мэтчи на вакансии</h2>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold">
-                Смотреть <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          )}
+          {cv && <CvCard />}
           <div className="rounded-[28px] bg-surface p-5 shadow-card">
             <Unlocks d={d} vacancies={vacancies} />
           </div>
@@ -159,7 +133,7 @@ export function DiscoverPage() {
                 liked={m.mutual.some((x) => x.prof.id === f.prof.id)}
                 vacancies={vacancies}
                 city={d.reality.city}
-                onPath={active[0] === f.prof.id ? undefined : () => startPath(f.prof.id)}
+                onPath={active[0] === f.prof.id ? undefined : () => goPath(f.prof.id)}
               />
             ))}
           </ol>

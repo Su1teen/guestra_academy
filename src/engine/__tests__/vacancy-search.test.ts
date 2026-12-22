@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialData } from "@/store/store";
 import { learnerAsTalentCandidate } from "../rating";
 import { vacancyCard } from "../talent";
-import { parseVacancySearch, searchVacancies } from "../vacancySearch";
+import { NO_FILTERS, filterCount, filterLabel, filterQuery, filterVacancies, parseVacancySearch, readFilters, searchVacancies, sortVacancies } from "../vacancySearch";
 
 const data = initialData();
 const self = learnerAsTalentCandidate(data);
@@ -58,5 +58,35 @@ describe("Search by job intent and vacancy facts", () => {
     expect(search("").every(({ vacancy }) => !vacancy.internal && vacancy.status === "open")).toBe(true);
     const altered = { ...cards[0], vacancy: { ...cards[0].vacancy, status: "closed" as const } };
     expect(searchVacancies([altered], parseVacancySearch(""))).toEqual([]);
+  });
+});
+
+describe("Filters, order and saved searches", () => {
+  const noDocs = (v: { requires?: unknown[] }) => !v.requires?.length;
+  it("keeps every filter in the address and reads it back", () => {
+    const f = { ...NO_FILTERS, q: "администратор", city: "Астана", dept: "fo", type: "full" as const, pay: 300000, housing: true, open: true };
+    expect(readFilters(new URLSearchParams(filterQuery(f)))).toEqual(f);
+    expect(filterCount(f)).toBe(6);
+    expect(filterLabel({ ...NO_FILTERS, city: "Бурабай", housing: true })).toBe("Бурабай, с проживанием");
+  });
+  it("ignores broken values in the address", () => {
+    expect(readFilters(new URLSearchParams("type=xxx&pay=-5"))).toEqual(NO_FILTERS);
+  });
+  it("«Открыты мне» hides exactly the vacancies whose certificates are missing", () => {
+    const all = filterVacancies(cards, NO_FILTERS, noDocs);
+    const open = filterVacancies(cards, { ...NO_FILTERS, open: true }, noDocs);
+    expect(open.every((c) => !c.vacancy.requires?.length)).toBe(true);
+    expect(all.length - open.length).toBe(all.filter((c) => c.vacancy.requires?.length).length);
+    expect(open.length).toBeGreaterThan(all.length / 2);
+  });
+  it("combines filters and sorts by pay, date and own direction without losing anything", () => {
+    const list = filterVacancies(cards, { ...NO_FILTERS, city: "Астана", pay: 300000 }, noDocs);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every(({ vacancy: v }) => v.city === "Астана" && v.salaryMax >= 300000)).toBe(true);
+    const pay = sortVacancies(list, "pay", () => false).map((c) => c.vacancy.salaryMax);
+    expect(pay).toEqual([...pay].sort((a, b) => b - a));
+    const mine = sortVacancies(list, "fit", (v) => v.departmentId === "fo").map((c) => c.vacancy.departmentId === "fo");
+    expect(mine.lastIndexOf(true)).toBeLessThan(mine.includes(false) ? mine.indexOf(false) : mine.length);
+    expect(sortVacancies(list, "new", () => false)).toHaveLength(list.length);
   });
 });

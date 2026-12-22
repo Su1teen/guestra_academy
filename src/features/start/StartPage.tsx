@@ -1,3 +1,5 @@
+import { Stage, StageSteps } from "@/features/discover/Stage";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { ArrowLeft } from "@/ui/icons";
@@ -65,10 +67,12 @@ export function StartPage() {
   const stepIndex = flow().indexOf(stage);
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-canvas text-ink">
-      {stage !== "intro" && (
-        <header className="fixed inset-x-0 top-0 z-20 bg-canvas/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 w-full max-w-[640px] items-center gap-3 px-4">
+    <Entry
+      intro={stage === "intro"}
+      at={stepIndex}
+      header={
+        stage !== "intro" && (
+          <>
             <button type="button" onClick={back} aria-label="Назад" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink">
               <ArrowLeft className="size-5" />
             </button>
@@ -80,9 +84,10 @@ export function StartPage() {
               ))}
             </ol>
             <span className="w-10 shrink-0 text-right text-[12.5px] font-semibold tabular-nums text-ink-subtle">{stepIndex + 1}/{flow().length}</span>
-          </div>
-        </header>
-      )}
+          </>
+        )
+      }
+    >
 
       {stage === "intro" && (
         <Intro
@@ -101,7 +106,7 @@ export function StartPage() {
       )}
 
       {stage !== "intro" && (
-        <main key={stage} className="anim-screen mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-5 pb-10 pt-24">
+        <main key={stage} className="anim-screen mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-[640px] flex-col px-5 pt-8 pb-10 lg:pt-[12vh]">
           {stage === "name" && (
             <NameStep
               onNext={(n) => {
@@ -121,7 +126,27 @@ export function StartPage() {
           {stage === "study" && <StudyStep name={name} echo={echo} onNext={answer} />}
         </main>
       )}
-    </div>
+    </Entry>
+  );
+}
+
+/** Первый экран — на всё окно; вопросы — сцена с фото и маршрутом слева на ПК. */
+function Entry({ intro, at, header, children }: { intro: boolean; at: number; header: ReactNode; children: ReactNode }) {
+  if (intro) return <div className="relative min-h-dvh overflow-x-clip bg-canvas text-ink">{children}</div>;
+  const steps = ["Имя", "Пара слов о тебе", "Интересы и ценности", "Резюме", "Один день в профессии", "Вакансии"];
+  return (
+    <Stage
+      photo={at === 0 ? "/assets/photos/stock-lobby-bright.webp" : "/assets/jobs/street-terrace.webp"}
+      header={header}
+      aside={
+        <>
+          <p className="mb-3 font-display text-[28px] leading-[1.06] font-bold tracking-tight">Что будет дальше</p>
+          <StageSteps items={steps.map((label, i) => ({ id: label, label, state: i < at ? "done" : i === at ? "now" : "next" }))} />
+        </>
+      }
+    >
+      {children}
+    </Stage>
   );
 }
 
@@ -221,7 +246,7 @@ function StudyStep({ name, echo, onNext }: { name: string; echo: EchoMsg | null;
           d.patch({ subject: subj || undefined });
           st.setPortrait({ field: subj || undefined, year: needsCourse ? d.course : undefined, status: isStudying(stage!.v) ? "study" : "work" });
           const label = [age, stage?.label, needsCourse && d.course && `${d.course} курс`, subj].filter(Boolean).join(", ");
-          onNext(label, "Поехали! Первый уровень — 6 вопросов. Отвечай сердцем, а не головой.");
+          onNext(label, "Поехали! Первый раздел — 12 вопросов. Отвечай сердцем, а не головой.");
         }}
       />
     </Ask>

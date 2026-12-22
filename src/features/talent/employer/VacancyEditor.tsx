@@ -1,3 +1,4 @@
+import { DOCS, type DocId } from "@/data/documents";
 import { useState } from "react";
 import type { PerkKey, Vacancy } from "@/domain/types";
 import { roleProfiles, sites } from "@/data/org";
@@ -35,6 +36,7 @@ export function VacancyEditor({ vacancy, onClose, onSaved }: { vacancy?: Vacancy
   const [employment, setEmployment] = useState<Vacancy["employment"]>(vacancy?.employment ?? "full");
   const [startWhen, setStartWhen] = useState(vacancy?.startWhen ?? "по договорённости");
   const [perks, setPerks] = useState<PerkKey[]>(vacancy?.perks ?? ["official", "meals"]);
+  const [requires, setRequires] = useState<DocId[]>(vacancy?.requires ?? []);
   const [trains, setTrains] = useState(vacancy?.trains ?? true);
   const [internal, setInternal] = useState(!!vacancy?.internal);
   const [summary, setSummary] = useState(vacancy?.summary ?? "");
@@ -60,7 +62,7 @@ export function VacancyEditor({ vacancy, onClose, onSaved }: { vacancy?: Vacancy
     const v = {
       title: title.trim(), roleProfileId: roleId, siteId, departmentId: role.departmentId, place: site.name, city: site.city,
       shift: vacancy && vacancy.schedule === schedule ? vacancy.shift : schedule, schedule, salary: `${min}–${max} ₸`, salaryMin: min, salaryMax: max,
-      perks, trains, employment, startWhen: startWhen.trim() || "по договорённости", summary: summary.trim(), photo: pic, internal: internal || undefined,
+      requires: requires.length ? requires : undefined, perks, trains, employment, startWhen: startWhen.trim() || "по договорённости", summary: summary.trim(), photo: pic, internal: internal || undefined,
       details: { duties: lines(duties ?? draft.duties.join("\n")), must: lines(must ?? draft.must.join("\n")), nice: lines(nice ?? draft.nice.join("\n")) },
     };
     if (vacancy) { update(vacancy.id, v); onSaved(vacancy.id); }
@@ -106,6 +108,13 @@ export function VacancyEditor({ vacancy, onClose, onSaved }: { vacancy?: Vacancy
           <legend className="mb-2 text-[13.5px] font-semibold">Условия</legend>
           <div className="flex flex-wrap gap-2">
             {PERK_KEYS.map((p) => <button key={p} type="button" aria-pressed={perks.includes(p)} onClick={() => setPerks(perks.includes(p) ? perks.filter((x) => x !== p) : [...perks, p])} className={cx("min-h-11 rounded-full px-3.5 text-[14px] font-semibold", perks.includes(p) ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted")}>{PERK_LABEL[p]}</button>)}
+          </div>
+        </fieldset>
+        <fieldset className="sm:col-span-2">
+          <legend className="text-[13.5px] font-semibold">Справки для отклика</legend>
+          <p className="mt-0.5 mb-2 text-[13.5px] text-ink-muted">Просите только то, что требуется для этой работы. Без них кандидат не сможет откликнуться.</p>
+          <div className="flex flex-wrap gap-2">
+            {DOCS.map((d) => <button key={d.id} type="button" aria-pressed={requires.includes(d.id)} onClick={() => setRequires(requires.includes(d.id) ? requires.filter((x) => x !== d.id) : [...requires, d.id])} className={cx("min-h-11 rounded-full px-3.5 text-[14px] font-semibold", requires.includes(d.id) ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted")}>{d.title}</button>)}
           </div>
         </fieldset>
         <fieldset className="sm:col-span-2">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import {
   CITIES,
@@ -24,7 +24,6 @@ import {
   type ProfId,
   type Profession,
 } from "@/data/discovery";
-import type { RoleId } from "@/data/paths";
 import {
   NOT_A_VERDICT,
   STRENGTH_LABEL,
@@ -50,6 +49,10 @@ import { usePath } from "@/features/path/pathStore";
 import { useGuide, newId } from "@/features/guide/guideStore";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
 import { useCv } from "@/features/cv/cvStore";
+import { startPath } from "@/features/path/startPath";
+import { NextStepCard } from "./JourneyCard";
+import { SwipeCard } from "./SwipeCard";
+import { Stage, StageSteps } from "./Stage";
 import { applyNote, importantCards, useDiscovery } from "./discoveryStore";
 import { Famous, GrowthTree, ProfRow, Road, Teaser, Unlocks, money, profPay, profPhoto, profWord } from "./parts";
 import { Chips, reduced, Words } from "@/features/start/chat";
@@ -90,10 +93,19 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
   const close = () => nav(phase === "result" || !usePath.getState().active.length ? "/discover" : "/");
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-canvas text-ink">
-      {phase !== "levelup" && (
-        <header className="fixed inset-x-0 top-0 z-20 bg-canvas/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 w-full max-w-[640px] items-center gap-3 px-4">
+    <Stage
+      photo={LEVEL_PHOTO[L.id]}
+      wide={phase === "result"}
+      aside={
+        <>
+          <p className="font-display text-[30px] leading-[1.06] font-bold tracking-tight text-balance">{L.title}</p>
+          <p className="mt-1 mb-4 text-[15px] text-ink-muted">{L.promise}</p>
+          <StageSteps items={LEVELS.map((l) => ({ id: l.id, label: l.title, meta: l.minutes, state: l.id === L.id ? "now" : d.done[l.id] ? "done" : "next" }))} />
+        </>
+      }
+      header={
+        phase !== "levelup" && (
+          <>
             <button type="button" onClick={close} aria-label="Закрыть" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink">
               <X className="size-5" />
             </button>
@@ -103,10 +115,11 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
             <Link to="/discover" className="h-10 shrink-0 rounded-full px-3 pt-[9px] text-[13.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
               Мой портрет
             </Link>
-          </div>
-        </header>
-      )}
-      <main key={phase} className="anim-screen mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-5 pb-12 pt-20">
+          </>
+        )
+      }
+    >
+      <main key={phase} className={cx("anim-screen mx-auto flex min-h-[calc(100dvh-56px)] w-full flex-col px-5 pt-4 pb-12", phase === "result" ? "max-w-[820px]" : "max-w-[640px]", phase === "play" && "lg:py-[7vh]")}>
         {phase === "intro" && <Intro L={L} onStart={() => setPhase("play")} />}
         {phase === "play" && <Play L={L} onDone={finish} />}
         {phase === "levelup" && <LevelUp L={L} openedBefore={openedBefore} onNext={() => setPhase("result")} />}
@@ -120,9 +133,16 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
           />
         )}
       </main>
-    </div>
+    </Stage>
   );
 }
+
+const LEVEL_PHOTO: Record<LevelId, string> = {
+  spark: "/assets/jobs/hikers.webp",
+  values: "/assets/jobs/team-table.webp",
+  strengths: "/assets/jobs/coffee-pour.webp",
+  directions: "/assets/photos/stock-reception-lobby.webp",
+};
 
 /** После уровня: Coach открывает тред с одним вопросом; после первого раздела появляется сервис-характер. */
 function afterLevel(L: Level) {
@@ -397,65 +417,6 @@ function Likert({
 }
 
 /** Карточка, которую можно смахнуть: вправо — да, влево — нет. Кнопки и стрелки работают так же. */
-function SwipeCard({ onPick, children, className }: { onPick: (yes: boolean) => void; children: ReactNode; className?: string }) {
-  const [dx, setDx] = useState(0);
-  const [leaving, setLeaving] = useState<"l" | "r" | null>(null);
-  const start = useRef<number | null>(null);
-  const go = (yes: boolean) => {
-    if (leaving) return;
-    if (reduced()) return onPick(yes);
-    setLeaving(yes ? "r" : "l");
-    window.setTimeout(() => onPick(yes), 380);
-  };
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(true);
-      if (e.key === "ArrowLeft") go(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-  return (
-    <div
-      className={cx("anim-card-in touch-pan-y select-none", leaving === "r" && "anim-out-right", leaving === "l" && "anim-out-left", className)}
-      style={
-        dx && !leaving
-          ? {
-              transform: `translateX(${dx}px) rotate(${dx / 24}deg)`,
-              transition: "none",
-            }
-          : undefined
-      }
-      onPointerDown={(e) => {
-        start.current = e.clientX;
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      }}
-      onPointerMove={(e) => start.current !== null && setDx(e.clientX - start.current)}
-      onPointerUp={() => {
-        if (dx > 90) go(true);
-        else if (dx < -90) go(false);
-        setDx(0);
-        start.current = null;
-      }}
-      onPointerCancel={() => {
-        setDx(0);
-        start.current = null;
-      }}
-    >
-      {children}
-      <span
-        aria-hidden
-        className={cx(
-          "pointer-events-none absolute top-5 rounded-full px-3 py-1 text-[13px] font-bold transition-opacity",
-          dx > 30 ? "right-5 bg-accent text-accent-ink opacity-100" : dx < -30 ? "left-5 bg-ink text-canvas opacity-100" : "opacity-0",
-        )}
-      >
-        {dx > 30 ? "Да" : "Нет"}
-      </span>
-    </div>
-  );
-}
-
 function PickButtons({ no, yes, onPick }: { no: string; yes: string; onPick: (yes: boolean) => void }) {
   return (
     <div className="mt-5 flex items-center justify-center gap-3">
@@ -770,6 +731,7 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
   const d = useDiscovery();
   const vacancies = useApp((s) => s.vacancies);
   const path = usePath();
+  const hasCv = useCv((s) => !!s.cv);
   const ins = insight(L.id, d);
   const all = fitsOf(d);
   const five = topFive(all, d);
@@ -779,14 +741,8 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
   const sc = riasecScores(d);
   const city = d.reality.city;
 
-  const startPath = (id: string) => {
-    const p = usePath.getState();
-    // Two paths at most: a third choice replaces the second, the first one stays.
-    if (p.choose(id as RoleId) === "full") {
-      p.drop(p.active[1], "Выбрана другая профессия в «Открытиях»", false);
-      usePath.getState().choose(id as RoleId);
-    }
-    usePath.getState().focus(id as RoleId);
+  const goPath = (id: string) => {
+    startPath(id);
     nav("/path");
   };
   const later = () => {
@@ -831,7 +787,7 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
       {L.id === "spark" && sc && <Famous type={topTypes(sc, 1)[0]} />}
 
       {/* 2. После выбора направлений — резюме, потом биржа */}
-      {last && d.directions.length > 0 && <CvStep />}
+      {last && d.directions.length > 0 && (hasCv ? <NextStepCard className="anim-rise" /> : <CvStep />)}
 
       {/* 3. Рост: дерево, что открылось, дорога к точке Б */}
       <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "420ms" }}>
@@ -867,7 +823,7 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
               liked={d.likes[f.prof.id] === "like" && f.strength !== "look"}
               vacancies={vacancies}
               city={city}
-              onPath={path.active[0] === f.prof.id ? undefined : () => startPath(f.prof.id)}
+              onPath={path.active[0] === f.prof.id ? undefined : () => goPath(f.prof.id)}
             />
           ))}
         </ol>
@@ -959,23 +915,17 @@ function OwnWord({ L }: { L: Level }) {
   );
 }
 
-/** Мост к работе: резюме под выбранные направления, а если оно уже есть — сразу мэтчи. */
+/** Мост к работе: резюме под выбранные направления. Дальше ведёт общий маршрут. */
 function CvStep() {
   const nav = useNavigate();
-  const cv = useCv((s) => s.cv);
   return (
     <div className="anim-rise rounded-[28px] bg-accent p-6 text-accent-ink" style={{ animationDelay: "200ms" }}>
-      <p className="text-[13.5px] font-bold opacity-80">{cv ? "Резюме готово" : "Следующий шаг"}</p>
-      <h2 className="mt-1 font-display text-[28px] leading-tight font-bold">{cv ? "Смотри мэтчи" : "Сделаем резюме"}</h2>
-      <p className="mt-2 text-[15.5px]">{cv ? "Вакансии по твоим направлениям уже ждут." : "Загрузи готовое или собери с Coach. Потом покажу вакансии, куда можно откликнуться."}</p>
-      <Button size="lg" className="mt-5 w-full" onClick={() => nav(cv ? "/talent?tab=match" : "/cv")}>
-        {cv ? "К вакансиям" : "К резюме"}
-      </Button>
-      {!cv && (
-        <button type="button" onClick={() => nav("/talent?tab=match")} className="mt-2 h-11 w-full rounded-full text-[14.5px] font-semibold hover:bg-black/5">
-          Сначала посмотреть вакансии
-        </button>
-      )}
+      <h2 className="font-display text-[30px] leading-tight font-bold tracking-tight">Сделаем резюме</h2>
+      <p className="mt-2 max-w-[52ch] text-[16px] leading-snug">Загрузи готовое или собери с Coach. Потом попробуешь день на ресепшне и увидишь вакансии.</p>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <Button size="lg" className="sm:flex-1" onClick={() => nav("/cv")}>К резюме</Button>
+        <button type="button" onClick={() => nav("/day/fo")} className="h-12 rounded-full px-5 text-[15px] font-semibold hover:bg-black/5">Сначала попробовать день</button>
+      </div>
     </div>
   );
 }

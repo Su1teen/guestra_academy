@@ -1,3 +1,6 @@
+import { missingDocs } from "@/engine/documents";
+import { useDocs } from "@/features/documents/docsStore";
+import { useApply } from "@/features/talent/MatchFeed";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
@@ -18,6 +21,7 @@ import { candidateQueue, fmtSalary, EMPLOYMENT_LABEL, type VacancyCard } from "@
 import type { Vacancy } from "@/domain/types";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { activityInfo } from "../common";
+import { LockBadge } from "../documents/DocsGate";
 import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos } from "../talent/ui";
 import { Gallery } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
@@ -71,6 +75,7 @@ export function ForYouPage() {
   const [match, setMatch] = useState<{ appId: string; title: string; sub: string; photo: string; card: VacancyCard } | null>(null);
 
   const all = useMemo(() => candidateQueue(s.vacancies, self, s.applications), [s.vacancies, s.applications, self]);
+  const apply = useApply((c, r) => (r.matched ? setMatch({ appId: r.appId, title: `${c.employer.name} и ты`, sub: `${c.vacancy.title} · ${c.vacancy.place}`, photo: c.vacancy.photo, card: c }) : setToast({ text: `Отклик ушёл в ${c.employer.name}. Чат откроется, когда ответят.` })));
   const queue = mode === "all" ? all : all.filter((c) => c.vacancy.employment === mode);
   const top = queue[0];
   const skipped = useMemo(
@@ -109,6 +114,8 @@ export function ForYouPage() {
   const fly = (dir: "left" | "right" | "save") => {
     if (!top || leaving) return;
     const action = dir === "left" ? "skipped" : dir === "right" ? "interested" : "saved";
+    // Закрытая вакансия: карточка остаётся, пока человек не решит про справки.
+    if (action === "interested" && missingDocs(top.vacancy, useDocs.getState().granted).length) return apply.open(top);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return doAct(top, action);
     setLeaving(dir === "left" ? "left" : "right");
     setTimeout(() => {
@@ -134,6 +141,7 @@ export function ForYouPage() {
 
   return (
     <div className="relative">
+      {apply.dialog}
       <div className="relative">
         <section className="mx-auto mb-8 max-w-[820px]" aria-labelledby="today-heading">
           <h1 id="today-heading" className="mb-4 font-display text-[30px] font-bold tracking-tight text-ink">Для тебя</h1>
@@ -373,6 +381,7 @@ function Deck({
             <p className="mt-1 text-[14px] text-ink-muted">
               <span className="font-semibold text-ink tabular">{fmtSalary(v)}</span> · {v.city} · {v.schedule} · {EMPLOYMENT_LABEL[v.employment].toLowerCase()}
             </p>
+            <LockBadge v={v} className="mt-1.5" />
             <p className={cx("mt-2.5 inline-flex max-w-full items-center gap-1.5 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>
               {fit ? <Check className="size-4 shrink-0" weight="bold" aria-hidden /> : <CircleAlert className="size-4 shrink-0 text-warning" aria-hidden />}
               <span className="truncate">

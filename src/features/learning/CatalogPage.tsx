@@ -11,6 +11,7 @@ import { Button, EmptyState, PageHeader, StatusLabel, cx } from "@/ui/primitives
 import { formatLabel, levelLabel, plural } from "@/ui/format";
 import { Cover } from "../common";
 import { LearningHero } from "./LearningHero";
+import { DayBanner } from "../day/DayBanner";
 import { LearningNav } from "./LearningNav";
 import { CoachMemory } from "../guide/CoachMemory";
 import { lazy, Suspense } from "react";
@@ -115,6 +116,7 @@ export function CatalogPage() {
 
       {isLearner && <LearningNav />}
       {isLearner && <CoachMemory context="learning" className="mb-5" />}
+      {isLearner && <DayBanner />}
       {isLearner && myPrograms.length > 0 && <LearningHero />}
 
       <section aria-labelledby="catalog-title">

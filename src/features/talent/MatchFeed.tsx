@@ -10,10 +10,13 @@ import { useApp } from "@/store/store";
 import { useDiscovery } from "@/features/discover/discoveryStore";
 import { usePath } from "@/features/path/pathStore";
 import { useCv } from "@/features/cv/cvStore";
+import { missingDocs } from "@/engine/documents";
+import { useDocs } from "@/features/documents/docsStore";
+import { LockBadge, LockDialog, useMissing } from "@/features/documents/DocsGate";
 import { CvCard } from "@/features/cv/CvCard";
 import { Modal } from "@/ui/dialog";
 import { Button, ButtonLink, EmptyState, cx } from "@/ui/primitives";
-import { Bookmark, BookmarkCheck, CircleAlert, Compass, FileText, GraduationCap, Heart, MapPin, TrendUp, type AppIcon } from "@/ui/icons";
+import { Bookmark, BookmarkCheck, CircleAlert, Compass, FileText, GraduationCap, Heart, Lock, MapPin, TrendUp, type AppIcon } from "@/ui/icons";
 
 const ICON: Record<ReasonKind, AppIcon> = { interest: Heart, cv: FileText, place: MapPin, growth: TrendUp, study: GraduationCap, behaviour: Compass };
 const PAGE = 8;
@@ -66,6 +69,7 @@ export function MatchFeed({ cards, onAct, onApply }: { cards: VacancyCard[]; onA
 
 function MatchCard({ m, onApply, onSave, onSkip }: { m: JobMatch; onApply: () => void; onSave: () => void; onSkip: () => void }) {
   const { vacancy: v, employer: e, state } = m.card;
+  const locked = useMissing(v).length > 0;
   return (
     <li className="anim-rise flex flex-col rounded-[26px] bg-surface p-4 shadow-card">
       <Link to={`/talent/vacancy/${v.id}`} state={{ fromSearch: "/talent?tab=match" }} className="group flex gap-3.5">
@@ -75,6 +79,7 @@ function MatchCard({ m, onApply, onSave, onSkip }: { m: JobMatch; onApply: () =>
           <span className="mt-1 block font-display text-[18px] leading-tight font-bold tracking-tight group-hover:underline">{v.title}</span>
           <span className="mt-0.5 block text-[13.5px] text-ink-muted">{e.name} · {v.city}</span>
           <span className="mt-0.5 block text-[14px] font-semibold tabular-nums">{fmtSalary(v)} · {v.schedule}</span>
+          <LockBadge v={v} className="mt-1 text-ink-muted" />
         </span>
       </Link>
       <ul className="mt-3.5 flex flex-col gap-1.5" aria-label="Почему подходит">
@@ -85,7 +90,7 @@ function MatchCard({ m, onApply, onSave, onSkip }: { m: JobMatch; onApply: () =>
         {m.gaps[0] && <li className="flex gap-2 text-[14px] leading-snug text-ink-muted"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {m.gaps[0]}</li>}
       </ul>
       <div className="mt-auto flex items-center gap-2 pt-4">
-        <Button className="h-11 flex-1" onClick={onApply}>Откликнуться</Button>
+        <Button className="h-11 flex-1" icon={locked ? Lock : undefined} onClick={onApply}>{locked ? "Открыть отклик" : "Откликнуться"}</Button>
         <button type="button" onClick={onSave} aria-pressed={state === "saved"} aria-label={state === "saved" ? "Убрать из сохранённых" : "Сохранить"} className="grid size-11 place-items-center rounded-full bg-surface-muted hover:bg-surface-sunken">
           {state === "saved" ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
         </button>
@@ -145,17 +150,25 @@ function ApplyDialog({ card, onClose, onSend }: { card: VacancyCard; onClose: ()
 export function useApply(onSent: (c: VacancyCard, r: { appId: string; matched: boolean }) => void) {
   const applyTo = useApp((s) => s.applyWithCv);
   const [card, setCard] = useState<VacancyCard | null>(null);
-  const dialog = card && (
+  // Закрытая вакансия сначала просит доступ к справкам, и только потом открывает отклик.
+  const [passed, setPassed] = useState(false);
+  const open = (c: VacancyCard) => {
+    setPassed(!missingDocs(c.vacancy, useDocs.getState().granted).length);
+    setCard(c);
+  };
+  const dialog = card && (!passed ? (
+    <LockDialog key={card.vacancy.id} vacancy={card.vacancy} company={card.employer.name} onClose={() => setCard(null)} onGranted={() => setPassed(true)} />
+  ) : (
     <ApplyDialog
       key={card.vacancy.id}
       card={card}
       onClose={() => setCard(null)}
       onSend={(note, named, portrait) => {
-        const r = applyTo(card.vacancy.id, note, named, portrait);
+        const r = applyTo(card.vacancy.id, note, named, portrait, card.vacancy.requires);
         setCard(null);
         onSent(card, r);
       }}
     />
-  );
-  return { open: setCard, dialog };
+  ));
+  return { open, dialog };
 }

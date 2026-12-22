@@ -172,3 +172,68 @@ export function searchVacancies(cards: VacancyCard[], query: VacancySearch): Vac
     return score === null ? [] : [{ c, score }];
   }).sort((a, b) => b.score - a.score || b.c.vacancy.openedAt.localeCompare(a.c.vacancy.openedAt) || a.c.vacancy.id.localeCompare(b.c.vacancy.id)).map(({ c }) => c);
 }
+
+// ── Фильтры, порядок и сохранённые поиски ────────────────────────────────────
+
+export type SortKey = "fit" | "new" | "pay";
+export interface VacancyFilters {
+  q: string;
+  city: string;
+  dept: string;
+  type: "" | Vacancy["employment"];
+  /** Готов работать от этой суммы: верхняя граница оплаты не ниже. */
+  pay: number;
+  housing: boolean;
+  train: boolean;
+  /** Подходят мои условия из профиля. */
+  fit: boolean;
+  /** Можно откликнуться сейчас: все нужные справки подключены. */
+  open: boolean;
+}
+export const NO_FILTERS: VacancyFilters = { q: "", city: "", dept: "", type: "", pay: 0, housing: false, train: false, fit: false, open: false };
+const TYPES = ["full", "seasonal", "internship"];
+
+/** Поиск живёт в адресе страницы: его можно сохранить, отправить и открыть снова. */
+export function readFilters(p: URLSearchParams): VacancyFilters {
+  const type = p.get("intern") === "1" ? "internship" : (p.get("type") ?? "");
+  return {
+    q: p.get("q") ?? "", city: p.get("city") ?? "", dept: p.get("dept") ?? "",
+    type: (TYPES.includes(type) ? type : "") as VacancyFilters["type"],
+    pay: Math.max(0, Number(p.get("pay")) || 0),
+    housing: p.get("housing") === "1", train: p.get("train") === "1", fit: p.get("fit") === "1", open: p.get("open") === "1",
+  };
+}
+export function filterQuery(f: VacancyFilters): string {
+  const p = new URLSearchParams();
+  if (f.q.trim()) p.set("q", f.q.trim());
+  if (f.city) p.set("city", f.city);
+  if (f.dept) p.set("dept", f.dept);
+  if (f.type) p.set("type", f.type);
+  if (f.pay) p.set("pay", String(f.pay));
+  for (const k of ["housing", "train", "fit", "open"] as const) if (f[k]) p.set(k, "1");
+  return p.toString();
+}
+export const filterCount = (f: VacancyFilters) => [f.city, f.dept, f.type, f.pay, f.housing, f.train, f.fit, f.open].filter(Boolean).length;
+
+export function filterLabel(f: VacancyFilters): string {
+  const parts = [
+    f.q.trim(), f.city, SEARCH_DEPARTMENTS.find((d) => d.id === f.dept)?.label, f.type && EMPLOYMENT_LABEL[f.type],
+    f.pay ? `от ${f.pay / 1000} тыс.` : "", f.housing && "с проживанием", f.train && "обучают", f.fit && "мои условия", f.open && "открыты мне",
+  ].filter(Boolean) as string[];
+  return parts.join(", ");
+}
+
+/** Открытые вакансии по запросу и фильтрам. isOpen решает, хватает ли человеку справок. */
+export function filterVacancies(cards: VacancyCard[], f: VacancyFilters, isOpen: (v: Vacancy) => boolean): VacancyCard[] {
+  return searchVacancies(cards, parseVacancySearch(f.q)).filter(({ vacancy: v, cond }) =>
+    (!f.city || v.city === f.city) && (!f.dept || v.departmentId === f.dept) && (!f.type || v.employment === f.type) &&
+    (!f.pay || v.salaryMax >= f.pay) && (!f.housing || v.perks.includes("housing")) && (!f.train || v.trains) &&
+    (!f.fit || cond.misses.length === 0) && (!f.open || isOpen(v)));
+}
+
+/** Порядок устойчивый: при равенстве остаётся порядок поиска. */
+export function sortVacancies(list: VacancyCard[], sort: SortKey, mine: (v: Vacancy) => boolean): VacancyCard[] {
+  if (sort === "new") return [...list].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt));
+  if (sort === "pay") return [...list].sort((a, b) => b.vacancy.salaryMax - a.vacancy.salaryMax);
+  return [...list].sort((a, b) => Number(mine(b.vacancy)) - Number(mine(a.vacancy)));
+}

@@ -20,3 +20,9 @@
 | stock-beach-tables.webp | photo-1729615385114-f4c3a8f872e6 |
 | stock-beach-restaurant.webp | photo-1743413515530-b45d0ae079d3 |
 | stock-ballroom.webp | photo-1763231575952-98244918f99b |
+
+## Wikimedia Commons, CC0
+
+| File | Title | Licence | Page |
+|---|---|---|---|
+| hotel-corridor.webp | Hotel Corridor (184413335) | CC0 | https://commons.wikimedia.org/wiki/File:Hotel_Corridor_(184413335).jpeg |

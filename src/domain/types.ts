@@ -4,6 +4,8 @@
  * future `mentingo` adapter can replace the demo fixtures without touching screens.
  */
 
+import type { DocId } from "@/data/documents";
+
 export type ID = string;
 export type ISODate = string; // YYYY-MM-DD or full ISO timestamp
 
@@ -603,6 +605,8 @@ export interface Vacancy {
   employment: "full" | "seasonal" | "internship";
   startWhen: string;
   photo: string;
+  /** Справки, без которых компания не принимает отклик. */
+  requires?: DocId[];
   /** Подробное описание. Нет — берём обычное для профессии (data/vacancyDetails). */
   details?: VacancyDetails;
 }
@@ -653,6 +657,8 @@ export interface Application {
   employerNote?: string;
   /** Портрет, который кандидат приложил к этому отклику. */
   portrait?: SharedPortrait;
+  /** Справки, к которым кандидат дал доступ для этого отклика. */
+  docs?: DocId[];
   /** Train-to-hire: programs offered to close the gap before the interview. */
   trainingProgramIds?: ID[];
   hiredPersonId?: ID;

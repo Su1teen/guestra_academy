@@ -109,7 +109,7 @@ export interface Actions {
   /** Marketplace intent of one side for (vacancy, candidate). Returns the record id and whether it became a match. */
   talentAct: (side: "candidate" | "employer", vacancyId: string, candidateId: string, action: TalentAction | "undo") => { appId: string; matched: boolean };
   /** Отклик с письмом; named — компания сразу видит имя и резюме. */
-  applyWithCv: (vacancyId: string, note: string, named: boolean, portrait?: Application["portrait"]) => { appId: string; matched: boolean };
+  applyWithCv: (vacancyId: string, note: string, named: boolean, portrait?: Application["portrait"], docs?: Application["docs"]) => { appId: string; matched: boolean };
   revealProfile: (appId: string) => void;
   sendMessage: (appId: string, from: "candidate" | "employer", msg: Pick<TalentMessage, "kind" | "text" | "url" | "when" | "place">) => void;
   markRead: (appId: string, side: "candidate" | "employer") => void;
@@ -499,9 +499,9 @@ export const useApp = create<AppState>()(
           return { appId: next.id, matched };
         },
 
-        applyWithCv: (vacancyId, note, named, portrait) => {
+        applyWithCv: (vacancyId, note, named, portrait, docs) => {
           const r = get().talentAct("candidate", vacancyId, "cand-learner", "interested");
-          set((s) => ({ applications: s.applications.map((a) => (a.id === r.appId ? { ...a, note: note || undefined, revealed: named || a.revealed, portrait: portrait ?? a.portrait } : a)) }));
+          set((s) => ({ applications: s.applications.map((a) => (a.id === r.appId ? { ...a, note: note || undefined, revealed: named || a.revealed, portrait: portrait ?? a.portrait, docs: docs?.length ? docs : a.docs } : a)) }));
           return r;
         },
 

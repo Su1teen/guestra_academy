@@ -1,7 +1,9 @@
+import { docsText, missingDocs } from "@/engine/documents";
+import { useDocs } from "@/features/documents/docsStore";
 import { useState } from "react";
 import { Gallery } from "@/ui/Gallery";
 import { Link, useLocation, useParams } from "react-router";
-import {
+import { Lock,
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
@@ -57,6 +59,7 @@ export function VacancyPage() {
   const self = useSelf();
   const [match, setMatch] = useState<string | null>(null);
   const apply = useApply((_, r) => r.matched && setMatch(r.appId));
+  const granted = useDocs((x) => x.granted);
   const v = s.vacancies.find((x) => x.id === id);
   if (!v)
     return (
@@ -68,6 +71,7 @@ export function VacancyPage() {
     );
   const c = vacancyCard(v, self, s.applications);
   const e = c.employer;
+  const miss = missingDocs(v, granted);
   const similar = similarVacancies(v, s.vacancies.filter((x) => !self.talent.excludedEmployerIds.includes(x.employerId)));
   const hidden = self.talent.excludedEmployerIds.includes(e.id) && !v.internal;
   const doAct = (a: "saved" | "undo" | "declined") => act("candidate", v.id, self.id, a);
@@ -113,6 +117,12 @@ export function VacancyPage() {
             </div>
           </Gallery>
 
+          {!hidden && ["none", "saved", "skipped", "incoming"].includes(c.state) && (
+            <div className="-mt-3 lg:hidden">
+              <Button size="lg" className="w-full" icon={miss.length ? Lock : undefined} onClick={() => apply.open(c)}>{miss.length ? "Подключить и откликнуться" : "Откликнуться"}</Button>
+              {miss.length > 0 && <p className="mt-2 text-center text-[14px] text-ink-muted">Нужны справки: {docsText(miss)}</p>}
+            </div>
+          )}
           {c.app && c.state !== "saved" && c.state !== "skipped" && c.state !== "none" && c.state !== "incoming" && (
             <Panel className="p-5 md:p-6"><ApplicationTrack app={c.app} /></Panel>
           )}
@@ -257,12 +267,18 @@ export function VacancyPage() {
                   </p>
                 )}
                 <div className="flex flex-col gap-2">
+                  {c.state !== "outgoing" && !!v.requires?.length && (
+                    <p className="mb-1 text-[14.5px] leading-snug text-ink-muted">
+                      {miss.length ? <><b className="font-semibold text-ink">Нужны справки:</b> {docsText(miss)}. Доступ дашь прямо здесь.</> : <><b className="font-semibold text-ink">Справки подключены.</b> Запросим их, когда откликнешься.</>}
+                    </p>
+                  )}
                   {c.state !== "outgoing" && (
                     <Button
                       size="lg"
+                      icon={miss.length ? Lock : undefined}
                       onClick={() => apply.open(c)}
                     >
-                      Откликнуться
+                      {miss.length ? "Подключить и откликнуться" : "Откликнуться"}
                     </Button>
                   )}
                   {c.state === "saved" ? (

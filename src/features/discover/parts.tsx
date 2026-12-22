@@ -188,6 +188,11 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
               </ul>
             </>
           )}
+          {f.prof.id === "fo" && (
+            <Link to="/day/fo" className="mt-3 flex h-11 w-full items-center justify-center rounded-full bg-accent text-[14.5px] font-semibold text-accent-ink">
+              Попробовать один день
+            </Link>
+          )}
           {onPath && f.prof.path && (
             <button type="button" onClick={onPath} className="mt-3 h-11 w-full rounded-full bg-ink text-[14.5px] font-semibold text-canvas hover:opacity-90">
               Начать путь

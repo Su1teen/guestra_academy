@@ -1,3 +1,5 @@
+import { useDay } from "@/features/day/dayStore";
+import { useDocs } from "@/features/documents/docsStore";
 import { useRef, useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { profById } from "@/data/discovery";
@@ -126,9 +128,9 @@ export function CvPage() {
                 size="lg"
                 disabled={!cvFilled(cv)}
                 iconRight={ArrowRight}
-                onClick={() => { save(cv); nav("/talent?tab=match"); }}
+                onClick={() => { save(cv); nav(useDay.getState().doneAt || useDocs.getState().granted.length ? "/talent?tab=match" : "/documents?from=journey"); }}
               >
-                Сохранить и к вакансиям
+                Сохранить и дальше
               </Button>
             </div>
           </>

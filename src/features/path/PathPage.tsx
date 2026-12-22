@@ -1,3 +1,4 @@
+import { DayBanner } from "../day/DayBanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
@@ -57,6 +58,7 @@ export function PathPage() {
           </Link>
         </div>
       <CoachMemory context="path" className="mb-4" />
+      {roleId === "fo" && <DayBanner className="mb-4" />}
       <ReminderSheet open={remind} onOpenChange={setRemind} />
       <OnePath
         key={roleId}

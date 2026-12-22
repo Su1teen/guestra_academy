@@ -77,6 +77,7 @@ const router = createBrowserRouter([
   { path: "/recap/:key", lazy: page(() => import("@/features/recap/RecapPage"), "RecapPage") },
   { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
   { path: "/discover/:level", lazy: page(() => import("@/features/discover/LevelPage"), "LevelPage") },
+  { path: "/day/:role", lazy: page(() => import("@/features/day/DayPage"), "DayPage") },
   {
     element: <Layout />,
     hydrateFallbackElement: (
@@ -94,6 +95,7 @@ const router = createBrowserRouter([
       { path: "/learning", element: <CatalogPage /> },
       { path: "/learning/program/:id", element: <ProgramPage /> },
       { path: "/learning/lesson/:id", element: <LessonPage /> },
+      { path: "/documents", lazy: page(() => import("@/features/documents/DocumentsPage"), "DocumentsPage") },
       { path: "/simulation", lazy: page(() => import("@/features/simulation/SimulationCatalog"), "SimulationCatalog") },
       { path: "/simulation/:id", lazy: page(() => import("@/features/simulation/SimulationPage"), "SimulationPage") },
       { path: "/assessment", lazy: page(() => import("@/features/assessment/AssessmentList"), "AssessmentList") },

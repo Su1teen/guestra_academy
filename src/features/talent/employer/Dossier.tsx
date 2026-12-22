@@ -1,3 +1,4 @@
+import { docsText } from "@/engine/documents";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -163,6 +164,13 @@ export function Dossier({ vac, candidate, onMoved, heading = "h1" }: { vac: Vaca
               </ol>
             )}
           </section>
+          {!!app?.docs?.length && (
+            <section>
+              <H>Справки</H>
+              <p className="mt-1.5 text-[15px]">Кандидат разрешил запросить: {docsText(app.docs)}.</p>
+              <p className="text-[14px] text-ink-muted">Ответ из госреестра ещё не получен.</p>
+            </section>
+          )}
           <section>
             <H>Учёба</H>
             <ul className="mt-1.5 text-[15px]">{v.education.map((x, i) => <li key={i}>{x.title}{x.detail && <span className="text-ink-muted"> · {x.detail}</span>}</li>)}</ul>
