@@ -1,159 +1,195 @@
-import { useMemo, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { useMemo, useRef, useState } from "react";
+import { Navigate, useNavigate } from "react-router";
 import { useJourney, STEP_PHOTO } from "@/features/discover/JourneyCard";
 import { useApp } from "@/store/store";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
 import { usePath } from "./pathStore";
 import { startPath } from "./startPath";
-import { careerFor, summit, type CareerStage } from "@/data/career";
+import { useDesktop } from "./TreePage";
+import { careerFor, summit } from "@/data/career";
 import { ROLES, roleById, type RoleId } from "@/data/paths";
 import { fitRoles, pathView, recommended } from "@/engine/path";
 import { solvedSpheres } from "@/engine/today";
-import { Button, cx } from "@/ui/primitives";
-import { ArrowRight, Check, ChevronRight } from "@/ui/icons";
+import { plural } from "@/engine/rhythm";
+import { Button, ButtonLink, cx } from "@/ui/primitives";
+import { ArrowRight, Check, ChevronDown } from "@/ui/icons";
 
-/** «Путь»: направление → точка А (сейчас) → этапы → точка Б, высшая позиция. Этап 1 — шаги до первой смены. */
+/** Сколько этапов впереди видно целиком: текущий и два следующих. Дальше — под размытием. */
+const AHEAD = 3;
+
+interface Milestone {
+  id: string;
+  title: string;
+  done: boolean;
+  /** Должность или первая смена: крупная отметка на карте. */
+  flag?: boolean;
+  text: string;
+  photo?: string;
+  action: { kind: "link"; to: string; label: string; meta?: string } | { kind: "tasks" } | { kind: "mark" } | { kind: "none" };
+}
+
+/** «Путь»: карта от точки А до точки Б. Ближайшие этапы открыты, дальние размыты, вершина видна всегда. */
 export function RoutePage() {
   const st = usePath();
   const [picked, setPicked] = useState<RoleId>();
   const fit = useMemo(() => recommended(fitRoles(st.portrait, st.archetype))[0]?.role.id, [st.portrait, st.archetype]);
   if (!st.account) return <Navigate to="/start" replace />;
   const roleId = picked ?? st.active[0] ?? fit ?? "fo";
-  const order = [...st.active, ...ROLES.map((r) => r.id).filter((id) => !st.active.includes(id))];
-  const stages = careerFor(roleId);
 
   return (
     <div className="mx-auto w-full max-w-[760px] pb-16">
-      <h1 className="font-display text-[34px] leading-[1.05] font-bold tracking-tight sm:text-[44px]">Твой путь</h1>
-
-      <div role="group" aria-label="Направление" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        {order.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === roleId}
-            onClick={() => setPicked(id)}
-            className={cx("h-10 shrink-0 rounded-full px-4 text-[14px] font-semibold transition-colors", id === roleId ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink")}
-          >
-            {roleById[id].title}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-[34px] leading-[1.05] font-bold tracking-tight sm:text-[44px]">Твой путь</h1>
+        <label className="relative max-w-full">
+          <span className="sr-only">Направление</span>
+          <select value={roleId} onChange={(e) => setPicked(e.target.value as RoleId)} className="h-11 max-w-full appearance-none rounded-full bg-surface pr-10 pl-4 text-[14.5px] font-semibold text-ink shadow-card outline-none focus-visible:ring-3 focus-visible:ring-accent">
+            {ROLES.map((r) => (
+              <option key={r.id} value={r.id}>{r.title}</option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-subtle" />
+        </label>
       </div>
-
-      <dl className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
-        <div className="min-w-0">
-          <dt className="text-[13.5px] font-semibold text-ink-subtle">Точка А</dt>
-          <dd className="mt-1 text-[16px] leading-snug font-bold sm:text-[19px]">Ты сейчас</dd>
-        </div>
-        <ArrowRight className="size-5 text-ink-subtle" aria-hidden />
-        <div className="min-w-0">
-          <dt className="text-[13.5px] font-semibold text-ink-subtle">Точка Б</dt>
-          <dd className="mt-1 font-display text-[20px] leading-[1.1] font-bold tracking-tight break-words hyphens-auto sm:text-[28px]">{summit(roleId)}</dd>
-        </div>
-      </dl>
-
-      <ol className="mt-8" aria-label="Этапы до точки Б">
-        {stages.map((x) => (
-          <Stage key={`${roleId}:${x.n}`} stage={x} roleId={roleId} />
-        ))}
-      </ol>
-      <p className="mt-2 text-[13.5px] text-ink-subtle">Отметки ты ставишь сам(а) — это твой план. Должность назначает работодатель.</p>
+      <Roadmap key={roleId} roleId={roleId} />
     </div>
   );
 }
 
-function Stage({ stage, roleId }: { stage: CareerStage; roleId: RoleId }) {
+function useMilestones(roleId: RoleId): Milestone[] {
+  const { steps } = useJourney();
   const marks = usePath((s) => s.marks);
-  const done = stage.tasks.filter((t) => marks[t.id]).length;
-  const complete = stage.n > 1 && done === stage.tasks.length;
-  const last = stage.n === 4;
-  return (
-    <li className="relative flex gap-3 pb-8 sm:gap-5">
-      {!last && <span aria-hidden className="absolute top-10 bottom-0 left-[17px] w-0.5 bg-line-strong sm:left-[19px]" />}
-      <span className={cx("relative grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-bold tabular-nums sm:size-10", complete ? "bg-ink text-canvas" : stage.n === 1 ? "bg-accent text-accent-ink" : last ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted")}>
-        {complete ? <Check className="size-4.5" aria-label="Готово" /> : last ? "Б" : stage.n}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[13.5px] font-semibold text-ink-subtle">
-          {stage.n === 1 ? "Первый этап" : last ? "Точка Б" : `Этап ${stage.n}`}
-          {stage.n > 1 && done > 0 && ` · ${done} из ${stage.tasks.length}`}
-        </p>
-        <h2 className="font-display text-[22px] leading-tight font-bold tracking-tight text-balance sm:text-[26px]">{stage.title}</h2>
-        {stage.n === 1 ? <FirstStage roleId={roleId} /> : <Checklist tasks={stage.tasks} />}
-      </div>
-    </li>
-  );
-}
-
-function Checklist({ tasks }: { tasks: CareerStage["tasks"] }) {
-  const st = usePath();
-  return (
-    <ul className="mt-2 flex flex-col">
-      {tasks.map((t) => (
-        <li key={t.id}>
-          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[14px] px-2 py-2.5 transition-colors hover:bg-surface">
-            <input type="checkbox" checked={!!st.marks[t.id]} onChange={(e) => (e.target.checked ? st.mark(t.id) : st.unmark(t.id))} className="mt-0.5 size-5 shrink-0 accent-[var(--color-brand-900)]" />
-            <span className={cx("text-[15.5px] leading-snug", st.marks[t.id] && "text-ink-muted")}>{t.text}</span>
-          </label>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** До первой смены: пять шагов по приложению (любой порядок) и задания выбранного направления. */
-function FirstStage({ roleId }: { roleId: RoleId }) {
-  const { steps, next } = useJourney();
-  const st = usePath();
   const s = useApp();
-  const nav = useNavigate();
   const solved = useRhythm((r) => r.cases);
-  const v = useMemo(() => pathView(roleId, s, st.marks, { caseSpheres: solvedSpheres(solved) }), [roleId, s, st.marks, solved]);
-  const active = st.active.includes(roleId);
+  const v = pathView(roleId, s, marks, { caseSpheres: solvedSpheres(solved) });
+  const role = roleById[roleId];
+
+  const start: Milestone[] = steps.map((x) => ({
+    id: x.id,
+    title: x.title,
+    done: x.done || !!x.skipped,
+    text: x.text,
+    photo: STEP_PHOTO[x.id],
+    action: { kind: "link", to: x.to, label: x.cta, meta: [x.time, x.optional && "по желанию"].filter(Boolean).join(", ") },
+  }));
+  const shift: Milestone = { id: "shift", title: role.pointB, done: v.reachedB, flag: true, photo: role.photo, text: `Задания направления: закрыто шагов ${v.stepsDone} из ${v.steps.length}.`, action: { kind: "tasks" } };
+
+  const ladder = careerFor(roleId).slice(1).flatMap((stage) => {
+    const tasks: Milestone[] = stage.tasks.map((t) => ({ id: t.id, title: t.text, done: !!marks[t.id], text: `На этапе «${stage.title}».`, action: { kind: "mark" } }));
+    // Вершина — не точка на карте, а финальная карточка под ней.
+    if (stage.n === 4) return tasks;
+    return [...tasks, { id: `flag-${stage.n}`, title: stage.title, done: tasks.every((t) => t.done), flag: true, text: "Должность назначает работодатель. Отметки выше — твоя готовность к ней.", action: { kind: "none" } } satisfies Milestone];
+  });
+  return [...start, shift, ...ladder];
+}
+
+function Roadmap({ roleId }: { roleId: RoleId }) {
+  const items = useMilestones(roleId);
+  const cols = useDesktop() ? 4 : 3;
+  const [sel, setSel] = useState<string>();
+  const panel = useRef<HTMLDivElement>(null);
+  const now = items.findIndex((x) => !x.done);
+  const current = now === -1 ? items.length : now;
+  const open = (i: number) => items[i].done || i < current + AHEAD;
+  const hidden = items.filter((_, i) => !open(i)).length;
+  const chosen = items.find((x, i) => x.id === sel && open(i)) ?? items[current];
+  const reached = current === items.length && items.length > 0;
+  const left = items.filter((x) => !x.done).length + 1;
 
   return (
     <>
-      <ol className="mt-3 flex flex-col gap-1" aria-label="Шаги пути">
-        {steps.map((x) => {
-          const now = x.id === next?.id;
+      <p className="mt-2 text-[15px] text-ink-muted">
+        До точки Б «{summit(roleId)}» — {left} {plural(left, ["этап", "этапа", "этапов"])}. Пройдено {items.length + 1 - left}.
+      </p>
+
+      <div ref={panel} className="mt-4 scroll-mt-4">{chosen && <Panel item={chosen} roleId={roleId} isNow={chosen === items[current]} />}</div>
+
+      <ol className="mt-6 grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} aria-label="Этапы до точки Б">
+        {items.map((x, i) => {
+          const row = Math.floor(i / cols);
+          const back = row % 2 === 1;
+          const col = back ? cols - 1 - (i % cols) : i % cols;
+          const turn = i % cols === cols - 1;
           return (
-            <li key={x.id} aria-current={now ? "step" : undefined}>
-              {now ? (
-                <Link to={x.to} className="group my-1 flex gap-4 rounded-[24px] bg-surface p-3 shadow-card transition-colors hover:bg-surface-sunken sm:p-4">
-                  <img src={STEP_PHOTO[x.id]} alt="" className="hidden w-40 shrink-0 self-stretch rounded-[16px] object-cover sm:block" />
-                  <span className="min-w-0 flex-1 p-1">
-                    <span className="block font-display text-[20px] leading-tight font-bold tracking-tight text-balance">{x.title}</span>
-                    <span className="mt-1 block text-[15px] leading-snug text-ink-muted">{x.text}</span>
-                    <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <span className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-900 px-5 text-[15px] font-semibold text-on-brand">{x.cta} <ArrowRight className="size-4.5" aria-hidden /></span>
-                      <span className="text-[14.5px] text-ink-muted">{[x.time, x.optional && "по желанию"].filter(Boolean).join(", ")}</span>
-                    </span>
-                  </span>
-                </Link>
-              ) : (
-                <Link to={x.to} className="flex min-h-12 items-center gap-3 rounded-[16px] px-2 py-2 transition-colors hover:bg-surface">
-                  <span aria-hidden className={cx("grid size-5 shrink-0 place-items-center rounded-full", x.done ? "bg-ink text-canvas" : "ring-2 ring-line-strong ring-inset")}>{x.done && <Check className="size-3" />}</span>
-                  <span className="min-w-0 flex-1 text-[15.5px] leading-snug font-semibold">{x.title}</span>
-                  <span className="text-[13.5px] text-ink-subtle">{x.done ? "Готово" : [x.time, x.optional && "по желанию"].filter(Boolean).join(", ")}</span>
-                  <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
-                </Link>
-              )}
+            <li key={x.id} aria-current={i === current ? "step" : undefined} aria-hidden={!open(i) || undefined} className="relative flex justify-center pb-5" style={{ gridColumnStart: col + 1, gridRowStart: row + 1 }}>
+              {/* Дорога к следующей точке: вбок по ряду или вниз на повороте. Последняя ведёт к точке Б. */}
+              <span
+                aria-hidden
+                className={cx(
+                  "absolute border-dashed",
+                  x.done ? "border-ink" : "border-line-strong",
+                  turn || i === items.length - 1 ? "top-7 left-1/2 h-full -translate-x-1/2 border-l-[3px]" : cx("top-7 w-full border-t-[3px]", back ? "right-1/2" : "left-1/2"),
+                )}
+              />
+              <Node item={x} n={i + 1} now={i === current} selected={chosen?.id === x.id} open={open(i)} onPick={() => { setSel(x.id); panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />
             </li>
           );
         })}
       </ol>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button
-          variant="secondary"
-          onClick={() => {
-            startPath(roleId);
-            nav("/path/role");
-          }}
-        >
-          {active ? "Задания направления" : "Выбрать это направление"}
-        </Button>
-        {active && <span className="text-[14px] text-ink-muted">Закрыто шагов: {v.stepsDone} из {v.steps.length}</span>}
-      </div>
+
+      <section aria-labelledby="summit-t" className="relative flex overflow-hidden rounded-[30px] bg-brand-900 text-on-brand shadow-card">
+        <div className="min-w-0 flex-1 p-6 sm:p-8">
+          <p className="text-[13.5px] font-semibold opacity-75">{reached ? "Ты здесь" : "Точка Б"}</p>
+          <h2 id="summit-t" className="mt-1 font-display text-[28px] leading-[1.08] font-bold tracking-tight break-words hyphens-auto sm:text-[38px]">{summit(roleId)}</h2>
+          {hidden > 0 && <p className="mt-3 max-w-[40ch] text-[14.5px] opacity-75">Ещё {hidden} {plural(hidden, ["этап откроется", "этапа откроются", "этапов откроются"])} по мере пути.</p>}
+        </div>
+        <img src={roleById[roleId].photo} alt="" className="w-[30%] shrink-0 object-cover sm:w-[36%]" />
+      </section>
+      <p className="mt-3 text-[13.5px] text-ink-subtle">Отметки ты ставишь сам(а) — это твой план. Должность назначает работодатель.</p>
     </>
+  );
+}
+
+function Node({ item, n, now, selected, open, onPick }: { item: Milestone; n: number; now: boolean; selected: boolean; open: boolean; onPick: () => void }) {
+  const dot = (
+    <span
+      className={cx(
+        "relative grid place-items-center font-display font-bold tabular-nums ring-4 ring-canvas",
+        item.flag ? "size-14 rounded-[18px] text-[18px]" : "mt-1 size-12 rounded-full text-[16px]",
+        !open ? "bg-surface-muted text-ink-subtle" : item.done ? "bg-ink text-canvas" : now ? "bg-accent text-accent-ink" : item.flag ? "bg-brand-900 text-on-brand" : "bg-surface text-ink shadow-card",
+      )}
+    >
+      {now && <span aria-hidden className="absolute -inset-1 animate-ping rounded-[inherit] bg-accent opacity-30 motion-reduce:hidden" />}
+      {item.done ? <Check className="size-5" aria-label="Готово" /> : item.flag ? "★" : n}
+    </span>
+  );
+  const label = <span className={cx("line-clamp-3 rounded-[10px] bg-canvas px-1.5 text-center text-[12.5px] leading-tight break-words hyphens-auto sm:text-[13.5px]", item.flag || now ? "font-bold" : "font-semibold text-ink-muted")}>{item.title}</span>;
+  const box = "relative z-10 flex w-full max-w-[160px] flex-col items-center gap-2";
+  if (!open) return <div className={cx(box, "pointer-events-none select-none")}>{dot}<span className="opacity-60 blur-[5px]">{label}</span></div>;
+  return (
+    <button type="button" onClick={onPick} aria-pressed={selected} className={cx(box, "group rounded-[20px] outline-none")}>
+      <span className={cx("rounded-[22px] transition-transform group-hover:scale-105 group-focus-visible:ring-3 group-focus-visible:ring-accent", selected && !now && "ring-3 ring-ink", !item.flag && "rounded-full")}>{dot}</span>
+      {label}
+    </button>
+  );
+}
+
+/** Выбранный этап крупно: что это и одна кнопка. */
+function Panel({ item, roleId, isNow }: { item: Milestone; roleId: RoleId; isNow: boolean }) {
+  const st = usePath();
+  const nav = useNavigate();
+  const a = item.action;
+  return (
+    <section aria-label="Выбранный этап" className="flex gap-4 rounded-[28px] bg-surface p-3 shadow-card sm:p-4">
+      {item.photo && <img src={item.photo} alt="" className="hidden w-44 shrink-0 self-stretch rounded-[18px] object-cover sm:block" />}
+      <div className="min-w-0 flex-1 p-2">
+        <p className="text-[13.5px] font-semibold text-ink-subtle">{item.done ? "Готово" : isNow ? "Ты здесь" : "Впереди"}</p>
+        <h2 className="font-display text-[21px] leading-tight font-bold tracking-tight text-balance sm:text-[24px]">{item.title}</h2>
+        <p className="mt-1 text-[14.5px] leading-snug text-ink-muted">{item.text}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+          {a.kind === "link" && (
+            <>
+              <ButtonLink to={a.to}>{a.label} <ArrowRight className="size-4" aria-hidden /></ButtonLink>
+              {a.meta && <span className="text-[14px] text-ink-muted">{a.meta}</span>}
+            </>
+          )}
+          {a.kind === "tasks" && (
+            <Button onClick={() => { startPath(roleId); nav("/path/role"); }}>{st.active.includes(roleId) ? "Задания направления" : "Выбрать это направление"}</Button>
+          )}
+          {a.kind === "mark" && (
+            <Button variant={item.done ? "secondary" : "primary"} onClick={() => (item.done ? st.unmark(item.id) : st.mark(item.id))}>{item.done ? "Снять отметку" : "Уже умею"}</Button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
