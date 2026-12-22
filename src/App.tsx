@@ -112,6 +112,7 @@ const router = createBrowserRouter([
       { path: "/path", lazy: page(() => import("@/features/path/RoutePage"), "RoutePage") },
       { path: "/path/role", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
       { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
+      { path: "/wellbeing", lazy: page(() => import("@/features/wellbeing/WellbeingPage"), "WellbeingPage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/guide/:id", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/skills", lazy: page(() => import("@/features/skills/SkillsPage"), "SkillsPage") },

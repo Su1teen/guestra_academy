@@ -13,6 +13,8 @@ import { examById } from "@/data/exams";
 import type { PathExtra } from "@/engine/path";
 import type { PathState } from "../path/pathStore";
 import { coachSummary } from "./memory";
+import { isCrisis } from "@/engine/wellbeing";
+import { HELP_LINES } from "@/data/wellbeing";
 import { applyNote, useDiscovery } from "@/features/discover/discoveryStore";
 import { levelById, TYPE_INFO, type LevelId } from "@/data/discovery";
 import { fits as discoveryFits, matches as discoveryMatches, nextLevel, riasecScores, topTypes } from "@/engine/discovery";
@@ -37,6 +39,13 @@ export function contextForPath(path: string): GuideContext | undefined {
 export function contextualReply(s: DataState, path: Pick<PathState, "portrait" | "active"> & Partial<Pick<PathState, "marks">>, thread: GuideThread | undefined, input: string, context?: GuideContext, extra?: PathExtra): GuideReply {
   const c = context ?? thread?.context;
   const q = input.toLowerCase().replace(/ё/g, "е");
+  // Тревожные слова важнее любого контекста, включая экзамен.
+  if (isCrisis(q)) {
+    return { topic: "calm", blocks: [text("Мне жаль, что так тяжело. Не нужно справляться в одиночку. Позвони прямо сейчас: " + HELP_LINES.map((h) => h.number + " — " + h.label.toLowerCase()).join("; ") + ". И напиши или позвони человеку, которому доверяешь.")] };
+  }
+  if (!c?.examId && /как (прошла|моя) неделя|отметить (неделю|самочувствие)|самочувств|чек.?ин|mental/.test(q)) {
+    return { topic: "calm", blocks: [text("Отметить можно за полминуты: эмодзи и пара кнопок. Записи видишь только ты."), { kind: "links", items: [{ title: "Самочувствие", sub: "Отметить неделю и посмотреть отчёт", to: "/wellbeing" }] }] };
+  }
   if (c?.examId) {
     return { topic: "exam", blocks: [text("Во время проверки могу помочь только с навигацией и правилами. Ответы, подсказки к вопросам и оценку до завершения не показываю."), { kind: "links", items: [{ title: "Вернуться к проверке", to: "/assessment/" + c.examId }] }] };
   }

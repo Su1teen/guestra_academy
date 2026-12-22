@@ -21,6 +21,7 @@ import {
   Compass,
   MapPin,
   Route,
+  Heart,
   type AppIcon,
 } from "@/ui/icons";
 import type { DemoRole } from "@/domain/types";
@@ -63,6 +64,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/skills", label: "Я", icon: User, orb: true },
     ],
     secondary: [
+      { to: "/wellbeing", label: "Самочувствие", icon: Heart },
       { to: "/brands", label: "Бренды", icon: MapPin },
       { to: "/standards", label: "Стандарты", icon: BookMarked },
       { to: "/settings", label: "Настройки", icon: Settings },
