@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { DAY, DAY_NEXT, DAY_ROLE, DAY_SOURCES, FINAL, GUESSES, type DayStep, type More, type SourceId } from "@/data/day";
 import { DAY_STEPS, dayResult } from "@/engine/day";
-import { lessons } from "@/data/lessons";
 import { Stage, StageSteps } from "@/features/discover/Stage";
 import { reduced } from "@/features/start/chat";
 import { startPath } from "@/features/path/startPath";
@@ -57,7 +56,7 @@ function DayScreen() {
       }
       header={
         <>
-          <button type="button" onClick={() => nav(useDay.getState().doneAt ? "/discover" : "/")} aria-label="Закрыть" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink">
+          <button type="button" onClick={() => nav("/path")} aria-label="Закрыть" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink">
             <X className="size-5" />
           </button>
           <span key={time} className="anim-why w-11 shrink-0 text-[15px] font-bold tabular-nums lg:hidden">{time}</span>
@@ -231,7 +230,7 @@ function Final({ onDone, onSource }: { onDone: () => void; onSource: (id: Source
 }
 
 const FEEL: { v: Feel; label: string; text: string }[] = [
-  { v: "yes", label: "Да, моё", text: "Отлично. Академия начинается с первого урока о гостях." },
+  { v: "yes", label: "Да, моё", text: "Отлично. Посмотрим, где сейчас ищут людей." },
   { v: "maybe", label: "Пока не понимаю", text: "Это нормально. Один урок или живая вакансия прояснят больше, чем раздумья." },
   { v: "no", label: "Не моё", text: "Тоже результат: за один вечер, а не за год. Посмотри другие направления." },
 ];
@@ -245,7 +244,6 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
     const t = window.setTimeout(() => setCheer(false), 2600);
     return () => clearTimeout(t);
   }, []);
-  const lesson = lessons.find((l) => l.id === DAY_NEXT.lessons[0])!;
   const pick = (v: Feel) => {
     setFeel(v);
     if (v === "yes") startPath(DAY_ROLE);
@@ -257,7 +255,7 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
         {cheer && <Confetti />}
         <WaterOrb size={84} face interactive={false} mood={cheer ? "celebrate" : "happy"} />
         <h1 className="mt-5 font-display text-[38px] leading-[1.04] font-bold tracking-tight text-balance sm:text-[50px]">Первая смена позади</h1>
-        <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-muted">Выезд со счётом, заезд в системе, просьба «попозже» и вежливый отказ. Так и проходит день во фронт-офисе.</p>
+        <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-muted">Выезд со счётом, перенос брони, заезд и вежливый отказ. Так и проходит день во фронт-офисе.</p>
       </div>
 
       <dl className="flex flex-col gap-3 rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
@@ -283,8 +281,8 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
                 <Go primary icon={RotateCcw} title="Другие направления" text="Выбрать заново" onClick={() => nav("/discover/directions")} />
               ) : (
                 <>
-                  <Go primary icon={GraduationCap} title={lesson.title} text={"Первый урок Академии"} onClick={() => nav(`/learning/lesson/${lesson.id}`)} />
-                  <Go icon={Briefcase} title="Вакансии фронт-офиса" text="Посмотреть, кто сейчас ищет людей" onClick={() => nav("/talent?tab=all&dept=fo")} />
+                  <Go primary icon={Briefcase} title="Дальше, к работе" text="Остался один шаг до вакансий" onClick={() => nav("/next?after=day")} />
+                  <Go icon={GraduationCap} title="Продолжить учиться" text="Первый урок Академии" onClick={() => nav(`/learning/lesson/${DAY_NEXT.lessons[0]}`)} />
                 </>
               )}
             </div>
@@ -296,7 +294,7 @@ function DayEnd({ onSource }: { onSource: (id: SourceId) => void }) {
         <h2 className="font-semibold text-ink">Источники</h2>
         {r.again.length > 0 && <p className="mt-1">Стоит перечитать: {r.again.join(", ")}.</p>}
         <ul className="mt-1">
-          {DAY.flatMap((ch) => ch.steps).map((x) => x.kind === "video" && (
+          {DAY.flatMap((ch) => ch.steps).map((x) => x.kind === "video" && x.video.id && (
             <li key={x.id}><a href={`https://www.youtube.com/watch?v=${x.video.id}`} target="_blank" rel="noreferrer" className="inline-block min-h-10 py-2 underline underline-offset-4 hover:text-ink">Ролик: {x.video.author}, «{x.video.original}»</a></li>
           ))}
           {DAY_SOURCES.map((x) => (

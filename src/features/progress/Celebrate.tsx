@@ -15,7 +15,7 @@ import { hotelPlan, UNLOCKS } from "@/engine/hotel";
 import { HotelArt } from "./Hotel";
 
 /** Screens where a celebration never interrupts: it waits for the next calm one. */
-const CALM = new Set(["/", "/path", "/rhythm", "/progress", "/friends", "/skills"]);
+const CALM = new Set(["/", "/path", "/path/role", "/rhythm", "/progress", "/friends", "/skills"]);
 const HOLD_MS = 8000;
 
 /**

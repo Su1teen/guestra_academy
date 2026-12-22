@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
 import { usePath } from "./pathStore";
 import { CoachMemory } from "../guide/CoachMemory";
-import { Journey } from "./Journey";
 import { NOT_MINE_REASONS, roleById, type PathTask, type RoleId } from "@/data/paths";
 import { taskTitle } from "./taskTitle";
 import { ReminderSheet } from "@/features/rhythm/ReminderSheet";
@@ -32,7 +31,7 @@ export function PathPage() {
   }, [st.active.length, asked]);
 
   if (!st.active.length) {
-    return <div className="mx-auto max-w-[880px]"><CoachMemory context="path" className="mb-4" />{after ? <AfterDrop dropped={after.dropped} /> : <Invite done={!!st.portraitDone} />}<Journey /></div>;
+    return <div className="mx-auto max-w-[880px]"><CoachMemory context="path" className="mb-4" />{after ? <AfterDrop dropped={after.dropped} /> : <Invite done={!!st.portraitDone} />}</div>;
   }
   const roleId = st.active[0];
   return (
@@ -67,7 +66,7 @@ export function PathPage() {
         onDrop={(reason, notMine) => {
           st.drop(roleId, reason, notMine);
           if (usePath.getState().active.length === 0) setAfter({ dropped: roleId, reason });
-          else nav("/path");
+          else nav("/path/role");
         }}
       />
     </div>
@@ -129,8 +128,6 @@ function OnePath({ roleId, state, onDrop }: { roleId: RoleId; state: ReturnType<
           </div>
         </div>
       </section>
-
-      <Journey />
 
       {justClosed && (
         <div role="status" className="anim-bubble glass fixed inset-x-4 bottom-[100px] z-30 mx-auto flex max-w-[460px] items-center gap-3 rounded-[22px] p-4 shadow-pop lg:bottom-8">
@@ -383,7 +380,7 @@ function AfterDrop({ dropped }: { dropped: RoleId }) {
               <Button
                 onClick={() => {
                   st.choose(next.role.id);
-                  nav("/path");
+                  nav("/path/role");
                 }}
               >
                 Попробовать этот путь

@@ -8,7 +8,6 @@ import {
   CONDITIONS,
   DSPHERES,
   INTEREST_ITEMS,
-  FAMOUS,
   LEVELS,
   PROFESSIONS,
   RIASEC,
@@ -418,7 +417,7 @@ export function insight(level: LevelId, d: Discovery): Insight | null {
     const vs = valueScores(d);
     if (!vs) return null;
     const [a, b] = topValues(vs, 2);
-    return { kicker: "Что тебе важно", headline: `${VALUE_INFO[a].name} и ${VALUE_INFO[b].name.toLowerCase()}`, lines: [`Тебе нужна работа, где ${VALUE_INFO[a].want}.`], basis: `По ${Object.keys(d.values).length} карточкам и твоей тройке` };
+    return { kicker: "Что тебе важно", headline: `${VALUE_INFO[a].name} и ${VALUE_INFO[b].name.toLowerCase()}`, lines: [`Тебе нужна работа, где ${VALUE_INFO[a].want}.`], basis: `По ${Object.keys(d.values).length} карточкам` };
   }
   if (level === "strengths") {
     const labels = d.strengths.map((x) => STRENGTHS.find((y) => y.id === x)!.label);
@@ -438,17 +437,5 @@ export function insight(level: LevelId, d: Discovery): Insight | null {
   };
 }
 
-/** Промежуточный вывод посреди уровня: «пока похоже на…». */
-export function interimType(d: Pick<Discovery, "interests">): { type: Riasec; famous: (typeof FAMOUS)[Riasec] } | null {
-  const s = riasecScores(d);
-  if (!s) return null;
-  const t = topTypes(s, 1)[0];
-  return { type: t, famous: FAMOUS[t] };
-}
-export function interimValue(d: Pick<Discovery, "values" | "top">): ValueId | null {
-  const vs = valueScores(d);
-  return vs ? topValues(vs, 1)[0] : null;
-}
-
-export const NOT_A_VERDICT = "Это описание твоих ответов сегодня — начало разговора, а не приговор.";
+export const NOT_A_VERDICT = "Это про твои ответы сегодня, а не навсегда.";
 export { profById };

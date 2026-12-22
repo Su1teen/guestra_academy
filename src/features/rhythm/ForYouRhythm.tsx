@@ -173,7 +173,7 @@ export function WelcomeBack() {
           </p>
         )}
         <div className="flex flex-col gap-2">
-          <button type="button" autoFocus onClick={() => close(hasCase ? "/today" : v?.next ? "/path" : undefined)} className="h-12 rounded-full bg-brand-900 text-[15px] font-semibold text-on-brand hover:bg-brand-700">
+          <button type="button" autoFocus onClick={() => close(hasCase ? "/today" : v?.next ? "/path/role" : undefined)} className="h-12 rounded-full bg-brand-900 text-[15px] font-semibold text-on-brand hover:bg-brand-700">
             {hasCase ? "Продолжить с кейса дня" : v?.next ? "Открыть путь" : "Продолжить"}
           </button>
           <button type="button" onClick={() => close()} className="h-11 rounded-full text-[15px] font-semibold text-ink-muted hover:bg-surface-sunken hover:text-ink">

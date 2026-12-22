@@ -13,8 +13,8 @@ describe("discovery engine", () => {
   it("level weights sum to 100 and levels are ordered", () => {
     expect(LEVELS.reduce((x, l) => x + l.weight, 0)).toBe(100);
     expect(LEVELS.map((l) => l.n)).toEqual([1, 2, 3, 4]);
-    expect(INTEREST_ITEMS).toHaveLength(12);
-    expect(VALUE_CARDS).toHaveLength(12);
+    expect(INTEREST_ITEMS).toHaveLength(6);
+    expect(VALUE_CARDS).toHaveLength(6);
   });
 
   it("scores interests and gives a code", () => {
@@ -55,7 +55,7 @@ describe("discovery engine", () => {
   it("values refine; the last section speaks only after a choice", () => {
     const d = helper();
     VALUE_CARDS.forEach((c) => (d.values[c.id] = c.value === "relationships" ? "yes" : "no"));
-    d.top = ["w2", "w7"];
+    d.top = ["w2"];
     expect(valueScores(d)!.relationships).toBe(100);
     d.done.values = "x";
     expect(insight("values", d)!.headline).toMatch(/^Люди/);

@@ -26,15 +26,6 @@ export function prepFacts(p: PrepInput): string[] {
   ].filter(Boolean);
 }
 
-export interface ReadyStep { id: "portrait" | "cv" | "day" | "docs" | "interview"; label: string; cta: string; to: string; done: boolean }
-export const readySteps = (x: { portrait: boolean; cv: boolean; day: boolean; docs: boolean; interview: boolean }): ReadyStep[] => [
-  { id: "portrait", label: "Портрет", cta: "Расскажи о себе", to: "/discover/spark", done: x.portrait },
-  { id: "cv", label: "Резюме", cta: "Загрузи резюме: заполним поля за тебя", to: "/cv", done: x.cv },
-  { id: "day", label: "Пробный день", cta: "Попробуй день во фронт-офисе", to: "/day/fo", done: x.day },
-  { id: "interview", label: "Интервью", cta: "Отрепетируй первое интервью", to: "/talent/rehearse", done: x.interview },
-  { id: "docs", label: "Справки", cta: "Подключи справки: откроются закрытые вакансии", to: "/documents", done: x.docs },
-];
-
 // ── Репетиция интервью ──────────────────────────────────────────────────────
 
 export interface Check { id: string; label: string; add: string; re: RegExp }

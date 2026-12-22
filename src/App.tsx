@@ -77,6 +77,7 @@ const router = createBrowserRouter([
   { path: "/recap/:key", lazy: page(() => import("@/features/recap/RecapPage"), "RecapPage") },
   { path: "/start", lazy: page(() => import("@/features/start/StartPage"), "StartPage") },
   { path: "/discover/:level", lazy: page(() => import("@/features/discover/LevelPage"), "LevelPage") },
+  { path: "/next", lazy: page(() => import("@/features/path/NextPage"), "NextPage") },
   { path: "/day/:role", lazy: page(() => import("@/features/day/DayPage"), "DayPage") },
   {
     element: <Layout />,
@@ -108,7 +109,8 @@ const router = createBrowserRouter([
       { path: "/friends", lazy: page(() => import("@/features/friends/FriendsPage"), "FriendsPage") },
       { path: "/cv", lazy: page(() => import("@/features/cv/CvPage"), "CvPage") },
       { path: "/discover", lazy: page(() => import("@/features/discover/DiscoverPage"), "DiscoverPage") },
-      { path: "/path", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
+      { path: "/path", lazy: page(() => import("@/features/path/RoutePage"), "RoutePage") },
+      { path: "/path/role", lazy: page(() => import("@/features/path/PathPage"), "PathPage") },
       { path: "/path/tree", lazy: page(() => import("@/features/path/TreePage"), "TreePage") },
       { path: "/guide", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },
       { path: "/guide/:id", lazy: page(() => import("@/features/guide/GuidePage"), "GuidePage") },

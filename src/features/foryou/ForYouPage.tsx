@@ -5,12 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   Bookmark,
-  Cards,
   Check,
   CircleAlert,
   Heart,
   RotateCcw,
-  SquaresFour,
   Undo2,
   X,
 } from "@/ui/icons";
@@ -18,15 +16,15 @@ import { useApp } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { activeAssignments, assignmentState } from "@/engine/derive";
 import { candidateQueue, fmtSalary, EMPLOYMENT_LABEL, type VacancyCard } from "@/engine/talent";
-import type { Vacancy } from "@/domain/types";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { activityInfo } from "../common";
 import { LockBadge } from "../documents/DocsGate";
 import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos } from "../talent/ui";
 import { Gallery } from "@/ui/Gallery";
 import { WaterOrb } from "@/ui/WaterOrb";
+import { usePath } from "@/features/path/pathStore";
 import { PathCard } from "@/features/path/PathCard";
-import { DiscoverCard } from "@/features/discover/DiscoverCard";
+import { NextStepCard, useJourney } from "@/features/discover/JourneyCard";
 import { TodayCard, WeekCard, WelcomeBack } from "@/features/rhythm/ForYouRhythm";
 import { DeedsOffer, DuoCard, RecapBanner } from "@/features/recap/ForYouSocial";
 
@@ -36,17 +34,8 @@ import { DeedsOffer, DuoCard, RecapBanner } from "@/features/recap/ForYouSocial"
  * Business rules stay in the engine: talentAct, candidateQueue, conditionsFit. Save/skip stay private.
  */
 
-type Mode = "all" | Vacancy["employment"];
-const MODES: { v: Mode; label: string }[] = [
-  { v: "all", label: "Все" },
-  { v: "internship", label: "Стажировка" },
-  { v: "seasonal", label: "Сезон" },
-  { v: "full", label: "Работа" },
-];
-type View = "deck" | "grid";
 type Toast = { text: string; undo?: () => void } | null;
 
-const VIEW_KEY = "guestra-foryou-view";
 
 /** The engine words conditions for every screen («вы»); on the student's home we speak «ты». Wording only, same facts. */
 const ty = (label: string) =>
@@ -59,24 +48,15 @@ const ty = (label: string) =>
 export function ForYouPage() {
   const s = useApp();
   const act = useApp((x) => x.talentAct);
+  const { next } = useJourney();
+  const hasAccount = usePath((x) => !!x.account);
   const self = useSelf();
-  const [mode, setMode] = useState<Mode>("all");
-  const [view, setViewState] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "deck"));
-  const setView = (v: View) => {
-    setViewState(v);
-    try {
-      localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      /* ignore */
-    }
-  };
   const [leaving, setLeaving] = useState<"left" | "right" | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [match, setMatch] = useState<{ appId: string; title: string; sub: string; photo: string; card: VacancyCard } | null>(null);
 
-  const all = useMemo(() => candidateQueue(s.vacancies, self, s.applications), [s.vacancies, s.applications, self]);
+  const queue = useMemo(() => candidateQueue(s.vacancies, self, s.applications), [s.vacancies, s.applications, self]);
   const apply = useApply((c, r) => (r.matched ? setMatch({ appId: r.appId, title: `${c.employer.name} и ты`, sub: `${c.vacancy.title} · ${c.vacancy.place}`, photo: c.vacancy.photo, card: c }) : setToast({ text: `Отклик ушёл в ${c.employer.name}. Чат откроется, когда ответят.` })));
-  const queue = mode === "all" ? all : all.filter((c) => c.vacancy.employment === mode);
   const top = queue[0];
   const skipped = useMemo(
     () => s.applications.filter((a) => a.candidateId === self.id && a.candidateAction === "skipped"),
@@ -125,7 +105,6 @@ export function ForYouPage() {
   };
 
   useEffect(() => {
-    if (view !== "deck") return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el?.closest("[data-vacancy-deck]") || el.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
@@ -147,9 +126,8 @@ export function ForYouPage() {
           <h1 id="today-heading" className="mb-4 font-display text-[30px] font-bold tracking-tight text-ink">Для тебя</h1>
           <RecapBanner />
           <div className="grid gap-3 md:grid-cols-2 md:items-stretch [&>*]:min-w-0 [&>*]:!mb-0">
-            <PathCard />
+            {hasAccount && next ? <NextStepCard className="md:col-span-2" /> : <PathCard />}
             <TodayCard />
-            <DiscoverCard />
           </div>
           <ContinueLearning className="mt-3" />
           <WelcomeBack />
@@ -168,60 +146,16 @@ export function ForYouPage() {
         </section>
         <section aria-labelledby="opportunities-heading" className="mx-auto mb-3 flex max-w-[820px] flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 id="opportunities-heading" className="font-display text-[23px] font-bold tracking-tight text-ink">Возможности</h2>
-            <p className="text-[13px] text-ink-muted">Работа и стажировки по твоим условиям</p>
+            <h2 id="opportunities-heading" className="font-display text-[23px] font-bold tracking-tight text-ink">Вакансии</h2>
           </div>
           <Link to="/talent" className="py-2 text-[13.5px] font-semibold text-brand-900 hover:underline">Все вакансии →</Link>
         </section>
-        <header className="mx-auto mb-3 flex max-w-[820px] items-center gap-2 lg:mb-5">
-          <div role="radiogroup" aria-label="Что показывать" className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-0.5">
-            {MODES.map((m) => (
-              <button
-                key={m.v}
-                type="button"
-                role="radio"
-                aria-checked={mode === m.v}
-                onClick={() => setMode(m.v)}
-                className={cx(
-                  "h-9 shrink-0 rounded-full px-4 text-[14px] font-semibold transition-colors",
-                  mode === m.v ? "bg-brand-900 text-on-brand" : "bg-surface-muted text-ink-muted hover:text-ink",
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <div role="radiogroup" aria-label="Вид" className="flex shrink-0 rounded-full bg-surface-muted p-1">
-            {(
-              [
-                { v: "deck", label: "Колода", icon: Cards },
-                { v: "grid", label: "Сеткой", icon: SquaresFour },
-              ] as const
-            ).map((o) => (
-              <button
-                key={o.v}
-                type="button"
-                role="radio"
-                aria-checked={view === o.v}
-                aria-label={o.label}
-                title={o.label}
-                onClick={() => setView(o.v)}
-                className={cx("grid size-8 place-items-center rounded-full transition-colors", view === o.v ? "bg-surface text-ink shadow-card" : "text-ink-subtle hover:text-ink")}
-              >
-                <o.icon className="size-[18px]" weight={view === o.v ? "fill" : "regular"} aria-hidden />
-              </button>
-            ))}
-          </div>
-        </header>
-
         {notLooking ? (
           <Quiet
             title="Ты не в поиске"
             text="Компании не видят профиль, подбор выключен. Учёба работает как обычно."
             action={<ButtonLink to="/skills/visibility">Включить поиск</ButtonLink>}
           />
-        ) : view === "grid" ? (
-          <Grid cards={queue} />
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:mx-auto lg:max-w-[480px] xl:max-w-none xl:grid-cols-[minmax(0,480px)_300px] xl:justify-center xl:gap-10">
             <div className="min-w-0">
@@ -229,12 +163,11 @@ export function ForYouPage() {
                 <Deck key={top.vacancy.id} card={top} next={queue[1]} leaving={leaving} onFly={fly} />
               ) : (
                 <Quiet
-                  title={mode === "all" ? "Новых вакансий пока нет" : "В этом разделе пока пусто"}
+                  title="Новых вакансий пока нет"
                   text="Покажем новую, как только появится."
                   action={
                     <div className="flex flex-wrap justify-center gap-2">
-                      {mode !== "all" && <Button onClick={() => setMode("all")}>Показать все</Button>}
-                      {mode === "all" && skipped.length > 0 && (
+                      {skipped.length > 0 && (
                         <Button
                           variant="secondary"
                           icon={RotateCcw}
@@ -243,7 +176,7 @@ export function ForYouPage() {
                           Вернуть пропущенные · {skipped.length}
                         </Button>
                       )}
-                      <ButtonLink to="/talent" variant={mode === "all" ? "primary" : "secondary"}>
+                      <ButtonLink to="/talent" >
                         Все вакансии
                       </ButtonLink>
                     </div>
@@ -484,29 +417,6 @@ function SidePanel({ queue }: { queue: VacancyCard[] }) {
 }
 
 /* ---------- grid of square cards ---------- */
-function Grid({ cards }: { cards: VacancyCard[] }) {
-  if (cards.length === 0)
-    return <Quiet title="Пока пусто" text="Новые вакансии появятся здесь." action={<ButtonLink to="/talent">Все вакансии</ButtonLink>} />;
-  return (
-    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
-      {cards.map((c, i) => (
-        <li key={c.vacancy.id} className="anim-card-in" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}>
-          <Link to={`/talent/vacancy/${c.vacancy.id}`} className="group relative block aspect-square overflow-hidden rounded-[22px] bg-video-bg">
-            <img src={c.vacancy.photo} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
-            {c.state === "incoming" && <span className="absolute left-2 top-2 size-3 rounded-full bg-accent ring-2 ring-white" aria-label="Компания уже заинтересована" />}
-            <span className="glass absolute inset-x-1.5 bottom-1.5 rounded-[16px] px-3 py-2 text-ink">
-              <span className="block truncate text-[13.5px] font-semibold leading-tight sm:text-[14.5px]">{c.vacancy.title}</span>
-              <span className="block truncate text-[12px] text-ink-muted">
-                {c.employer.name} · <span className="tabular">{fmtSalary(c.vacancy)}</span>
-              </span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /* ---------- continue learning (one quiet row) ---------- */
 function ContinueLearning({ className, compact }: { className?: string; compact?: boolean }) {
   const s = useApp();

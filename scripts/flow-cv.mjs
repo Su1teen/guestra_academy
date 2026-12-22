@@ -25,7 +25,7 @@ await Promise.all([[1440, 900, "pdf"], [390, 844, "docx"], [360, 740, "pdf"]].ma
     must((await p.getByLabel("Дата рождения").inputValue()) === "2006-03-12", `${w}: дата в поле`);
     await p.getByRole("button", { name: "Готово: Кто ты" }).click();
     await p.getByRole("button", { name: "Сохранить и дальше" }).click();
-    await p.waitForURL(/\/(documents|talent)/);
+    await p.waitForURL(/\/next\?after=cv/);
     const st = await p.evaluate(() => ({ app: localStorage.getItem("guestra-academy-demo"), cv: localStorage.getItem("guestra-cv") }));
     must(st.cv.includes("2006-03-12") && !st.app.includes("2006-03-12"), `${w}: дата рождения только в резюме`);
     must(st.app.includes("dana.serikova@example.com"), `${w}: профиль заполнен`);

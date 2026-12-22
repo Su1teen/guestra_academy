@@ -5,7 +5,7 @@ import { Button, cx } from "@/ui/primitives";
 import { Check, Key, Minus, Plus } from "@/ui/icons";
 
 /**
- * Учебная система отеля: выезд и заезд руками, как в настоящей PMS.
+ * Учебная система отеля: выезд, перенос брони и заезд руками, как в настоящей PMS.
  * Неверное нажатие не заканчивает задание: Айгерим говорит, что не так. Засчитано, если промах не больше одного.
  * Все люди и суммы — пример.
  */
@@ -13,10 +13,10 @@ type Props = { s: Extract<DayStep, { kind: "pms" }>; done: Verdict | null; onAns
 const money = (n: number) => `${n.toLocaleString("ru-RU").replace(/[\u00a0\u202f]/g, " ")} ₸`;
 
 export function Pms(p: Props) {
-  return p.s.task === "out" ? <Out {...p} /> : <In {...p} />;
+  return p.s.task === "out" ? <Out {...p} /> : p.s.task === "move" ? <Move {...p} /> : <In {...p} />;
 }
 
-/** Шаги, промахи и подсказка — общие для обоих заданий. */
+/** Шаги, промахи и подсказка — общие для всех заданий. */
 function useTask(done: Verdict | null, onAnswer: (v: Verdict) => void) {
   const [at, setAt] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -157,6 +157,102 @@ function Out({ s, done, onAnswer }: Props) {
           </>
         )}
         {t.at >= 5 && <Done lines={["Бронь закрыта", "Гость успевает на поезд", "Номер 208: нужна уборка"]} />}
+      </Shell>
+    </>
+  );
+}
+
+// ── Перенос брони ───────────────────────────────────────────────────────────
+
+const NIGHTS = ["11–12", "12–13", "13–14", "14–15"];
+/** Свободные ночи номеров той же категории. Нужны обе: 12–13 и 13–14. */
+const FREE: { n: number; free: boolean[] }[] = [
+  { n: 301, free: [true, true, false, true] },
+  { n: 304, free: [false, true, true, true] },
+  { n: 307, free: [true, false, true, true] },
+];
+const WHO = ["Горничная", "Менеджер смены"];
+const WHEN = ["Сегодня до 12:00", "В день выезда"];
+const Pick = ({ label, options, value, onPick }: { label: string; options: string[]; value: string; onPick: (x: string) => void }) => (
+  <div role="radiogroup" aria-label={label}>
+    <p className="mb-1.5 text-[14px] font-semibold text-ink-muted">{label}</p>
+    <div className="grid grid-cols-2 gap-1 rounded-[20px] bg-surface-muted p-1">
+      {options.map((x) => <button key={x} type="button" role="radio" aria-checked={x === value} onClick={() => onPick(x)} className={cx("min-h-12 rounded-[16px] px-2 text-[14.5px] leading-tight font-semibold", x === value ? "bg-accent text-accent-ink" : "text-ink-muted hover:text-ink")}>{x}</button>)}
+    </div>
+  </div>
+);
+function Move({ s, done, onAnswer }: Props) {
+  const t = useTask(done, onAnswer);
+  const [asks, setAsks] = useState<string[]>([]);
+  const [who, setWho] = useState("");
+  const [when, setWhen] = useState("");
+  const hints = [
+    "Прислушайся: здесь не одна просьба. Отметь все, что слышишь.",
+    "Нужен номер, который свободен обе ночи: с 12 на 13 и с 13 на 14.",
+    "Новые даты дороже. Предоплата уже внесена. Сколько гостю осталось доплатить?",
+    "Поздний выезд пока никто не разрешил. Поставь задачу: кто решит и когда гость получит ответ.",
+    "Айдар ждёт на линии. Что ему сказать?",
+    "Готово. Гость знает, что решено, а что ещё нет.",
+  ];
+  return (
+    <>
+      <div className="flex flex-col gap-2"><Title>{s.title}</Title><p className="text-[16.5px] leading-snug text-ink-muted">{s.text}</p></div>
+      {t.at === 0 && <Guest text="Планы поменялись. Можно приехать 12-го и остаться до 14 декабря? И в последний день уехать в четыре, у меня поздний рейс." />}
+      <Shell title="Бронь: Айдар Арманов" clock={s.time} at={t.at} of={5} hint={hints[t.at]} oops={t.oops} shake={t.shake}>
+        {t.at === 0 && (
+          <>
+            {["Новые даты: 12–14 декабря", "Отменить бронь", "Выезд 14-го в 16:00"].map((x) => (
+              <Act key={x} label={x} doneLabel={x} on={asks.includes(x)} onClick={() => { if (x === "Отменить бронь") return t.miss("Он не отказывается, а переносит. Отмена вернёт номер в продажу."); t.clear(); setAsks(asks.includes(x) ? asks.filter((a) => a !== x) : [...asks, x]); }} />
+            ))}
+            <Button size="lg" disabled={!asks.length} onClick={() => (asks.length === 2 ? t.next() : t.miss("Есть ещё одна просьба. Послушай гостя до конца."))}>Начать с дат</Button>
+          </>
+        )}
+        {t.at === 1 && (
+          <div role="group" aria-label="Свободные номера" className="flex flex-col gap-2">
+            <p aria-hidden className="grid grid-cols-[52px_repeat(4,1fr)] gap-1.5 px-3 text-center text-[12.5px] font-semibold tabular-nums text-ink-muted"><span />{NIGHTS.map((x) => <span key={x}>{x}</span>)}</p>
+            {FREE.map((r) => (
+              <button key={r.n} type="button" aria-label={`${r.n}: свободен ${NIGHTS.filter((_, i) => r.free[i]).join(", ")}`} onClick={() => (r.free[1] && r.free[2] ? t.next() : t.miss(`В ${r.n} одна из двух ночей занята. Гостю пришлось бы переезжать.`))} className="grid min-h-[60px] grid-cols-[52px_repeat(4,1fr)] items-center gap-1.5 rounded-[18px] bg-surface-muted px-3 text-left transition-transform hover:bg-line active:scale-[0.985]">
+                <span className="font-display text-[20px] font-bold tabular-nums">{r.n}</span>
+                {r.free.map((f, i) => <span key={i} className={cx("grid h-9 place-items-center rounded-[10px]", f ? "bg-accent text-accent-ink" : "bg-line-strong")}>{f && <Check className="size-4" weight="bold" />}</span>)}
+              </button>
+            ))}
+            <p className="flex gap-4 text-[13.5px] text-ink-muted">
+              <span className="inline-flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-full bg-accent" />свободен</span>
+              <span className="inline-flex items-center gap-1.5"><i aria-hidden className="size-3 rounded-full bg-line-strong" />занят</span>
+            </p>
+          </div>
+        )}
+        {t.at === 2 && (
+          <>
+            <dl className="flex flex-col gap-2">
+              <Line k="Старая цена" v={money(100000)} />
+              <Line k="Новая цена" v={money(120000)} />
+              <Line k="Предоплата" v={money(50000)} />
+            </dl>
+            <div role="group" aria-label="Осталось доплатить" className="grid gap-2 sm:grid-cols-3">
+              {[20000, 70000, 120000].map((x) => (
+                <button key={x} type="button" onClick={() => (x === 70000 ? t.next() : t.miss(x === 20000 ? "20 000 ₸ — это разница между ценами. А гость оплатил только предоплату." : "Это полная цена. Гость уже внёс 50 000 ₸."))} className="min-h-14 rounded-[18px] bg-surface-muted text-[18px] font-bold tabular-nums hover:bg-line active:scale-[0.985]">{money(x)}</button>
+              ))}
+            </div>
+          </>
+        )}
+        {t.at === 3 && (
+          <>
+            <Pick label="Кто решает" options={WHO} value={who} onPick={(x) => { t.clear(); setWho(x); }} />
+            <Pick label="Когда ответим гостю" options={WHEN} value={when} onPick={(x) => { t.clear(); setWhen(x); }} />
+            <Button size="lg" disabled={!who || !when} onClick={() => (who !== WHO[1] ? t.miss("Горничные подскажут, когда уберут номер. Разрешает поздний выезд менеджер смены.") : when !== WHEN[0] ? t.miss("Гостю нужно планировать дорогу. Ответ дают в тот же день.") : t.next())}>Поставить задачу</Button>
+          </>
+        )}
+        {t.at === 4 && (
+          <div role="group" aria-label="Ответ гостю" className="flex flex-col gap-2">
+            {[
+              ["«Всё готово: ждём вас 12-го, выезд в 16:00»", "Поздний выезд ещё не разрешили. Если откажут, обещание придётся забирать."],
+              ["«Даты поменяли, осталось доплатить 70 000 ₸. Про 16:00 отвечу сегодня до полудня»", ""],
+              ["«Перезвоните ближе к дате, тогда и решим»", "Даты уже можно подтвердить. А про выезд отвечаем мы, а не гость звонит нам."],
+            ].map(([x, why]) => <button key={x} type="button" className={cx(row, "text-[16px] leading-snug font-semibold")} onClick={() => (why ? t.miss(why) : t.finish("Две просьбы, два ответа. Обещано только то, что уже решено."))}>{x}</button>)}
+          </div>
+        )}
+        {t.at >= 5 && <Done lines={["Номер 304, 12–14 декабря", "Осталось доплатить 70 000 ₸", "Поздний выезд: менеджер ответит до 12:00"]} />}
       </Shell>
     </>
   );

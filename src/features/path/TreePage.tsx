@@ -149,7 +149,7 @@ export function RoleSheet({ role, reasons, fit, onClose }: { role: Role; reasons
     if (st.choose(role.id) === "ok") {
       st.focus(role.id);
       onClose();
-      nav("/path");
+      nav("/path/role");
     }
   };
 
@@ -215,7 +215,7 @@ export function RoleSheet({ role, reasons, fit, onClose }: { role: Role; reasons
 
         <div className="sticky bottom-0 -mx-6 -mb-6 flex flex-col gap-2 bg-surface/90 p-6 pt-3 backdrop-blur-xl">
           {active ? (
-            <Button size="lg" onClick={() => { st.focus(role.id); onClose(); nav("/path"); }}>
+            <Button size="lg" onClick={() => { st.focus(role.id); onClose(); nav("/path/role"); }}>
               Открыть путь
             </Button>
           ) : full ? (
@@ -247,7 +247,7 @@ function SelectedBar() {
         <span className="text-[14px] font-semibold">
           {st.active.length === 1 ? `Выбран: ${roleById[st.active[0]].title}` : `Выбрано 2 из 2`}
         </span>
-        <ButtonLink to="/path" size="md">
+        <ButtonLink to="/path/role" size="md">
           К пути
         </ButtonLink>
       </div>

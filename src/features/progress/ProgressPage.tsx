@@ -14,7 +14,7 @@ import { HotelHero, Street, WeekGuests } from "./HotelCards";
 
 export const TRACK_ICON: Record<TrackId, AppIcon> = { cases: Sparkles, weeks: Flame, irl: PersonSimpleWalk, path: Route, practice: Award, duo: Users };
 
-/** «Мой прогресс»: level and XP (engagement, not a qualification), the week streak, marks for real deeds, recaps. */
+/** «Мой отель»: дело зажигает окно, рядом три дела на неделю и отели друзей. Серия, отметки, итоги и уровень — под одной строкой. */
 export function ProgressPage() {
   const now = Date.now();
   const snap = useSnapshot(now);
@@ -37,11 +37,19 @@ export function ProgressPage() {
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-5 pb-16">
-      <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Мой прогресс</h1>
+      <h1 className="font-display text-[34px] font-bold tracking-tight lg:text-[40px]">Мой отель</h1>
 
       <HotelHero />
       <WeekGuests now={now} />
 
+      <Street />
+
+      <details className="group">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-[24px] bg-surface px-5 text-[16.5px] font-semibold shadow-card [&::-webkit-details-marker]:hidden">
+          Серия, отметки и уровень
+          <ChevronRight className="size-5 shrink-0 text-ink-subtle transition-transform group-open:rotate-90" aria-hidden />
+        </summary>
+        <div className="mt-4 flex flex-col gap-5">
       <Link to="/rhythm" className="group flex items-center gap-4 rounded-[28px] bg-surface p-5 shadow-card transition-transform hover:-translate-y-0.5">
         <span className="relative grid size-16 shrink-0 place-items-center">
           <WeekRing count={st.count} goal={st.goal} size={64} />
@@ -95,9 +103,7 @@ export function ProgressPage() {
         </section>
       )}
 
-      <Street />
-
-      <section aria-labelledby="xp-t" className="px-1">
+<section aria-labelledby="xp-t" className="px-1">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="xp-t" className="text-[17px] font-bold">Уровень {lv.n}</h2>
           <span className="text-[14px] text-ink-muted tabular-nums">{snap.xp.total} XP, до уровня {lv.n + 1} ещё {lv.to - snap.xp.total}</span>
@@ -107,6 +113,8 @@ export function ProgressPage() {
         </div>
         <p className="mt-2.5 text-[14px] text-ink-muted">Кейс +{XP_RULES.case}, задание пути +{XP_RULES.task}, закрытая неделя +{XP_RULES.week}. XP показывает, как часто ты в деле, — это не квалификация.</p>
       </section>
+        </div>
+      </details>
     </div>
   );
 }

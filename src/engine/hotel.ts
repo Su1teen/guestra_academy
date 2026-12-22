@@ -60,7 +60,7 @@ const QUESTS: Quest[] = [
   { id: "lesson1", title: "Пройди один урок", kinds: ["lesson"], need: 1, to: "/learning" },
   { id: "lesson2", title: "Пройди два урока", kinds: ["lesson"], need: 2, to: "/learning" },
   { id: "practice1", title: "Проведи одну смену или практику", kinds: ["simulation", "exam"], need: 1, to: "/learning" },
-  { id: "task1", title: "Сделай шаг по своему пути", kinds: ["task", "passport"], need: 1, to: "/path" },
+  { id: "task1", title: "Сделай шаг по своему пути", kinds: ["task", "passport"], need: 1, to: "/path/role" },
 ];
 export interface QuestView extends Quest { have: number; done: boolean }
 export function weekQuests(log: Act[], now: number): QuestView[] {

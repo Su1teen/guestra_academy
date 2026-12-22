@@ -1,10 +1,10 @@
 // «Один день во фронт-офисе»: the whole trial shift, once with mistakes and once perfectly, sources, resume after reload, finish.
-// Usage: node scripts/flow-day.mjs   (dev server on :5173; screenshots in qa-shots/p22)
+// Usage: node scripts/flow-day.mjs   (dev server on :5173; screenshots in qa-shots/p23)
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const B = process.env.BASE ?? "http://localhost:5173";
-const out = "qa-shots/p22";
+const out = "qa-shots/p23";
 mkdirSync(out, { recursive: true });
 const br = await chromium.launch();
 const errors = [], bad = [];
@@ -49,9 +49,7 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   const has = async (t) => { await p.getByText(t, { exact: false }).first().waitFor(); checks++; };
 
   await scene("Начать смену", "start");
-  await read(3, "fo"); await video("v-start");
   await btn("Погоду и такси").waitFor(); await shot("guess"); await click(btn(wrong ? "Погоду и такси" : "Поздние расходы"));
-  await read(4, "out");
 
   // выезд
   await p.getByRole("heading", { name: "Оформи выезд" }).waitFor(); await shot("pms-out-0");
@@ -67,11 +65,32 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   await click(p.getByRole("button", { name: /Вернуть депозит/ })); await click(p.getByRole("radio", { name: "Выехал" }));
   await verdict(!wrong, "pms-out-done");
 
+  // ролик владельца открывается прямо здесь
+  await p.getByRole("heading", { name: "Гость меняет планы" }).waitFor(); await shot("v-move");
+  must((await p.locator("video, iframe").count()) === 0, `${tag} v-move: ролик не грузится сам`);
+  await click(p.getByRole("button", { name: "Смотреть ролик, 2:28" }));
+  await p.waitForFunction(() => { const v = document.querySelector("video"); return v && v.readyState >= 1 && Math.round(v.duration) === 148; }); checks++;
+  await shot("v-move-play"); await click(btn("Дальше"));
+
+  // перенос брони и поздний выезд
+  await p.getByRole("heading", { name: "Перенеси бронь" }).waitFor(); await shot("pms-move-0");
+  await click(btn("Новые даты: 12–14 декабря"));
+  if (wrong) { await click(btn("Начать с дат")); await has("Есть ещё одна просьба"); }
+  await click(btn("Выезд 14-го в 16:00")); await click(btn("Начать с дат"));
+  await p.getByRole("group", { name: "Свободные номера" }).waitFor(); await shot("pms-move-1");
+  if (wrong) { await click(p.getByRole("button", { name: /^301/ })); await has("одна из двух ночей занята"); }
+  await click(p.getByRole("button", { name: /^304/ }));
+  await p.getByRole("group", { name: "Осталось доплатить" }).waitFor(); await shot("pms-move-2"); await click(btn("70 000 ₸"));
+  await click(p.getByRole("radio", { name: "Менеджер смены" })); await click(p.getByRole("radio", { name: "Сегодня до 12:00" })); await shot("pms-move-3"); await click(btn("Поставить задачу"));
+  await p.getByRole("group", { name: "Ответ гостю" }).waitFor(); await shot("pms-move-4"); await click(p.getByRole("button", { name: /Даты поменяли/ }));
+  await verdict(!wrong, "pms-move-done");
+  await read(4, "out"); await read(3, "fo"); await video("v-start", w === 1024);
+
   // место сохраняется после перезагрузки
   await btn("К стойке").filter({ visible: true }).waitFor(); await p.reload();
   await scene("К стойке", "in");
   await click(btn("Номер комнаты"));
-  await read(4, "in"); await video("v-care"); await video("v-pms", w === 1024);
+  await read(4, "in");
 
   // заезд
   await p.getByRole("heading", { name: "Засели гостью" }).waitFor(); await shot("pms-in-0");
@@ -83,7 +102,7 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   await p.getByRole("group", { name: "Карта номеров" }).waitFor(); await shot("pms-in-3");
   await click(p.getByRole("button", { name: /^512/ })); await shot("pms-in-4");
   await click(btn("Записать ключ"));
-  await click(p.getByRole("radio", { name: "Проживает" })); await verdict(true, "pms-in-done");
+  await click(p.getByRole("radio", { name: "Проживает" })); await verdict(true, "pms-in-done"); await video("v-care");
 
   await read(2, "time");
   await p.getByRole("slider").waitFor(); await shot("hours");
@@ -115,16 +134,20 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   const dl = await p.locator("main dl").innerText();
   must(new RegExp(`До смены\\s+${wrong ? 1 : 2} из 2`).test(dl), `${tag} до смены: ${dl}`);
   must(/в конце\s+2 из 2/.test(dl), `${tag} после 2 из 2`);
-  must(new RegExp(`раза\\s+${wrong ? 2 : 4} из 4`).test(dl), `${tag} с первого раза: ${dl}`);
+  must(new RegExp(`раза\\s+${wrong ? 2 : 5} из 5`).test(dl), `${tag} с первого раза: ${dl}`);
   must(await p.getByRole("img", { name: /горит \d+ ок/ }).isVisible(), `${tag} отель виден`);
   must((await p.evaluate(() => localStorage.getItem("guestra-rhythm") ?? "")).includes("day-fo"), `${tag} смена засчитана в неделю`);
   if (shots) { await p.getByRole("heading", { name: "В твоём отеле зажглось окно" }).scrollIntoViewIfNeeded(); await p.waitForTimeout(900); await shot("hotel"); }
   if (wrong) must(await p.getByText("Стоит перечитать: FO-08.").isVisible(), `${tag} что перечитать`);
   await click(btn("Да, моё"));
-  const lesson = p.getByRole("button", { name: /Первый урок Академии/ });
+  const lesson = p.getByRole("button", { name: /Дальше, к работе/ });
   await lesson.waitFor(); await lesson.scrollIntoViewIfNeeded(); await shot("next");
   must((await p.evaluate(() => JSON.parse(localStorage.getItem("guestra-path")).state.active)).includes("fo"), `${tag} путь начат`);
-  await click(lesson); await p.waitForURL(/\/learning\/lesson\/L06/); await p.getByRole("heading", { level: 1 }).waitFor();
+  await click(lesson); await p.waitForURL(/\/next\?after=day/);
+  await p.getByRole("heading", { name: "Хочешь открыть больше вакансий?" }).waitFor(); await shot("next-docs");
+  await click(btn("Выбрать")); await p.waitForURL(/\/documents/); await click(p.getByRole("link", { name: "Дальше без справок" }));
+  await p.getByRole("heading", { name: "Осталось выбрать работу" }).waitFor(); await has("Можно и без справок"); await shot("next-jobs");
+  await click(btn("Смотреть вакансии")); await p.waitForURL(/\/talent\?tab=match/);
   await ctx.close();
 }
 const all = [[1440, 900, { shots: true }], [390, 844, { touch: true, wrong: true, shots: true }], [1024, 768, {}], [768, 1024, { touch: true }], [360, 740, { touch: true, wrong: true }]];

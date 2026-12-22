@@ -1,12 +1,12 @@
-// «Открытия» → резюме → биржа. New person: entry → 4 sections (12 activities with a mid result, values, strengths,
+// «Открытия» → резюме → биржа. New person: entry → 4 sections (6 activities, values, strengths,
 // 6 likes + up to 3 directions) → CV built with Coach → matches → apply. Returning Алия: 3 of 4 done →
 // directions → CV uploaded from docs/samples (PDF at 390, DOCX at 1440) → matches → apply → search → reset.
-// Usage: node scripts/flow-discovery.mjs   (dev server on :5173; screenshots in qa-shots/p19)
+// Usage: node scripts/flow-discovery.mjs   (dev server on :5173; screenshots in qa-shots/p23)
 import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const B = process.env.BASE ?? "http://localhost:5173";
-const out = "qa-shots/p19";
+const out = "qa-shots/p23";
 mkdirSync(out, { recursive: true });
 const br = await chromium.launch();
 const errors = [];
@@ -33,23 +33,13 @@ async function open(tag, opts, motion = "reduce") {
   return { ctx, p, click, shot, over };
 }
 
-/** Answers n statements; a mid-level result («Половина пройдена») is acknowledged with «Дальше». */
-async function answerLikert(p, click, n, pattern, shotMid) {
-  let mid = false;
+async function answerLikert(p, click, n, pattern) {
+  const group = p.getByRole("group", { name: "Ответ" });
   for (let k = 0; k < n; k++) {
-    const group = p.getByRole("group", { name: "Ответ" });
-    const half = p.getByText(/Половина пройдена/);
-    await Promise.race([group.waitFor(), half.first().waitFor()]);
-    if (await half.first().isVisible()) {
-      mid = true;
-      if (shotMid) await shotMid();
-      await click(p.getByRole("button", { name: "Дальше", exact: true }));
-      await group.waitFor();
-    }
+    await p.getByText(`${k + 1} из ${n}`, { exact: true }).waitFor();
     await click(group.getByRole("button", { name: pattern(k), exact: true }));
     await p.waitForTimeout(650); // pace between questions (0.52 s with motion)
   }
-  return mid;
 }
 async function passSplash(p, click) {
   const splash = p.getByRole("button", { name: "Смотреть результат" });
@@ -85,24 +75,18 @@ async function fresh(tag, opts, motion) {
   await click(p.getByRole("button", { name: "Поехали" }));
   await p.waitForURL(/\/discover\/spark$/, { timeout: 15000 });
   await p.getByRole("group", { name: "Ответ" }).waitFor();
-  must(await p.getByText("1 из 12").first().isVisible(), `${tag}: section 1 has 12 activities`);
+  must(await p.getByText("1 из 6").first().isVisible(), `${tag}: section 1 has 6 activities`);
   await shot("03-likert");
   await over("likert");
   // people + order: S and C high (items interleave R I A S E C)
   const sc = (i) => (["S", "C"].includes("RIASEC"[i % 6]) ? "Очень нравится" : "RIASEC"[i % 6] === "E" ? "Скорее да" : "Скорее нет");
-  const mid = await answerLikert(p, click, 12, sc, async () => {
-    must(await seen(p.getByText(/^Факт\./)), `${tag}: mid screen has a fact`);
-    await shot("03b-mid");
-  });
-  must(mid, `${tag}: mid result inside section 1`);
+  await answerLikert(p, click, 6, sc);
   const splash1 = await passSplash(p, click);
   if (motion !== "reduce") must(splash1, `${tag}: «level passed» splash after level 1`);
   must(await seen(p.getByRole("heading", { name: /Ты — Помощник/ })), `${tag}: spark type from answers`);
   must(await seen(p.getByText("Цезарь Ритц")), `${tag}: famous people for the type`);
-  must(await seen(p.getByText(/Открыто 6 из 16/)), `${tag}: six professions open after level 1`);
-  must(await seen(p.getByText(/Раздел 2 откроет ещё 7/)), `${tag}: next level unlock teaser`);
-  must(await seen(p.getByRole("button", { name: /^Ближе к ней — раздел 2/ })), `${tag}: one locked, better-paid profession to aim for`);
-  must((await p.getByRole("list", { name: "Закрытые профессии" }).count()) === 1, `${tag}: locked professions shown`);
+  must((await p.locator('main ol[class] > li').count()) === 3, `${tag}: three professions, not a wall`);
+  must(await seen(p.getByRole("button", { name: "Дальше: работа" })), `${tag}: one clear next step`);
   await shot("04-spark-result", true);
   await over("spark result");
   // own word
@@ -114,8 +98,9 @@ async function fresh(tag, opts, motion) {
   await shot("05-own-word", true);
   // «Потом» → reminder and Coach thread exist
   await click(p.getByRole("button", { name: "Потом" }));
-  await p.waitForURL(/\/discover$/);
-  await p.getByRole("heading", { name: "Мой портрет" }).waitFor();
+  await p.waitForURL(/\/path$/);
+  await p.getByRole("heading", { name: "Твой путь к работе" }).waitFor();
+  must((await p.getByRole("list", { name: "Шаги пути" }).getByRole("link").count()) === 5, `${tag}: every step is open right after section 1`);
   const store = await p.evaluate(() => ({ rhythm: localStorage.getItem("guestra-rhythm") ?? "", guide: localStorage.getItem("guestra-guide") ?? "" }));
   must(store.rhythm.includes("discover:values"), `${tag}: «Потом» leaves a reminder for section 2`);
   must(store.guide.includes("Открытие: Интересы"), `${tag}: Coach opened a thread after the section`);
@@ -124,24 +109,16 @@ async function fresh(tag, opts, motion) {
   // section 2: values swipe
   await p.goto(B + "/discover/values", { waitUntil: "networkidle" });
   await click(p.getByRole("button", { name: "Начать" }));
-  let midV = false;
-  for (let i = 0; i < 12; i++) {
-    const half = p.getByText(/Половина пройдена/);
-    await Promise.race([p.getByRole("button", { name: "Важно" }).waitFor(), half.first().waitFor()]);
-    if (await half.first().isVisible()) {
-      midV = true;
-      await click(p.getByRole("button", { name: "Дальше", exact: true }));
-    }
-    await click(p.getByRole("button", { name: i % 3 === 1 ? "Важно" : "Не очень" }));
+  for (let i = 0; i < 6; i++) {
+    await p.getByText(`${i + 1} из 6`, { exact: true }).waitFor();
+    await click(p.getByRole("button", { name: i % 3 === 1 ? "Не очень" : "Важно" }));
     await p.waitForTimeout(motion === "reduce" ? 60 : 500);
   }
-  must(midV, `${tag}: mid-level result inside values`);
-  for (const t of ["Дружная команда", "Удобный график", "Чтобы меня замечали"]) await click(p.getByRole("button", { name: t }));
+  for (const t of ["Хорошая зарплата и удобный график", "Самому решать, как делать", "Быстро расти в должности"]) await click(p.getByRole("button", { name: t }));
   await shot("10-top3");
   await click(p.getByRole("button", { name: "Готово" }));
   await passSplash(p, click);
   must(await seen(p.getByText(/Тебе нужна работа, где/)), `${tag}: values insight`);
-  must(await seen(p.getByText(/Открыто 13 из 16/)), `${tag}: more professions open after section 2`);
   await shot("11-values-result", true);
   // section 3
   await p.goto(B + "/discover/strengths", { waitUntil: "networkidle" });
@@ -152,7 +129,7 @@ async function fresh(tag, opts, motion) {
   await shot("11b-strengths");
   await click(p.getByRole("button", { name: "Готово" }));
   await passSplash(p, click);
-  must(await seen(p.getByText(/Открыто 16 из 16/)), `${tag}: all professions open after section 3`);
+  must(await seen(p.getByRole("button", { name: "Дальше: направления" })), `${tag}: next is the choice of directions`);
   // section 4 and CV with Coach
   await directions(tag, p, click, shot, over, motion);
   await click(p.getByRole("button", { name: "К резюме" }));
@@ -208,9 +185,9 @@ async function directions(tag, p, click, shot, over, motion) {
   await shot("08-directions", true);
   await over("directions");
   await click(p.getByRole("button", { name: "Готово" }));
-  await passSplash(p, click);
-  must(await seen(p.getByRole("heading", { name: "Выбранные направления" })), `${tag}: chosen directions on the result`);
-  must(await seen(p.getByRole("heading", { name: "Сделаем резюме" })), `${tag}: CV is the next step`);
+  await p.waitForURL(/\/next\?after=profile/);
+  must(await seen(p.getByText("Портрет готов")), `${tag}: a pause says what is done`);
+  must(await seen(p.getByRole("heading", { name: "Теперь резюме" })), `${tag}: CV is the next step`);
   await p.waitForTimeout(700);
   await shot("08b-directions-result", true);
   await over("directions result");
@@ -219,22 +196,23 @@ async function directions(tag, p, click, shot, over, motion) {
 /** Save the CV → matches → apply to the first one → «Отклики». */
 async function toMatches(tag, p, click, shot, over) {
   await click(p.getByRole("button", { name: "Сохранить и дальше" }));
-  // Справки: шаг по желанию между резюме и пробным днём
-  await p.waitForURL(/\/documents\?from=journey/);
-  must(await seen(p.getByRole("link", { name: "Дальше без справок" })), `${tag}: certificates can be skipped`);
-  await over("documents");
+  // Перебивка после резюме зовёт на пробный день, а вакансии всегда рядом в нижнем меню
+  await p.waitForURL(/\/next\?after=cv/);
+  must(await seen(p.getByRole("heading", { name: "Теперь попробуй профессию" })), `${tag}: after the CV comes the trial day`);
+  await shot("16d-next-day"); await over("next day");
   must((await p.evaluate(() => visualViewport.scale)) === 1, `${tag}: typing the CV does not leave the phone zoomed in`);
-  await click(p.getByRole("link", { name: "Сразу к вакансиям" }));
-  await p.waitForURL(/\/talent\?tab=match/);
-  const list = p.getByRole("list", { name: "Мэтчи", exact: true });
-  await list.waitFor();
-  const first = list.locator(":scope > li").first();
-  must(await first.getByText(/Твоё направление/).isVisible(), `${tag}: first match follows a chosen direction`);
-  must(!/\d+\s?%/.test(await list.innerText()), `${tag}: no percentages in matches`);
+  await click(p.getByRole("link", { name: "Позже" }));
+  await p.waitForURL(/\/path$/);
+  await click(p.getByRole("navigation").getByRole("link", { name: "Вакансии", exact: true }).filter({ visible: true }));
+  await p.waitForURL(/\/talent/);
+  const first = p.locator("[data-top-match]");
+  await first.waitFor();
+  must(await first.getByText(/Твоё направление/).isVisible(), `${tag}: the best match follows a chosen direction`);
+  must(!/\d+\s?%/.test(await p.locator("main").innerText()), `${tag}: no percentages in matches`);
   await p.waitForTimeout(500);
   await shot("17-matches", true);
   await over("matches");
-  const title = await first.locator("a span.font-display").first().innerText();
+  const title = await first.getByRole("heading").innerText();
   await click(first.getByRole("button", { name: "Откликнуться" }));
   const dlg = p.getByRole("dialog");
   must((await dlg.getByLabel("Пара слов от тебя").inputValue()).includes(title), `${tag}: letter drafted for this vacancy`);
@@ -255,14 +233,13 @@ async function returning(tag, opts) {
   await p.goto(B + "/start", { waitUntil: "networkidle" });
   await click(p.getByRole("button", { name: "У меня уже есть аккаунт" }));
   await p.waitForURL(B + "/");
-  must(await seen(p.getByText(/Следующее открытие/), 6000), `${tag}: For You shows the next level`);
+  must(await seen(p.getByRole("link", { name: /Портрет.*Продолжить/ }), 6000), `${tag}: For You shows the next level`);
   await shot("12-foryou", true);
   await over("for you");
   await p.goto(B + "/discover", { waitUntil: "networkidle" });
   await p.getByRole("heading", { name: "Мой портрет" }).waitFor();
-  must(await p.getByText("3 из 4 разделов").first().isVisible(), `${tag}: three sections done`);
-  must(await p.getByRole("heading", { name: "Твоя пятёрка" }).isVisible(), `${tag}: top five`);
-  must(await p.getByRole("list", { name: "Дорога к точке Б" }).first().isVisible(), `${tag}: road to point B`);
+  must((await p.getByRole("list", { name: "Разделы портрета" }).getByLabel("Готово").count()) === 3, `${tag}: three sections done`);
+  must(await p.getByRole("heading", { name: "Тебе подходит" }).isVisible(), `${tag}: professions on the portrait`);
   await shot("13-hub-returning", true);
   await over("hub returning");
   await directions(tag, p, click, shot, over, "reduce");

@@ -114,7 +114,7 @@ function Rooms() {
 }
 
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
-/** Ролик открывается по нажатию: до этого YouTube ничего не загружает. */
+/** Ролик открывается по нажатию: до этого ничего не загружается. */
 export function Video({ s, onNext }: { s: Extract<DayStep, { kind: "video" }>; onNext: () => void }) {
   const [on, setOn] = useState(false);
   const v = s.video;
@@ -122,7 +122,9 @@ export function Video({ s, onNext }: { s: Extract<DayStep, { kind: "video" }>; o
     <>
       <div className="flex flex-col gap-5 pt-3 pb-8 lg:my-auto">
         <div className="relative aspect-video overflow-hidden rounded-[28px] bg-video-bg shadow-pop">
-          {on ? (
+          {on && v.file ? (
+            <video src={v.file} poster={s.photo} title={v.original} className="absolute inset-0 size-full" controls autoPlay playsInline />
+          ) : on ? (
             <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`} title={v.original} className="absolute inset-0 size-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : (
             <button type="button" onClick={() => setOn(true)} aria-label={`Смотреть ролик, ${mmss(v.seconds)}`} className="group absolute inset-0 grid place-items-center">
@@ -143,9 +145,9 @@ export function Video({ s, onNext }: { s: Extract<DayStep, { kind: "video" }>; o
             ))}
           </ul>
         </section>
-        <p className="text-[13.5px] text-ink-muted">
+        {v.id && <p className="text-[13.5px] text-ink-muted">
           Ролик на английском. <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4 hover:text-ink">{v.author}, «{v.original}»</a>
-        </p>
+        </p>}
       </div>
       <Bar><Button size="lg" className="flex-1" onClick={onNext}>Дальше</Button></Bar>
     </>

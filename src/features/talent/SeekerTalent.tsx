@@ -1,16 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
-import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
-  ChevronDown,
   ChevronRight,
   EyeOff,
   MessageCircle,
   Undo2,
 } from "@/ui/icons";
 import { useApp } from "@/store/store";
-import { employerById, employers } from "@/data/hiring";
+import { employers } from "@/data/hiring";
 import { useDiscovery } from "../discover/discoveryStore";
 import { seekerTask } from "@/engine/pipeline";
 import { ApplicationTrack } from "./ApplicationTrack";
@@ -18,7 +16,6 @@ import { MatchFeed, useApply } from "./MatchFeed";
 import { VacancySearch } from "./VacancySearch";
 import type { Employer } from "@/domain/types";
 import {
-  SEARCH_STATUS,
   fmtSalary,
   unreadCount,
   vacancyCard,
@@ -35,13 +32,10 @@ import {
   useSelf,
 } from "./ui";
 
-/** Разделы, куда ходят реже: в меню «Ещё», адреса прежние. */
-const MORE: Record<string, string> = { companies: "Компании", inside: "Моя компания", chats: "Чаты" };
-
 type Toast = { text: string; undo?: () => void } | null;
 
-const pillTab =
-  "inline-flex h-11 shrink-0 items-center rounded-full px-2.5 sm:px-4 text-[14.5px] sm:text-[15px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-brand-900 data-[state=active]:text-on-brand";
+const segment =
+  "inline-flex h-12 items-center justify-center rounded-full px-3 text-[15.5px] font-semibold text-ink-muted transition-colors hover:text-ink data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-card sm:min-w-[132px]";
 
 /** Companies as photo tiles: who they are, how many open roles, and whether you saved them. */
 function Companies({ list, wish, open }: { list: Employer[]; wish: string[]; open: VacancyCard[] }) {
@@ -76,12 +70,11 @@ export function SeekerTalent() {
   const self = useSelf();
   const [params, setParams] = useSearchParams();
   const raw = params.get("tab");
-  // Направления выбраны — биржа открывается с мэтчей; запрос или фильтр в адресе всегда ведёт в поиск.
-  const hasDirections = useDiscovery((x) => x.directions.length > 0);
+  // После первого раздела портрета вакансии открываются с подходящих; запрос или фильтр в адресе ведёт в поиск.
+  const knows = useDiscovery((x) => !!x.done.spark);
   const searching = ["q", "city", "dept", "housing", "intern", "fit"].some((k) => params.get(k));
-  const tab = raw && raw !== "discover" ? raw : hasDirections && !searching ? "match" : "all";
+  const tab = raw && raw !== "discover" ? raw : knows && !searching ? "match" : "all";
   const setTab = (v: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("tab", v); return next; }, { replace: true });
-  const more = MORE[tab];
   const [toast, setToast] = useState<Toast>(null);
   const [match, setMatch] = useState<{
     appId: string;
@@ -111,10 +104,9 @@ export function SeekerTalent() {
         c.app &&
         s.messages.some((m) => m.appId === c.app!.id)),
   );
-  const status = SEARCH_STATUS[self.availability];
 
   const showMatch = (c: VacancyCard, appId: string) => {
-    setMatch({ appId, title: `${c.employer.name} и вы`, sub: `${c.vacancy.title} · ${c.vacancy.place}`, photo: c.vacancy.photo, employer: c.employer });
+    setMatch({ appId, title: `${c.employer.name} и ты`, sub: `${c.vacancy.title} · ${c.vacancy.place}`, photo: c.vacancy.photo, employer: c.employer });
     setToast(null);
   };
   const doAct = (c: VacancyCard, action: "saved" | "skipped") => {
@@ -134,30 +126,7 @@ export function SeekerTalent() {
 
   return (
     <div className="animate-in">
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-display text-[28px] font-bold tracking-tight text-ink md:text-[32px]">Поиск</h1>
-        <Link
-          to="/skills/visibility"
-          className="inline-flex h-9 items-center gap-2 rounded-full bg-surface-muted px-3.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink"
-          title={
-            self.talent.excludedEmployerIds.length
-              ? `Скрыто от ${self.talent.excludedEmployerIds.map((id) => employerById[id]?.name).join(", ")}`
-              : undefined
-          }
-        >
-          <span className={cx("size-2 rounded-full", self.availability === "not_looking" ? "bg-ink-subtle" : "bg-success")} aria-hidden />
-          {self.availability === "not_looking" ? (
-            status.label
-          ) : self.talent.visibility === "anonymous" ? (
-            <>
-              <EyeOff className="size-3.5" aria-hidden />
-              Имя скрыто
-            </>
-          ) : (
-            "Профиль с именем"
-          )}
-        </Link>
-      </header>
+      <h1 className="mb-4 font-display text-[34px] font-bold tracking-tight text-ink md:text-[44px]">Вакансии</h1>
 
       {toast && (
         <div role="status" className="glass fixed inset-x-3 bottom-[96px] z-40 mx-auto flex max-w-[460px] items-center gap-3 rounded-full py-2 pl-5 pr-2 text-[14px] text-ink anim-pop-in lg:bottom-8 lg:left-[240px]">
@@ -175,28 +144,14 @@ export function SeekerTalent() {
       )}
 
       <Tabs.Root value={tab} onValueChange={setTab}>
-        <div className="mb-5 flex items-center gap-1">
-        <Tabs.List aria-label="Разделы поиска" className="no-scrollbar flex min-w-0 overflow-x-auto sm:gap-1">
-          <Tabs.Trigger value="match" className={pillTab}>
-            Для тебя
-          </Tabs.Trigger>
-          <Tabs.Trigger value="all" className={pillTab}>
-            Вакансии
-          </Tabs.Trigger>
-          <Tabs.Trigger value="activity" className={pillTab}>
+        <Tabs.List aria-label="Вакансии" className="mb-5 grid grid-cols-3 gap-1 rounded-full bg-surface-muted p-1 sm:w-fit">
+          <Tabs.Trigger value="match" className={segment}>Подходят</Tabs.Trigger>
+          <Tabs.Trigger value="all" className={segment}>Все</Tabs.Trigger>
+          <Tabs.Trigger value="activity" className={segment}>
             Отклики
             <TabCount n={incoming.length + by("match").filter((c) => seekerTask(c.app!)).length} tone="alert" />
           </Tabs.Trigger>
         </Tabs.List>
-        <Menu.Root>
-          <Menu.Trigger className={cx("inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[14.5px] sm:px-4 sm:text-[15px] font-semibold", more ? "bg-brand-900 text-on-brand" : "text-ink-muted hover:text-ink")}>{more ?? "Ещё"} <ChevronDown className="size-4" aria-hidden /></Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Content align="end" sideOffset={8} className="anim-pop-in z-40 min-w-[210px] rounded-[22px] bg-surface p-2 shadow-pop outline-none">
-              {Object.entries(MORE).map(([v, l]) => <Menu.Item key={v} onSelect={() => setTab(v)} className="flex min-h-12 cursor-pointer items-center rounded-[16px] px-4 text-[15.5px] font-semibold outline-none data-highlighted:bg-surface-muted">{l}</Menu.Item>)}
-            </Menu.Content>
-          </Menu.Portal>
-        </Menu.Root>
-        </div>
 
         <Tabs.Content value="match">
           <MatchFeed cards={cards} onAct={doAct} onApply={apply.open} />
@@ -208,9 +163,18 @@ export function SeekerTalent() {
 
         <Tabs.Content value="all">
           <VacancySearch cards={cards} onApply={apply.open} onSave={(c) => (c.state === "saved" ? act("candidate", c.vacancy.id, self.id, "undo") : doAct(c, "saved"))} />
+          <p className="mt-10 flex flex-wrap gap-x-6 text-[15px] font-semibold text-ink-muted">
+            <Link to="/talent?tab=companies" className="inline-flex min-h-11 items-center hover:text-ink">Компании</Link>
+            <Link to="/talent?tab=inside" className="inline-flex min-h-11 items-center hover:text-ink">Вакансии моей компании</Link>
+          </p>
         </Tabs.Content>
 
         <Tabs.Content value="activity">
+          <Link to="/skills/visibility" className="mb-5 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-ink-muted hover:text-ink">
+            <EyeOff className="size-4.5 shrink-0" aria-hidden />
+            {self.availability === "not_looking" ? "Компании не видят тебя" : self.talent.visibility === "anonymous" ? "Имя скрыто, пока не откликнешься" : "Компании видят имя"}
+            <ChevronRight className="size-4 shrink-0" aria-hidden />
+          </Link>
           <Activity cards={cards} onInterest={apply.open} />
         </Tabs.Content>
 
@@ -219,7 +183,7 @@ export function SeekerTalent() {
             <EmptyState
               icon={MessageCircle}
               title="Чатов пока нет"
-              text="Чат открывается, когда интерес взаимный: вы откликнулись, и работодатель ответил — или наоборот."
+              text="Чат откроется, когда компания ответит на твой отклик."
             />
           ) : (
             <ul className="flex max-w-[760px] flex-col gap-2.5">
@@ -342,8 +306,8 @@ function ChatRow({ c }: { c: VacancyCard }) {
             {c.state === "closed"
               ? "Общение завершено"
               : last
-                ? `${last.from === "candidate" ? "Вы: " : ""}${last.text}`
-                : "Напишите первым"}
+                ? `${last.from === "candidate" ? "Ты: " : ""}${last.text}`
+                : "Напиши первым"}
           </span>
         </span>
         {n > 0 && (
@@ -378,7 +342,7 @@ function Activity({
   }[] = [
     {
       id: "incoming",
-      title: "Вам предложили",
+      title: "Тебя приглашают",
       hint: "Работодатель заинтересован. Ответьте интересом — откроется чат.",
       items: by("incoming"),
       actions: (c) => (
@@ -466,7 +430,7 @@ function Activity({
     return (
       <EmptyState
         title="Пока пусто"
-        text="Здесь появятся предложения работодателей, ваши отклики и сохранённые вакансии."
+        text="Здесь появятся предложения работодателей, твои отклики и сохранённые вакансии."
       />
     );
   return (

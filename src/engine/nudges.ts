@@ -67,9 +67,9 @@ export function dueNudges(c: NudgeCtx): Nudge[] {
   // The sequence after sign-up: each once, in its own window of days.
   const seq: { id: string; from: number; to: number; ok: boolean; title: string; to_: string }[] = [
     { id: "seq:d1", from: 1, to: 2, ok: !log.some((a) => a.kind === "case"), title: "Твой первый кейс ждёт. 2 минуты — и узнаешь, как ты решаешь сложные ситуации", to_: "/today" },
-    { id: "seq:d3", from: 3, to: 5, ok: weekCount === 0, title: c.pathNext ? `На пути следующее: ${c.pathNext}` : "Выбери направление — покажу, что сделать уже на этой неделе", to_: c.pathNext ? "/path" : "/path/tree" },
+    { id: "seq:d3", from: 3, to: 5, ok: weekCount === 0, title: c.pathNext ? `На пути следующее: ${c.pathNext}` : "Выбери направление — покажу, что сделать уже на этой неделе", to_: c.pathNext ? "/path/role" : "/path/tree" },
     { id: "seq:d7", from: 7, to: 10, ok: idle >= 7, title: "За неделю появились новые кейсы. Заглянешь?", to_: "/today" },
-    { id: "seq:d14", from: 14, to: 20, ok: idle >= 14, title: c.pathNext ? `Путь ждёт тебя на том же месте: ${c.pathNext}` : "Путь ждёт тебя на том же месте", to_: "/path" },
+    { id: "seq:d14", from: 14, to: 20, ok: idle >= 14, title: c.pathNext ? `Путь ждёт тебя на том же месте: ${c.pathNext}` : "Путь ждёт тебя на том же месте", to_: "/path/role" },
     { id: "seq:d30", from: 30, to: 40, ok: idle >= 30, title: "Месяц в Guestra. Можно начать с одного кейса — 2 минуты", to_: "/today" },
   ];
   const s = seq.find((x) => sinceStart >= x.from && sinceStart <= x.to && x.ok && !has(x.id));
@@ -87,5 +87,5 @@ export function dueNudges(c: NudgeCtx): Nudge[] {
       : left === 1
         ? "До закрытия недели одно действие"
         : `До закрытия недели ${left} ${plural(left, ["действие", "действия", "действий"])}`;
-  return [{ id, kind: "reminder", personal: false, title, to: !c.caseSolvedToday && c.caseTitle ? "/today" : c.pathNext ? "/path" : "/learning", at: now }];
+  return [{ id, kind: "reminder", personal: false, title, to: !c.caseSolvedToday && c.caseTitle ? "/today" : c.pathNext ? "/path/role" : "/learning", at: now }];
 }

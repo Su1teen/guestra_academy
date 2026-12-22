@@ -39,9 +39,9 @@ export const useDay = create<DayState>()(
     }),
     {
       name: "guestra-day",
-      // v2: другой состав дня. Место и ответы старого дня не подходят, пройденный день остаётся пройденным.
-      version: 2,
-      migrate: (old, v) => (v < 2 ? { at: 0, first: {}, final: {}, doneAt: (old as DayState).doneAt, feel: (old as DayState).feel } : old) as DayState,
+      // v3: другой порядок дня. Место и ответы старого дня не подходят, пройденный день остаётся пройденным.
+      version: 3,
+      migrate: (old, v) => (v < 3 ? { at: 0, first: {}, final: {}, doneAt: (old as DayState).doneAt, feel: (old as DayState).feel } : old) as DayState,
     },
   ),
 );

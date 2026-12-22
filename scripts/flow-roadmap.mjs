@@ -36,7 +36,7 @@ for(const width of [390,1440]){
  await p.getByRole("navigation",{name:"Разделы учёбы"}).getByRole("link",{name:"Проверки"}).click(); await p.waitForURL(/view=checks/);
  await p.getByText("Проверки знаний и экзамены для получения сертификатов.").waitFor();
  must(await p.getByText("Проверки знаний и экзамены для получения сертификатов.").isVisible(),"checks embedded");
- await goto("/path"); await p.getByRole("button",{name:/Coach знает о тебе/}).click();
+ await goto("/path/role"); await p.getByRole("button",{name:/Coach знает о тебе/}).click();
  const d=p.getByRole("dialog",{name:"Что знает Coach"});
  await d.getByLabel("Интересы").fill("Путешествия, языки");
  await d.getByRole("button",{name:"Подработка"}).click();
@@ -47,13 +47,13 @@ for(const width of [390,1440]){
  await p.waitForURL(/\/guide\/g-/);
  await p.getByText(/Вот что у меня есть из твоих ответов/).waitFor();
  must((await p.locator("main").innerText()).includes("Путешествия"),"coach sees edits");
- await goto("/learning/lesson/L01");
+ await goto("/learning/lesson/L03");
  await p.getByRole("region",{name:"Coach по этому уроку"}).waitFor();
  await shot("lesson");
  await p.getByRole("link",{name:"Главное за минуту"}).click();
  await p.waitForURL(/\/guide\/g-/);
  await p.getByText("Коротко о материале",{exact:true}).waitFor();
- must(await p.locator("main a[href='/learning/lesson/L01']").count()>0,"lesson source link");
+ must(await p.locator("main a[href='/learning/lesson/L03']").count()>0,"lesson source link");
  await goto("/learning/lesson/L02");
  const check=p.getByRole("region",{name:"Проверь себя"});
  await check.getByRole("checkbox").first().check();
@@ -75,7 +75,7 @@ for(const width of [390,1440]){
  await p.getByRole("button",{name:"Удалить resume.pdf"}).click();
  must(await p.getByText("resume.pdf",{exact:true}).count()===0,"material remove");
  // All routes: check body width, and the page's primary heading.
- for(const route of ["/","/path","/learning","/learning?view=practice","/learning?view=checks","/talent","/skills","/progress","/friends","/rhythm","/guide"]){
+ for(const route of ["/","/path/role","/learning","/learning?view=practice","/learning?view=checks","/talent","/skills","/progress","/friends","/rhythm","/guide"]){
   await goto(route); must(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+2),"horizontal overflow "+route+" @"+width);
  }
  await c.close();

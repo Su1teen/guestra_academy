@@ -44,7 +44,7 @@ export function HotelHero() {
       <div className="flex flex-col justify-center gap-5 bg-[#0d1226] p-6 md:p-8">
         <div>
           <h2 id="hotel-h" className="font-display text-[34px] leading-[1.04] font-bold tracking-tight md:text-[40px]">Горит {wins(p.deeds)}</h2>
-          <p className="mt-2.5 text-[16.5px] leading-snug text-white/75">Каждое окно — твоё дело: урок, смена, экзамен или кейс. Погаснуть они не могут.</p>
+          <p className="mt-2.5 text-[16.5px] leading-snug text-white/75">Одно дело — одно окно. Они не гаснут.</p>
         </div>
         <div>
           <div className="flex gap-1.5" role="img" aria-label={`Новый этаж: ${p.lit} из 5`}>
@@ -76,18 +76,18 @@ export function WeekGuests({ now }: { now: number }) {
     <section aria-labelledby="quests-h" className="relative rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
       {cheer && <Confetti />}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 id="quests-h" className="font-display text-[22px] font-bold tracking-tight">{all ? "Три дела сделаны, над отелем салют" : "Три дела недели"}</h2>
-        <span className="text-[14px] text-ink-muted">{left <= 1 ? "последний день" : `ещё ${left} ${plural(left, ["день", "дня", "дней"])}`}</span>
+        <h2 id="quests-h" className="font-display text-[22px] font-bold tracking-tight">{all ? "Три дела сделаны, над отелем салют" : "Зажги ещё окно"}</h2>
+        <span className="text-[14px] text-ink-muted">{left <= 1 ? "до конца дня" : `на этой неделе`}</span>
       </div>
       <ul className="mt-3">
         {qs.map((q) => (
           <li key={q.id} className="border-b border-line last:border-b-0">
             <Link to={q.to} className="group flex min-h-[68px] items-center gap-4 py-3">
-              <span className={cx("grid size-11 shrink-0 place-items-center rounded-full text-[15px] font-bold tabular-nums", q.done ? "anim-pop !grid bg-accent text-accent-ink" : "bg-surface-muted")}>{q.done ? <Check className="size-5" weight="bold" aria-label="Сделано" /> : `${q.have}/${q.need}`}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16.5px] font-semibold">{q.title}</span>
-                {q.need > 1 && !q.done && <span className="mt-2 flex max-w-[180px] gap-1" aria-hidden>{Array.from({ length: q.need }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < q.have ? "bg-accent" : "bg-line-strong")} />)}</span>}
+              <span role="img" aria-label={`${q.have} из ${q.need}`} className="flex w-[76px] shrink-0 gap-1.5 rounded-[14px] bg-[#131a33] p-2">
+                {Array.from({ length: q.need }, (_, i) => <span key={i} className={cx("h-7 flex-1 rounded-[5px]", i < q.have ? "bg-[#ffd479]" : "bg-white/15")} />)}
               </span>
+              <span className="min-w-0 flex-1 text-[17px] leading-snug font-semibold">{q.title}</span>
+              {q.done && <Check className="size-5 shrink-0" weight="bold" aria-label="Сделано" />}
               {!q.done && <ChevronRight className="size-5 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />}
             </Link>
           </li>
@@ -129,7 +129,7 @@ export function HotelBanner({ className }: { className?: string }) {
     <Link to="/progress" className={cx("group flex items-stretch overflow-hidden rounded-[28px] bg-[#131a33] text-white", className)}>
       <HotelArt deeds={deeds} name={name} min={3} flat className="block h-[168px] w-auto shrink-0 sm:h-[210px]" />
       <span className="flex min-w-0 flex-1 flex-col justify-center py-4 pr-4 pl-1 sm:px-6">
-        <span className="font-display text-[22px] leading-tight font-bold tracking-tight sm:text-[30px]">Мой прогресс</span>
+        <span className="font-display text-[22px] leading-tight font-bold tracking-tight sm:text-[30px]">Мой отель</span>
         <span className="mt-1.5 text-[15px] leading-snug text-white/80 sm:text-[17px]">Горит {wins(deeds)}. До нового этажа {deedsLeft(p.toNext)}</span>
         {streak.current > 0 && <span className="mt-1 text-[15px] text-white/80">Серия {streak.current} {plural(streak.current, ["неделя", "недели", "недель"])}</span>}
       </span>

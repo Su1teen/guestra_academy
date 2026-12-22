@@ -88,7 +88,7 @@ async function journey(tag, opts, flags = {}) {
   await over("for you");
 
   // Path: the reminder sheet asks once.
-  await p.goto(B + "/path", { waitUntil: "networkidle" });
+  await p.goto(B + "/path/role", { waitUntil: "networkidle" });
   await p.getByRole("dialog", { name: "Когда тебе удобно?" }).waitFor();
   await p.waitForTimeout(400);
   await shot("02-reminder-sheet");
@@ -135,7 +135,7 @@ async function journey(tag, opts, flags = {}) {
   await solveToday("3");
   must(await p.getByText("Неделя закрыта.").isVisible(), `${tag}: week closed after 3 actions`);
   await shot("06-week-closed");
-  await p.goto(B + "/path", { waitUntil: "networkidle" });
+  await p.goto(B + "/path/role", { waitUntil: "networkidle" });
   await click(p.getByRole("button", { name: /Попробовать/ }));
   const casesTask = p.locator("li").filter({ hasText: "Реши 3 кейса дня" }).last();
   await casesTask.scrollIntoViewIfNeeded();

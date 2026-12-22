@@ -126,9 +126,10 @@ async function journey(tag, opts) {
   await click(p.getByRole("button", { name: "Закрыть" }));
   await p.waitForURL(/\/progress$/);
 
-  // «Мой прогресс»
+  // «Мой отель»
   await p.waitForTimeout(800);
-  must(await p.getByRole("heading", { name: "Мой прогресс" }).isVisible(), `${tag}: progress page`);
+  must(await p.getByRole("heading", { name: "Мой отель" }).isVisible(), `${tag}: progress page`);
+  await click(p.getByText("Серия, отметки и уровень"));
   must(await p.getByText("9 из 10 кейсов").isVisible(), `${tag}: next tier in words`);
   must(await p.getByText(/это не квалификация/).isVisible(), `${tag}: XP is not a qualification`);
   must(await p.getByText(/Серия: \d+ недел/).isVisible(), `${tag}: week streak`);

@@ -12,11 +12,7 @@ import {
   MAX_TOP_VALUES,
   PROFESSIONS,
   STRENGTHS,
-  TYPE_FACT,
-  TYPE_INFO,
-  VALUES_FACT,
   VALUE_CARDS,
-  VALUE_INFO,
   itemText,
   levelById,
   type Level,
@@ -29,40 +25,33 @@ import {
   STRENGTH_LABEL,
   archetypeFromCode,
   directionPool,
-  doneCount,
   fits as fitsOf,
   insight,
-  interimType,
-  interimValue,
   isOpen,
   likeDeck,
-  matches as matchesOf,
   nextLevel,
   openFits,
   riasecScores,
   topFive,
-  topSpheres,
   topTypes,
 } from "@/engine/discovery";
 import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { useGuide, newId } from "@/features/guide/guideStore";
 import { useRhythm } from "@/features/rhythm/rhythmStore";
-import { useCv } from "@/features/cv/cvStore";
 import { startPath } from "@/features/path/startPath";
-import { NextStepCard } from "./JourneyCard";
 import { SwipeCard } from "./SwipeCard";
 import { Stage, StageSteps } from "./Stage";
 import { applyNote, importantCards, useDiscovery } from "./discoveryStore";
-import { Famous, GrowthTree, ProfRow, Road, Teaser, Unlocks, money, profPay, profPhoto, profWord } from "./parts";
+import { Famous, ProfRow, money, profPay, profPhoto, profWord } from "./parts";
 import { Chips, reduced, Words } from "@/features/start/chat";
 import { WaterOrb } from "@/ui/WaterOrb";
 import { Button, cx } from "@/ui/primitives";
-import { ArrowLeft, ArrowRight, Check, Heart, Lock, Plus, RotateCcw, Send, X } from "@/ui/icons";
+import { ArrowLeft, ArrowRight, Check, Heart, Plus, RotateCcw, Send, X } from "@/ui/icons";
 
 /**
- * Один раздел «Открытий» (1–2 минуты): вопросы с промежуточным выводом → «раздел пройден» → вывод и что дальше.
- * Последний раздел — лайки профессий и выбор до трёх направлений; после него — резюме и биржа.
+ * Один раздел «Открытий» (минута): вопросы → «раздел пройден» → короткий вывод и одна кнопка дальше.
+ * Последний раздел — лайки профессий и выбор до трёх направлений; после него сразу перебивка к резюме.
  */
 type Phase = "intro" | "play" | "levelup" | "result";
 
@@ -87,6 +76,8 @@ function LevelScreen({ L, initial }: { L: Level; initial: Phase }) {
     setOpenedBefore(PROFESSIONS.filter((p) => isOpen(useDiscovery.getState(), p)).length);
     d.finish(L.id);
     afterLevel(L);
+    // Портрет закончен: праздник и следующий шаг показывает перебивка, отдельный экран итога не нужен.
+    if (L.id === "directions") return nav("/next?after=profile", { replace: true });
     setPhase(reduced() ? "result" : "levelup");
     window.scrollTo({ top: 0 });
   };
@@ -212,8 +203,6 @@ function Play({ L, onDone }: { L: Level; onDone: () => void }) {
         scale={LIKERT}
         value={d.interests}
         onAnswer={(k, v) => d.patch({ interests: { ...useDiscovery.getState().interests, [k]: v } })}
-        interim={() => <InterimType />}
-        fact={() => TYPE_FACT[interimType(useDiscovery.getState())?.type ?? "S"]}
         onDone={onDone}
       />
     );
@@ -223,46 +212,7 @@ function Play({ L, onDone }: { L: Level; onDone: () => void }) {
   return <Directions onDone={onDone} />;
 }
 
-/** Промежуточный вывод посреди уровня: по центру экрана, с фактом внизу. */
-function Interim({ kicker, title, children, fact, onNext }: { kicker: string; title: string; children?: ReactNode; fact?: string; onNext: () => void }) {
-  return (
-    <section className="flex flex-1 flex-col">
-      <div className="my-auto py-6">
-        <div className="anim-rise flex items-center gap-3">
-          <WaterOrb size={44} face interactive={false} mood="celebrate" />
-          <p className="text-[14px] font-semibold text-ink-muted">{kicker}</p>
-        </div>
-        <h1 className="anim-rise mt-5 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance sm:text-[38px]" style={{ animationDelay: "120ms" }}>
-          {title}
-        </h1>
-        <div className="mt-5">{children}</div>
-        {fact && (
-          <p className="anim-rise mt-6 rounded-[20px] border border-dashed border-line-strong px-4 py-3.5 text-[14.5px] leading-snug text-ink-muted" style={{ animationDelay: "700ms" }}>
-            <b className="font-semibold text-ink">Факт.</b> {fact}
-          </p>
-        )}
-      </div>
-      <div className="flex justify-end pt-4">
-        <Button size="lg" onClick={onNext} iconRight={ArrowRight}>
-          Дальше
-        </Button>
-      </div>
-    </section>
-  );
-}
-function InterimType() {
-  const t = interimType(useDiscovery.getState());
-  if (!t) return null;
-  return (
-    <>
-      <p className="anim-rise text-[16.5px] text-ink-muted" style={{ animationDelay: "200ms" }}>
-        {TYPE_INFO[t.type].line} Похоже, это зажигало и их:
-      </p>
-      <Famous type={t.type} className="mt-4" />
-    </>
-  );
-}
-/** Одно утверждение на экран, пять ответов, автопереход. Клавиши 1–5, ← назад. Посередине — вывод, после него ответы кругами. */
+/** Одно утверждение на экран, пять ответов, автопереход. Клавиши 1–5, ← назад. Вторая половина отвечает кругами, чтобы не приедалось. */
 function Likert({
   title,
   items,
@@ -270,8 +220,6 @@ function Likert({
   value,
   onAnswer,
   onDone,
-  interim,
-  fact,
 }: {
   title: string;
   items: { id: string; text: string }[];
@@ -279,25 +227,20 @@ function Likert({
   value: Record<string, number>;
   onAnswer: (id: string, v: number) => void;
   onDone: () => void;
-  interim: () => ReactNode;
-  fact: () => string;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const half = Math.floor(items.length / 2);
-  const [showInterim, setShowInterim] = useState(false);
-  const [seenInterim, setSeenInterim] = useState(false);
   const item = items[i];
   const variant = i < half ? "list" : "scale";
   const pick = (v: number) => {
-    if (picked !== null || !item || showInterim) return;
+    if (picked !== null || !item) return;
     onAnswer(item.id, v);
     setPicked(v);
     window.setTimeout(
       () => {
         setPicked(null);
         if (i === items.length - 1) return onDone();
-        if (!seenInterim && i + 1 === half) setShowInterim(true);
         setI(i + 1);
       },
       reduced() ? 0 : 520,
@@ -305,7 +248,7 @@ function Likert({
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (showInterim || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 5) pick(n - 1);
       if (e.key === "ArrowLeft" && i > 0) setI(i - 1);
@@ -313,21 +256,6 @@ function Likert({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  if (showInterim) {
-    return (
-      <Interim
-        kicker={`Половина пройдена · ${half} из ${items.length}`}
-        title={`Пока ты — ${TYPE_INFO[interimType(useDiscovery.getState())?.type ?? "S"].name}`}
-        fact={fact()}
-        onNext={() => {
-          setShowInterim(false);
-          setSeenInterim(true);
-        }}
-      >
-        {interim()}
-      </Interim>
-    );
-  }
   if (!item) return null;
   return (
     <section className="flex flex-1 flex-col">
@@ -444,30 +372,11 @@ function DeckHead({ i, n, text }: { i: number; n: number; text: string }) {
   );
 }
 
-/** Ценности: смахни «важно / не очень» (посередине — что уже на первом месте), потом выбери три главных. */
+/** Ценности: смахни «важно / не очень». Важного больше трёх — остаётся выбрать три главных, иначе выбирать нечего. */
 function ValueSort({ onDone }: { onDone: () => void }) {
   const d = useDiscovery();
   const [i, setI] = useState(0);
-  const [interim, setInterim] = useState(false);
-  const half = VALUE_CARDS.length / 2;
   const card = VALUE_CARDS[i];
-  if (interim) {
-    const v = interimValue(d);
-    return (
-      <Interim
-        kicker={`Половина пройдена · ${half} из ${VALUE_CARDS.length}`}
-        title={v ? `Пока на первом месте — ${VALUE_INFO[v].name.toLowerCase()}` : "Уже кое-что видно"}
-        fact={VALUES_FACT}
-        onNext={() => setInterim(false)}
-      >
-        {v && (
-          <p className="anim-rise text-[16.5px] text-ink-muted" style={{ animationDelay: "200ms" }}>
-            Тебе важно, чтобы {VALUE_INFO[v].want}. Посмотрим, что скажут остальные карточки.
-          </p>
-        )}
-      </Interim>
-    );
-  }
   if (card) {
     const pick = (yes: boolean) => {
       d.patch({
@@ -476,7 +385,11 @@ function ValueSort({ onDone }: { onDone: () => void }) {
           [card.id]: yes ? "yes" : "no",
         },
       });
-      if (i + 1 === half) setInterim(true);
+      const yesCards = importantCards(useDiscovery.getState());
+      if (i === VALUE_CARDS.length - 1 && yesCards.length > 0 && yesCards.length <= MAX_TOP_VALUES) {
+        d.patch({ top: yesCards.map((c) => c.id) });
+        return onDone();
+      }
       setI(i + 1);
     };
     return (
@@ -731,20 +644,13 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
   const d = useDiscovery();
   const vacancies = useApp((s) => s.vacancies);
   const path = usePath();
-  const hasCv = useCv((s) => !!s.cv);
   const ins = insight(L.id, d);
   const all = fitsOf(d);
-  const five = topFive(all, d);
-  const m = matchesOf(d, all);
-  const spheres = topSpheres(all);
   const next = nextLevel(d);
   const sc = riasecScores(d);
-  const city = d.reality.city;
+  const last = L.id === "directions";
+  const rows = last ? all.filter((f) => d.directions.includes(f.prof.id)) : topFive(all, d).slice(0, 3);
 
-  const goPath = (id: string) => {
-    startPath(id);
-    nav("/path");
-  };
   const later = () => {
     if (next) {
       useRhythm.getState().push([
@@ -759,14 +665,11 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
         },
       ]);
     }
-    nav(path.active.length ? "/" : "/discover");
+    nav("/path");
   };
-  const last = L.id === "directions";
-  const rows = last ? d.directions.map((id) => all.find((f) => f.prof.id === id)!) : L.id === "spark" ? five.slice(0, 3) : five;
 
   return (
-    <section className="flex flex-col gap-7">
-      {/* 1. Что узнал о себе */}
+    <section className="flex flex-1 flex-col gap-7">
       {ins && (
         <div className="anim-rise">
           <div className="flex items-center gap-3">
@@ -779,61 +682,46 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
               {x}
             </p>
           ))}
-          <p className="mt-3 text-[12.5px] leading-snug text-ink-subtle">
+          <p className="mt-3 text-[13px] leading-snug text-ink-subtle">
             {ins.basis}. {NOT_A_VERDICT}
           </p>
         </div>
       )}
       {L.id === "spark" && sc && <Famous type={topTypes(sc, 1)[0]} />}
 
-      {/* 2. После выбора направлений — резюме, потом биржа */}
-      {last && d.directions.length > 0 && (hasCv ? <NextStepCard className="anim-rise" /> : <CvStep />)}
+      {rows.length > 0 && (
+        <div className="anim-rise" style={{ animationDelay: "320ms" }}>
+          <h2 className="font-display text-[22px] font-bold">{last ? "Твои направления" : "Тебе подходит"}</h2>
+          <ol className="mt-3 flex flex-col gap-2.5">
+            {rows.map((f) => (
+              <ProfRow
+                key={f.prof.id}
+                f={f}
+                liked={d.likes[f.prof.id] === "like" && f.strength !== "look"}
+                vacancies={vacancies}
+                city={d.reality.city}
+                onPath={path.active[0] === f.prof.id ? undefined : () => { startPath(f.prof.id); nav("/path/role"); }}
+              />
+            ))}
+          </ol>
+        </div>
+      )}
 
-      {/* 3. Рост: дерево, что открылось, дорога к точке Б */}
-      <div className="anim-rise rounded-[26px] bg-surface p-5 shadow-card" style={{ animationDelay: "420ms" }}>
-        <h2 className="font-display text-[19px] font-bold">Твой рост</h2>
-        <GrowthTree
-          d={d}
-          spheres={spheres}
-          leaves={five.map((f) => ({
-            id: f.prof.id,
-            mutual: m.mutual.some((x) => x.prof.id === f.prof.id),
-          }))}
-          fresh={L.id}
-          className="mt-2"
-        />
-        <Road d={d} className="mt-4" />
-        <Unlocks d={d} vacancies={vacancies} className="mt-5" />
-      </div>
-      {next && <Teaser d={d} all={all} vacancies={vacancies} onOpen={() => nav(`/discover/${next.id}`)} />}
-
-      {/* 4. Крючок */}
-      {next && <Hook next={next} d={d} onLater={later} />}
-
-      {/* 5. Профессии */}
-      <div className="anim-rise" style={{ animationDelay: "320ms" }}>
-        <h2 className="font-display text-[22px] font-bold">{last ? "Выбранные направления" : L.id === "spark" ? "Твои первые профессии" : "Твоя пятёрка"}</h2>
-        <p className="mt-1 text-[13.5px] text-ink-subtle">Нажми, чтобы посмотреть описание и вакансии{city ? ` · ${city}` : ""}.</p>
-        <ol className="mt-3 flex flex-col gap-2.5">
-          {rows.map((f, k) => (
-            <ProfRow
-              key={f.prof.id}
-              f={f}
-              n={k + 1}
-              liked={d.likes[f.prof.id] === "like" && f.strength !== "look"}
-              vacancies={vacancies}
-              city={city}
-              onPath={path.active[0] === f.prof.id ? undefined : () => goPath(f.prof.id)}
-            />
-          ))}
-        </ol>
-      </div>
-
-      {/* 6. Своё слово */}
       <OwnWord L={L} />
-      <button type="button" onClick={onRetake} className="mx-auto inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-subtle hover:text-ink">
+      <button type="button" onClick={onRetake} className="mx-auto inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink-subtle hover:text-ink">
         <RotateCcw className="size-4" /> Пройти раздел заново
       </button>
+
+      <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex gap-2 bg-canvas/85 px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl">
+        {next && (
+          <button type="button" onClick={later} className="h-12 shrink-0 rounded-full px-5 text-[15px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+            Потом
+          </button>
+        )}
+        <Button size="lg" className="flex-1" iconRight={ArrowRight} onClick={() => nav(next ? `/discover/${next.id}` : "/next?after=profile")}>
+          {next ? `Дальше: ${next.title.toLowerCase()}` : "Дальше"}
+        </Button>
+      </div>
     </section>
   );
 }
@@ -911,53 +799,6 @@ function OwnWord({ L }: { L: Level }) {
           <Send className="size-5" />
         </button>
       </form>
-    </div>
-  );
-}
-
-/** Мост к работе: резюме под выбранные направления. Дальше ведёт общий маршрут. */
-function CvStep() {
-  const nav = useNavigate();
-  return (
-    <div className="anim-rise rounded-[28px] bg-accent p-6 text-accent-ink" style={{ animationDelay: "200ms" }}>
-      <h2 className="font-display text-[30px] leading-tight font-bold tracking-tight">Сделаем резюме</h2>
-      <p className="mt-2 max-w-[52ch] text-[16px] leading-snug">Загрузи готовое или собери с Coach. Потом попробуешь день на ресепшне и увидишь вакансии.</p>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Button size="lg" className="sm:flex-1" onClick={() => nav("/cv")}>К резюме</Button>
-        <button type="button" onClick={() => nav("/day/fo")} className="h-12 rounded-full px-5 text-[15px] font-semibold hover:bg-black/5">Сначала попробовать день</button>
-      </div>
-    </div>
-  );
-}
-
-function Hook({ next, d, onLater }: { next: Level; d: Parameters<typeof doneCount>[0]; onLater: () => void }) {
-  const nav = useNavigate();
-  const vacancies = useApp((s) => s.vacancies);
-  const unlock = PROFESSIONS.filter((p) => p.unlock === Math.max(1, doneCount(d)) + 1);
-  const top = (ps: Profession[]) => Math.max(0, ...ps.map((p) => profPay(p, vacancies)?.max ?? 0));
-  // зарплату показываем, только если следующий уровень правда открывает больше, чем уже открыто
-  const pay = top(unlock) > top(PROFESSIONS.filter((p) => isOpen(d, p))) ? top(unlock) : 0;
-  return (
-    <div className="anim-rise rounded-[28px] bg-brand-900 p-6 text-on-brand" style={{ animationDelay: "500ms" }}>
-      <p className="text-[13.5px] font-semibold opacity-75">
-        Раздел {next.n} · {next.minutes}
-      </p>
-      <h2 className="mt-1 font-display text-[28px] leading-tight font-bold">{next.title}</h2>
-      <p className="mt-2 text-[15.5px] opacity-85">{next.promise}</p>
-      {unlock.length > 0 && (
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[14px] font-semibold">
-          <Lock className="size-4" /> +{unlock.length} {profWord(unlock.length)}
-          {pay > 0 ? ` · до ${money(pay)}` : ""}
-        </p>
-      )}
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Button size="lg" variant="secondary" className="sm:flex-1" onClick={() => nav(`/discover/${next.id}`)}>
-          Дальше · {next.minutes}
-        </Button>
-        <button type="button" onClick={onLater} className="h-12 rounded-full px-6 text-[15px] font-semibold text-on-brand/80 hover:bg-white/10 hover:text-on-brand">
-          Потом
-        </button>
-      </div>
     </div>
   );
 }

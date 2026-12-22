@@ -36,7 +36,7 @@ const run = async (w, h, { touch = false, minor = false } = {}) => {
   // Поиск: замок виден, фильтр «Открыты мне» его убирает
   await p.goto(B + "/talent?tab=all&q=администратор бизнес-зала"); const res = p.getByRole("region", { name: "Результаты поиска" });
   await res.locator("li").getByText("Нужны справки").first().waitFor();
-  await btn("Открыты мне").click(); await p.getByText("Ничего не нашлось").waitFor(); must(true, "");
+  await p.getByRole("button", { name: "Фильтры", exact: true }).click(); await p.getByRole("dialog").getByRole("button", { name: "Открыты мне" }).click(); await p.keyboard.press("Escape"); await p.getByText("Ничего не нашлось").waitFor(); must(true, "");
 
   // Закрытая вакансия → согласие → отклик несёт справки
   await p.goto(B + "/talent/vacancy/mk-n47"); await btn("Подключить и откликнуться").click();

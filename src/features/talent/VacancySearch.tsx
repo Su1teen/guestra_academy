@@ -1,23 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
-import { jobMatches, profOfVacancy } from "@/engine/jobMatch";
+import { profOfVacancy } from "@/engine/jobMatch";
 import { missingDocs } from "@/engine/documents";
 import { EMPLOYMENT_LABEL, fmtSalary, type VacancyCard } from "@/engine/talent";
 import { filterCount, filterLabel, filterQuery, filterVacancies, NO_FILTERS, parseVacancySearch, readFilters, SEARCH_DEPARTMENTS, sortVacancies, type SortKey, type VacancyFilters } from "@/engine/vacancySearch";
-import { profById } from "@/data/discovery";
 import { useDiscovery } from "@/features/discover/discoveryStore";
 import { LockBadge, useMissing } from "@/features/documents/DocsGate";
 import { useDocs } from "@/features/documents/docsStore";
 import { usePath } from "@/features/path/pathStore";
-import { useCv } from "@/features/cv/cvStore";
 import { Drawer } from "@/ui/dialog";
 import { Button, EmptyState, cx } from "@/ui/primitives";
 import { plural } from "@/ui/format";
 import { useWide } from "@/ui/useMedia";
 import { Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Lock, Search, SlidersHorizontal, X } from "@/ui/icons";
 import { useSearches } from "./searchStore";
-import { Featured, Row } from "./rows";
 import { EmployerMark, StateTag } from "./ui";
 import { VacancyBody } from "./VacancyBody";
 
@@ -32,7 +29,7 @@ const word = (n: number) => plural(n, "вакансия", "вакансии", "�
 const pill = (on: boolean) =>
   cx("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-semibold whitespace-nowrap transition-colors", on ? "bg-brand-900 text-on-brand" : "bg-surface text-ink shadow-card hover:bg-surface-sunken");
 
-/** Поиск вакансий: строка, фильтры и список. На ПК рядом со списком открыта сама вакансия. */
+/** Все вакансии: строка поиска, одна кнопка фильтров и список. На ПК рядом со списком открыта сама вакансия. */
 export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]; onApply: (c: VacancyCard) => void; onSave: (c: VacancyCard) => void }) {
   const [params, setParams] = useSearchParams();
   const f = useMemo(() => readFilters(params), [params]);
@@ -68,7 +65,7 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
   const query = useMemo(() => parseVacancySearch(f.q), [f.q]);
   const n = filterCount(f);
   const filtering = !!f.q.trim() || n > 0;
-  const list = sortVacancies(filterVacancies(cards, f, isOpen), filtering || sort !== "fit" ? sort : "new", mine);
+  const list = sortVacancies(filterVacancies(cards, f, isOpen), sort, mine);
   const label = `${list.length} ${word(list.length)}`;
   const cities = [...new Set(open.map((c) => c.vacancy.city))].sort((a, b) => a.localeCompare(b, "ru"));
   const key = filterQuery(f);
@@ -79,31 +76,24 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
   const typeList = <Pick label="Занятость" value={f.type} all="Любая" options={TYPES.map((t) => ({ v: t, label: EMPLOYMENT_LABEL[t] }))} onChange={(type) => patch({ type: type as VacancyFilters["type"] })} />;
   const payList = <Pick label="Зарплата" value={f.pay ? String(f.pay) : ""} all="Любая" options={PAY.map((x) => ({ v: String(x), label: payText(x) }))} onChange={(x) => patch({ pay: Number(x) || 0 })} />;
   const flags: [keyof VacancyFilters & ("open" | "housing" | "train" | "fit"), string][] = [["open", "Открыты мне"], ["housing", "С проживанием"], ["train", "Обучают"], ["fit", "Мои условия"]];
-  const rest = [f.type, f.pay, f.housing, f.train, f.fit].filter(Boolean).length;
+  const rest = [f.dept, f.open, f.type, f.pay, f.housing, f.train, f.fit].filter(Boolean).length;
 
   return (
     <div>
       <section aria-label="Поиск вакансий" className="mb-6">
-        <form role="search" className="flex items-center rounded-full bg-surface shadow-card focus-within:ring-3 focus-within:ring-accent" onSubmit={(e) => { e.preventDefault(); input.current?.blur(); }}>
+        <div className="flex items-center gap-2">
+        <form role="search" className="flex min-w-0 flex-1 items-center rounded-full bg-surface shadow-card focus-within:ring-3 focus-within:ring-accent" onSubmit={(e) => { e.preventDefault(); input.current?.blur(); }}>
           <label htmlFor="vacancy-query" className="sr-only">Поиск по вакансиям</label>
           <Search className="pointer-events-none ml-5 size-5 shrink-0 text-ink-subtle" aria-hidden />
           <input ref={input} id="vacancy-query" type="search" enterKeyHint="search" value={text} onChange={(e) => setQuery(e.target.value)} maxLength={180} placeholder="Кем и где хочешь работать?" autoComplete="off" className="h-14 w-full min-w-0 appearance-none bg-transparent px-3 text-[16px] text-ink outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden" />
           {text && <button type="button" aria-label="Очистить поиск" onClick={() => { setQuery(""); input.current?.focus(); }} className="mr-1.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"><X className="size-4.5" aria-hidden /></button>}
         </form>
-
-        <div role="group" aria-label="Фильтры" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-          {wide && (
-            <>
-              <Drop title="Город" value={f.city}>{cityList}</Drop>
-              <Drop title="Направление" value={SEARCH_DEPARTMENTS.find((d) => d.id === f.dept)?.label}>{deptList}</Drop>
-            </>
-          )}
-          <button type="button" aria-label={(wide ? rest : n) ? `Фильтры, выбрано ${wide ? rest : n}` : "Фильтры"} aria-haspopup="dialog" onClick={() => setSheet(true)} className={pill((wide ? rest : n) > 0)}>
-            <SlidersHorizontal className="size-4.5" aria-hidden /> Фильтры {(wide ? rest : n) > 0 && <span className="tabular-nums">{wide ? rest : n}</span>}
+          {wide && <Drop title="Город" value={f.city}>{cityList}</Drop>}
+          <button type="button" aria-label={(wide ? rest : n) ? `Фильтры, выбрано ${wide ? rest : n}` : "Фильтры"} aria-haspopup="dialog" onClick={() => setSheet(true)} className={cx(pill((wide ? rest : n) > 0), "h-14 max-sm:w-14 max-sm:justify-center max-sm:px-0")}>
+            <SlidersHorizontal className="size-5" aria-hidden /> <span className="max-sm:hidden">Фильтры</span> {(wide ? rest : n) > 0 && <span className="tabular-nums">{wide ? rest : n}</span>}
           </button>
-          <button type="button" aria-pressed={f.open} onClick={() => patch({ open: !f.open })} className={pill(f.open)}>Открыты мне</button>
-          {wide && n > 0 && <button type="button" onClick={() => go({ ...NO_FILTERS, q: f.q })} className="min-h-11 rounded-full px-3 text-[14.5px] font-semibold text-ink-muted hover:text-ink">Убрать фильтры</button>}
         </div>
+        {wide && n > 0 && <button type="button" onClick={() => go({ ...NO_FILTERS, q: f.q })} className="mt-2 min-h-11 rounded-full px-3 text-[14.5px] font-semibold text-ink-muted hover:text-ink">Убрать фильтры</button>}
 
         {f.q.trim() && query.labels.length > 0 && (
           <p className="mt-2 text-[14px] text-ink-muted">Учитываю: <span className="font-semibold text-ink">{query.labels.join(", ").toLowerCase()}</span></p>
@@ -126,23 +116,21 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
         )}
       </section>
 
-      {!filtering && <Showcase open={open} />}
-
-      <section aria-label={filtering ? "Результаты поиска" : "Все вакансии"} className={filtering ? undefined : "mt-10"}>
+      <section aria-label={filtering ? "Результаты поиска" : "Все вакансии"} >
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h2 className="mr-auto font-display text-[22px] font-bold tracking-tight text-ink" role={filtering ? "status" : undefined} aria-live={filtering ? "polite" : undefined}>{filtering ? label : "Все вакансии"}</h2>
+          <h2 className="mr-auto font-display text-[22px] font-bold tracking-tight text-ink" role={filtering ? "status" : undefined} aria-live={filtering ? "polite" : undefined}>{label}</h2>
           {filtering && (
             <button type="button" aria-pressed={isSaved} aria-label={isSaved ? "Сохранённый поиск. Убрать" : "Сохранить поиск"} onClick={() => toggle(key)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[14.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
               {isSaved ? <BookmarkCheck className="size-4.5" aria-hidden /> : <Bookmark className="size-4.5" aria-hidden />} <span>{isSaved ? "Сохранён" : "Сохранить"}</span>
             </button>
           )}
-          <label className="relative inline-flex min-h-11 items-center rounded-full text-[14.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
+          {filtering && <label className="relative inline-flex min-h-11 items-center rounded-full text-[14.5px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">
             <span className="sr-only">Порядок</span>
-            <select value={!filtering && sort === "fit" ? "new" : sort} onChange={(e) => go(f, e.target.value as SortKey)} className="min-h-11 cursor-pointer appearance-none rounded-full bg-transparent pr-9 pl-3 outline-none focus-visible:ring-3 focus-visible:ring-accent">
-              {SORT.filter((s) => filtering || s.v !== "fit").map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
+            <select value={sort} onChange={(e) => go(f, e.target.value as SortKey)} className="min-h-11 cursor-pointer appearance-none rounded-full bg-transparent pr-9 pl-3 outline-none focus-visible:ring-3 focus-visible:ring-accent">
+              {SORT.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 size-4" aria-hidden />
-          </label>
+          </label>}
         </div>
         {list.length === 0 ? (
           <EmptyState icon={Search} title="Ничего не нашлось" text="Сократи запрос или убери один фильтр." action={<Button variant="secondary" onClick={reset}>Показать все вакансии</Button>} />
@@ -192,32 +180,13 @@ function Drop({ title, value, children }: { title: string; value?: string; child
   const [open, setOpen] = useState(false);
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className={pill(!!value)} aria-label={value ? `${title}: ${value}` : title}>{value || title} <ChevronDown className="size-4 opacity-70" aria-hidden /></Popover.Trigger>
+      <Popover.Trigger className={cx(pill(!!value), "h-14")} aria-label={value ? `${title}: ${value}` : title}>{value || title} <ChevronDown className="size-4 opacity-70" aria-hidden /></Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="start" sideOffset={8} onClick={(e) => (e.target as HTMLElement).closest('[role="radio"]') && setOpen(false)} className="anim-pop-in z-40 max-h-[min(420px,var(--radix-popover-content-available-height))] w-[260px] overflow-y-auto rounded-[22px] bg-surface p-2 shadow-pop outline-none">
           {children}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-  );
-}
-
-/** До поиска: одна самая подходящая вакансия и ряд по выбранным направлениям. */
-function Showcase({ open }: { open: VacancyCard[] }) {
-  const d = useDiscovery();
-  const cv = useCv((s) => s.cv);
-  const paths = usePath((s) => s.active);
-  const ms = useMemo(() => jobMatches(open, { d, cv, paths }), [open, d, cv, paths]);
-  const best = ms.find((m) => m.strength !== "look");
-  const fresh = [...open].sort((a, b) => b.vacancy.openedAt.localeCompare(a.vacancy.openedAt))[0];
-  const mine = ms.filter((m) => d.directions.includes(m.prof) && m !== best).map((m) => m.card).slice(0, 8);
-  const title = d.directions.length === 1 ? profById[d.directions[0]].title : "Твои направления";
-  return (
-    <>
-      {best ? <Featured c={best.card} why={best.reasons[0]?.text.replace(/^./, (x) => x.toLowerCase())} /> : fresh && <Featured c={fresh} />}
-      <Row title={title} cards={mine} />
-      <Row title="Начать без опыта" cards={open.filter((c) => c.vacancy.trains && c.vacancy.employment !== "full")} />
-    </>
   );
 }
 
@@ -241,7 +210,8 @@ function Results({ list, count, onMore, wide, onApply, onSave }: { list: Vacancy
   );
 }
 
-function Result({ c, on, onSelect }: { c: VacancyCard; on: boolean; onSelect?: () => void }) {
+/** Строка вакансии: одна и та же в поиске и под лучшим мэтчем. */
+export function Result({ c, on, onSelect }: { c: VacancyCard; on?: boolean; onSelect?: () => void }) {
   const v = c.vacancy;
   const { pathname, search } = useLocation();
   return (

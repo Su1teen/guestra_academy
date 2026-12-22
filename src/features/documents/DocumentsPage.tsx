@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { DOCS, GOV, type GovId } from "@/data/documents";
 import { missingDocs } from "@/engine/documents";
 import { useApp } from "@/store/store";
@@ -11,7 +11,7 @@ import { ArrowRight, Check, Lock } from "@/ui/icons";
 import { Consent } from "./DocsGate";
 import { useDocs } from "./docsStore";
 
-/** «Справки»: согласие на eGov и Enbek. Шаг после резюме, который можно пропустить. */
+/** «Справки»: согласие на eGov и Enbek. Шаг после пробного дня, который можно пропустить. */
 export function DocumentsPage() {
   const [params] = useSearchParams();
   const journey = params.get("from") === "journey";
@@ -77,8 +77,7 @@ export function DocumentsPage() {
           <div className="mt-5 flex flex-col gap-2">
             {journey ? (
               <>
-                <ButtonLink to="/day/fo" size="lg" iconRight={ArrowRight} onClick={() => !granted.length && skip()}>{granted.length ? "Дальше" : "Дальше без справок"}</ButtonLink>
-                <Link to="/talent?tab=match" onClick={() => !granted.length && skip()} className="grid min-h-12 place-items-center rounded-full text-[15px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink">Сразу к вакансиям</Link>
+                <ButtonLink to="/next?after=docs" size="lg" iconRight={ArrowRight} onClick={() => !granted.length && skip()}>{granted.length ? "Дальше" : "Дальше без справок"}</ButtonLink>
               </>
             ) : (
               <ButtonLink to="/talent?tab=all&open=1" size="lg" iconRight={ArrowRight}>Смотреть открытые</ButtonLink>

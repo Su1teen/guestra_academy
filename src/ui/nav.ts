@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookMarked,
+  Briefcase,
   Building2,
   Cards,
   ChatsCircle,
@@ -14,7 +15,6 @@ import {
   LayoutList,
   PenSquare,
   PlayCircle,
-  Search,
   Settings,
   ShieldCheck,
   User,
@@ -35,7 +35,7 @@ export interface NavItem {
   match?: string[];
   /** Paths (prefixes) that must NOT mark this item active even if they match. */
   except?: string[];
-  /** Shown in the mobile tab capsule (max 4; «Поиск» is the separate round button). */
+  /** Shown in the mobile tab capsule (max 4). «Я» открывается с портрета в шапке. */
   mobile?: boolean;
   /** The round search button next to the mobile tab capsule. */
   search?: boolean;
@@ -55,12 +55,12 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
   learner: {
     primary: [
       { to: "/", label: "Для тебя", icon: Cards, end: true, mobile: true },
-      { to: "/path", label: "Путь", icon: Route, mobile: true, match: ["/discover"] },
-      { to: "/guide", label: "Coach", icon: Compass, water: true },
-      { to: "/talent", label: "Поиск", icon: Search, match: ["/talent/vacancy", "/talent/company"], except: ["/talent/chat"], search: true },
+      { to: "/path", label: "Путь", icon: Route, mobile: true, match: ["/discover", "/cv", "/documents"] },
+      { to: "/talent", label: "Вакансии", icon: Briefcase, mobile: true, except: ["/talent/chat"] },
       { to: "/learning", label: "Учёба", icon: GraduationCap, mobile: true, match: ["/simulation", "/assessment"] },
+      { to: "/guide", label: "Coach", icon: Compass, water: true },
       { to: "/talent/chat", label: "Чаты", icon: ChatsCircle, badge: true },
-      { to: "/skills", label: "Я", icon: User, mobile: true, orb: true },
+      { to: "/skills", label: "Я", icon: User, orb: true },
     ],
     secondary: [
       { to: "/brands", label: "Бренды", icon: MapPin },

@@ -39,7 +39,7 @@ export function PathCard() {
   const what = t ? taskTitle(t) : "Точка Б достигнута";
 
   return (
-    <Link to="/path" className="group mb-4 flex items-center gap-4 rounded-[24px] bg-surface p-3 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5" aria-label={`Открыть путь: ${roleById[v.role.id].pointB}`}>
+    <Link to="/path/role" className="group mb-4 flex items-center gap-4 rounded-[24px] bg-surface p-3 pr-5 shadow-card transition-colors hover:bg-surface-sunken lg:mb-5" aria-label={`Открыть путь: ${roleById[v.role.id].pointB}`}>
       <WaterOrb size={56} level={Math.max(0.1, v.stepsDone / 5)} interactive={false} className="shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[16px] font-bold">{v.role.pointB}</span>

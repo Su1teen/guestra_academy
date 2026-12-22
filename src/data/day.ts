@@ -1,7 +1,7 @@
 /**
  * «Один день во фронт-офисе»: пробная смена для человека, который в отеле ещё не работал.
- * Содержание — пересказ пяти стандартов владельца (FO-07, 08, 13, 14, 15) и четыре открытых ролика. Экраны ссылаются на источники.
- * Правило: вопрос → чтение и видео → сделать самому в системе. Вопросов мало, обучения больше.
+ * Содержание — пересказ пяти стандартов владельца (FO-07, 08, 13, 14, 15) видео владельца о смене планов гостя и три открытых ролика. Экраны ссылаются на источники.
+ * Правило: сначала живая история и своя попытка с подсказками Айгерим, потом объяснение. Вопросов мало, обучения больше.
  * Доплаты — правило отеля, они заданы один раз, ниже.
  */
 
@@ -150,7 +150,10 @@ export interface ReadPage {
   say?: string;
 }
 export interface DayVideo {
-  id: string;
+  /** Ролик на YouTube. */
+  id?: string;
+  /** Или наш файл: он на русском и открывается прямо здесь. */
+  file?: string;
   author: string;
   original: string;
   seconds: number;
@@ -167,7 +170,7 @@ export type DayStep = Base &
     | { kind: "guess"; q: string; options: Option[] }
     | { kind: "read"; title: string; pages: ReadPage[]; answers?: string }
     | { kind: "video"; title: string; text: string; video: DayVideo; look: string[] }
-    | { kind: "pms"; task: "in" | "out"; title: string; text: string }
+    | { kind: "pms"; task: "in" | "out" | "move"; title: string; text: string }
     | { kind: "choice"; q: string; guest?: string; options: Option[]; more?: More }
     | { kind: "hours"; q: string; guest: string; edge: "early" | "late"; start: number; target: number; why: string; more?: More }
     | { kind: "final" }
@@ -215,26 +218,20 @@ export const DAY: DayChapter[] = [
   {
     id: "morning",
     time: "07:45",
-    title: "Утро: гости уезжают",
+    title: "Утро: первые гости",
     steps: [
-      { kind: "scene", id: "s-start", time: "07:45", photo: `${P}stock-reception-lobby.webp`, title: "Твоя первая смена", text: "Сегодня ты администратор во фронт-офисе. Рядом Айгерим, старшая смены: она объяснит, покажет и даст поработать в системе.", cta: "Начать смену" },
+      { kind: "scene", id: "s-start", time: "07:45", photo: `${P}stock-reception-lobby.webp`, title: "Твоя первая смена", text: "Сегодня ты администратор во фронт-офисе. Рядом Айгерим, старшая смены: она подскажет, если что. Первый гость уже идёт к стойке.", cta: "Начать смену" },
+      guess("g-bill", "07:50", desk),
+      { kind: "pms", id: "p-out", task: "out", time: "08:00", photo: `${P}stock-reception-tablet.webp`, sources: ["FO-13"], title: "Оформи выезд", text: "Это система отеля, её называют PMS. Гость из 208 торопится на поезд." },
       {
-        kind: "read", id: "r-fo", time: "07:50", photo: `${P}shift-briefing.webp`, title: "Что такое фронт-офис",
-        pages: [
-          { title: "Фронт‑офис — это всё, что видит гость", art: "dept", text: "Так в отелях называют службу приёма: стойку, консьержа, бронирование, багаж. За стеной работает «бэк»: горничные, кухня, бухгалтерия, инженеры. Гость их почти не видит и обо всём спрашивает у стойки." },
-          { title: "Администратор или Front Office Agent", photo: `${P}front-desk-talk.webp`, text: "Это одна и та же работа. В казахстанских вакансиях чаще пишут «администратор ресепшна», в международных сетях — Front Office Agent или Receptionist. Фронт-офис — название отдела, администратор — человек в нём." },
-          { title: "День начинается с брифинга", photo: `${P}shift-briefing.webp`, text: "До первой очереди смена встречается на пять минут. Кто уезжает, кто приезжает, какие номера готовы, у кого день рождения. Ночная смена передаёт то, что не успела закончить. После брифинга ты знаешь день раньше гостя." },
-        ],
+        kind: "video", id: "v-move", time: "08:40", photo: "/assets/video/guest-changes-plans.webp", title: "Гость меняет планы",
+        text: "Айдар просит перенести бронь и уехать позже. Посмотри, как это решают на стойке: через минуту он позвонит тебе.",
+        video: { file: "/assets/video/guest-changes-plans.mp4", author: "Guestra", original: "Гость меняет планы", seconds: 148 },
+        look: ["В одной просьбе их две: новые даты и поздний выезд", "Сначала свободные номера и новая цена, потом обещания", "Подтверждают только то, что уже решено"],
       },
+      { kind: "pms", id: "p-move", task: "move", time: "08:50", photo: `${P}stock-reservations-headset.webp`, sources: ["FO-14"], title: "Перенеси бронь", text: "Звонит Айдар из ролика. Теперь отвечаешь ты." },
       {
-        kind: "video", id: "v-start", time: "07:55", photo: `${P}stock-reception-warm.webp`, title: "Стажёр фронт‑офиса в Four Seasons",
-        text: "Студент Les Roches, одной из самых известных гостиничных школ мира, показывает свою смену. Она тоже начинается с брифинга.",
-        video: { id: "NbRRFGafxJE", author: "Les Roches", original: "Internship at Four Seasons Abu Dhabi, Front Office", seconds: 60 },
-        look: ["Смена готовится к гостям до того, как они придут", "Задача гостя — отдыхать, всё остальное берёт на себя команда"],
-      },
-      guess("g-bill", "08:05", desk),
-      {
-        kind: "read", id: "r-out", time: "08:10", photo: desk, title: "Выезд за пять минут", sources: ["FO-13", "FO-15"], answers: "g-bill",
+        kind: "read", id: "r-out", time: "09:30", photo: desk, title: "Выезд за пять минут", sources: ["FO-13", "FO-15"], answers: "g-bill",
         pages: [
           { title: "Сначала ключ", photo: `${P}room-key.webp`, text: "Поздоровайся, уточни, что гость уезжает, и прими ключ. Отключи его в системе и сразу напиши горничным. Пока вы смотрите счёт, они проверят номер: всё ли цело и не забыты ли вещи.", say: "Доброе утро! Уезжаете сегодня? Давайте проверим счёт вместе." },
           { title: "Счёт читают вдвоём", photo: `${P}stock-reception-tablet.webp`, text: "Поверни экран или лист к гостю и пройди по строкам: проживание, ресторан, услуги. Потом спроси про сегодняшнее утро. Завтрак и мини-бар часто приходят в систему позже, чем гость подходит к стойке. Один вопрос избавит от неловкого звонка вдогонку.", say: "Сегодня брали что-нибудь из мини-бара или завтракали в ресторане?" },
@@ -242,7 +239,20 @@ export const DAY: DayChapter[] = [
           { title: "А можно и без очереди", photo: `${P}stock-night-lobby.webp`, text: "Есть экспресс-выезд. Гость соглашается на него заранее, оставляет почту и карту. До семи утра ему приходит счёт, ключ он бросает в ящик у лифта и уезжает. Удобно, когда рейс рано утром. Без согласия, почты и оплаты так нельзя." },
         ],
       },
-      { kind: "pms", id: "p-out", task: "out", time: "09:10", photo: `${P}stock-reception-tablet.webp`, sources: ["FO-13"], title: "Оформи выезд", text: "Это система отеля, её называют PMS. Гость из 208 торопится на поезд." },
+      {
+        kind: "read", id: "r-fo", time: "10:00", photo: `${P}shift-briefing.webp`, title: "Что такое фронт-офис",
+        pages: [
+          { title: "Фронт‑офис — это всё, что видит гость", art: "dept", text: "Так в отелях называют службу приёма: стойку, консьержа, бронирование, багаж. За стеной работает «бэк»: горничные, кухня, бухгалтерия, инженеры. Гость их почти не видит и обо всём спрашивает у стойки." },
+          { title: "Администратор или Front Office Agent", photo: `${P}front-desk-talk.webp`, text: "Это одна и та же работа. В казахстанских вакансиях чаще пишут «администратор ресепшна», в международных сетях — Front Office Agent или Receptionist. Фронт-офис — название отдела, администратор — человек в нём." },
+          { title: "Каждый день начинается с брифинга", photo: `${P}shift-briefing.webp`, text: "До первой очереди смена встречается на пять минут. Кто уезжает, кто приезжает, какие номера готовы, у кого день рождения. Ночная смена передаёт то, что не успела закончить. После брифинга ты знаешь день раньше гостя." },
+        ],
+      },
+      {
+        kind: "video", id: "v-start", time: "10:10", photo: `${P}stock-reception-warm.webp`, title: "Стажёр фронт‑офиса в Four Seasons",
+        text: "Студент Les Roches, одной из самых известных гостиничных школ мира, показывает свою смену.",
+        video: { id: "NbRRFGafxJE", author: "Les Roches", original: "Internship at Four Seasons Abu Dhabi, Front Office", seconds: 60 },
+        look: ["Смена готовится к гостям до того, как они придут", "Задача гостя — отдыхать, всё остальное берёт на себя команда"],
+      },
     ],
   },
   {
@@ -261,19 +271,13 @@ export const DAY: DayChapter[] = [
           { title: "Только нужное сегодня", photo: `${P}stock-luggage-desk.webp`, text: "Где и когда завтрак, как подключиться к Wi-Fi, до какого часа выезд. Этого достаточно, остальное человек всё равно не запомнит. Предложи помощь с багажом и скажи, что стойка работает всю ночь." },
         ],
       },
+      { kind: "pms", id: "p-in", task: "in", time: "14:30", photo: `${P}stock-reception-tablet.webp`, sources: ["FO-07"], title: "Засели гостью", text: "К стойке подходит гостья с чемоданом и протягивает паспорт." },
       {
-        kind: "video", id: "v-care", time: "14:15", photo: `${P}stock-reservations-headset.webp`, title: "Как заботятся в пятизвёздочных отелях",
+        kind: "video", id: "v-care", time: "14:45", photo: `${P}stock-reservations-headset.webp`, title: "Как заботятся в пятизвёздочных отелях",
         text: "Forbes Travel Guide присуждает отелям звёзды. В ролике — три приёма внимательного сервиса.",
         video: { id: "LmXXbpK82Oo", author: "Forbes Travel Guide", original: "Graciousness, Thoughtfulness & Sense of Personalized Service", seconds: 137 },
         look: ["Искренний интерес: слушай и запоминай, что гостю важно", "Продуманный сервис: предложи раньше, чем попросят", "Имя: зови гостя по имени, но не в каждой фразе"],
       },
-      {
-        kind: "video", id: "v-pms", time: "14:25", photo: `${P}crm-desk.webp`, title: "Заезд в настоящей системе",
-        text: "OPERA Cloud от Oracle — система, с которой работают многие сетевые отели. Сразу после ролика сделаешь то же самое.",
-        video: { id: "XPhmLvb5TU8", author: "Oracle Learning", original: "OPERA Cloud: Check In Arrival Reservation", seconds: 76 },
-        look: ["Сначала список заездов и нужная бронь", "Потом данные гостя и способ оплаты", "В конце — «Завершить заезд» и регистрационная карта"],
-      },
-      { kind: "pms", id: "p-in", task: "in", time: "14:30", photo: `${P}stock-reception-tablet.webp`, sources: ["FO-07"], title: "Засели гостью", text: "К стойке подходит гостья с чемоданом и протягивает паспорт." },
       {
         kind: "read", id: "r-time", time: "15:20", photo: "/assets/jobs/airport-walk.webp", title: "Раньше и позже", sources: ["FO-08", "FO-14"],
         pages: [
@@ -333,4 +337,4 @@ export const FINAL: { id: string; q: string; options: Option[]; sources: SourceI
 /** Куда день ведёт дальше в Академии: первый урок уже знаком по ситуациям смены. */
 export const DAY_NEXT = { program: "P-GX", lessons: ["L06", "L07"], practice: "S01", exam: "E03" } as const;
 export const DAY_ROLE = "fo" as const;
-export const DAY_MINUTES = 15;
+export const DAY_MINUTES = 20;

@@ -39,8 +39,8 @@ t = await text(); must(!/Видеоверсия|таймкод|Simulation/.test(
 await go("/learning"); await shot("learning");
 
 // Candidate discovery (Phase 7: the deck lives on «Для тебя»): offer first → interest → match → chat
-await go("/talent"); t = await text();
-must(t.includes("Имя скрыто"), "privacy status is visible on top of Search");
+await go("/talent?tab=activity"); t = await text();
+must(t.includes("Имя скрыто"), "privacy status is visible in «Отклики»");
 await go("/"); await shot("seeker-discover");
 t = await text();
 must(t.includes("уже заинтересованы в тебе") && t.includes("Подходят твои условия"), "first card is the offer with explainable reasons");
@@ -87,7 +87,7 @@ must(t.includes("Завершённые") && t.includes("Вакансия зак
 
 // Vacancy and company pages
 await go("/talent/vacancy/v-102"); await shot("vacancy");
-t = await text(); must(t.includes("Ваши условия") && t.includes("Требования роли") && t.includes("График 15/15 не из ваших"), "vacancy: conditions and requirements separately");
+t = await text(); must(t.includes("Твои условия") && t.includes("Требования роли") && t.includes("График 15/15 не из ваших"), "vacancy: conditions and requirements separately");
 await go("/talent/company/emp-burabay"); await shot("company");
 await page.getByRole("button", { name: "Хочу здесь работать" }).click();
 must((await text()).includes("В списке желаемых"), "wishlist an employer");
@@ -119,7 +119,7 @@ await page.keyboard.press("Escape");
 // Candidate answers the employer offer → chat visible to both
 await role(/Сотрудник/);
 await go("/talent?tab=activity");
-must((await text()).includes("Вам предложили"), "employer interest appears as an offer");
+must((await text()).includes("Тебя приглашают"), "employer interest appears as an offer");
 await page.getByRole("listitem").filter({ hasText: "Guestra Hospitality" }).getByRole("button", { name: "Откликнуться" }).click();
 await page.getByRole("dialog").getByRole("button", { name: "Отправить отклик" }).click(); await page.waitForTimeout(250);
 await page.getByRole("link", { name: "Перейти в чат" }).click(); await page.waitForTimeout(300);

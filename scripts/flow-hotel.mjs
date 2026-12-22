@@ -1,7 +1,7 @@
 // «Мой отель», три дела недели, улица друзей, картинка для сторис, праздник нового этажа, подготовка → отклик → репетиция.
 import { chromium } from "playwright";
 import { seed } from "./tour-seed.mjs";
-const B = process.env.BASE ?? "http://localhost:5173", out = "qa-shots/p22";
+const B = process.env.BASE ?? "http://localhost:5173", out = "qa-shots/p23";
 const br = await chromium.launch(); const errors = []; let checks = 0;
 const must = (ok, w) => { checks++; if (!ok) errors.push("FAIL: " + w); };
 const now = Date.now();
@@ -29,8 +29,9 @@ await Promise.all([[1440, 900], [390, 844], [360, 740]].map(async ([w, h]) => {
     if (w === 1440) { const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Показать друзьям" }).click()]); await d.saveAs(`${out}/story.png`); checks++; }
     // подготовка уходит вместе с откликом
     await p.goto(B + "/talent?tab=match");
-    await p.getByRole("list", { name: "Мэтчи", exact: true }).getByRole("button", { name: "Откликнуться" }).first().click();
+    await p.locator("[data-top-match]").getByRole("button", { name: "Откликнуться" }).first().click();
     const dlg = p.getByRole("dialog");
+    must(/подготовку/.test(await dlg.locator("summary").innerText()), `${w}: сразу видно, что увидит компания`); await dlg.locator("summary").click();
     must(await dlg.getByLabel(/Приложить подготовку/).isChecked(), `${w}: подготовка видна до отправки`);
     await p.waitForTimeout(400); await shot("apply");
     await dlg.getByRole("button", { name: "Отправить отклик" }).click();

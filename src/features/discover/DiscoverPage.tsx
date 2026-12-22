@@ -1,200 +1,85 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
-import { LEVELS, TYPE_INFO, levelById, profById } from "@/data/discovery";
-import { fits as fitsOf, insight, matches, nextLevel, riasecScores, topFive, topSpheres, topTypes, NOT_A_VERDICT } from "@/engine/discovery";
+import { LEVELS } from "@/data/discovery";
+import { fits as fitsOf, insight, nextLevel, topFive, NOT_A_VERDICT } from "@/engine/discovery";
 import { useApp } from "@/store/store";
 import { usePath } from "@/features/path/pathStore";
 import { startPath } from "@/features/path/startPath";
-import { JourneyCard } from "./JourneyCard";
 import { useDiscovery } from "./discoveryStore";
-import { CvCard } from "@/features/cv/CvCard";
-import { useCv } from "@/features/cv/cvStore";
 import { RESET_LIST, resetAll } from "./resetAll";
-import { AccuracyMeter, GrowthTree, ProfRow, Road, Teaser, Unlocks } from "./parts";
+import { ProfRow } from "./parts";
+import { WaterOrb } from "@/ui/WaterOrb";
 import { ConfirmDialog } from "@/ui/dialog";
-import { Button, PageHeader, cx } from "@/ui/primitives";
-import { ArrowRight, Check, RotateCcw } from "@/ui/icons";
+import { ButtonLink, cx } from "@/ui/primitives";
+import { ArrowRight, Check, ChevronRight, RotateCcw } from "@/ui/icons";
 
-/** «Мой портрет»: дорога к точке Б, дерево, резюме, направления, пятёрка, своё слово и история версий. */
+/** «Мой портрет»: кто ты, четыре ответа и твои профессии. Больше ничего. */
 export function DiscoverPage() {
   const nav = useNavigate();
   const d = useDiscovery();
   const hasAccount = usePath((s) => !!s.account);
   const active = usePath((s) => s.active);
   const vacancies = useApp((s) => s.vacancies);
-  const cv = useCv((s) => s.cv);
   const [confirm, setConfirm] = useState(false);
   if (!hasAccount) return <Navigate to="/start" replace />;
 
   const all = fitsOf(d);
-  const five = topFive(all, d);
-  const m = matches(d, all);
-  const sc = riasecScores(d);
   const next = nextLevel(d);
-  const notes = LEVELS.filter((l) => d.notes[l.id]);
-  const goPath = (id: string) => {
-    startPath(id);
-    nav("/path");
-  };
+  const who = d.done.spark ? insight("spark", d) : null;
+  const chosen = d.directions.length > 0;
+  const rows = chosen ? all.filter((f) => d.directions.includes(f.prof.id)) : d.done.spark ? topFive(all, d).slice(0, 3) : [];
 
   return (
-    <div className="mx-auto w-full max-w-[1080px]">
-      <PageHeader title="Мой портрет" />
-      <JourneyCard className="mb-4 lg:mb-5" />
-
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-5">
-        <section className="rounded-[28px] bg-surface p-5 shadow-card sm:p-6">
-          <GrowthTree
-            d={d}
-            spheres={topSpheres(all)}
-            leaves={five.map((f) => ({
-              id: f.prof.id,
-              mutual: m.mutual.some((x) => x.prof.id === f.prof.id),
-            }))}
-          />
-          <Road d={d} className="mt-4" />
-          <AccuracyMeter d={d} className="mt-4" />
-          {sc && (
-            <p className="mt-4 text-[15px]">
-              Твой код: <b className="font-semibold">{topTypes(sc).join("")}</b> ·{" "}
-              {topTypes(sc)
-                .map((t) => TYPE_INFO[t].name)
-                .join(" · ")}
-            </p>
-          )}
-          <p className="mt-2 text-[12.5px] text-ink-subtle">{NOT_A_VERDICT}</p>
-        </section>
-
-        <section className="flex flex-col gap-4">
-          {cv && <CvCard />}
-          <div className="rounded-[28px] bg-surface p-5 shadow-card">
-            <Unlocks d={d} vacancies={vacancies} />
-          </div>
-          {next && <Teaser d={d} all={all} vacancies={vacancies} onOpen={() => nav(`/discover/${next.id}`)} />}
-        </section>
-      </div>
-
-      {/* Разделы */}
-      <section className="mt-8">
-        <h2 className="font-display text-[20px] font-bold">Разделы</h2>
-        <ol className="mt-3 grid gap-2.5 sm:grid-cols-2">
+    <div className="mx-auto w-full max-w-[960px]">
+      <h1 className="sr-only">Мой портрет</h1>
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
+        <header>
+          <WaterOrb size={84} face interactive={false} mood="happy" />
+          <p className="mt-5 font-display text-[38px] leading-[1.04] font-bold tracking-tight text-balance sm:text-[50px]">{who?.headline ?? "Давай знакомиться"}</p>
+          <p className="mt-3 max-w-[40ch] text-[17px] leading-relaxed text-ink-muted">{who?.lines[0] ?? "Четыре коротких раздела, и станет видно, какая работа тебе подойдёт."}</p>
+          {next && <ButtonLink to={`/discover/${next.id}`} size="lg" iconRight={ArrowRight} className="mt-6">{who ? "Продолжить" : "Начать"}</ButtonLink>}
+        </header>
+        <ol aria-label="Разделы портрета" className="divide-y divide-line overflow-hidden rounded-[28px] bg-surface shadow-card">
           {LEVELS.map((l) => {
             const done = !!d.done[l.id];
-            const ins = done ? insight(l.id, d) : null;
-            const isNext = next?.id === l.id;
             return (
               <li key={l.id}>
-                <Link
-                  to={`/discover/${l.id}`}
-                  className={cx(
-                    "flex h-full items-start gap-3 rounded-[22px] p-4 transition-colors",
-                    done ? "bg-surface shadow-card hover:bg-surface-sunken" : isNext ? "bg-surface shadow-card ring-2 ring-accent hover:bg-surface-sunken" : "border border-dashed border-line-strong hover:bg-surface",
-                  )}
-                >
-                  <span className={cx("grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold tabular-nums", done ? "bg-ink text-canvas" : "bg-surface-muted text-ink-muted")}>
-                    {done ? <Check className="size-4" /> : l.n}
+                <Link to={`/discover/${l.id}`} className="flex min-h-[76px] items-center gap-4 px-5 py-3.5 hover:bg-surface-sunken">
+                  <span className={cx("grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-bold tabular-nums", done ? "bg-ink text-canvas" : l.id === next?.id ? "bg-accent text-accent-ink" : "bg-surface-muted text-ink-muted")}>
+                    {done ? <Check className="size-4" weight="bold" aria-label="Готово" /> : l.n}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15.5px] font-semibold">{l.title}</span>
-                    <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-muted">{ins ? ins.headline : `${l.promise} · ${l.minutes}`}</span>
+                    <span className="block text-[14px] text-ink-muted">{l.title}</span>
+                    <span className="block text-[16.5px] leading-snug font-semibold">{done ? insight(l.id, d)?.headline ?? "Готово" : l.minutes}</span>
                   </span>
+                  <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
                 </Link>
               </li>
             );
           })}
         </ol>
-      </section>
+      </div>
 
-      {/* Направления — выбор человека; пятёрка ниже — что говорят ответы */}
-      {d.directions.length > 0 && (
-        <section className="mt-10 rounded-[28px] bg-surface p-5 shadow-card">
+      {rows.length > 0 && (
+        <section className="mt-12">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-[19px] font-bold">Мои направления</h2>
-            <Link to="/discover/directions" className="text-[14px] font-semibold text-ink-muted hover:text-ink">Изменить</Link>
+            <h2 className="font-display text-[24px] font-bold tracking-tight">{chosen ? "Твои направления" : "Тебе подходит"}</h2>
+            {chosen && <Link to="/discover/directions" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink-muted hover:text-ink">Изменить</Link>}
           </div>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {d.directions.map((id) => (
-              <li key={id} className="rounded-full bg-surface-muted px-3.5 py-2 text-[14px] font-semibold">{profById[id].title}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {/* Пятёрка */}
-      {five.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-display text-[22px] font-bold">Твоя пятёрка</h2>
-          <p className="mt-1 text-[14px] text-ink-subtle">Порядок решают ответы. Нажми на профессию — описание и вакансии.</p>
-          <ol className="mt-4 flex flex-col gap-2.5">
-            {five.map((f, k) => (
-              <ProfRow
-                key={f.prof.id}
-                f={f}
-                n={k + 1}
-                liked={m.mutual.some((x) => x.prof.id === f.prof.id)}
-                vacancies={vacancies}
-                city={d.reality.city}
-                onPath={active[0] === f.prof.id ? undefined : () => goPath(f.prof.id)}
-              />
+          <ol className="mt-3 flex flex-col gap-2.5">
+            {rows.map((f) => (
+              <ProfRow key={f.prof.id} f={f} vacancies={vacancies} city={d.reality.city} onPath={active[0] === f.prof.id ? undefined : () => { startPath(f.prof.id); nav("/path/role"); }} />
             ))}
           </ol>
         </section>
       )}
 
-      {/* Своё слово и история */}
-      {(notes.length > 0 || d.history.length > 0) && (
-        <section className="mt-10 grid gap-4 lg:grid-cols-2">
-          {notes.length > 0 && (
-            <div className="rounded-[24px] bg-surface p-5 shadow-card">
-              <h2 className="font-display text-[18px] font-bold">Твои слова</h2>
-              <ul className="mt-3 flex flex-col gap-2.5">
-                {notes.map((l) => (
-                  <li key={l.id} className="text-[14.5px]">
-                    <span className="block text-[12.5px] font-semibold text-ink-subtle">{l.title}</span>
-                    <span className="whitespace-pre-line">{d.notes[l.id]}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link to="/guide" className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold hover:underline">
-                Обсудить с Coach <ArrowRight className="size-4" />
-              </Link>
-            </div>
-          )}
-          {d.history.length > 0 && (
-            <div className="rounded-[24px] bg-surface p-5 shadow-card">
-              <h2 className="font-display text-[18px] font-bold">История</h2>
-              <ol className="mt-3 flex flex-col gap-2 text-[14px]">
-                {[...d.history]
-                  .reverse()
-                  .slice(0, 8)
-                  .map((v, k) => (
-                    <li key={k} className="flex gap-3">
-                      <span className="w-[86px] shrink-0 tabular-nums text-ink-subtle">
-                        {new Date(v.at).toLocaleDateString("ru-RU", {
-                          day: "numeric",
-                          month: "short",
-                        })}
-                      </span>
-                      <span className="min-w-0">
-                        {levelById[v.level].title}
-                        {v.code ? ` · ${v.code}` : ""}
-                        
-                      </span>
-                    </li>
-                  ))}
-              </ol>
-              <p className="mt-3 text-[12.5px] text-ink-subtle">Перепрохождение добавляет новую версию, старые остаются.</p>
-            </div>
-          )}
-        </section>
-      )}
-
-      <section className="mt-10 mb-6 flex flex-col items-start gap-2 border-t border-line pt-6">
-        <h2 className="text-[15px] font-semibold">Начать с нуля</h2>
-        <p className="max-w-[60ch] text-[14px] text-ink-muted">Сотрёт имя, разделы, резюме, путь, ритм и друзей — и откроет знакомство заново.</p>
-        <Button variant="danger" size="md" icon={RotateCcw} onClick={() => setConfirm(true)}>
-          Начать с нуля
-        </Button>
-      </section>
+      <footer className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pb-6 text-[14px] text-ink-subtle">
+        <p>{NOT_A_VERDICT}</p>
+        <button type="button" onClick={() => setConfirm(true)} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-danger">
+          <RotateCcw className="size-4" aria-hidden /> Начать с нуля
+        </button>
+      </footer>
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}

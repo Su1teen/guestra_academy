@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DAY, DAY_SOURCES, EARLY_TIERS, FINAL, GUESSES, daySourceById } from "@/data/day";
 import { DAY_STEPS, dayResult, isLesson, isTask, tierAt } from "../day";
-import { journey, nextStep, type JourneyInput } from "../journey";
+import { journey, nextStep, stepAfter, type JourneyInput } from "../journey";
 
 describe("один день во фронт-офисе", () => {
   it("у каждого задания есть источник, и он существует", () => {
@@ -48,15 +48,31 @@ describe("один день во фронт-офисе", () => {
 });
 
 describe("маршрут", () => {
-  const base: JourneyInput = { cv: false, docs: false, dayStarted: false, dayDone: false, academy: false, applied: false };
+  const base: JourneyInput = { cv: false, docs: false, dayStarted: false, dayDone: false, applied: false };
   const next = (p: Partial<JourneyInput>) => nextStep(journey({ ...base, ...p }))?.id;
-  it("ведёт по порядку", () => {
+  const after = (id: Parameters<typeof stepAfter>[1], p: Partial<JourneyInput> = {}) => stepAfter(journey({ ...base, ...p }), id)?.id;
+  it("ведёт по порядку: портрет, резюме, день, справки, вакансии", () => {
     expect(next({ nextLevel: "values" })).toBe("profile");
     expect(next({})).toBe("cv");
-    expect(next({ cv: true })).toBe("docs");
-    expect(next({ cv: true, docs: true })).toBe("day");
-    expect(next({ cv: true, docs: true, dayDone: true })).toBe("academy");
+    expect(next({ cv: true })).toBe("day");
+    expect(next({ cv: true, dayDone: true })).toBe("docs");
+    expect(next({ cv: true, dayDone: true, docs: true })).toBe("jobs");
   });
-  it("справки не держат: после дня к ним не возвращаем", () => expect(next({ cv: true, dayDone: true })).toBe("academy"));
-  it("всё пройдено", () => expect(next({ cv: true, docs: true, dayDone: true, academy: true, applied: true })).toBeUndefined());
+  it("справки не держат: после отклика к ним не возвращаем", () => expect(next({ cv: true, dayDone: true, applied: true })).toBeUndefined());
+  it("перебивка зовёт вперёд, а не назад, и не повторяет сам шаг", () => {
+    expect(after("cv", { nextLevel: "values", cv: true })).toBe("day");
+    expect(after("docs", { cv: true, dayDone: true })).toBe("jobs");
+    expect(after("day", { cv: true })).toBe("docs");
+    expect(after("jobs", { cv: true, applied: true })).toBe("day");
+  });
+});
+
+describe("видео и симуляции в начале дня", () => {
+  it("первое задание сразу после первого вопроса, видео владельца следом", () => {
+    const ids = DAY_STEPS.map((s) => s.id);
+    expect(ids.slice(0, 5)).toEqual(["s-start", "g-bill", "p-out", "v-move", "p-move"]);
+  });
+  it("у ролика есть ровно один источник: файл или YouTube", () => {
+    for (const s of DAY_STEPS) if (s.kind === "video") expect(!!s.video.file !== !!s.video.id, s.id).toBe(true);
+  });
 });

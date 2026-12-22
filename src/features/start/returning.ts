@@ -59,7 +59,7 @@ function seedDiscovery(at: string) {
     course: "3",
     interests,
     values,
-    top: ["w2", "w6", "w7"],
+    top: ["w2", "w6", "w1"],
     strengths: ["speaking", "caring", "languages"],
     langs: ["Казахский", "Русский", "Английский"],
     reality: { city: "Астана", formats: ["Подработка", "Практика"], not: ["night"] },

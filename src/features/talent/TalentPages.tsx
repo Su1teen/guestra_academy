@@ -136,7 +136,7 @@ export function VacancyPage() {
 
           <section aria-labelledby="cond-t">
             <h2 id="cond-t" className="mb-3 text-[19px] font-bold text-ink">
-              Ваши условия
+              Твои условия
             </h2>
             <ul className="flex flex-wrap gap-2">
               {c.cond.rows.map((r) => (
