@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { LESSON_GUIDES, clock } from "@/data/lessonTutor";
 import { coachTurn, findNote } from "@/engine/tutor";
-import { PlayCircle, Send } from "@/ui/icons";
+import { Send } from "@/ui/icons";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { WaterOrb } from "@/ui/WaterOrb";
 
@@ -15,8 +15,8 @@ const useTutor = create<{ sessions: Record<string, Session>; set: (id: string, s
   persist((set) => ({ sessions: {}, set: (id, s) => set((x) => ({ sessions: { ...x.sessions, [id]: s } })) }), { name: "guestra-lesson-tutor", version: 1 }),
 );
 
-/** Coach рядом с роликом: спрашивает, подсказывает, отправляет к нужному моменту. Личная тренировка, на оценки не влияет. */
-export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string; practiceId?: string; onSeek: (s: number) => void }) {
+/** Coach рядом с роликом: спрашивает, подсказывает, называет нужный момент. Личная тренировка, на оценки не влияет. */
+export function LessonTutor({ lessonId, practiceId }: { lessonId: string; practiceId?: string }) {
   const guide = LESSON_GUIDES[lessonId];
   const s = useTutor((x) => x.sessions[lessonId]) ?? EMPTY;
   const save = useTutor((x) => x.set);
@@ -53,11 +53,7 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
   const bubble = (m: Msg, key: React.Key) => (
     <div key={key} className={cx("max-w-[88%] rounded-[18px] px-4 py-2.5 text-[15px] leading-snug", m.me ? "self-end bg-brand-900 text-on-brand" : "self-start bg-surface-muted text-ink")}>
       {m.text}
-      {m.at !== undefined && (
-        <button type="button" onClick={() => onSeek(m.at!)} className="mt-1.5 flex min-h-9 items-center gap-1.5 text-[14px] font-semibold underline-offset-2 hover:underline">
-          <PlayCircle className="size-4.5" aria-hidden /> Показать в ролике, {clock(m.at)}
-        </button>
-      )}
+      {m.at !== undefined && <span className="mt-1 block text-[14px] opacity-75">В ролике это на {clock(m.at)}</span>}
     </div>
   );
 
@@ -82,14 +78,13 @@ export function LessonTutor({ lessonId, practiceId, onSeek }: { lessonId: string
         {step && !s.closed && s.tries === 0 && !s.answers.length && bubble({ text: step.ask }, "ask")}
         {!step && !typing && <div className="self-start rounded-[18px] bg-surface-muted px-4 py-3 text-[15px] text-ink">
           <p className="font-semibold">Своими силами: {self} из {guide.steps.length}.</p>
-          {again.length > 0 && <p className="mt-1 text-ink-muted">Стоит пересмотреть: {again.map((x) => <button key={x.id} type="button" onClick={() => onSeek(x.at)} className="mr-2 min-h-9 font-semibold text-ink underline">{clock(x.at)}</button>)}</p>}
+          {again.length > 0 && <p className="mt-1 text-ink-muted">Стоит пересмотреть: {again.map((x) => clock(x.at)).join(", ")}.</p>}
         </div>}
       </div>
 
       <div className={cx("mt-3 flex flex-wrap gap-2", typing && "invisible")}>
         {step && !s.closed && <>
           <Button size="sm" variant="secondary" onClick={() => say("Не знаю")}>Подсказка</Button>
-          <Button size="sm" variant="ghost" onClick={() => onSeek(step.at)}>К этому моменту, {clock(step.at)}</Button>
         </>}
         {step && s.closed && <Button onClick={next}>{s.step + 1 === guide.steps.length ? "Итог" : "Следующий вопрос"}</Button>}
         {!step && <>

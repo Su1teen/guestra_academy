@@ -1,3 +1,4 @@
+import { DriveVideo } from "@/ui/DriveVideo";
 import { useState } from "react";
 import { EARLY_TIERS, GUESSES, LATE_TIERS, type DayStep, type ReadPage, type SourceId } from "@/data/day";
 import { Bed, Briefcase, CalendarClock, Check, Clock, FileText, HandWaving, Key, PlayCircle, Users, Wrench, type AppIcon } from "@/ui/icons";
@@ -122,8 +123,8 @@ export function Video({ s, onNext }: { s: Extract<DayStep, { kind: "video" }>; o
     <>
       <div className="flex flex-col gap-5 pt-3 pb-8 lg:my-auto">
         <div className="relative aspect-video overflow-hidden rounded-[28px] bg-video-bg shadow-pop">
-          {on && v.file ? (
-            <video src={v.file} poster={s.photo} title={v.original} className="absolute inset-0 size-full" controls autoPlay playsInline />
+          {v.drive ? (
+            <DriveVideo id={v.drive} title={v.original} poster={s.photo} />
           ) : on ? (
             <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`} title={v.original} className="absolute inset-0 size-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           ) : (

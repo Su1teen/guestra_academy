@@ -152,8 +152,8 @@ export interface ReadPage {
 export interface DayVideo {
   /** Ролик на YouTube. */
   id?: string;
-  /** Или наш файл: он на русском и открывается прямо здесь. */
-  file?: string;
+  /** Или наш ролик с Диска: он на русском. */
+  drive?: string;
   author: string;
   original: string;
   seconds: number;
@@ -226,7 +226,7 @@ export const DAY: DayChapter[] = [
       {
         kind: "video", id: "v-move", time: "08:40", photo: "/assets/video/guest-changes-plans.webp", title: "Гость меняет планы",
         text: "Айдар просит перенести бронь и уехать позже. Посмотри, как это решают на стойке: через минуту он позвонит тебе.",
-        video: { file: "/assets/video/guest-changes-plans.mp4", author: "Guestra", original: "Гость меняет планы", seconds: 148 },
+        video: { drive: "1H3QhR7XY5CBr7yYi54OraWXZYW0soD53", author: "Guestra", original: "Гость меняет планы", seconds: 148 },
         look: ["В одной просьбе их две: новые даты и поздний выезд", "Сначала свободные номера и новая цена, потом обещания", "Подтверждают только то, что уже решено"],
       },
       { kind: "pms", id: "p-move", task: "move", time: "08:50", photo: `${P}stock-reservations-headset.webp`, sources: ["FO-14"], title: "Перенеси бронь", text: "Звонит Айдар из ролика. Теперь отвечаешь ты." },

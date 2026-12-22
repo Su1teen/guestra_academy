@@ -1,4 +1,4 @@
-// Урок L01 с роликом и разбором с Coach: видео играет и перематывается, подсказки, разбор, вопрос по ролику, итог, перезагрузка.
+// Урок L01 с роликом и разбором с Coach: видео играет, подсказки, разбор, вопрос по ролику, итог, перезагрузка.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const BASE = process.env.BASE || "http://localhost:5173";
@@ -11,26 +11,32 @@ async function run(W) {
   const page = await ctx.newPage(); page.setDefaultTimeout(9000);
   const bad = (m) => { fails.push(`${W}: ${m}`); console.log("FAIL", W, m); };
   const must = (c, m) => { n++; if (!c) bad(m); };
-  page.on("console", (m) => m.type() === "error" && bad("console " + m.text().slice(0, 160)));
+  page.on("console", (m) => m.type() === "error" && !/Permissions policy|frame-ancestors/.test(m.text()) && // сообщения самого плеера
+     bad("console " + m.text().slice(0, 160)));
   page.on("pageerror", (e) => bad("page " + e.message));
   const log = page.getByRole("log", { name: "Разговор с Coach" });
   const has = async (t) => { n++; try { await log.getByText(t).last().waitFor({ timeout: 5000 }); } catch { bad("нет: " + t); } };
   const say = async (t) => { await page.getByLabel("Ответ или вопрос Coach").fill(t); await page.getByLabel("Ответ или вопрос Coach").press("Enter"); await page.getByRole("status", { name: "Coach печатает" }).waitFor({ state: "hidden" }); };
   const next = () => page.getByRole("button", { name: /^(Следующий вопрос|Итог)$/ }).click();
   const shot = async (name) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 1) bad(`${name}: overflow ${o}px`); await page.screenshot({ path: `${out}/${name}.png` }); };
-  const video = page.locator("video[aria-label]");
+  const video = page.locator("main iframe");
 
   await page.goto(BASE + "/learning/lesson/L01");
   await video.waitFor();
-  await page.waitForFunction(() => document.querySelector("video[aria-label]")?.readyState >= 1);
-  const d = await video.evaluate((v) => v.duration); must(d > 100 && d < 110, "длительность " + d);
+  must((await video.getAttribute("src")).includes("1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci/preview"), "ролик L01");
+  if (W === 1440) { // ролик правда играет внутри урока и в HD
+    await video.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const box = await video.boundingBox();
+    const state = async () => { for (const f of page.frames()) { const v = await f.evaluate(() => { const v = document.querySelector("video"); return v && v.videoWidth ? [v.currentTime, v.videoHeight] : null; }).catch(() => null); if (v) return v; } };
+    await page.getByText("Загружаем видео").waitFor({ state: "hidden", timeout: 20000 }); await page.waitForTimeout(400);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // одного нажатия достаточно
+    let st; for (let i = 0; i < 25 && !(st?.[0] > 15 && st[1] >= 720); i++) { await page.waitForTimeout(1000); st = await state(); }
+    must(st?.[0] > 15 && st[1] >= 720, "ролик не играет в HD: " + st); console.log(W, "видео", st);
+  }
   await shot("01-video");
   await has("Ресторан открывается в 7:00");
   await say("не знаю"); await has("за сколько минут до открытия");
   await say("за 15 минут"); await has("Да, верно");
-  await page.getByRole("button", { name: /Показать в ролике, 0:27/ }).click();
-  await page.waitForTimeout(700); must((await video.evaluate((v) => v.currentTime)) >= 27, "перемотка к 0:27");
-  await video.evaluate((v) => v.pause());
+  must((await page.getByRole("button", { name: /0:27/ }).count()) === 0, "кнопок перемотки нет");
   await next();
   await say("А как держать поднос?"); await has("внешние края");
   await say("проверю свежесть"); await has("Есть: свежесть");
@@ -51,7 +57,9 @@ async function run(W) {
   must((await page.locator("main iframe").getAttribute("src")).includes("1H3QhR7XY5CBr7yYi54OraWXZYW0soD53"), "ролик L04");
   await ctx.close();
 }
-await Promise.all([1440, 390, 360].map((w) => run(w).catch((e) => { fails.push(`${w}: ${e.message.slice(0, 300)}`); console.log("CRASH", w, e.message.slice(0, 500)); })));
+const go = (w) => run(w).catch((e) => { fails.push(`${w}: ${e.message.slice(0, 300)}`); console.log("CRASH", w, e.message.slice(0, 500)); });
+await go(1440); // ролик с Диска проверяем одним потоком
+await Promise.all([390, 360].map(go));
 await b.close();
 console.log(`checks: ${n}; fails: ${fails.length}`);
 process.exit(fails.length ? 1 : 0);

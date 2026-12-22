@@ -72,7 +72,7 @@ describe("видео и симуляции в начале дня", () => {
     const ids = DAY_STEPS.map((s) => s.id);
     expect(ids.slice(0, 5)).toEqual(["s-start", "g-bill", "p-out", "v-move", "p-move"]);
   });
-  it("у ролика есть ровно один источник: файл или YouTube", () => {
-    for (const s of DAY_STEPS) if (s.kind === "video") expect(!!s.video.file !== !!s.video.id, s.id).toBe(true);
+  it("у ролика есть ровно один источник: Диск или YouTube", () => {
+    for (const s of DAY_STEPS) if (s.kind === "video") expect(!!s.video.drive !== !!s.video.id, s.id).toBe(true);
   });
 });

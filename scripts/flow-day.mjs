@@ -16,7 +16,7 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
   const ctx = await br.newContext({ locale: "ru-RU", reducedMotion: shots ? "no-preference" : "reduce", viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, colorScheme: dark ? "dark" : "light" });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
   const tag = `${w}${dark ? "d" : ""}`;
-  p.on("console", (m) => m.type() === "error" && errors.push(`${tag} console: ${m.text()}`));
+  p.on("console", (m) => m.type() === "error" && !/Permissions policy|frame-ancestors/.test(m.text()) && errors.push(`${tag} console: ${m.text()}`));
   p.on("pageerror", (e) => errors.push(`${tag} pageerror: ${e.message}`));
   const click = (l) => (touch ? l.tap() : l.click());
   let n = 0;
@@ -67,9 +67,8 @@ async function run(w, h, { touch = false, wrong = false, shots = false, dark = f
 
   // ролик владельца открывается прямо здесь
   await p.getByRole("heading", { name: "Гость меняет планы" }).waitFor(); await shot("v-move");
-  must((await p.locator("video, iframe").count()) === 0, `${tag} v-move: ролик не грузится сам`);
-  await click(p.getByRole("button", { name: "Смотреть ролик, 2:28" }));
-  await p.waitForFunction(() => { const v = document.querySelector("video"); return v && v.readyState >= 1 && Math.round(v.duration) === 148; }); checks++;
+  must((await p.locator("iframe").getAttribute("src")).includes("1H3QhR7XY5CBr7yYi54OraWXZYW0soD53/preview"), `${tag} v-move: ролик владельца`);
+  await p.waitForTimeout(1500);
   await shot("v-move-play"); await click(btn("Дальше"));
 
   // перенос брони и поздний выезд

@@ -26,9 +26,9 @@ export const lessons: Lesson[] = [
     cover: `${P}/restaurant-welcome.webp`,
     coverAlt: "Официанты сервируют столы в ресторане перед открытием",
     video: {
-      kind: "file",
-      id: "breakfast-service",
-      url: "/assets/video/breakfast-service.mp4",
+      kind: "drive",
+      id: "1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci",
+      url: "https://drive.google.com/file/d/1u9-CfvuhqhLWhjFiPR1DLAL1rrXab4ci/view",
     },
     relatedIds: ["L02", "L03"],
     practiceId: "S03",
