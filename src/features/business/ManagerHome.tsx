@@ -188,7 +188,7 @@ export function ManagerHome() {
                             <>
                               <ProgressBar value={(done / all) * 100} label={`Адаптация ${p.name}`} />
                               <span className="mt-1 block tabular">
-                                {done} из {all} шагов
+                                {done} из {all} уроков
                               </span>
                             </>
                           ) : (

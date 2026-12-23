@@ -30,6 +30,9 @@ import { defaultLearnerProfile } from "@/data/talent";
 import { seedSops } from "@/data/sops";
 import { examById } from "@/data/exams";
 import { computeAttempt } from "@/engine/exam";
+import { addRecall, addTry, emptyDrill, emptyLog, type AdaptLog } from "@/engine/adaptation";
+import { drillById } from "@/data/adaptation";
+import { seedAdaptation } from "@/data/adaptationSeed";
 import { rubricScore } from "@/engine/rubric";
 import { seedAcks, seedApplications, seedMessages, seedVacancies } from "@/data/hiring";
 import { seedFindings } from "@/data/quality";
@@ -55,6 +58,8 @@ export interface DataState {
   findings: QualityFinding[];
   vacancies: Vacancy[];
   messages: TalentMessage[];
+  /** Адаптация по людям: ответы, вопросы, разборы и отметки наставника. */
+  adaptation: Record<string, AdaptLog>;
   counter: number;
 }
 
@@ -65,6 +70,14 @@ export interface Actions {
   resetDemo: () => void;
   openLesson: (lessonId: string) => void;
   completeLesson: (lessonId: string, manual?: boolean) => void;
+  answerDrill: (drillId: string, turnId: string, text: string, recall?: boolean) => void;
+  restartDrill: (drillId: string) => void;
+  askQuestion: (text: string) => void;
+  resolveQuestion: (id: string, state: "helped" | "sent") => void;
+  replyQuestion: (personId: string, id: string, reply: string) => void;
+  sendNote: (stepId: string, text: string) => void;
+  replyNote: (personId: string, stepId: string, reply: string) => void;
+  signStep: (personId: string, stepId: string, note: string) => void;
   startRun: (simulationId: string, mode: "practice" | "exam", init: Partial<SimulationRun>, attemptId?: string) => string;
   updateRun: (runId: string, patch: Partial<SimulationRun>) => void;
   finishRun: (runId: string, result: RubricResult) => void;
@@ -165,6 +178,7 @@ export function initialData(): DataState {
     findings: structuredClone(seedFindings),
     vacancies: structuredClone(seedVacancies),
     messages: structuredClone(seedMessages),
+    adaptation: structuredClone(seedAdaptation),
     counter: 1,
   };
 }
@@ -203,6 +217,9 @@ export const useApp = create<AppState>()(
           events: [...s.events, { ...e, actor: e.actor ?? actorFor(s.role), id: `ev-${s.counter}-${s.events.length}`, at: nowISO(), demo: true }],
         }));
 
+      const patchLog = (personId: string, f: (l: AdaptLog) => AdaptLog) =>
+        set((s) => ({ adaptation: { ...s.adaptation, [personId]: f(s.adaptation[personId] ?? emptyLog()) } }));
+
       return {
         ...initialData(),
 
@@ -228,6 +245,27 @@ export const useApp = create<AppState>()(
           }));
           log({ type: "lesson.completed", subjectId: LEARNER_ID, objectId: lessonId, actor: LEARNER_ID });
         },
+
+        answerDrill: (drillId, turnId, text, recall) =>
+          patchLog(LEARNER_ID, (l) => {
+            const rec = l.drills[drillId] ?? emptyDrill();
+            const next = recall ? addRecall(drillById[drillId], rec, turnId, text) : addTry(drillById[drillId], rec, turnId, text, nowISO());
+            return { ...l, drills: { ...l.drills, [drillId]: next } };
+          }),
+        // Пройти заново можно всегда; слабые места остаются, пока не закрыты ответом.
+        restartDrill: (drillId) =>
+          patchLog(LEARNER_ID, (l) => ({ ...l, drills: { ...l.drills, [drillId]: { ...emptyDrill(), weak: l.drills[drillId]?.weak ?? [] } } })),
+        askQuestion: (text) => {
+          const id = nextId("q");
+          patchLog(LEARNER_ID, (l) => ({ ...l, questions: [...l.questions, { id, text, at: nowISO(), state: "open" }] }));
+        },
+        resolveQuestion: (id, state) => patchLog(LEARNER_ID, (l) => ({ ...l, questions: l.questions.map((q) => (q.id === id ? { ...q, state } : q)) })),
+        replyQuestion: (personId, id, reply) =>
+          patchLog(personId, (l) => ({ ...l, questions: l.questions.map((q) => (q.id === id ? { ...q, state: "answered", reply } : q)) })),
+        sendNote: (stepId, text) => patchLog(LEARNER_ID, (l) => ({ ...l, notes: { ...l.notes, [stepId]: { text, at: nowISO() } } })),
+        replyNote: (personId, stepId, reply) =>
+          patchLog(personId, (l) => (l.notes[stepId] ? { ...l, notes: { ...l.notes, [stepId]: { ...l.notes[stepId], reply } } } : l)),
+        signStep: (personId, stepId, note) => patchLog(personId, (l) => ({ ...l, signed: { ...l.signed, [stepId]: { at: nowISO(), note } } })),
 
         startRun: (simulationId, mode, init, attemptId) => {
           const id = nextId("run");
@@ -699,8 +737,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => safeStorage),
       migrate: () => initialData() as unknown as AppState, // a new seed version restores the seed
       partialize: (s) => {
-        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, counter } = s;
-        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, counter } as AppState;
+        const { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, adaptation, counter } = s;
+        return { seedVersion, role, people, lessons, assignments, progress, runs, attempts, events, profile, shortlist, sops, acks, applications, findings, vacancies, messages, adaptation, counter } as AppState;
       },
     },
   ),

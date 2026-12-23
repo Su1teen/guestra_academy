@@ -18,6 +18,7 @@ import { activeAssignments, assignmentState } from "@/engine/derive";
 import { candidateQueue, fmtSalary, EMPLOYMENT_LABEL, type VacancyCard } from "@/engine/talent";
 import { Button, ButtonLink, cx } from "@/ui/primitives";
 import { activityInfo } from "../common";
+import { AdaptationCard } from "../adaptation/AdaptationCard";
 import { LockBadge } from "../documents/DocsGate";
 import { EmployerMark, MatchDialog, useDesktop, useSelf, useSwipe, vacancyPhotos } from "../talent/ui";
 import { Gallery } from "@/ui/Gallery";
@@ -129,6 +130,7 @@ export function ForYouPage() {
             {hasAccount && next ? <NextStepCard className="md:col-span-2" /> : <PathCard />}
             <TodayCard />
           </div>
+          <AdaptationCard className="mt-3" />
           <ContinueLearning className="mt-3" />
           <WelcomeBack />
           <WeekCard />

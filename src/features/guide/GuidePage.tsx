@@ -11,6 +11,8 @@ import {
   Compass,
   FileText,
   History,
+  Key,
+  Route,
   Microphone,
   Plus,
   Trash2,
@@ -48,6 +50,8 @@ const ICON: Record<string, AppIcon> = {
   exam: ClipboardCheck,
   calm: Wind,
   onboard: Building2,
+  work: Key,
+  adapt: Route,
 };
 
 const now = () => new Date().toISOString();
@@ -179,7 +183,7 @@ function Welcome({
         <WaterOrb size={136} mood={mood} label="Coach" className="anim-pop-in lg:hidden" />
         <WaterOrb size={208} mood={mood} label="Coach" className="anim-pop-in hidden lg:block" />
         <h1 className="mt-4 font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[32px]">{greet}</h1>
-        <p className="mt-1.5 max-w-[40ch] text-[15px] text-ink-muted">Я твой Coach по карьере. Подскажу, куда расти и где тебя ждут.</p>
+        <p className="mt-1.5 max-w-[40ch] text-[15px] text-ink-muted">Спроси про гостя на смене, адаптацию, учёбу или работу.</p>
         {nudge && (
           <button
             type="button"
@@ -195,8 +199,8 @@ function Welcome({
 
       <CoachCheckIn />
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {TOPICS.slice(0, 3).map((t, i) => {
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {TOPICS.slice(0, 4).map((t, i) => {
           const Icon = ICON[t.id];
           return (
             <li key={t.id} className="anim-card-in" style={{ animationDelay: `${i * 40}ms` }}>
@@ -218,7 +222,7 @@ function Welcome({
       <details className="mt-2 rounded-[20px] bg-surface px-4 py-3 shadow-card">
         <summary className="cursor-pointer text-[14px] font-semibold text-ink">Ещё темы</summary>
         <div className="mt-3 flex flex-wrap gap-2">
-          {TOPICS.slice(3).map((t) => <button key={t.id} type="button" onClick={() => onSend(t.send)} className="rounded-full bg-surface-muted px-3 py-2 text-[13.5px] font-semibold text-ink">{t.label}</button>)}
+          {TOPICS.slice(4).map((t) => <button key={t.id} type="button" onClick={() => onSend(t.send)} className="rounded-full bg-surface-muted px-3 py-2 text-[13.5px] font-semibold text-ink">{t.label}</button>)}
         </div>
       </details>
 
@@ -436,7 +440,7 @@ function Composer({ onSend, busy, placeholder, sticky = true, docked }: { onSend
               submit();
             }
           }}
-          placeholder={placeholder ?? "Спроси о работе, учёбе, резюме…"}
+          placeholder={placeholder ?? "Спроси о смене, учёбе, работе…"}
           className="max-h-[140px] min-h-[44px] flex-1 resize-none bg-transparent py-2.5 text-[15px] leading-snug text-ink outline-none placeholder:text-ink-subtle"
         />
         <button

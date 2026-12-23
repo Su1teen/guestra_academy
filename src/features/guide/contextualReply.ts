@@ -14,6 +14,11 @@ import type { PathExtra } from "@/engine/path";
 import type { PathState } from "../path/pathStore";
 import { coachSummary } from "./memory";
 import { isCrisis } from "@/engine/wellbeing";
+import { adaptSummary, answerWork, isWorkQuestion } from "@/engine/adaptation";
+import { drillById, DRILLS, ADAPT_DEPT } from "@/data/adaptation";
+import { LEARNER_ID } from "@/data/org";
+import { useDay } from "@/features/day/dayStore";
+import { stepLink } from "@/features/adaptation/stepLink";
 import { HELP_LINES } from "@/data/wellbeing";
 import { applyNote, useDiscovery } from "@/features/discover/discoveryStore";
 import { levelById, TYPE_INFO, type LevelId } from "@/data/discovery";
@@ -33,6 +38,33 @@ export function contextForPath(path: string): GuideContext | undefined {
   const lesson = /^\/learning\/lesson\/([^/]+)/.exec(path);
   const exam = /^\/assessment\/([^/]+)/.exec(path);
   return lesson ? { lessonId: lesson[1] } : exam ? { examId: exam[1] } : undefined;
+}
+
+/** Смена и адаптация: план, тренировка с гостем и ответ из утверждённых стандартов со ссылкой. */
+function shiftReply(s: DataState, q: string, input: string): GuideReply | undefined {
+  const fo = s.people.find((p) => p.id === LEARNER_ID)?.departmentId === ADAPT_DEPT;
+  if (fo && /адаптац|что (мне )?(делать|осталось) сегодня|мой план/.test(q) && !/rixos|риксос/.test(q)) {
+    const a = adaptSummary(s, LEARNER_ID, !!useDay.getState().doneAt);
+    const next = a.next && stepLink(a.next.step);
+    return { topic: "adapt", blocks: [
+      text(`Сделано ${a.done} из ${a.total}.` + (a.next ? ` Сейчас: «${a.next.step.title}». ${a.next.step.why}` : " Всё, что зависит от тебя, сделано.")),
+      ...(a.weak.length ? [text("Ещё хочу повторить с тобой: " + a.weak.map((w) => w.point.label.toLowerCase()).join(", ") + ".")] : []),
+      { kind: "links", items: [...(a.next && next ? [{ title: a.next.step.title, sub: next.label, to: next.to }] : []), ...(a.weak[0] ? [{ title: "Повторить: " + drillById[a.weak[0].drill].title, to: `/adaptation/${a.weak[0].drill}?recall=1` }] : []), { title: "Весь план", to: "/adaptation" }] },
+    ] };
+  }
+  if (/проверь меня|спроси меня|потренир[а-я]* (с гост|на гост|смен|стандарт)|разговор с гостем/.test(q)) {
+    return { topic: "work", blocks: [text("Давай. Я буду гостем, а ты отвечаешь своими словами. Потом разберу, чего не хватило."), { kind: "links", items: DRILLS.map((d) => ({ title: d.title, sub: `${d.minutes} мин`, to: `/adaptation/${d.id}` })) }] };
+  }
+  if (!isWorkQuestion(q) || /ваканси|стажир|подработ|резюме|экзам|курс|урок|rixos|риксос|собеседован/.test(q)) return;
+  const found = answerWork(s.sops, input);
+  if (!found)
+    return { topic: "work", blocks: [text("В утверждённых стандартах ответа на это нет, а придумывать не буду. Спроси дежурного менеджера."), { kind: "links", items: [{ title: "Задать вопрос руководителю", to: "/adaptation#questions" }] }] };
+  return { topic: "work", blocks: [
+    text(`${found.sop.code} v${found.sop.version} «${found.sop.title}»:`),
+    { kind: "checklist", items: found.rules.map((r) => ({ text: r.text, ok: false })) },
+    ...(found.escalate ? [text("Тут есть решение, которое принимает не администратор. Не обещай гостю, сначала согласуй.")] : []),
+    { kind: "links", items: [{ title: "Отработать с гостем", sub: "ответить своими словами", to: found.sop.code === "FO-14" ? "/adaptation/late" : found.sop.code === "FO-08" ? "/adaptation/early" : "/adaptation/money" }, ...(found.sop.id.startsWith("sop-") ? [{ title: "Открыть стандарт", to: `/standards/${found.sop.id}` }] : [])] },
+  ] };
 }
 
 /** V0 deterministic, sourced tutoring. Private portrait stays separate from scores/matching. */
@@ -79,6 +111,10 @@ export function contextualReply(s: DataState, path: Pick<PathState, "portrait" |
     const steps = lesson.body?.find((b) => b.kind === "steps");
     if (/главн|кратк|коротко|объясни|суть|материал|урок/.test(q)) return { topic: "skills", blocks: [text(lesson.title + ": " + excerpt), ...(steps?.kind === "steps" ? [text(steps.title), { kind: "checklist" as const, items: steps.steps.map((t) => ({ text: t, ok: false })) }] : []), ...(lesson.video ? [text("Использую описание урока; расшифровки и таймкодов видео у меня пока нет.")] : []), links, common] };
     return { topic: "skills", blocks: [text("У меня нет надёжного ответа на этот вопрос в материале «" + lesson.title + "». Могу разобрать основные шаги из текста или предложить практику."), links, common] };
+  }
+  if (!thread?.flow) {
+    const shift = shiftReply(s, q, input);
+    if (shift) return shift;
   }
   if (!thread?.flow && /мой путь|моя цель|что мне делать дальше|что дальше|кем (мне )?работать/.test(q) && path.active.length) {
     const role = roleById[path.active[0]];

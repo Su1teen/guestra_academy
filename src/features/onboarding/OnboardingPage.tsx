@@ -758,6 +758,9 @@ function Awards() {
 function FirstDays() {
   return (
     <Chapter id="first-days" kicker="План" title="Первые дни">
+      <p className="-mt-2 mb-5 max-w-[64ch] text-[14.5px] text-ink-muted">
+        Здесь — что тебя ждёт. Отрабатывается это в <Link to="/adaptation" className="font-semibold text-accent-text underline underline-offset-2">плане адаптации</Link>: разговоры с гостем своими словами, вопросы и разбор смены с наставником.
+      </p>
       <ol className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
         {FIRST_DAYS.map((d, i) => (
           <li key={d.when} className="rounded-[24px] bg-surface p-5 shadow-card">

@@ -64,6 +64,7 @@ export const NAV: Record<DemoRole, { primary: NavItem[]; secondary: NavItem[] }>
       { to: "/skills", label: "Я", icon: User, orb: true },
     ],
     secondary: [
+      { to: "/adaptation", label: "Адаптация", icon: ClipboardCheck },
       { to: "/wellbeing", label: "Самочувствие", icon: Heart },
       { to: "/brands", label: "Бренды", icon: MapPin },
       { to: "/standards", label: "Стандарты", icon: BookMarked },

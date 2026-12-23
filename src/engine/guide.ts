@@ -14,7 +14,7 @@ import { candidateQueue, fmtSalary } from "./talent";
 import { learnerAsTalentCandidate } from "./rating";
 import { ASTANA, AWARDS, BRAND, FIRST_DAYS, HISTORY, KAZAKHSTAN, ORG, PHOTOS } from "@/data/onboarding";
 
-export type GuideTopic = "skills" | "exam" | "interview" | "cv" | "orient" | "jobs" | "calm" | "onboard" | "free";
+export type GuideTopic = "skills" | "exam" | "interview" | "cv" | "orient" | "jobs" | "calm" | "onboard" | "work" | "adapt" | "free";
 
 export interface GuideLink {
   title: string;
@@ -55,9 +55,11 @@ export interface GuideThread {
 }
 
 export const TOPICS: { id: Exclude<GuideTopic, "free">; label: string; hint: string; send: string }[] = [
+  { id: "adapt", label: "Моя адаптация", hint: "Что сделать сейчас", send: "Что мне делать по адаптации?" },
+  { id: "work", label: "Ситуация на смене", hint: "Ответ из стандартов отеля", send: "Гость просит ранний заезд. Что делать?" },
+  { id: "skills", label: "Что прокачать", hint: "Навыки и курсы под твою цель", send: "Что мне прокачать?" },
   { id: "orient", label: "Кем мне работать?", hint: "Пара вопросов — и подскажу направление", send: "Помоги понять, кем мне работать" },
   { id: "jobs", label: "Лучшие вакансии", hint: "Что подходит именно тебе", send: "Какие вакансии мне подходят лучше всего?" },
-  { id: "skills", label: "Что прокачать", hint: "Навыки и курсы под твою цель", send: "Что мне прокачать?" },
   { id: "cv", label: "Проверь резюме", hint: "Чего не хватает работодателю", send: "Проверь моё резюме" },
   { id: "interview", label: "Репетиция собеседования", hint: "Задам вопросы, разберём ответы", send: "Хочу потренировать собеседование" },
   { id: "exam", label: "Подготовка к экзамену", hint: "План и слабые места", send: "Помоги подготовиться к экзамену" },
@@ -480,7 +482,7 @@ export function reply(s: DataState, thread: GuideThread | undefined, input: stri
     default:
       return {
         topic: "free",
-        blocks: [text("Я пока лучше всего помогаю с карьерой и учёбой. Выбери, с чего начнём:"), MENU],
+        blocks: [text("Этого я не знаю. Отвечаю по стандартам отеля, адаптации, учёбе и работе. Выбери, с чего начнём:"), MENU],
       };
   }
 }

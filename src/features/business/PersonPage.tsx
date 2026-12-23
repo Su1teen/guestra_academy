@@ -13,6 +13,7 @@ import { dueLabel, fmtDate } from "@/ui/format";
 import { AssignDialog } from "./AssignDialog";
 import { RolePlanPreview } from "./RolePlan";
 import { roleChangeImpact } from "@/engine/onboarding";
+import { ManagerAdaptation } from "../adaptation/ManagerAdaptation";
 import { hasAck } from "@/engine/sop";
 import { personTraining } from "./BusinessPage";
 import { Initials, Notice, RoleGate, deptName, personById, roleTitle, siteName } from "./shared";
@@ -89,6 +90,7 @@ function Person() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
+          <ManagerAdaptation person={p} />
           <section aria-labelledby="plan">
             <SectionTitle id="plan">Учебный план</SectionTitle>
             {sorted.length === 0 ? (
