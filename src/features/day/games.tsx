@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useEffect, useState, type ReactNode } from "react";
 import type { DayStep, Option } from "@/data/day";
 import { EARLY_TIERS, LATE_TIERS } from "@/data/day";
@@ -98,7 +99,7 @@ export function Hours({ s, done, onAnswer }: Props<"hours">) {
             disabled={!!done}
             onChange={(e) => setH(Number(e.target.value))}
             aria-label="Время"
-            aria-valuetext={`${hhmm(h)}, ${t.fee.toLowerCase()}`}
+            aria-valuetext={`${hhmm(h)}, ${lower(t.fee)}`}
             className="absolute inset-0 size-full cursor-grab opacity-0 active:cursor-grabbing"
           />
         </div>

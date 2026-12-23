@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 /**
  * «Знакомство» and «Путь» content: six service archetypes, the direction tree (spheres → roles),
  * profession cards for the orientation deck, and the five-step path template from point A to point B.
@@ -486,7 +487,7 @@ export function pathFor(role: Role): PathStep[] {
   const s1: PathTask[] = [
     role.lessons[0]
       ? lesson(role.lessons[0], 1, 1)
-      : { id: t(1, 1), kind: "online", title: `Спроси Coach, как устроен день: ${role.title.toLowerCase()}`, to: "/guide" },
+      : { id: t(1, 1), kind: "online", title: `Спроси Coach, как устроен день: ${lower(role.title)}`, to: "/guide" },
     { id: t(1, 2), kind: "irl", title: `Поговори: ${role.irl.ask}`, prompts: ASK_PROMPTS },
     { id: t(1, 3), kind: "irl", title: role.irl.watch, prompts: ["Запиши три детали, которые бросились в глаза"] },
   ];
@@ -522,7 +523,7 @@ export function pathFor(role: Role): PathStep[] {
       ? { id: t(5, 1), kind: "apply", title: "Откликнись на вакансии по этому пути", to: "/talent" }
       : { id: t(5, 1), kind: "irl", title: "Отправь резюме в три места, где хочешь работать", prompts: ["Куда ушло резюме?"] },
     { id: t(5, 2), kind: "irl", title: "Пройди собеседование", prompts: ["Что спросили?", "Что в следующий раз ответишь иначе?"] },
-    { id: t(5, 3), kind: "irl", title: `Выйди на первую смену: ${role.pointB.toLowerCase()}`, prompts: ["Где и когда?"] },
+    { id: t(5, 3), kind: "irl", title: `Выйди на первую смену: ${lower(role.pointB)}`, prompts: ["Где и когда?"] },
   ];
 
   return [

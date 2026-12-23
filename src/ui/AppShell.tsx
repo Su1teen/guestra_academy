@@ -1,3 +1,4 @@
+import { LangSwitch } from "@/i18n/LangSwitch";
 import { CoachLauncher, COACH_OPEN } from "@/features/guide/CoachLauncher";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
@@ -221,9 +222,12 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
   const hasSearchItem = nav.primary.some((i) => i.search);
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-line bg-sidebar px-3 pb-3 pt-5 print:hidden lg:flex">
-      <div className="flex items-center justify-between pr-1 pl-2 pb-5">
+      <div className="flex items-center justify-between pl-1 pb-5">
         <Logo />
-        <InboxButton />
+        <div className="flex items-center">
+          <LangSwitch />
+          <InboxButton />
+        </div>
       </div>
       <nav aria-label="Основная навигация" className="flex flex-col gap-0.5">
         {!hasSearchItem && (
@@ -258,7 +262,8 @@ function PhoneTopBar({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between bg-canvas/80 px-4 backdrop-blur-xl print:hidden lg:hidden">
       <Logo compact />
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-0.5 sm:gap-1.5">
+        <LangSwitch compact />
         <InboxButton />
         {role === "learner" && <Link to="/talent/chat" aria-label={badge ? "Чаты, новых: " + badge : "Чаты"} aria-current={pathname.startsWith("/talent/chat") ? "page" : undefined} className="relative grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-muted">
           <ChatsCircle className="size-[21px]" aria-hidden />

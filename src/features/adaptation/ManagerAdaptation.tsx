@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useState } from "react";
 import { ADAPT_DEPT, DRILLS } from "@/data/adaptation";
 import { emptyLog, weakPoints } from "@/engine/adaptation";
@@ -54,7 +55,7 @@ export function ManagerAdaptation({ person }: { person: Person }) {
               <summary className="cursor-pointer">
                 <span className="font-semibold">{d.title}</span>
                 <span className="block pl-4 text-[13px] text-ink-muted">
-                  {rec.doneAt ? "пройдено" : "в процессе"}{weak.length ? ` · пропускает: ${weak.map((p) => p.label.toLowerCase()).join(", ")}` : ""}
+                  {rec.doneAt ? "пройдено" : "в процессе"}{weak.length ? ` · пропускает: ${weak.map((p) => lower(p.label)).join(", ")}` : ""}
                 </span>
               </summary>
               <div className="mt-3 flex flex-col gap-2 pl-4">

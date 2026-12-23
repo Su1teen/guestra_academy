@@ -1,3 +1,5 @@
+import { lower } from "@/i18n/runtime";
+import { LangSwitch } from "@/i18n/LangSwitch";
 import { useState } from "react";
 import { RotateCcw } from "@/ui/icons";
 import { useApp } from "@/store/store";
@@ -24,6 +26,14 @@ export function SettingsPage() {
         <div className="mt-4 max-w-[420px]">
           <AppearanceControls showMask={s.role === "learner"} />
         </div>
+      </Panel>
+
+      <Panel className="mb-6 flex flex-wrap items-center justify-between gap-3 p-5 md:p-6">
+        <div>
+          <h2 className="text-[16px] font-bold">Язык</h2>
+          <p className="mt-1 text-[14px] text-ink-muted">Страница откроется заново на выбранном языке.</p>
+        </div>
+        <LangSwitch />
       </Panel>
 
       {s.role === "learner" && (
@@ -57,7 +67,7 @@ export function SettingsPage() {
         open={wipe}
         onOpenChange={setWipe}
         title="Начать с нуля?"
-        description={`Удалится с этого устройства: ${RESET_LIST.join("; ").toLowerCase()}. Вернуть не получится.`}
+        description={`Удалится с этого устройства: ${lower(RESET_LIST.join("; "))}. Вернуть не получится.`}
         confirmLabel="Стереть и начать"
         danger
         onConfirm={resetAll}

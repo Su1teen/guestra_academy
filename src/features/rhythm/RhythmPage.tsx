@@ -1,3 +1,5 @@
+import { isEn } from "@/i18n/runtime";
+import { fmtDate } from "@/ui/format";
 import { useState } from "react";
 import { Link } from "react-router";
 import { CASES } from "@/data/cases";
@@ -8,7 +10,7 @@ import { activeSession, MAX_SESSION_DAYS, useRhythm } from "./rhythmStore";
 import { WeekRing } from "./WeekRing";
 import { ReminderSheet, reminderSummary } from "./ReminderSheet";
 
-const ddmm = (key: string) => key.split("-").reverse().slice(0, 2).join(".");
+const ddmm = (key: string) => (isEn ? fmtDate(key) : key.split("-").reverse().slice(0, 2).join("."));
 const STATUS: Record<WeekStatus, string> = { closed: "закрыта", frozen: "заморозка", session: "сессия", missed: "пропуск", current: "идёт" };
 
 /** «Ритм»: the week, the streak, the goal, reminders, session mode and the case archive. */

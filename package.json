@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "start": "node server.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "i18n": "node i18n/check.mjs",
     "test": "vitest run",
     "shots": "node scripts/shots.mjs"
   },

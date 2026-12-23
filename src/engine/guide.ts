@@ -4,6 +4,7 @@
  * (skills, programs, exams, profile, vacancies). No invented numbers, no promises.
  * Pure functions: (state, thread, input) → reply blocks. The UI animates them.
  */
+import { lower } from "@/i18n/runtime";
 import type { DataState } from "@/store/store";
 import { LEARNER_ID } from "@/data/org";
 import { skillById } from "@/data/skills";
@@ -120,7 +121,7 @@ function onboardAnswer(raw: string): GuideBlock[] {
     ];
   if (/структур|отдел|подчин|руковод|главн|схем|служб/.test(t))
     return [
-      text(`Так обычно устроен пятизвёздочный отель: во главе — ${ORG.top.toLowerCase()}, под ним — ${ORG.second}. Дальше отделы:`),
+      text(`Так обычно устроен пятизвёздочный отель: во главе — ${lower(ORG.top)}, под ним — ${ORG.second}. Дальше отделы:`),
       { kind: "checklist", items: ORG.depts.map((d) => ({ text: `${d.name} (${d.head}): ${d.teams.join(", ")}`, ok: true })) },
       text("Это типовая схема. Точную структуру и своего руководителя уточни у HR в первый день."),
       page("org", "Оргструктура"),
@@ -389,7 +390,7 @@ function orientResult(s: DataState, answers: string[]): GuideBlock[] {
     text("Это не приговор, а точка старта. Попробуй курс — по нему станет понятно, твоё ли это."),
     ...(progs.length ? [{ kind: "links", items: progs.map((p) => ({ title: p.title, sub: "курс-знакомство", to: `/learning/program/${p.id}`, photo: p.cover })) } as GuideBlock] : []),
     ...(vac.length
-      ? [text(priority ? `Вакансии с учётом «${priority.toLowerCase()}»:` : "Вакансии по этому направлению:"), { kind: "links", items: vac.map((c) => ({ title: c.vacancy.title, sub: `${c.employer.name} · ${fmtSalary(c.vacancy)}`, to: `/talent/vacancy/${c.vacancy.id}`, photo: c.vacancy.photo })) } as GuideBlock]
+      ? [text(priority ? `Вакансии с учётом «${lower(priority)}»:` : "Вакансии по этому направлению:"), { kind: "links", items: vac.map((c) => ({ title: c.vacancy.title, sub: `${c.employer.name} · ${fmtSalary(c.vacancy)}`, to: `/talent/vacancy/${c.vacancy.id}`, photo: c.vacancy.photo })) } as GuideBlock]
       : []),
     { kind: "chips", items: [{ label: "Пройти ещё раз", send: "Помоги понять, кем мне работать" }, { label: "Что прокачать", send: "Что мне прокачать?" }] },
   ];

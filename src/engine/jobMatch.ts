@@ -1,3 +1,4 @@
+import { lcFirst, lower } from "@/i18n/runtime";
 import { profById, type ConditionId, type ProfId } from "@/data/discovery";
 import { STRENGTH_LABEL, fits, subjectProfs, type Discovery, type Strength } from "./discovery";
 import { cvRoles, cvSkillsFor, type Cv } from "./cv";
@@ -57,7 +58,7 @@ export function jobMatches(cards: VacancyCard[], { d, cv, paths }: MatchInput): 
 
       // 1. Интересы: выбранное направление важнее всего, потом лайк, потом ответы.
       const chosen = d.directions.includes(prof);
-      if (chosen) { score += 40; reasons.push({ kind: "interest", text: `Твоё направление: ${p.title.toLowerCase()}` }); }
+      if (chosen) { score += 40; reasons.push({ kind: "interest", text: `Твоё направление: ${lower(p.title)}` }); }
       else if (d.likes[prof] === "like") { score += 25; reasons.push({ kind: "interest", text: "Тебе понравилась эта профессия" }); }
       else if (f && f.strength !== "look") { score += f.strength === "very" ? 22 : 14; reasons.push({ kind: "interest", text: `По ответам: ${STRENGTH_LABEL[f.strength].toLowerCase()}` }); }
       if (d.likes[prof] === "skip" && !chosen) score -= 15;
@@ -68,7 +69,7 @@ export function jobMatches(cards: VacancyCard[], { d, cv, paths }: MatchInput): 
       if (worked) { score += 25; reasons.push({ kind: "cv", text: "В резюме есть опыт в этой роли" }); }
       if (skills.length) {
         score += Math.min(18, skills.length * 6);
-        reasons.push({ kind: "cv", text: `Из резюме пригодится: ${skills.slice(0, 2).map((s) => (/^[A-Z]{2}|^Excel/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1))).join(", ")}` });
+        reasons.push({ kind: "cv", text: `Из резюме пригодится: ${skills.slice(0, 2).map((s) => (/^[A-Z]{2}|^Excel/.test(s) ? s : lcFirst(s))).join(", ")}` });
       }
 
       // 3. Учёба и рост.
@@ -111,7 +112,7 @@ export function draftLetter(m: { title: string; company: string }, cv: Cv | unde
   return [
     `Здравствуйте! Меня заинтересовала вакансия «${m.title}» в компании ${m.company}.`,
     x?.role ? `Мой опыт: ${x.role}${named && x.company ? `, ${x.company}` : ""}.` : named && e?.institution ? `Моя учёба: ${e.institution}${e.degree ? `, ${e.degree}` : ""}.` : "",
-    skills.length ? `Пригодится: ${skills.join(", ").toLowerCase()}.` : "",
+    skills.length ? `Пригодится: ${lower(skills.join(", "))}.` : "",
     "Давайте обсудим детали."
   ].filter(Boolean).join(" ");
 }

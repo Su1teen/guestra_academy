@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useApp } from "@/store/store";
@@ -58,7 +59,7 @@ function personalNudges(now: number): Nudge[] {
         id: `step:${id}:${v.stepsDone}`,
         kind: "step",
         personal: true,
-        title: v.reachedB ? `Первый этап пути «${v.role.title}» пройден` : `Шаг ${v.stepsDone} закрыт. Дальше — ${next.step.title.toLowerCase()}`,
+        title: v.reachedB ? `Первый этап пути «${v.role.title}» пройден` : `Шаг ${v.stepsDone} закрыт. Дальше — ${lower(next.step.title)}`,
         to: "/path/role",
         at: now,
       });

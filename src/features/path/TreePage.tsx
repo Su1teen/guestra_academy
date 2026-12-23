@@ -1,3 +1,4 @@
+import { locale } from "@/i18n/runtime";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
@@ -19,7 +20,7 @@ const subscribe = (cb: () => void) => {
 };
 export const useDesktop = () => useSyncExternalStore(subscribe, () => window.matchMedia(mq).matches, () => true);
 
-export const money = (n: number) => new Intl.NumberFormat("ru-RU").format(n);
+export const money = (n: number) => new Intl.NumberFormat(locale).format(n);
 
 /** «Дерево направлений»: spheres branch off a trunk, roles are the leaves. Pick one or two. */
 export function TreePage() {

@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { skillById } from "@/data/skills";
 import type { RolePlan } from "@/engine/onboarding";
 
@@ -16,7 +17,7 @@ export function RolePlanPreview({
       <p className="font-bold text-ink">План подготовки к роли «{plan.role.title}»</p>
       {plan.recognised.length > 0 && (
         <p className="text-ink-muted">
-          Засчитано по подтверждённым навыкам: {plan.recognised.map((k) => skillById[k].name.toLowerCase()).join(", ")}.
+          Засчитано по подтверждённым навыкам: {plan.recognised.map((k) => lower(skillById[k].name)).join(", ")}.
         </p>
       )}
       {plan.programs.length === 0 ? (
@@ -36,7 +37,7 @@ export function RolePlanPreview({
               <span>
                 <span className="font-semibold text-ink">{program.title}</span>
                 <span className="block text-[12.5px] text-ink-muted">
-                  {assigned ? "Уже назначена · " : ""}закрывает: {covers.map((k) => skillById[k].name.toLowerCase()).join(", ")}
+                  {assigned ? "Уже назначена · " : ""}закрывает: {covers.map((k) => lower(skillById[k].name)).join(", ")}
                 </span>
               </span>
             </label>

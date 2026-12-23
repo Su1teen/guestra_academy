@@ -1,3 +1,4 @@
+import { lcFirst, lower } from "@/i18n/runtime";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import {
@@ -150,7 +151,7 @@ function afterLevel(L: Level) {
         ? [
             {
               kind: "text" as const,
-              text: `${ins.kicker}: ${ins.headline.charAt(0).toLowerCase()}${ins.headline.slice(1)}.`,
+              text: `${ins.kicker}: ${lcFirst(ins.headline)}.`,
             },
           ]
         : []),
@@ -182,7 +183,7 @@ function Intro({ L, onStart }: { L: Level; onStart: () => void }) {
         Раздел {L.n} · {L.minutes}
       </p>
       <h1 className="mt-1 font-display text-[36px] leading-tight font-bold tracking-tight sm:text-[44px]">{L.title}</h1>
-      <p className="mt-3 max-w-[30ch] text-[17px] text-ink-muted">Откроется: {L.promise.charAt(0).toLowerCase() + L.promise.slice(1)}</p>
+      <p className="mt-3 max-w-[30ch] text-[17px] text-ink-muted">Откроется: {lcFirst(L.promise)}</p>
       <p className="mt-1 text-[14px] text-ink-subtle">{COUNT[L.id]}</p>
       <Button size="lg" className="mt-8 w-full max-w-[320px]" onClick={onStart}>
         Начать
@@ -719,7 +720,7 @@ function Result({ L, onRetake }: { L: Level; onRetake: () => void }) {
           </button>
         )}
         <Button size="lg" className="flex-1" iconRight={ArrowRight} onClick={() => nav(next ? `/discover/${next.id}` : "/next?after=profile")}>
-          {next ? `Дальше: ${next.title.toLowerCase()}` : "Дальше"}
+          {next ? `Дальше: ${lower(next.title)}` : "Дальше"}
         </Button>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useState } from "react";
 import { Drawer } from "@/ui/dialog";
 import { WaterOrb } from "@/ui/WaterOrb";
@@ -118,4 +119,4 @@ export function ReminderSheet({ open, onOpenChange }: { open: boolean; onOpenCha
 }
 
 export const reminderSummary = (s?: ReminderSettings | null) =>
-  !s ? "Напоминания выключены" : `${s.days.map((d) => WEEKDAYS[d - 1]).join(", ")} · ${WINDOW_LABEL[s.window].toLowerCase()}${s.system ? " · на устройстве" : ""}`;
+  !s ? "Напоминания выключены" : `${s.days.map((d) => WEEKDAYS[d - 1]).join(", ")} · ${lower(WINDOW_LABEL[s.window])}${s.system ? " · на устройстве" : ""}`;

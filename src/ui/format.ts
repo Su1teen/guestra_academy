@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/runtime";
 import { DEMO_TODAY } from "@/data/org";
 
 const MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
@@ -31,6 +32,7 @@ export function dueLabel(iso: string) {
 }
 
 export function plural(n: number, one: string, few: string, many: string) {
+  if (isEn) return n === 1 ? one : many;
   const m10 = n % 10;
   const m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return one;
@@ -38,7 +40,7 @@ export function plural(n: number, one: string, few: string, many: string) {
   return many;
 }
 
-export const money = (n: number) => `${n.toLocaleString("ru-RU").replace(/,/g, " ")} ₸`;
+export const money = (n: number) => `${(isEn ? n.toLocaleString("en-GB") : n.toLocaleString("ru-RU").replace(/,/g, " "))} ₸`;
 
 export const pct = (num: number, den: number) => (den === 0 ? null : Math.round((num / den) * 100));
 

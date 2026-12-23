@@ -1,3 +1,5 @@
+import { isEn, lower } from "@/i18n/runtime";
+import { fmtDate } from "@/ui/format";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useApp } from "@/store/store";
@@ -98,7 +100,7 @@ export function WeekCard() {
           <p className="mt-1 text-[14.5px] text-ink-muted">{byKind.map(([k, n]) => `${n} ${plural(n, ACT_LABEL[k])}`).join(", ")}.</p>
           {top && (
             <p className="mt-1 text-[14.5px]">
-              Чаще всего в деле: <span className="font-semibold">{top.toLowerCase()}</span>
+              Чаще всего в деле: <span className="font-semibold">{lower(top)}</span>
             </p>
           )}
           {next && <p className="mt-1 text-[14.5px]">На следующей неделе: {taskTitle(next.task)}</p>}
@@ -169,7 +171,7 @@ export function WelcomeBack() {
         )}
         {tellFrozen && (
           <p className="flex items-center gap-2 text-[14px] text-ink-muted">
-            <Snowflake className="size-4 shrink-0" /> Неделя с {frozen!.week.split("-").reverse().slice(0, 2).join(".")} сохранена заморозкой — она бывает раз в месяц.
+            <Snowflake className="size-4 shrink-0" /> Неделя с {isEn ? fmtDate(frozen!.week) : frozen!.week.split("-").reverse().slice(0, 2).join(".")} сохранена заморозкой — она бывает раз в месяц.
           </p>
         )}
         <div className="flex flex-col gap-2">

@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { missingDocs } from "@/engine/documents";
 import { useDocs } from "@/features/documents/docsStore";
 import { useApply } from "@/features/talent/MatchFeed";
@@ -314,7 +315,7 @@ function Deck({
               </Link>
             </h2>
             <p className="mt-1 text-[14px] text-ink-muted">
-              <span className="font-semibold text-ink tabular">{fmtSalary(v)}</span> · {v.city} · {v.schedule} · {EMPLOYMENT_LABEL[v.employment].toLowerCase()}
+              <span className="font-semibold text-ink tabular">{fmtSalary(v)}</span> · {v.city} · {v.schedule} · {lower(EMPLOYMENT_LABEL[v.employment])}
             </p>
             <LockBadge v={v} className="mt-1.5" />
             <p className={cx("mt-2.5 inline-flex max-w-full items-center gap-1.5 text-[13px] font-semibold", fit ? "text-success" : "text-ink-muted")}>

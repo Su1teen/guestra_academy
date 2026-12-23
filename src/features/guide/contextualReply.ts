@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { reply, type GuideBlock, type GuideContext, type GuideReply, type GuideThread } from "@/engine/guide";
 import type { DataState } from "@/store/store";
 import { skillById } from "@/data/skills";
@@ -48,7 +49,7 @@ function shiftReply(s: DataState, q: string, input: string): GuideReply | undefi
     const next = a.next && stepLink(a.next.step);
     return { topic: "adapt", blocks: [
       text(`Сделано ${a.done} из ${a.total}.` + (a.next ? ` Сейчас: «${a.next.step.title}». ${a.next.step.why}` : " Всё, что зависит от тебя, сделано.")),
-      ...(a.weak.length ? [text("Ещё хочу повторить с тобой: " + a.weak.map((w) => w.point.label.toLowerCase()).join(", ") + ".")] : []),
+      ...(a.weak.length ? [text("Ещё хочу повторить с тобой: " + a.weak.map((w) => lower(w.point.label)).join(", ") + ".")] : []),
       { kind: "links", items: [...(a.next && next ? [{ title: a.next.step.title, sub: next.label, to: next.to }] : []), ...(a.weak[0] ? [{ title: "Повторить: " + drillById[a.weak[0].drill].title, to: `/adaptation/${a.weak[0].drill}?recall=1` }] : []), { title: "Весь план", to: "/adaptation" }] },
     ] };
   }
@@ -73,7 +74,7 @@ export function contextualReply(s: DataState, path: Pick<PathState, "portrait" |
   const q = input.toLowerCase().replace(/ё/g, "е");
   // Тревожные слова важнее любого контекста, включая экзамен.
   if (isCrisis(q)) {
-    return { topic: "calm", blocks: [text("Мне жаль, что так тяжело. Не нужно справляться в одиночку. Позвони прямо сейчас: " + HELP_LINES.map((h) => h.number + " — " + h.label.toLowerCase()).join("; ") + ". И напиши или позвони человеку, которому доверяешь.")] };
+    return { topic: "calm", blocks: [text("Мне жаль, что так тяжело. Не нужно справляться в одиночку. Позвони прямо сейчас: " + HELP_LINES.map((h) => h.number + " — " + lower(h.label)).join("; ") + ". И напиши или позвони человеку, которому доверяешь.")] };
   }
   if (!c?.examId && /как (прошла|моя) неделя|отметить (неделю|самочувствие)|самочувств|чек.?ин|mental/.test(q)) {
     return { topic: "calm", blocks: [text("Отметить можно за полминуты: эмодзи и пара кнопок. Записи видишь только ты."), { kind: "links", items: [{ title: "Самочувствие", sub: "Отметить неделю и посмотреть отчёт", to: "/wellbeing" }] }] };

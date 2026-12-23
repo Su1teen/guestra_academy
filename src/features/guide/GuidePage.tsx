@@ -1,3 +1,4 @@
+import { locale } from "@/i18n/runtime";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
@@ -461,8 +462,8 @@ function Composer({ onSend, busy, placeholder, sticky = true, docked }: { onSend
 function when(iso: string) {
   const d = new Date(iso);
   const today = new Date();
-  if (d.toDateString() === today.toDateString()) return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  if (d.toDateString() === today.toDateString()) return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
 function HistoryList({ threads, activeId, onPick }: { threads: GuideThread[]; activeId?: string; onPick?: () => void }) {

@@ -1,3 +1,4 @@
+import { LangSwitch } from "@/i18n/LangSwitch";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useApp } from "@/store/store";
@@ -64,6 +65,7 @@ export function TodayPage() {
             {c && ` · ${c.sphere === "general" ? "Общее" : sphereById[c.sphere].name}`}
             {today?.repeat && !archiveId && " · повтор"}
           </p>
+          <LangSwitch compact />
           <Link
             to={archiveId ? "/rhythm" : "/"}
             aria-label="Закрыть"

@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { DayBanner } from "../day/DayBanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -135,7 +136,7 @@ function OnePath({ roleId, state, onDrop }: { roleId: RoleId; state: ReturnType<
             <Check className="size-5" />
           </span>
           <span className="text-[14.5px]">
-            <span className="font-semibold">Шаг {justClosed} закрыт.</span> {justClosed < 5 ? `Дальше — ${v.steps[justClosed].step.title.toLowerCase()}.` : "Первый этап пройден."}
+            <span className="font-semibold">Шаг {justClosed} закрыт.</span> {justClosed < 5 ? `Дальше — ${lower(v.steps[justClosed].step.title)}.` : "Первый этап пройден."}
           </span>
         </div>
       )}
@@ -299,7 +300,7 @@ function PointB({ roleId }: { roleId: RoleId }) {
   return (
     <section className="anim-rise mt-6 flex flex-col items-start gap-3 rounded-[30px] bg-brand-900 p-7 text-on-brand sm:p-9">
       <h2 className="font-display text-[30px] font-bold tracking-tight sm:text-[40px]">Первый этап пройден. Получилось!</h2>
-      <p className="max-w-[52ch] text-[15.5px] opacity-80">Дальше по маршруту: {role.nextB[0].toLowerCase()}, потом — {role.nextB[1].toLowerCase()}.</p>
+      <p className="max-w-[52ch] text-[15.5px] opacity-80">Дальше по маршруту: {lower(role.nextB[0])}, потом — {lower(role.nextB[1])}.</p>
       <ButtonLink to="/path" variant="secondary">Весь маршрут до точки Б</ButtonLink>
     </section>
   );

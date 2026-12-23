@@ -1,3 +1,4 @@
+import { locale, lower } from "@/i18n/runtime";
 import { useRef, useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { profById } from "@/data/discovery";
@@ -171,7 +172,7 @@ function Start({ name, directions, onCv, onManual, fromProfile }: { name: string
   return (
     <>
       <Says text={`${name}, есть готовое резюме? Если нет — соберём вместе за пару минут.`} />
-      {directions.length > 0 && <p className="text-[14px] text-ink-muted">Под направления: {directions.join(", ").toLowerCase()}</p>}
+      {directions.length > 0 && <p className="text-[14px] text-ink-muted">Под направления: {lower(directions.join(", "))}</p>}
       <button
         type="button"
         onClick={() => input.current?.click()}
@@ -259,7 +260,7 @@ function Section({ title, filled, view, children }: { title: string; filled: boo
   );
 }
 function Who({ cv }: { cv: Cv }) {
-  const born = cv.birth ? new Date(`${cv.birth}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "") : "";
+  const born = cv.birth ? new Date(`${cv.birth}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "") : "";
   const rows = [["Телефон", cv.phone], ["Почта", cv.email], ["Город", cv.city], ["Дата рождения", born && `${born}, видна только тебе`]].filter(([, v]) => v);
   return (
     <div>

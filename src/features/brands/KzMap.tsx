@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/runtime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowRight } from "@/ui/icons";
@@ -104,7 +105,7 @@ function spread(i: number, gap: number) {
 const hotelsWord = (n: number) => {
   const m10 = n % 10;
   const m100 = n % 100;
-  return m10 === 1 && m100 !== 11 ? "отель" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "отеля" : "отелей";
+  return (isEn ? n === 1 : m10 === 1 && m100 !== 11) ? "отель" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "отеля" : "отелей";
 };
 
 const TINT = "fill-[color-mix(in_srgb,var(--color-accent)_16%,var(--color-surface))]";

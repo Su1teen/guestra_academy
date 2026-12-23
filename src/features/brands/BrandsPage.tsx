@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, useSearchParams } from "react-router";
@@ -17,7 +18,7 @@ import { KzMap, areaOfCity } from "./KzMap";
 const hotelsWord = (n: number) => {
   const m10 = n % 10;
   const m100 = n % 100;
-  return `${n} ${m10 === 1 && m100 !== 11 ? "отель" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "отеля" : "отелей"}`;
+  return `${n} ${(isEn ? n === 1 : m10 === 1 && m100 !== 11) ? "отель" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "отеля" : "отелей"}`;
 };
 
 /** Runs a layout change as a view transition where the browser has one, so tiles glide to their new places. */
@@ -29,7 +30,8 @@ function morph(update: () => void) {
 
 export function BrandsPage() {
   const [params, setParams] = useSearchParams();
-  const city = (params.get("city") as CityId | null) ?? "all";
+  const asked = params.get("city") as CityId | null;
+  const city = asked && cityById[asked] ? asked : "all";
   const [group, setGroup] = useState<GroupId | null>(params.get("group") as GroupId | null);
   const tiles = useRef<Partial<Record<GroupId, HTMLLIElement | null>>>({});
 

@@ -1,3 +1,4 @@
+import { lcFirst, lower } from "@/i18n/runtime";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
 import { WaterOrb, type OrbMood } from "@/ui/WaterOrb";
@@ -92,7 +93,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
             ))}
           </Big>
           <p className="anim-bubble text-[17px] opacity-75" style={{ animationDelay: "1200ms" }}>
-            {name ? `${name}, это ${c.sub.charAt(0).toLowerCase()}${c.sub.slice(1)}` : c.sub}
+            {name ? `${name}, это ${lcFirst(c.sub)}` : c.sub}
           </p>
         </div>
       );
@@ -116,7 +117,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
           <Lead>Сильнее всего у тебя —</Lead>
           <Big>
             <span className="anim-stick inline-block rounded-[26px] bg-white px-5 py-3 text-black shadow-[0_16px_40px_-16px_rgb(0_0_0/0.4)]" style={{ animationDelay: "450ms", ["--tilt" as string]: "-2deg" }}>
-              {c.skill.toLowerCase()}
+              {lower(c.skill)}
             </span>
           </Big>
           <p className="anim-bubble text-[17px] opacity-80" style={{ animationDelay: "1300ms" }}>
@@ -134,7 +135,7 @@ function CardBody({ c, dark, name }: { c: RecapCard; dark: boolean; name?: strin
           <ol className="flex flex-col items-start gap-3">
             {c.skills.map((s, k) => (
               <li key={s} className="anim-stick rounded-[22px] bg-white px-5 py-3 font-display text-[24px] font-bold tracking-tight text-black shadow-[0_12px_30px_-12px_rgb(0_0_0/0.35)] sm:text-[32px]" style={{ animationDelay: `${350 + k * 380}ms`, ["--tilt" as string]: `${[-2, 1.5, -1][k]}deg` }}>
-                {k + 1}. {s.toLowerCase()}
+                {k + 1}. {lower(s)}
               </li>
             ))}
           </ol>

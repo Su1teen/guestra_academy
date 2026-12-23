@@ -1,3 +1,4 @@
+import { locale } from "@/i18n/runtime";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DayStep } from "@/data/day";
 import { Guest, Title, type Verdict } from "./games";
@@ -10,7 +11,7 @@ import { Check, Key, Minus, Plus } from "@/ui/icons";
  * Все люди и суммы — пример.
  */
 type Props = { s: Extract<DayStep, { kind: "pms" }>; done: Verdict | null; onAnswer: (v: Verdict) => void };
-const money = (n: number) => `${n.toLocaleString("ru-RU").replace(/[\u00a0\u202f]/g, " ")} ₸`;
+const money = (n: number) => `${n.toLocaleString(locale).replace(/[\u00a0\u202f]/g, " ")} ₸`;
 
 export function Pms(p: Props) {
   return p.s.task === "out" ? <Out {...p} /> : p.s.task === "move" ? <Move {...p} /> : <In {...p} />;

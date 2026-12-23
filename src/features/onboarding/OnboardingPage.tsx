@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ArrowRight, ArrowUpRight, Award, Briefcase, Check, ChevronRight, Images, MapPin, Plus } from "@/ui/icons";
@@ -382,7 +383,7 @@ function About({ hotel }: { hotel: Hotel }) {
   const photo = ownPhotos(hotel)[1] ?? cityPhotos(hotel)[0];
   const items = [
     { k: "Сеть", v: `${g.name} (${g.country})` },
-    { k: "Бренд", v: `${b.name} · ${b.segment.toLowerCase()} сегмент` },
+    { k: "Бренд", v: `${b.name} · ${lower(b.segment)} сегмент` },
     { k: "Город", v: cityById[hotel.city].name },
     { k: "Статус", v: hotel.status === "open" ? "работает" : `открытие: ${hotel.opens ?? "срок уточняется"}`, url: hotel.src },
     ...(hotel.facts ?? []).map((f, i) => ({ k: i === 0 ? "Что известно" : " ", v: f })),

@@ -1,3 +1,4 @@
+import { isEn, locale } from "@/i18n/runtime";
 import type { PerkKey, Vacancy } from "@/domain/types";
 import { EMPLOYMENT_LABEL, PERK_LABEL, type VacancyCard } from "./talent";
 
@@ -50,7 +51,8 @@ const perkAliases: Record<PerkKey, string> = {
   bonus: "бонус[а-я]*|преми[а-я]*",
   uniform: "униформ[а-я]*|форм[а-я]*",
 };
-const stopWords = new Set(["ищу", "хочу", "найти", "найди", "покажи", "подбери", "помоги", "пожалуйста", "мне", "работа", "работу", "работы", "работать", "вакансия", "вакансии", "вакансию", "в", "на", "по", "для", "с", "со", "и", "как", "где", "какие", "есть", "нужна", "нужен", "город", "график", "графиком", "графику", "смена", "сменами", "зарплата", "зарплатой"]);
+const stopWords = new Set(["ищу", "хочу", "найти", "найди", "покажи", "подбери", "помоги", "пожалуйста", "мне", "работа", "работу", "работы", "работать", "вакансия", "вакансии", "вакансию", "в", "на", "по", "для", "с", "со", "и", "как", "где", "какие", "есть", "нужна", "нужен", "город", "график", "графиком", "графику", "смена", "сменами", "зарплата", "зарплатой",
+  ...(isEn ? "a an the i m am s is are be to of or at near me my we you some any all want would like need looking search show find get please what which that there jobs job work working vacancy vacancies position positions role roles offer offers open pay salary schedule shift shifts city hours".split(" ") : [])]);
 const norm = (s: string) => s.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[-‐‑–—]/g, " ").replace(/[^\p{L}\p{N}\/₸]+/gu, " ").trim().replace(/\s+/g, " ");
 const wordList = (s: string) => norm(s).match(/[\p{L}\p{N}]+/gu) ?? [];
 const take = (value: string, pattern: string) => {
@@ -76,7 +78,7 @@ export function parseVacancySearch(raw: string): VacancySearch {
     const n = Number(am[1].replace(/ /g, "")) * (am[2] ? 1000 : 1);
     if (Number.isSafeInteger(n) && n >= 1000) {
       result.minSalary = n;
-      result.labels.push("От " + n.toLocaleString("ru-RU") + " ₸");
+      result.labels.push("От " + n.toLocaleString(locale) + " ₸");
       rest = (rest.slice(0, am.index) + " " + rest.slice(am.index + am[0].length)).trim().replace(/\s+/g, " ");
     }
   }

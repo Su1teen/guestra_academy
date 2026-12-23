@@ -1,9 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+// @ts-expect-error plain JS module, shared with i18n/check.mjs
+import { i18n } from "./i18n/plugin.mjs";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [i18n(), react(), tailwindcss()],
   resolve: { alias: { "@": "/src" } },
   server: { port: 5173, strictPort: true },
   build: {

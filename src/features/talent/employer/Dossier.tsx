@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { docsText } from "@/engine/documents";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
@@ -22,7 +23,7 @@ const Chips = ({ items, strong }: { items: string[]; strong?: boolean }) => (
   </ul>
 );
 /** «Точность в CRM» → «точность в CRM»: аббревиатуры не трогаем. */
-const low = (x: string) => x[0].toLowerCase() + x.slice(1);
+const low = (x: string) => lower(x[0]) + x.slice(1);
 const tab = "-outline-offset-2 min-h-11 shrink-0 border-b-2 border-transparent px-1 text-[15px] font-semibold text-ink-muted hover:text-ink data-[state=active]:border-ink data-[state=active]:text-ink";
 
 /** Кандидат глазами руководителя: решение сверху, под ним резюме, навыки, портрет и заметка. */
@@ -190,7 +191,7 @@ export function Dossier({ vac, candidate, onMoved, heading = "h1" }: { vac: Vaca
             <section>
               <H>Ожидания</H>
               <p className="mt-1.5 text-[15px] text-ink">от {Math.round(candidate.talent.salaryMin / 1000)} тыс. ₸{candidate.talent.salaryFlexible ? ", обсуждаемо" : ""} · {candidate.talent.schedules.join(", ")}</p>
-              {candidate.talent.mustHave.length > 0 && <p className="text-[14px] text-ink-muted">Важно: {candidate.talent.mustHave.map((p) => PERK_LABEL[p].toLowerCase()).join(", ")}</p>}
+              {candidate.talent.mustHave.length > 0 && <p className="text-[14px] text-ink-muted">Важно: {candidate.talent.mustHave.map((p) => lower(PERK_LABEL[p])).join(", ")}</p>}
             </section>
           </div>
           {cond.misses.length > 0 && <p className="text-[14.5px] text-warning">Обсудите заранее: {cond.misses.map((m) => (m.key === "salary" ? "оплата ниже ожиданий" : m.key === "schedule" ? `график ${vac.schedule}` : m.key === "city" ? `работа в городе ${vac.city}` : `${PERK_LABEL[m.key as keyof typeof PERK_LABEL].toLowerCase()} не указано`)).join("; ")}.</p>}

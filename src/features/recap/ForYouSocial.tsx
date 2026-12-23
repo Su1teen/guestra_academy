@@ -1,3 +1,4 @@
+import { lcFirst, lower } from "@/i18n/runtime";
 import { useState } from "react";
 import { Link } from "react-router";
 import { WaterOrb } from "@/ui/WaterOrb";
@@ -121,7 +122,7 @@ export function DeedsOffer() {
               В деле ты больше «{to.name}»
             </h2>
             <p className="text-[15.5px] text-ink-muted">
-              В «Знакомстве» твои ответы как у «{from.name}». А в кейсах чаще всего выходили сильные ответы там, где нужно: {s.because.map((b) => `«${b.toLowerCase()}»`).join(" и ")}. Это ближе к «{to.name}»: {to.tagline.charAt(0).toLowerCase() + to.tagline.slice(1)}
+              В «Знакомстве» твои ответы как у «{from.name}». А в кейсах чаще всего выходили сильные ответы там, где нужно: {s.because.map((b) => `«${lower(b)}»`).join(" и ")}. Это ближе к «{to.name}»: {lcFirst(to.tagline)}
             </p>
             <p className="text-[13.5px] text-ink-subtle">Решать тебе. Работодатели архетип не видят.</p>
             <div className="flex flex-col gap-2">

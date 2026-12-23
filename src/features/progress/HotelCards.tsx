@@ -43,7 +43,7 @@ export function HotelHero() {
       <LiveHotel deeds={deeds} name={name} party={party} className="mx-auto block h-auto w-full max-w-[460px]" />
       <div className="flex flex-col justify-center gap-5 bg-[#0d1226] p-6 md:p-8">
         <div>
-          <h2 id="hotel-h" className="font-display text-[34px] leading-[1.04] font-bold tracking-tight md:text-[40px]">Горит {wins(p.deeds)}</h2>
+          <h2 id="hotel-h" className="font-display text-[34px] leading-[1.04] font-bold tracking-tight md:text-[40px]">{`Горит ${wins(p.deeds)}`}</h2>
           <p className="mt-2.5 text-[16.5px] leading-snug text-white/75">Одно дело — одно окно. Они не гаснут.</p>
         </div>
         <div>
@@ -130,7 +130,7 @@ export function HotelBanner({ className }: { className?: string }) {
       <HotelArt deeds={deeds} name={name} min={3} flat className="block h-[168px] w-auto shrink-0 sm:h-[210px]" />
       <span className="flex min-w-0 flex-1 flex-col justify-center py-4 pr-4 pl-1 sm:px-6">
         <span className="font-display text-[22px] leading-tight font-bold tracking-tight sm:text-[30px]">Мой отель</span>
-        <span className="mt-1.5 text-[15px] leading-snug text-white/80 sm:text-[17px]">Горит {wins(deeds)}. До нового этажа {deedsLeft(p.toNext)}</span>
+        <span className="mt-1.5 text-[15px] leading-snug text-white/80 sm:text-[17px]">{`Горит ${wins(deeds)}. До нового этажа ${deedsLeft(p.toNext)}`}</span>
         {streak.current > 0 && <span className="mt-1 text-[15px] text-white/80">Серия {streak.current} {plural(streak.current, ["неделя", "недели", "недель"])}</span>}
       </span>
       <ChevronRight className="mr-5 hidden size-6 shrink-0 self-center opacity-70 transition-transform group-hover:translate-x-1 sm:block" aria-hidden />

@@ -1,3 +1,4 @@
+import { locale, lower } from "@/i18n/runtime";
 import type { Cv } from "@/engine/cv";
 import { plural } from "@/engine/rhythm";
 import { Check } from "@/ui/icons";
@@ -9,7 +10,7 @@ export function Found({ cv }: { cv: Cv }) {
     ["Имя", cv.fullName],
     ["Почта", cv.email],
     ["Телефон", cv.phone],
-    ["Дата рождения", cv.birth ? new Date(`${cv.birth}T12:00:00`).toLocaleDateString("ru-RU") : ""],
+    ["Дата рождения", cv.birth ? new Date(`${cv.birth}T12:00:00`).toLocaleDateString(locale) : ""],
     ["Город", cv.city],
     ["Опыт", n(cv.experience.length, ["место", "места", "мест"])],
     ["Учёба", cv.education[0]?.institution ?? ""],
@@ -18,7 +19,7 @@ export function Found({ cv }: { cv: Cv }) {
     ["Хочу работать", cv.wish ?? ""],
   ];
   const got = all.filter(([, v]) => v);
-  const miss = all.filter(([k, v]) => !v && k !== "Хочу работать").map(([k]) => k.toLowerCase());
+  const miss = all.filter(([k, v]) => !v && k !== "Хочу работать").map(([k]) => lower(k));
   if (!got.length) return null;
   return (
     <section aria-labelledby="found-t" className="rounded-[26px] bg-accent p-5 text-accent-ink sm:p-6">

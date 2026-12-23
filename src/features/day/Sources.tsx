@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useState } from "react";
 import { DAY_SOURCES, daySourceById, type SourceId } from "@/data/day";
 import { Drawer } from "@/ui/dialog";
@@ -13,7 +14,7 @@ export function SourceLine({ ids, onOpen, className }: { ids: SourceId[]; onOpen
       <span className="opacity-75">{ids.length > 1 ? "Источники:" : "Источник:"}</span>
       {ids.map((id) => (
         <button key={id} type="button" onClick={() => onOpen(id)} className="min-h-9 font-semibold underline underline-offset-4 hover:no-underline">
-          {id}, {daySourceById[id].title.toLowerCase()}
+          {id}, {lower(daySourceById[id].title)}
         </button>
       ))}
     </div>

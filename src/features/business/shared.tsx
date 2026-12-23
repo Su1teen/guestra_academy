@@ -1,3 +1,4 @@
+import { locale } from "@/i18n/runtime";
 import { useRef, type ReactNode } from "react";
 import { Lock } from "@/ui/icons";
 import { useNavigate, useSearchParams } from "react-router";
@@ -59,7 +60,7 @@ export function Kpi({ label, value, unit = "%", sub, tone }: { label: string; va
     <div className="min-w-0 border-l-2 border-line pl-4">
       <p className="text-[13px] font-semibold text-ink-muted">{label}</p>
       <p className={cx("mt-1 text-[28px] font-bold leading-none tabular", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-ink")}>
-        {value === null ? "—" : value.toLocaleString("ru-RU")}
+        {value === null ? "—" : value.toLocaleString(locale)}
         {value !== null && unit && <span className="ml-0.5 text-[16px] font-semibold text-ink-muted">{unit}</span>}
       </p>
       <p className="mt-1.5 text-[12.5px] leading-snug text-ink-subtle">{sub}</p>

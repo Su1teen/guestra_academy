@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { LockBadge } from "@/features/documents/DocsGate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -388,7 +389,7 @@ export function CandidateDeckCard({
           {cond.misses.length > 0 && (
             <p className="mt-3 text-[13.5px] text-warning">
               Уточнить:{" "}
-              {cond.misses.map((m) => m.label.toLowerCase()).join("; ")}
+              {cond.misses.map((m) => lower(m.label)).join("; ")}
             </p>
           )}
         </div>

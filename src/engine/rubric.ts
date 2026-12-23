@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/runtime";
 import type { CriterionResult, RubricResult } from "@/domain/types";
 
 /**
@@ -26,5 +27,5 @@ export const PRACTICE_THRESHOLD = 80;
 export function formatScore(n: number | null | undefined, digits = 1): string {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
   const v = Math.round(n * 10 ** digits) / 10 ** digits;
-  return Number.isInteger(v) ? String(v) : v.toFixed(digits).replace(".", ",");
+  return Number.isInteger(v) ? String(v) : v.toFixed(digits).replace(".", isEn ? "." : ",");
 }

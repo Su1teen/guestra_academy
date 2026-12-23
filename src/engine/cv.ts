@@ -1,3 +1,4 @@
+import { lcFirst, lower } from "@/i18n/runtime";
 import type { ProfId } from "@/data/discovery";
 import type { LearnerProfile } from "@/domain/types";
 
@@ -26,61 +27,62 @@ export const emptyCv = (name = "", city = ""): Cv => ({ fullName: name, city, ph
 
 /** Навыки, которые Coach узнаёт в тексте, и профессии, где они нужны. */
 export const CV_SKILLS: { label: string; re: RegExp; profs: ProfId[] }[] = [
-  { label: "Общение с гостями", re: /гост(ями|ей|и\b)|клиент|обслужив/i, profs: ["fo", "concierge", "waiter", "guide", "resort"] },
-  { label: "Заселение и выезд", re: /заселен|размещен|check-?in|ресепш/i, profs: ["fo", "concierge"] },
-  { label: "Бронирование", re: /брон/i, profs: ["reservations", "fo", "tour"] },
+  { label: "Общение с гостями", re: /гост(ями|ей|и\b)|клиент|обслужив|\bguests?\b|client|customer|\bserv(ed|ing)\b/i, profs: ["fo", "concierge", "waiter", "guide", "resort"] }, // i18n:both
+  { label: "Заселение и выезд", re: /заселен|размещен|check-?in|ресепш|check-?out|reception|front desk|accommodat/i, profs: ["fo", "concierge"] }, // i18n:both
+  { label: "Бронирование", re: /брон|\bbooking|reservation/i, profs: ["reservations", "fo", "tour"] }, // i18n:both
   { label: "CRM и PMS", re: /\bcrm\b|\bpms\b|opera/i, profs: ["reservations", "fo", "sales"] },
-  { label: "Excel и таблицы", re: /excel|таблиц|google sheets/i, profs: ["revenue", "reservations", "sales"] },
-  { label: "Анализ данных", re: /power ?bi|\bsql\b|python|анализ данных|аналитик/i, profs: ["revenue"] },
-  { label: "Кофе", re: /бариста|эспрессо|кофе/i, profs: ["barista"] },
-  { label: "Работа в зале", re: /официант|хостес|сервировк/i, profs: ["waiter", "banquet"] },
-  { label: "Коктейли и бар", re: /бармен|коктейл/i, profs: ["bartender"] },
-  { label: "Кухня", re: /повар|кухн|заготовк/i, profs: ["cook"] },
-  { label: "Организация событий", re: /мероприят|ивент|событи|банкет|волонт/i, profs: ["banquet", "tour", "resort"] },
-  { label: "Соцсети и съёмка", re: /\bsmm\b|соцсет|instagram|tiktok|видео|фотограф/i, profs: ["smm"] },
-  { label: "Продажи", re: /продаж|переговор/i, profs: ["sales", "tour"] },
-  { label: "Работа с жалобами", re: /жалоб|конфликт/i, profs: ["fo", "concierge", "hr"] },
-  { label: "Уборка и порядок", re: /уборк|хаускипинг|горничн/i, profs: ["housekeeping"] },
-  { label: "Экскурсии", re: /экскурс|\bгид/i, profs: ["guide", "tour"] },
-  { label: "Подбор и обучение людей", re: /рекрут|собеседован|обучал/i, profs: ["hr"] },
+  { label: "Excel и таблицы", re: /excel|таблиц|google sheets|spreadsheet/i, profs: ["revenue", "reservations", "sales"] }, // i18n:both
+  { label: "Анализ данных", re: /power ?bi|\bsql\b|python|анализ данных|аналитик|data analy|\banalyst/i, profs: ["revenue"] }, // i18n:both
+  { label: "Кофе", re: /бариста|эспрессо|кофе|barista|espresso|coffee/i, profs: ["barista"] }, // i18n:both
+  { label: "Работа в зале", re: /официант|хостес|сервировк|waiter|waitress|\bhost(ess)?\b|waiting tables|table setting/i, profs: ["waiter", "banquet"] }, // i18n:both
+  { label: "Коктейли и бар", re: /бармен|коктейл|bartend|barman|cocktail/i, profs: ["bartender"] }, // i18n:both
+  { label: "Кухня", re: /повар|кухн|заготовк|\bcook|\bchef|kitchen|food prep/i, profs: ["cook"] }, // i18n:both
+  { label: "Организация событий", re: /мероприят|ивент|событи|банкет|волонт|\bevents?\b|banquet|volunteer/i, profs: ["banquet", "tour", "resort"] }, // i18n:both
+  { label: "Соцсети и съёмка", re: /\bsmm\b|соцсет|instagram|tiktok|видео|фотограф|social media|video|photograph/i, profs: ["smm"] }, // i18n:both
+  { label: "Продажи", re: /продаж|переговор|\bsales\b|\bsold\b|negotiat/i, profs: ["sales", "tour"] }, // i18n:both
+  { label: "Работа с жалобами", re: /жалоб|конфликт|complaint|conflict/i, profs: ["fo", "concierge", "hr"] }, // i18n:both
+  { label: "Уборка и порядок", re: /уборк|хаускипинг|горничн|clean(ed|ing)|housekeep|room attendant/i, profs: ["housekeeping"] }, // i18n:both
+  { label: "Экскурсии", re: /экскурс|\bгид|\btours?\b|excursion|tour guide/i, profs: ["guide", "tour"] }, // i18n:both
+  { label: "Подбор и обучение людей", re: /рекрут|собеседован|обучал|recruit|interviewed|\btrained\b/i, profs: ["hr"] }, // i18n:both
 ];
 export const CV_LANGS = ["Казахский", "Русский", "Английский", "Турецкий", "Китайский"];
 const LANG_RE: [string, RegExp][] = [
-  ["Казахский", /казахск\S*|қазақ\S*|kazakh/i],
-  ["Русский", /русск\S*|russian/i],
-  ["Английский", /английск\S*|english/i],
-  ["Турецкий", /турецк\S*|turkish/i],
-  ["Китайский", /китайск\S*|chinese/i],
+  ["Казахский", /казахск\S*|қазақ\S*|kazakh/i], // i18n:both
+  ["Русский", /русск\S*|russian/i], // i18n:both
+  ["Английский", /английск\S*|english/i], // i18n:both
+  ["Турецкий", /турецк\S*|turkish/i], // i18n:both
+  ["Китайский", /китайск\S*|chinese/i], // i18n:both
 ];
 export const findSkills = (text: string) => CV_SKILLS.filter((s) => s.re.test(text)).map((s) => s.label);
 
 type Section = "bio" | "edu" | "exp" | "skills" | "langs" | "wish" | "other";
 const HEADS: [RegExp, Section][] = [
-  [/^(о себе|обо мне|профиль|about( me)?|summary|profile)$/i, "bio"],
-  [/^(образование|высшее образование|среднее специальное образование|учёба|учеба|education)$/i, "edu"],
-  [/^(желаемая должность( и зарплата)?|цель|objective|desired position)$/i, "wish"],
-  [/^(опыт|опыт работы|трудовой опыт|практика|work experience|experience|employment)$/i, "exp"],
-  [/^(навыки|мои навыки|ключевые компетенции|ключевые навыки|профессиональные навыки|skills|key skills)$/i, "skills"],
-  [/^(языки|владение языками|знание языков|languages)$/i, "langs"],
-  [/^(контакты|контактная информация|личные данные|личная информация|повышение квалификации, курсы|дополнительная информация|интересы|хобби|сертификаты|дополнительно|достижения|проекты|рекомендации|contacts|interests|certificates|projects|references)$/i, "other"],
+  [/^(о себе|обо мне|профиль|about( me)?|summary|professional summary|profile|personal statement)$/i, "bio"], // i18n:both
+  [/^(образование|высшее образование|среднее специальное образование|учёба|учеба|education|education and training)$/i, "edu"], // i18n:both
+  [/^(желаемая должность( и зарплата)?|цель|objective|desired position|desired role)$/i, "wish"], // i18n:both
+  [/^(опыт|опыт работы|трудовой опыт|практика|work experience|experience|employment|employment history|professional experience|internships?)$/i, "exp"], // i18n:both
+  [/^(навыки|мои навыки|ключевые компетенции|ключевые навыки|профессиональные навыки|skills|key skills|core skills)$/i, "skills"], // i18n:both
+  [/^(языки|владение языками|знание языков|languages)$/i, "langs"], // i18n:both
+  [/^(контакты|контактная информация|личные данные|личная информация|повышение квалификации, курсы|дополнительная информация|интересы|хобби|сертификаты|дополнительно|достижения|проекты|рекомендации|contacts?|contact information|personal details|additional information|achievements|hobbies|interests|certificates|certifications|projects|references)$/i, "other"], // i18n:both
 ];
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]*\w/;
 const PHONE = /(?:\+\s?7|\b[78])[\s().-]*\d{3}[\s().-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)/;
-const MONTHS = ["январ", "феврал", "март", "апрел", "ма[йя]", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
-const MONTH_RE = MONTHS.map((m) => new RegExp(`^${m}`, "i"));
+const MONTH_RE = [/^(январ|jan)/i, /^(феврал|feb)/i, /^(март|mar)/i, /^(апрел|apr)/i, /^(ма[йя]|may)/i, /^(июн|jun)/i, /^(июл|jul)/i, /^(август|aug)/i, /^(сентябр|sep)/i, /^(октябр|oct)/i, /^(ноябр|nov)/i, /^(декабр|dec)/i]; // i18n:both
 const iso = (y: number, m: number, d: number) => {
   const t = new Date(Date.UTC(y, m - 1, d));
   return y > 1930 && y < 2020 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : undefined;
 };
 /** Дату берём только рядом со словами о рождении: в резюме много других дат. */
 export function findBirth(raw: string): string | undefined {
-  const near = raw.match(/(?:дата рождения|родил(?:ась|ся|\(ась\)|\(ся\))?|туған күні|date of birth|birth ?date|\bdob\b|born)[\s:.,—–-]*([^\n]{4,40}|\n[^\n]{4,40})/i)?.[1];
+  const near = raw.match(/(?:дата рождения|родил(?:ась|ся|\(ась\)|\(ся\))?|туған күні|date of birth|birth ?date|\bdob\b|born)[\s:.,—–-]*([^\n]{4,40}|\n[^\n]{4,40})/i)?.[1]; // i18n:both
   if (!near) return undefined;
   const n = near.match(/(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d{2})/);
   if (n) return iso(+n[3], +n[2], +n[1]);
   const y = near.match(/((?:19|20)\d{2})-(\d{2})-(\d{2})/);
   if (y) return iso(+y[1], +y[2], +y[3]);
-  const w = near.match(/(\d{1,2})\s+([а-яё]+)\.?\s+((?:19|20)\d{2})/i);
+  // «12 марта 2004», “12 March 2004” or “March 12, 2004”.
+  const us = near.match(/([a-z]+)\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})/i);
+  const w = us ? [us[0], us[2], us[1], us[3]] : near.match(/(\d{1,2})\s+([а-яёa-z]+)\.?,?\s+((?:19|20)\d{2})/i); // i18n:both
   const m = w ? MONTH_RE.findIndex((re) => re.test(w[2])) : -1;
   return w && m >= 0 ? iso(+w[3], m + 1, +w[1]) : undefined;
 }
@@ -91,16 +93,19 @@ export const ageOf = (birth: string, now = new Date()) => {
 /** «СЕРИКОВА ДАНА ЕРЛАНОВНА» → «Дана Серикова»: дальше по приложению человека зовут по имени. */
 function tidyName(raw: string) {
   const w = strip(raw).split(/\s+/).map((x) => (x.length > 1 && x === x.toUpperCase() ? x[0] + x.slice(1).toLowerCase() : x));
-  const patronymic = (x = "") => /(вич|вна|улы|ұлы|кызы|қызы)$/i.test(x);
+  const patronymic = (x = "") => /(вич|вна|улы|ұлы|кызы|қызы)$/i.test(x); // i18n:both
   if (w.length === 3 && patronymic(w[2])) return `${w[1]} ${w[0]}`;
   if (w.length === 3 && patronymic(w[1])) return `${w[0]} ${w[2]}`;
   return w.join(" ");
 }
-const DURATION = /^\d+\s*(год|года|лет|месяц|мес)[а-я]*\.?(\s+\d+\s*(месяц|мес)[а-я]*\.?)?$/i;
-const CITY = /Астана|Алматы|Шымкент|Актау|Бурабай|Караганда|Актобе|Туркестан|Атырау|Павлодар|Костанай|Astana|Almaty|Shymkent/;
-const CITY_RU: Record<string, string> = { Astana: "Астана", Almaty: "Алматы", Shymkent: "Шымкент" };
-const YEARS = /(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}\s*(?:[—–-]\s*(?:(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}|настоящее время|сейчас|н\.\s?в\.|по н\.\s?в\.|present|now))?/i;
-const SCHOOL = /универс|институт|колледж|академи|школ|лицей|гимнази|university|college|institute|school|\bAITU\b/i;
+const DURATION = /^\d+\s*(год|года|лет|месяц|мес|years?|yrs?|months?|mos?)[а-я]*\.?(\s+\d+\s*(месяц|мес|months?|mos?)[а-я]*\.?)?$/i; // i18n:both
+const CITY = /Астана|Алматы|Шымкент|Актау|Бурабай|Караганда|Актобе|Туркестан|Атырау|Павлодар|Костанай|Astana|Almaty|Shymkent|Aktau|Burabay|Karaganda|Aktobe|Turkistan|Atyrau|Pavlodar|Kostanay/; // i18n:both
+const CITY_NAMES: [RegExp, string][] = [
+  [/Астана|Astana/, "Астана"], [/Алматы|Almaty/, "Алматы"], [/Шымкент|Shymkent/, "Шымкент"], [/Актау|Aktau/, "Актау"], [/Бурабай|Burabay/, "Бурабай"], [/Караганда|Karaganda/, "Караганда"], // i18n:both
+  [/Актобе|Aktobe/, "Актобе"], [/Туркестан|Turkistan/, "Туркестан"], [/Атырау|Atyrau/, "Атырау"], [/Павлодар|Pavlodar/, "Павлодар"], [/Костанай|Kostanay/, "Костанай"], // i18n:both
+];
+const YEARS = /(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}\s*(?:[—–-]\s*(?:(?:[А-Яа-яёA-Za-z]+\.?\s+)?(?:19|20)\d{2}|настоящее время|сейчас|н\.\s?в\.|по н\.\s?в\.|present|now|current))?/i; // i18n:both
+const SCHOOL = /универс|институт|колледж|академи|школ|лицей|гимнази|university|college|institute|school|\bAITU\b/i; // i18n:both
 const strip = (s: string) => s.replace(/^[\s,;:|·•—–-]+|[\s,;:|·•—–-]+$/g, "");
 const isBullet = (l: string) => /^\s*[•·▪*–—-]\s+/.test(l);
 const parts = (l: string) => l.split(/\s+[—–|·-]\s+|,\s+|\s{3,}/).map(strip).filter(Boolean);
@@ -117,10 +122,10 @@ export function parseCv(raw: string): Cv {
   let labelled = "";
   let at: Section | "head" = "head";
   for (const l of lines) {
-    const own = l.match(/^(?:фио|ф\.и\.о\.|имя(?: и фамилия)?|name|full name)\s*[:—–-]\s*(.+)$/i);
+    const own = l.match(/^(?:фио|ф\.и\.о\.|имя(?: и фамилия)?|name|full name)\s*[:—–-]\s*(.+)$/i); // i18n:both
     if (own) { labelled ||= own[1].split(/\s{3,}/)[0]; continue; }
     // «Опыт работы — 1 год 2 месяца»: срок у заголовка его не меняет.
-    const bare = l.replace(/[:.]+$/, "").replace(/\s*[—–-]\s*\d+\s*(год|года|лет|месяц).*$/i, "").trim();
+    const bare = l.replace(/[:.]+$/, "").replace(/\s*[—–-]\s*\d+\s*(год|года|лет|месяц|year|month).*$/i, "").trim(); // i18n:both
     const h = HEADS.find(([re]) => re.test(bare));
     if (h) { at = h[1]; continue; }
     const inline = l.match(/^([^:]{3,28}):\s*(.+)$/);
@@ -129,12 +134,12 @@ export function parseCv(raw: string): Cv {
     by[at].push(l);
   }
 
-  const plain = /^[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+(?:\s+[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+){1,2}$/u;
-  const name = labelled || by.head.map((l) => l.split(/\s{3,}/)[0]).find((l) => plain.test(l) && !/резюме|curriculum|resume/i.test(l) && !CITY.test(l) && !roleOfTitle(l));
+  const plain = /^[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+(?:\s+[А-ЯЁӘҒҚҢӨҰҮҺІA-Z][\p{L}-]+){1,2}$/u; // i18n:both
+  const name = labelled || by.head.map((l) => l.split(/\s{3,}/)[0]).find((l) => plain.test(l) && !/резюме|curriculum|resume|résumé/i.test(l) && !CITY.test(l) && !roleOfTitle(l)); // i18n:both
   cv.fullName = name ? tidyName(name) : "";
-  cv.wish = strip((by.wish.find((l) => !/\d{2}/.test(l)) ?? by.head.map((l) => l.match(/^(?:должность|позиция|желаемая должность|position)\s*:\s*(.+)$/i)?.[1]).find(Boolean) ?? by.head.find((l) => l !== name && l.length < 60 && !!roleOfTitle(l)) ?? "").split(/\s{3,}/)[0]) || undefined;
+  cv.wish = strip((by.wish.find((l) => !/\d{2}/.test(l)) ?? by.head.map((l) => l.match(/^(?:должность|позиция|желаемая должность|position|desired position)\s*:\s*(.+)$/i)?.[1]).find(Boolean) ?? by.head.find((l) => l !== name && l.length < 60 && !!roleOfTitle(l)) ?? "").split(/\s{3,}/)[0]) || undefined; // i18n:both
   const city = (by.head.join(" ").match(CITY) ?? raw.match(CITY))?.[0] ?? "";
-  cv.city = CITY_RU[city] ?? city;
+  cv.city = CITY_NAMES.find(([re]) => re.test(city))?.[1] ?? city;
   cv.bio = by.bio.join(" ");
 
   // Учёба: новая запись начинается с названия учебного заведения.
@@ -185,13 +190,13 @@ export function parseCv(raw: string): Cv {
     }
     if (!dateFirst && !isBullet(l) && text.length < 90 && next && !isBullet(next) && bareDate(next)) pending = pending ? `${pending} — ${text}` : text;
     else if (last && !last.company && !isBullet(l) && !last.highlights && text.length < 70) last.company = text;
-    else if (last) last.highlights = last.highlights ? `${last.highlights}${/^[а-яёa-z]/.test(text) || /[.!?;,:]$/.test(last.highlights) ? "" : "."} ${text}` : text;
+    else if (last) last.highlights = last.highlights ? `${last.highlights}${/^[а-яёa-z]/.test(text) || /[.!?;,:]$/.test(last.highlights) ? "" : "."} ${text}` : text; // i18n:both
   }
 
   // Длинный список в PDF переносится посреди навыка: «Работа с» + «жалобами».
   const skillLines = by.skills.reduce<string[]>((out, l) => {
     const prev = out[out.length - 1];
-    if (prev && /[,;]/.test(prev) && !/[,;]$/.test(prev) && /^[а-яёa-z]/.test(l)) out[out.length - 1] = `${prev} ${l}`;
+    if (prev && /[,;]/.test(prev) && !/[,;]$/.test(prev) && /^[а-яёa-z]/.test(l)) out[out.length - 1] = `${prev} ${l}`; // i18n:both
     else out.push(l);
     return out;
   }, []);
@@ -202,8 +207,8 @@ export function parseCv(raw: string): Cv {
   const langText = by.langs.length ? by.langs.join(", ") : raw;
   LANG_RE.forEach(([label, re]) => {
     const chunk = langText.split(/[,;\n•|]/).find((c) => re.test(c));
-    if (!chunk || (!by.langs.length && !/язык|[ABC][12]\b|свободно|родной/i.test(chunk))) return;
-    const lvl = chunk.match(/\b[ABC][12]\b|свободно|родной|базовый|средний|native|fluent/i)?.[0];
+    if (!chunk || (!by.langs.length && !/язык|[ABC][12]\b|свободно|родной|language|native|fluent/i.test(chunk))) return; // i18n:both
+    const lvl = chunk.match(/\b[ABC][12]\b|свободно|родной|базовый|средний|native|fluent|basic|intermediate|advanced/i)?.[0]; // i18n:both
     cv.languages.push(lvl ? `${label} (${lvl})` : label);
   });
   return cv;
@@ -215,10 +220,10 @@ export const cvFilled = (cv: Cv) => !!cv.fullName.trim() && (cv.education.length
 
 /** Профессии, где человек уже работал — только по названию должности. */
 const ROLE_RE: [RegExp, ProfId][] = [
-  [/ресепш|администратор|front (office|desk)|портье/i, "fo"], [/консьерж|guest relation/i, "concierge"], [/брон|reservation/i, "reservations"],
-  [/официант|хостес|waiter/i, "waiter"], [/бармен/i, "bartender"], [/бариста/i, "barista"], [/горничн|хаускип|housekeep/i, "housekeeping"],
-  [/банкет|координатор (свад|событ|мероп)|ивент/i, "banquet"], [/\bгид|экскурс/i, "guide"], [/аниматор|вожат/i, "resort"], [/продаж|sales/i, "sales"],
-  [/повар|кондитер/i, "cook"], [/smm|контент|мобилограф/i, "smm"], [/\bhr\b|рекрут|кадр/i, "hr"], [/аналитик/i, "revenue"], [/турменедж|турагент/i, "tour"],
+  [/ресепш|администратор|front (office|desk)|портье|reception|guest service agent/i, "fo"], [/консьерж|guest relation|concierge/i, "concierge"], [/брон|reservation|booking/i, "reservations"], // i18n:both
+  [/официант|хостес|waiter|waitress|\bhost(ess)?\b/i, "waiter"], [/бармен|bartend|barman/i, "bartender"], [/бариста|barista/i, "barista"], [/горничн|хаускип|housekeep|room attendant|\bmaid\b/i, "housekeeping"], // i18n:both
+  [/банкет|координатор (свад|событ|мероп)|ивент|banquet|(event|wedding) (coordinator|manager|assistant)/i, "banquet"], [/\bгид|экскурс|\bguide\b/i, "guide"], [/аниматор|вожат|animator|entertainer|camp (leader|counsell?or)/i, "resort"], [/продаж|sales/i, "sales"], // i18n:both
+  [/повар|кондитер|\bcook|\bchef|pastry|baker/i, "cook"], [/smm|контент|мобилограф|content|videograph/i, "smm"], [/\bhr\b|рекрут|кадр|recruit|human resources/i, "hr"], [/аналитик|analyst|revenue/i, "revenue"], [/турменедж|турагент|travel (agent|manager)|tour operator/i, "tour"], // i18n:both
 ];
 export const cvRoles = (cv: Cv): ProfId[] => [...new Set(cv.experience.flatMap((e) => ROLE_RE.filter(([re]) => re.test(e.role)).map(([, p]) => p)))];
 export const roleOfTitle = (title: string): ProfId | undefined => ROLE_RE.find(([re]) => re.test(title))?.[1];
@@ -250,9 +255,9 @@ export function draftBio(cv: Cv, directions: string[]): string {
   const x = cv.experience[0];
   const out = [
     e?.institution ? `${e.degree ? `${e.degree}, ` : ""}${e.institution}.` : "",
-    x?.role ? `Опыт: ${x.role.charAt(0).toLowerCase() + x.role.slice(1)}${x.company ? `, ${x.company}` : ""}.` : "",
-    cv.skills.length ? `Умею: ${cv.skills.slice(0, 3).map((s) => (/^[A-ZА-Я]{2}|^[A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1))).join(", ")}.` : "",
-    directions.length ? `Интересные направления: ${directions.map((d) => d.toLowerCase()).join(", ")}.` : "",
+    x?.role ? `Опыт: ${lcFirst(x.role)}${x.company ? `, ${x.company}` : ""}.` : "",
+    cv.skills.length ? `Умею: ${cv.skills.slice(0, 3).map((s) => (/^[A-ZА-Я]{2}|^[A-Z]/.test(s) ? s : lcFirst(s))).join(", ")}.` : "", // i18n:both
+    directions.length ? `Интересные направления: ${directions.map((d) => lower(d)).join(", ")}.` : "",
   ];
   return out.filter(Boolean).join(" ");
 }
@@ -261,7 +266,7 @@ export function draftBio(cv: Cv, directions: string[]): string {
 export function cvYears(cv: Cv, now = new Date().getFullYear()): number {
   return cv.experience.reduce((sum, e) => {
     const ys = [...e.period.matchAll(/(?:19|20)\d{2}/g)].map((m) => Number(m[0]));
-    if (/настоящ|сейчас|н\.\s?в|present|now/i.test(e.period)) ys.push(now);
+    if (/настоящ|сейчас|н\.\s?в|present|now|current|today/i.test(e.period)) ys.push(now); // i18n:both
     return sum + (ys.length ? Math.max(...ys) - Math.min(...ys) : 0);
   }, 0);
 }

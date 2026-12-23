@@ -5,6 +5,7 @@
  * - task / step / path state: online tasks are detected from the shared app state,
  *   real-life tasks are marked by the person («Отмечено тобой»).
  */
+import { lower } from "@/i18n/runtime";
 import type { DataState } from "@/store/store";
 import type { Vacancy } from "@/domain/types";
 import { LEARNER_ID } from "@/data/org";
@@ -137,7 +138,7 @@ export function fitRoles(p: Portrait, arch?: ArchetypeResult): RoleFit[] {
   if (p.goals.includes("parttime")) (["waiter", "barista", "bartender"] as RoleId[]).forEach((id) => add(id, 0.5, "Легко совмещать с учёбой"));
   if (p.interests.includes("Кофе")) add("barista", 1, "Ты любишь кофе");
   if (p.interests.includes("Путешествия") || p.languages.length >= 3) (["guide", "concierge"] as RoleId[]).forEach((id) => add(id, 0.6, "Языки и путешествия — твоё"));
-  if (p.field && FIELD_ROLES[p.field]) FIELD_ROLES[p.field].forEach((id) => add(id, 0.6, `Близко к тому, что ты изучаешь: ${p.field!.toLowerCase()}`));
+  if (p.field && FIELD_ROLES[p.field]) FIELD_ROLES[p.field].forEach((id) => add(id, 0.6, `Близко к тому, что ты изучаешь: ${lower(p.field!)}`));
   return [...fits.values()].sort((x, y) => y.score - x.score || ROLES.indexOf(x.role) - ROLES.indexOf(y.role));
 }
 

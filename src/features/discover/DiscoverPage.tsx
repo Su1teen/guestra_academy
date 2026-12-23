@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { LEVELS } from "@/data/discovery";
@@ -84,7 +85,7 @@ export function DiscoverPage() {
         open={confirm}
         onOpenChange={setConfirm}
         title="Начать с нуля?"
-        description={`Удалится с этого устройства: ${RESET_LIST.join("; ").toLowerCase()}. Вернуть не получится.`}
+        description={`Удалится с этого устройства: ${lower(RESET_LIST.join("; "))}. Вернуть не получится.`}
         confirmLabel="Стереть и начать"
         danger
         onConfirm={resetAll}

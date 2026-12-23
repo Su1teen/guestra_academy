@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, BookOpen, ChevronRight, IdCard, Play, RotateCcw } from "@/ui/icons";
@@ -201,16 +202,16 @@ export function SimulationPage() {
             <img src={PHOTO[sim.id]} alt="" className="anim-photo-in absolute inset-0 size-full object-cover" />
             <div className="glass absolute inset-x-3 bottom-3 flex flex-col gap-1.5 rounded-[26px] p-5 text-ink md:p-6">
               <p className="text-[13px] font-semibold text-ink-subtle">
-                {sim.mechanicLabel} · {levelLabel[sim.difficulty].toLowerCase()} · {sim.minutes} мин
+                {sim.mechanicLabel} · {lower(levelLabel[sim.difficulty])} · {sim.minutes} мин
               </p>
               <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight md:text-[32px]">{sim.title}</h1>
               <p className="max-w-[60ch] text-[14.5px] leading-relaxed text-ink-muted">{sim.situation}</p>
             </div>
           </div>
           <p className="mt-5 text-[15px] leading-relaxed text-ink">
-            <span className="font-semibold">{isLearner ? "Ты" : "Вы"} — {sim.role.toLowerCase()}.</span> {sim.goal}
+            <span className="font-semibold">{isLearner ? `Ты — ${lower(sim.role)}.` : `Вы — ${lower(sim.role)}.`}</span> {sim.goal}
           </p>
-          <p className="mt-1.5 text-[13.5px] text-ink-muted">Навыки: {sim.skillIds.map((k) => skillById[k].name.toLowerCase()).join(", ")}</p>
+          <p className="mt-1.5 text-[13.5px] text-ink-muted">Навыки: {sim.skillIds.map((k) => lower(skillById[k].name)).join(", ")}</p>
 
           {isLearner && (
             <div className="mt-6 lg:hidden">

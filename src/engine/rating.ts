@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import type { DataState } from "@/store/store";
 import type { ActivityEvent, ActivitySummary, HexAxis, SkillState, TalentCandidate, TalentCertificate } from "@/domain/types";
 import { DEMO_TODAY, LEARNER_ID, roleProfiles } from "@/data/org";
@@ -96,7 +97,7 @@ export function competencyHexagon(s: DataState, personId: string): { axes: HexAx
           .map((g) => AXIS_SPEC.find((x) => x.id === g.id)!.planHint)
           .join(" и ")}.`
       : unmeasured.length > 0
-        ? `Нет данных по направлениям: ${unmeasured.map((a) => a.label.toLowerCase()).join(", ")}. Пройдите связанную практику или экзамен.`
+        ? `Нет данных по направлениям: ${unmeasured.map((a) => lower(a.label)).join(", ")}. Пройдите связанную практику или экзамен.`
         : "Все направления на уровне целевого стандарта.";
 
   return { axes, planText };

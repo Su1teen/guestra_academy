@@ -113,7 +113,7 @@ export function FriendsPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15.5px] font-semibold">{c.name}</span>
                   <span className="block truncate text-[13px] text-ink-subtle">
-                    {roleById[c.roleId].title} · {c.year} курс
+                    {roleById[c.roleId].title} · {`${c.year} курс`}
                   </span>
                 </span>
                 <button type="button" onClick={() => so.addFriend(c.id)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 text-[14px] font-semibold hover:bg-line" aria-label={`Добавить: ${c.name}`}>

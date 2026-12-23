@@ -1,3 +1,4 @@
+import { LangSwitch } from "@/i18n/LangSwitch";
 import { Stage, StageSteps } from "@/features/discover/Stage";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -132,7 +133,7 @@ export function StartPage() {
 
 /** Первый экран — на всё окно; вопросы — сцена с фото и маршрутом слева на ПК. */
 function Entry({ intro, at, header, children }: { intro: boolean; at: number; header: ReactNode; children: ReactNode }) {
-  if (intro) return <div className="relative min-h-dvh overflow-x-clip bg-canvas text-ink">{children}</div>;
+  if (intro) return <div className="relative min-h-dvh overflow-x-clip bg-canvas text-ink"><LangSwitch className="absolute top-4 right-4 z-10 shadow-card" />{children}</div>;
   const steps = ["Имя", "Пара слов о тебе", "Интересы и ценности", "Резюме", "Один день в профессии", "Вакансии"];
   return (
     <Stage

@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/runtime";
 import type { CrmLogEntry, CrmState } from "@/domain/types";
 
 /**
@@ -105,7 +106,7 @@ export function escalate(crm: CrmState, managerId: string, context: string): Crm
   return { ok: true, crm: next };
 }
 
-export const rub = (n: number) => `${n.toLocaleString("ru-RU").replace(/,/g, " ")} ₸`;
+export const rub = (n: number) => `${(isEn ? n.toLocaleString("en-GB") : n.toLocaleString("ru-RU").replace(/,/g, " "))} ₸`;
 
 export function fmtRange(a: string, b: string) {
   const d = (x: string) => Number(x.slice(8, 10));

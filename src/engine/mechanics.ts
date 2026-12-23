@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import type { CriterionLevel, CriterionResult, RubricResult } from "@/domain/types";
 import { scoreRubric } from "./rubric";
 
@@ -128,7 +129,7 @@ export function evaluateInspection(p: InspectionPayload): RubricResult {
   const strengths: string[] = [];
   const gaps: string[] = [];
   if (found.length === defects.length) strengths.push("Найдены все дефекты учебной схемы.");
-  defects.filter((z) => !p.findings[z.id]?.defect).forEach((z) => gaps.push(`Не зарегистрировано: ${z.defect!.label.toLowerCase()} (${z.title}).`));
+  defects.filter((z) => !p.findings[z.id]?.defect).forEach((z) => gaps.push(`Не зарегистрировано: ${lower(z.defect!.label)} (${z.title}).`));
   if (lockHandled && p.verdict === "not_ready") strengths.push("Номер с неисправным замком не подтверждён к заселению.");
   if (falsePos.length) gaps.push("Сверяйте наблюдение со стандартом зоны: исправная зона не требует заявки.");
   return scoreRubric(criteria, critical, strengths, gaps);

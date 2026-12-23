@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import type { ProfId } from "@/data/discovery";
 import type { Cv } from "./cv";
 import { plural } from "./rhythm";
@@ -58,8 +59,8 @@ export function rehearsal(prof: ProfId, title: string, company: string | undefin
       why: "С этого начинается почти каждое интервью. Хватит минуты: кто ты, что уже умеешь, почему сюда.",
       plan: [
         e?.institution ? `Учёба: ${e.institution}` : "Чему учишься или чем занимаешься",
-        x?.role ? `Опыт: ${x.role.toLowerCase()}${x.company ? `, ${x.company}` : ""}` : "Где уже приходилось помогать людям",
-        `Почему хочется работать: ${title.toLowerCase()}`,
+        x?.role ? `Опыт: ${lower(x.role)}${x.company ? `, ${x.company}` : ""}` : "Где уже приходилось помогать людям",
+        `Почему хочется работать: ${lower(title)}`,
       ],
       checks: [
         { id: "bg", label: "Есть учёба или опыт", add: "Назови учёбу или опыт", re: /уч[уиёе]|колледж|универс|курс|работа[лю]|опыт|практик|волонт|подработ/i },

@@ -4,6 +4,7 @@
  */
 
 /** Kazakhstan has one time zone, UTC+5, since 1 March 2024. */
+import { isEn } from "@/i18n/runtime";
 export const TZ_OFFSET_MS = 5 * 3600_000;
 export const DAY_MS = 86_400_000;
 
@@ -25,6 +26,7 @@ export const ACT_LABEL: Record<ActKind, [string, string, string]> = {
 };
 
 export function plural(n: number, [one, few, many]: [string, string, string]): string {
+  if (isEn) return n === 1 ? one : many;
   const m10 = n % 10;
   const m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return one;

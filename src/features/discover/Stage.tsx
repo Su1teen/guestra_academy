@@ -1,3 +1,4 @@
+import { LangSwitch } from "@/i18n/LangSwitch";
 import type { ReactNode } from "react";
 import { cx } from "@/ui/primitives";
 
@@ -17,9 +18,10 @@ export function Stage({ photo, aside, header, children, wide }: { photo: string;
       <div className="relative min-w-0 overflow-x-clip">
         {header && (
           <header className="sticky top-0 z-20 bg-canvas/85 backdrop-blur-xl">
-            <div className={cx("mx-auto flex h-14 w-full items-center gap-3 px-4", wide ? "max-w-[820px]" : "max-w-[640px]")}>{header}</div>
+            <div className={cx("mx-auto flex h-14 w-full items-center gap-3 px-4", wide ? "max-w-[820px]" : "max-w-[640px]")}>{header}<LangSwitch compact /></div>
           </header>
         )}
+        {!header && <LangSwitch className="absolute top-4 right-4 z-10 shadow-card" />}
         {children}
       </div>
     </div>

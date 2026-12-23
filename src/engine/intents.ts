@@ -59,7 +59,7 @@ const dict: Record<Intent, RegExp[]> = {
   refund: [/возврат/, /вернуть (деньги|предоплат|оплат)/, /отмен(а|ить|у)/],
   decline: [/нет (свободных )?мест/, /нет свободных номеров/, /не получится/, /невозможно/, /нельзя перенести/, /не (можем|могу) перенести/],
   rude: [/не мо[яи] проблем/, /ничем не (могу|можем) помочь/, /ваши проблемы/, /это не к нам/, /нич(его|е) не (могу|можем) сделать/, /сами виноват/, /не нравится —/],
-  price_explain: [/20[\s ]?000/, /80[\s ]?000/, /140[\s ]?000/, /доплат/, /разниц/, /остат/],
+  price_explain: [/20[\s,]?000/, /80[\s,]?000/, /140[\s,]?000/, /доплат/, /разниц/, /остат/],
   thanks: [/спасибо/, /благодар/],
 };
 
@@ -79,7 +79,7 @@ export function detectIntents(raw: string): Intent[] {
       const m = re.exec(text);
       if (!m) continue;
       // Negation applies to action intents ("не можем предложить другой номер")
-      const before = text.slice(Math.max(0, m.index - 14), m.index);
+      const before = text.slice(Math.max(0, m.index - 28), m.index);
       const after = text.slice(m.index, m.index + m[0].length + 32);
       if (["offer_change", "check", "record", "consent_q"].includes(intent) && (NEGATION.test(before) || POST_NEGATION.test(after))) continue;
       found.add(intent);

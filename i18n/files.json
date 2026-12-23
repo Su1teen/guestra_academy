@@ -1,0 +1,66 @@
+{
+ "src/data/lessonTutor.ts": {
+  "рукой": "never touch",
+  "не касаяс": "without touch"
+ },
+ "src/ui/format.ts": {
+  "Средний": "Intermediate"
+ },
+ "src/features/recap/RecapPage.tsx": {
+  "дело": "action",
+  "дела": "actions",
+  "дел": "actions"
+ },
+ "src/data/paths.ts": {
+  "Практика": "A placement"
+ },
+ "src/features/cv/CvPage.tsx": {
+  "Учёба": "Education"
+ },
+ "src/features/cv/Found.tsx": {
+  "Учёба": "Education"
+ },
+ "src/features/learning/LearningNav.tsx": {
+  "Проверки": "Exams"
+ },
+ "src/features/learning/CatalogPage.tsx": {
+  "Средний": "Intermediate"
+ },
+ "src/features/adaptation/AdaptationPage.tsx": {
+  "Повторить": "Review"
+ },
+ "src/features/talent/employer/VacancyEditor.tsx": {
+  "Фото": "Photo"
+ },
+ "src/features/talent/VacancySearch.tsx": {
+  "Порядок": "Sort by"
+ },
+ "src/features/skills/ProfileEditorAndCv.tsx": {
+  "практика": "practice"
+ },
+ "src/features/simulation/mechanics.tsx": {
+  "до ": "by "
+ },
+ "src/features/skills/TalentProfileTab.tsx": {
+  "обязательно": "must have"
+ },
+ "src/features/rhythm/ForYouRhythm.tsx": {
+  "Открыта": "Open:"
+ },
+ "src/features/talent/SeekerTalent.tsx": {
+  "Отклики": "Applied"
+ },
+ "src/ui/nav.ts": {
+  "Стандарты и курсы": "Standards & courses"
+ },
+ "src/features/path/RoutePage.tsx": {
+  "Ещё ": "Another "
+ },
+ "src/features/adaptation/DrillPage.tsx": {
+  "Ещё ": "Still missing "
+ },
+ "src/features/documents/DocumentsPage.tsx": {
+  " сейчас ": " ",
+  " тебе": " to you now"
+ }
+}

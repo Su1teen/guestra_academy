@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { X } from "@/ui/icons";
@@ -104,11 +105,11 @@ export function Celebrate() {
           </div>
         </div>
         <div className="min-w-0 flex-1 pl-2">
-          <p className="text-[14px] font-semibold text-ink-muted">{floor ? "Твой отель растёт" : `Новая отметка: ${track!.title.toLowerCase()}`}</p>
+          <p className="text-[14px] font-semibold text-ink-muted">{floor ? "Твой отель растёт" : `Новая отметка: ${lower(track!.title)}`}</p>
           <h2 id="mark-h" className="font-display text-[22px] leading-tight font-bold tracking-tight">
             {floor ? `Этаж ${floor} готов` : markName(shown)}
           </h2>
-          <p className="text-[14px] text-ink-muted">{floor && gift ? `Открылось: ${gift.name.toLowerCase()}` : "За настоящие дела, а не за вход в приложение."}</p>
+          <p className="text-[14px] text-ink-muted">{floor && gift ? `Открылось: ${lower(gift.name)}` : "За настоящие дела, а не за вход в приложение."}</p>
         </div>
         <button type="button" onClick={() => close()} aria-label="Закрыть" className="absolute -top-1 -right-2 grid size-9 place-items-center rounded-full text-ink-subtle hover:bg-surface-muted hover:text-ink">
           <X className="size-4" />

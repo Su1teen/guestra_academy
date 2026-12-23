@@ -3,6 +3,7 @@
  * Правило методологии: баллы решают, слова только объясняют. Свободный текст человека не меняет
  * порядок профессий, кроме явного «точно не хочу» — это его собственное ограничение (T4).
  */
+import { lower } from "@/i18n/runtime";
 import {
   CONDITION_PENALTY,
   CONDITIONS,
@@ -382,11 +383,11 @@ export function replyToNote(raw: string, d: Discovery): { lines: string[]; under
     if (!f) return;
     const place = five.findIndex((x) => x.prof.id === id);
     const where = place >= 0 ? `в твоей пятёрке на ${place + 1}-м месте` : isOpen(d, f.prof) ? "пока за пределами пятёрки" : `откроется после раздела ${f.prof.unlock}`;
-    lines.push(`«${f.prof.title}»: ${STRENGTH_LABEL[f.strength].toLowerCase()}, ${where}.${f.reasons[0] ? " " + f.reasons[0] + "." : ""}`);
+    lines.push(`«${f.prof.title}»: ${lower(STRENGTH_LABEL[f.strength])}, ${where}.${f.reasons[0] ? " " + f.reasons[0] + "." : ""}`);
   });
   if (u.not.length) lines.push(`Учёл, что тебе не подходит: ${u.not.map((c) => CONDITIONS.find((x) => x.id === c)!.label.toLowerCase()).join(", ")}. Такие профессии опустятся ниже.`);
   if (u.likes.length) lines.push(`Слышу, что тебе близко: ${u.likes.map((t) => TYPE_INFO[t].short).join(", ")}. ${riasecScores(d) ? "Это совпадает с тем, что я вижу по ответам, или дополняет их — запомнил." : "Запомнил."}`);
-  if (u.values.length) lines.push(`Тебе важно: ${u.values.map((v) => VALUE_INFO[v].name.toLowerCase()).join(", ")}. Буду держать это в голове, когда смотрим вакансии.`);
+  if (u.values.length) lines.push(`Тебе важно: ${u.values.map((v) => lower(VALUE_INFO[v].name)).join(", ")}. Буду держать это в голове, когда смотрим вакансии.`);
   if (u.langs.length) lines.push(`Языки: ${u.langs.join(", ")} — отмечу, они открывают двери в сервисе.`);
   return { lines, understood: u };
 }
@@ -409,7 +410,7 @@ export function insight(level: LevelId, d: Discovery): Insight | null {
     return {
       kicker: "Твой тип",
       headline: flags.flat ? "Тебе интересно понемногу всё" : `Ты — ${TYPE_INFO[a].name}`,
-      lines: flags.flat ? ["Так бывает часто. Следующий раздел покажет, что важнее."] : [`${TYPE_INFO[a].line} А ещё в тебе есть ${TYPE_INFO[b].name.toLowerCase()}.`],
+      lines: flags.flat ? ["Так бывает часто. Следующий раздел покажет, что важнее."] : [`${TYPE_INFO[a].line} А ещё в тебе есть ${lower(TYPE_INFO[b].name)}.`],
       basis: flags.lowAll ? `По ${n} ответам. Пока мало что откликнулось — это нормально` : `Первый набросок по ${n} ответам`,
     };
   }
@@ -417,7 +418,7 @@ export function insight(level: LevelId, d: Discovery): Insight | null {
     const vs = valueScores(d);
     if (!vs) return null;
     const [a, b] = topValues(vs, 2);
-    return { kicker: "Что тебе важно", headline: `${VALUE_INFO[a].name} и ${VALUE_INFO[b].name.toLowerCase()}`, lines: [`Тебе нужна работа, где ${VALUE_INFO[a].want}.`], basis: `По ${Object.keys(d.values).length} карточкам` };
+    return { kicker: "Что тебе важно", headline: `${VALUE_INFO[a].name} и ${lower(VALUE_INFO[b].name)}`, lines: [`Тебе нужна работа, где ${VALUE_INFO[a].want}.`], basis: `По ${Object.keys(d.values).length} карточкам` };
   }
   if (level === "strengths") {
     const labels = d.strengths.map((x) => STRENGTHS.find((y) => y.id === x)!.label);

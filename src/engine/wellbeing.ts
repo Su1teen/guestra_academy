@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { HARD, type OccasionId } from "@/data/wellbeing";
 import { weekKey } from "./rhythm";
 
@@ -15,7 +16,7 @@ export interface CheckIn {
 }
 
 /** Слова, после которых сначала даём номер помощи, а потом всё остальное. */
-const CRISIS = /не хочу жить|покончить с собой|суицид|самоубий|навредить себе|порезать себя|не вижу смысла жить|хочу умереть/;
+const CRISIS = /не хочу жить|покончить с собой|суицид|самоубий|навредить себе|порезать себя|не вижу смысла жить|хочу умереть|(don.?t|do not) want to (live|be alive)|want to die|wish i (was|were) dead|kill(ing)? myself|end(ing)? (my life|it all)|suicid|(hurt|harm|cut)(ing|ting)? myself|self.?harm|no (reason|point) (to|in) liv|better off dead/; // i18n:both
 export const isCrisis = (text: string) => CRISIS.test(text.toLowerCase().replace(/ё/g, "е"));
 
 export const weekDone = (entries: CheckIn[], now: number) => entries.find((e) => e.occasion === "week" && weekKey(Date.parse(e.at)) === weekKey(now));
@@ -61,7 +62,7 @@ export function talkDraft(entries: CheckIn[]): string {
   const r = report(entries);
   if (!r.recent.length) return "";
   return [
-    r.helped.length && `Что мне помогает: ${r.helped.map(([x]) => x.toLowerCase()).join(", ")}.`,
+    r.helped.length && `Что мне помогает: ${r.helped.map(([x]) => lower(x)).join(", ")}.`,
     ...r.hard.map(([x]) => HARD[x]?.say),
     !r.hard.length && "Всё идёт ровно. Что мне стоит освоить следующим?",
   ].filter(Boolean).join("\n");

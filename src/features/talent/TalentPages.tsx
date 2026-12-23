@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { docsText, missingDocs } from "@/engine/documents";
 import { useDocs } from "@/features/documents/docsStore";
 import { useState } from "react";
@@ -111,7 +112,7 @@ export function VacancyPage() {
                 <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-white/85">
                   <MapPin className="size-4" aria-hidden />
                   {v.city} · {v.schedule} ·{" "}
-                  {EMPLOYMENT_LABEL[v.employment].toLowerCase()} · выход{" "}
+                  {lower(EMPLOYMENT_LABEL[v.employment])} · выход{" "}
                   {v.startWhen}
                 </p>
               </div>

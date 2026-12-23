@@ -1,3 +1,4 @@
+import { lower } from "@/i18n/runtime";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import * as Popover from "@radix-ui/react-popover";
@@ -96,7 +97,7 @@ export function VacancySearch({ cards, onApply, onSave }: { cards: VacancyCard[]
         {wide && n > 0 && <button type="button" onClick={() => go({ ...NO_FILTERS, q: f.q })} className="mt-2 min-h-11 rounded-full px-3 text-[14.5px] font-semibold text-ink-muted hover:text-ink">Убрать фильтры</button>}
 
         {f.q.trim() && query.labels.length > 0 && (
-          <p className="mt-2 text-[14px] text-ink-muted">Учитываю: <span className="font-semibold text-ink">{query.labels.join(", ").toLowerCase()}</span></p>
+          <p className="mt-2 text-[14px] text-ink-muted">Учитываю: <span className="font-semibold text-ink">{lower(query.labels.join(", "))}</span></p>
         )}
         {saved.length > 0 && (
           <ul aria-label="Сохранённые поиски" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0">

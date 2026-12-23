@@ -7,6 +7,7 @@
  * - Marks («Отметки»): six tracks with three tiers each. Only real deeds count; progress shows «7 из 10».
  * - The streak is the week streak of «Ритм» (engine/rhythm.ts), with its monthly freeze.
  */
+import { isEn } from "@/i18n/runtime";
 export const XP_RULES = { case: 5, task: 15, week: 20 } as const;
 
 export interface ProgressInput {
@@ -74,7 +75,7 @@ export function trackView(track: Track, i: ProgressInput): TrackView {
     value,
     tier,
     next,
-    progressText: next === undefined ? "все три уровня" : `${value} из ${next} ${next % 10 === 1 && next % 100 !== 11 ? track.unit[0] : track.unit[1]}`,
+    progressText: next === undefined ? "все три уровня" : `${value} из ${next} ${(isEn ? next === 1 : next % 10 === 1 && next % 100 !== 11) ? track.unit[0] : track.unit[1]}`,
     share: next === undefined ? 1 : Math.max(0, Math.min(1, (value - prev) / (next - prev))),
   };
 }

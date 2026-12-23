@@ -1,3 +1,4 @@
+import { locale } from "@/i18n/runtime";
 import { useState } from "react";
 import { EXERCISES, MOODS, OCCASIONS } from "@/data/wellbeing";
 import { needsSupport, report, talkDraft, weekDone } from "@/engine/wellbeing";
@@ -7,7 +8,7 @@ import { Breath } from "./Breath";
 import { CheckInDrawer, HelpLines } from "./CheckInForm";
 import { useWellbeing } from "./wellbeingStore";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 const emoji = (n: number) => MOODS[n - 1].emoji;
 
 /** «Самочувствие»: отметки, отчёт из них, подготовка к разговору и упражнения. */

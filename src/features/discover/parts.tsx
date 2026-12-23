@@ -1,3 +1,4 @@
+import { isEn, lcFirst } from "@/i18n/runtime";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Vacancy } from "@/domain/types";
@@ -25,9 +26,9 @@ export function profPay(p: Profession, vacancies: Vacancy[]): { min: number; max
   const maxs = [...(own ? [own.max] : []), ...ms.map((j) => j.max)];
   return mins.length ? { min: Math.min(...mins), max: Math.max(...maxs) } : null;
 }
-export const money = (n: number) => `${Math.round(n / 1000)} 000 ₸`;
-export const vacWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "вакансия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "вакансии" : "вакансий");
-export const profWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "профессия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "профессии" : "профессий");
+export const money = (n: number) => `${Math.round(n / 1000)}${isEn ? "," : " "}000 ₸`;
+export const vacWord = (n: number) => ((isEn ? n === 1 : n % 10 === 1 && n % 100 !== 11) ? "вакансия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "вакансии" : "вакансий");
+export const profWord = (n: number) => ((isEn ? n === 1 : n % 10 === 1 && n % 100 !== 11) ? "профессия" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "профессии" : "профессий");
 
 /** Одна профессия: сила совпадения словами, почему, зарплата; раскрывается — описание и вакансии. */
 export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: ProfFit; n?: number; liked?: boolean; vacancies: Vacancy[]; city?: string; onPath?: () => void; compact?: boolean }) {
@@ -64,7 +65,7 @@ export function ProfRow({ f, n, liked, vacancies, city, onPath, compact }: { f: 
               <Check className="mt-0.5 size-4 shrink-0" /> {r}
             </p>
           ))}
-          {f.watch && <p className="mt-1.5 text-[13.5px] text-ink-subtle">На что посмотреть: {f.watch.charAt(0).toLowerCase() + f.watch.slice(1)}</p>}
+          {f.watch && <p className="mt-1.5 text-[13.5px] text-ink-subtle">На что посмотреть: {lcFirst(f.watch)}</p>}
           {f.prof.path && (
             <>
               <h4 className="mt-4 text-[13px] font-semibold text-ink-subtle">{list.length ? `В Guestra: ${list.length} ${vacWord(list.length)}${city ? ` · ${city}` : ""}` : `В Guestra вакансий${city ? ` в городе ${city}` : ""} пока нет`}</h4>
